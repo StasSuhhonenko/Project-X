@@ -52,6 +52,29 @@ Prepared inputs and original evidence retain their independently governed paths.
 Update the publication allowlist when introducing nested maintained runtime code;
 a working local import does not prove the file is included in a minimal build.
 
+### Feature folders
+
+Group each gameplay feature in `src/features/<feature>/`. Keep the shared world
+state and schemas, entity components, tick ordering, geometry, and commands in
+`src/simulation/`. Existing feature paths remain in use during migration.
+
+Use `<feature>-state.ts` for saved-state Zod schemas and inferred types,
+`<feature>-rules.ts` for injected module policy contracts, and `<feature>.ts` or
+other plain `.ts` files for pure headless operations. Use `<feature>-view.ts` for
+the selector and plain TypeScript view type, `*-intent.ts` to connect UI callbacks
+to store actions, and `*.tsx` for React components.
+
+The boundary audit treats the view, intent, and React files as presentation.
+Headless feature code, simulation, content, persistence, and random code are
+independent of presentation, store and renderer packages, and browser globals.
+All feature roles are independent of concrete renderers.
+
+Use Zod at save, content, and module input boundaries. Use plain TypeScript
+types internally. Keep one operation and one selector unless a second caller
+exists, and move code into the shared engine only when two games need it.
+Keep local-only tests in `tests/` and `modules/*/tests/` and update their imports
+when moving features.
+
 ## Components and ownership
 
 Apply DRY to domain knowledge: a business rule, schema, conversion or invariant has one authoritative implementation. Reuse it through a focused interface. Extract genuinely shared behavior as it emerges; similar-looking code with different responsibilities does not automatically belong in one abstraction.

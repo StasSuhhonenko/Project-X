@@ -8,16 +8,24 @@ backlog, provenance and relevant recovery evidence before acting.
 The user's requirements apply throughout development:
 
 - The finished source must be properly structured, component-based, robust, readable, maintainable, and suitable for future expansion.
-- Document and comment the code thoroughly. Explain responsibilities, contracts, units, invariants, non-obvious decisions, and legacy behavior. Update documentation with implementation changes.
-- Update `docs/CONVERSION_PLAN.md` whenever the active cross-project checkpoint or next task changes. Keep source-specific evidence and detailed acceptance criteria in the owning module documents and link them from the master plan.
+- Write comments in plain language. Explain why decisions and legacy behavior matter, and state units, invariants, and contracts where the code leaves them unclear. Keep internal jargon and checkpoint codes out of comments.
+- Keep maintained design docs focused on rule specifications and current decisions. Update them when behavior changes and use git for change history. Update `docs/CONVERSION_PLAN.md` when the active checkpoint or next task changes, and link to module-owned acceptance criteria and provenance.
 - Exploratory recovery work may remain loosely organized. That is not the standard for production code; do not promote an exploratory script into the runtime without restructuring and review.
 - Keep the simulation independent of PixiJS and browser APIs. Use explicit state ownership, typed interfaces, and composition rather than shared globals or deep inheritance.
 - Keep the shared engine independent of concrete games. Follow `docs/GAME_MODULES.md`: game-specific mechanics, balance, starts, names, maps, quests, descriptions, assets, recovery tools and documentation belong in separate game modules. Keep game names and module-specific commands out of shared engine files; verify shared features with independent example content and build only the selected module into each distribution.
+- Move code into the shared engine only when two games need it. Keep single-game behavior in its module and add structure as concrete features need it.
 - Apply DRY: give each rule, schema and invariant one authoritative implementation. Encapsulate data behind read-only views and explicit validated operations; do not expose unrestricted state mutation.
-- Use Zod schemas as the source of truth for data types and infer TypeScript types from them. Use Zustand for state management, with narrowly scoped stores/selectors and encapsulated actions. React is the preferred choice for client menus, forms and panels.
+- Give each feature one operation and one selector unless a second caller exists. Keep callers on the authoritative implementation and remove pass-through layers.
+- Use Zod at trust boundaries for saves, content files, and module inputs. Infer TypeScript types from those schemas. Use plain TypeScript types for internal data, including UI view projections.
+- Use narrowly scoped Zustand stores, selectors, and encapsulated actions. Prefer React for menus, forms, and panels.
 - Prefer early returns and guard clauses. Prefer separate `if` statements over `else if` chains or deeply nested conditionals; preserve mutually exclusive behavior with terminating guards where needed.
 - Prefer array methods such as `map`, `filter`, `find`, `some`, and `every` over `for`/`while` loops. Use loops when sequential parsing or measured performance makes them clearer or necessary, and document non-obvious reasons.
 - Preserve original files and extracted evidence. Keep generated legacy source separate from maintained code; annotate provenance in sidecar documentation instead of rewriting extracted originals.
 - Validate external content and saves at boundaries. Test meaningful behavior, failure paths, and architectural boundaries as they are implemented.
 
-Do not create empty framework layers for speculative features. Establish the required structure in the first playable slice and grow it with concrete features.
+## Code layout
+
+- Group each gameplay feature in `src/features/<feature>/`. Use `<feature>-state.ts` for saved-state Zod schemas and inferred types, `<feature>.ts` and other plain `.ts` files for pure headless operations, and `<feature>-rules.ts` for the policy contract injected by a game module.
+- Use `<feature>-view.ts` for the selector and plain TypeScript view type, `*-intent.ts` to bind UI callbacks to store actions, and `*.tsx` for React components.
+- Keep the shared world core in `src/simulation/`, including world state and schemas, entity components, tick ordering, geometry, and commands.
+- Keep local-only tests in `tests/` and `modules/*/tests/`. Update only test imports when moving features.

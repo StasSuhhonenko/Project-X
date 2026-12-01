@@ -7,6 +7,7 @@ provide those through validated content and injected capabilities.
 | --- | --- |
 | `app/` | Composition, session publication and transient scene lifetimes. Start with `app.tsx`, `app-store.ts` and `travel-lifecycle.ts`. |
 | `content/` | Zod content schemas, module activation and read-only catalogs. `game-module.ts` validates before exposing a module. |
+| `features/` | One folder per gameplay feature, with saved-state schemas, module policy contracts, headless rules, and presentation files distinguished by filename. |
 | `simulation/commands/` | Validated input DTOs, independent of keyboard/React. |
 | `simulation/contracts/` | Focused deterministic capabilities supplied by a module. |
 | `simulation/model/` | Authoritative state, immutable construction, selectors and validated operations. |
