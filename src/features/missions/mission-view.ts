@@ -1,40 +1,25 @@
-/** Copied, frozen presentation facts. No actor/store aliases or mutable offer
- * references escape; acceptance refusals retain module-authored wording. */
-import { z } from 'zod';
 import type { AppStoreState } from '../../app/app-store';
 import type { GameModule } from '../../content/game-module';
-import { UInt32Schema } from '../../random/seeded-random';
-import { ContractAcceptanceResultSchema } from './mission-rules';
-import { quoteContractAcceptance } from './missions';
-import { CargoPodSchema } from '../cargo/cargo-state';
-import { RuntimeEntityIdSchema, SystemIdSchema } from '../../simulation/model/entity-components';
-import { ContractOfferRefSchema, ContractOfferSchema } from './mission-state';
 import { selectPlayerEntity } from '../../simulation/model/world-state';
+import type { CargoPod } from '../cargo/cargo-state';
+import type { ContractAcceptanceResult } from './mission-rules';
+import type { ContractOffer, ContractOfferRef } from './mission-state';
+import { quoteContractAcceptance } from './missions';
 
-export const MissionViewSchema = z
-  .object({
-    visitEntityId: RuntimeEntityIdSchema,
-    systemId: SystemIdSchema,
-    seed: UInt32Schema,
-    surfaceMissionIndex: z.number().int().nonnegative(),
-    offers: z
-      .array(
-        z
-          .object({
-            ref: ContractOfferRefSchema,
-            offer: ContractOfferSchema,
-            acceptance: ContractAcceptanceResultSchema.nullable(),
-          })
-          .strict()
-          .readonly()
-      )
-      .readonly(),
-    contracts: z.array(CargoPodSchema).readonly(),
-  })
-  .strict()
-  .readonly();
-export type MissionView = z.infer<typeof MissionViewSchema>;
-/** Narrow inputs avoid reprojecting offers on unrelated simulation ticks. */
+export interface MissionView {
+  readonly visitEntityId: ContractOfferRef['visitEntityId'];
+  readonly systemId: ContractOfferRef['systemId'];
+  readonly seed: ContractOfferRef['seed'];
+  readonly surfaceMissionIndex: number;
+  readonly offers: readonly Readonly<{
+    ref: ContractOfferRef;
+    offer: ContractOffer;
+    acceptance: ContractAcceptanceResult | null;
+  }>[];
+  readonly contracts: readonly CargoPod[];
+}
+
+/** Keep the shallow subscription stable when a tick leaves mission inputs unchanged. */
 export function selectMissionInputs(state: AppStoreState) {
   const world = state.world;
   if (!world?.missions) return null;
@@ -51,6 +36,8 @@ export function selectMissionInputs(state: AppStoreState) {
       .join(','),
   };
 }
+
+/** Give presentation its own frozen copies and preserve module refusal text. */
 export function selectMissionView(state: AppStoreState, game: GameModule): MissionView | null {
   const world = state.world,
     missions = world?.missions;
@@ -63,21 +50,29 @@ export function selectMissionView(state: AppStoreState, game: GameModule): Missi
         : []
     ),
   ].map(({ kind, stationId, offer }) => {
-    const ref = ContractOfferRefSchema.parse({
-      kind,
-      stationId,
+    const ref: ContractOfferRef = Object.freeze({
+      visitEntityId: missions.visitEntityId,
       systemId: missions.systemId,
       seed: missions.seed,
-      visitEntityId: missions.visitEntityId,
+      kind,
+      stationId,
     });
-    return { ref, offer, acceptance: quoteContractAcceptance(world, game, ref) };
+    const acceptance = quoteContractAcceptance(world, game, ref);
+    return Object.freeze({
+      ref,
+      offer: Object.freeze({ ...offer }),
+      acceptance: acceptance && Object.freeze({ ...acceptance }),
+    });
   });
-  return MissionViewSchema.parse({
+  const contracts = selectPlayerEntity(world).inventory.cargo.flatMap(pod =>
+    pod.contract ? [Object.freeze({ ...pod, contract: Object.freeze({ ...pod.contract }) })] : []
+  );
+  return Object.freeze({
     visitEntityId: missions.visitEntityId,
     systemId: missions.systemId,
     seed: missions.seed,
     surfaceMissionIndex: missions.surfaceMissionIndex,
-    offers,
-    contracts: selectPlayerEntity(world).inventory.cargo.filter(pod => pod.contract),
+    offers: Object.freeze(offers),
+    contracts: Object.freeze(contracts),
   });
 }

@@ -1,12 +1,12 @@
-/** Atomic ordinary delivery/surface lifecycle. Every refusal retains the exact
- * input world; policy errors throw before any host publication. No clock ticks
- * or random draws occur while quoting acceptance. */
-import { z } from 'zod';
+/** Refused mission actions return the same world. Policy errors throw before
+ * the store can publish a candidate world. */
 import type { GameModule } from '../../content/game-module';
-import { ContractAcceptanceResultSchema, SurfaceMissionResultSchema } from './mission-rules';
-import { totalCargoTons } from '../cargo/cargo-quantities';
+import { resolveProgression } from '../../simulation/features/progression';
 import { NoticeMessageSchema } from '../../simulation/model/entity-components';
 import { applyStandingDelta } from '../../simulation/model/lifecycle-state';
+import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
+import { totalCargoTons } from '../cargo/cargo-quantities';
+import { ContractAcceptanceResultSchema, SurfaceMissionResultSchema } from './mission-rules';
 import {
   ContractNegotiationContextSchema,
   ContractNegotiationResultSchema,
@@ -14,11 +14,9 @@ import {
   type ContractOffer,
   type ContractOfferRef,
 } from './mission-state';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
-import { resolveProgression } from '../../simulation/features/progression';
 
-/** Live identity/availability check shared by operations and display quotes. */
-export function resolveContractOffer(world: WorldState, input: ContractOfferRef): ContractOffer | null {
+/** Check the visit identity and find the offer in the current world. */
+function resolveContractOffer(world: WorldState, input: ContractOfferRef): ContractOffer | null {
   const parsed = ContractOfferRefSchema.safeParse(input),
     player = selectPlayerEntity(world),
     state = world.missions;
@@ -36,8 +34,8 @@ export function resolveContractOffer(world: WorldState, input: ContractOfferRef)
   return state.stationOffers[ref.stationId!] ?? null;
 }
 
-/** Pure display/commit quote; module refusals retain their text. Null denotes
- * stale identity, exhausted positions or a policy allocation outside bounds. */
+/** Quote acceptance without advancing time or drawing random numbers. Return
+ * module refusal text as supplied, or null when the offer or allocation is unavailable. */
 export function quoteContractAcceptance(world: WorldState, game: GameModule, ref: ContractOfferRef) {
   const offer = resolveContractOffer(world, ref),
     policy = game.rules.missions,
@@ -49,7 +47,7 @@ export function quoteContractAcceptance(world: WorldState, game: GameModule, ref
     policy.quoteContractAcceptance(Object.freeze({ offer, kind: ref.kind, freeCapacity }))
   );
   if ('refusal' in result) return result;
-  // Policy must clamp exactly, never award a zero-ton contract or invent cargo.
+  // Load exactly the whole tons that fit, up to the amount offered.
   if (freeCapacity === 0 || result.tons !== Math.min(offer.tons, freeCapacity)) return null;
   if (
     !Array.from({ length: game.definition.commerce.slotCapacity }, (_, slot) => slot).some(
@@ -74,7 +72,7 @@ function replaceOffer(world: WorldState, ref: ContractOfferRef, offer: ContractO
   });
 }
 
-/** First empty position, bounded whole tons and fixed safe payment. */
+/** Recheck the live offer and fill the first empty slot at the quoted payment. */
 export function acceptContract(world: WorldState, game: GameModule, ref: ContractOfferRef): WorldState {
   const quote = quoteContractAcceptance(world, game, ref),
     offer = resolveContractOffer(world, ref);
@@ -112,8 +110,8 @@ export function acceptContract(world: WorldState, game: GameModule, ref: Contrac
   });
 }
 
-/** Once per station offer. C7 settles first on its own stream, then negotiation
- * draws from world.randomState (the active visit stream), never progression. */
+/** A station offer can be negotiated once. Resolve progression on its own
+ * stream first, then use the visit stream for the price negotiation. */
 export function negotiateContract(world: WorldState, game: GameModule, ref: ContractOfferRef): WorldState {
   const offer = resolveContractOffer(world, ref),
     policy = game.rules.missions;
@@ -220,7 +218,7 @@ export function transportToSurface(world: WorldState, game: GameModule): WorldSt
   });
 }
 
-/** Notice and inventory share a single validated candidate publication. */
+/** Update the notice and inventory in the same validated world. */
 function publishSurface(
   world: WorldState,
   message: string,
@@ -228,7 +226,6 @@ function publishSurface(
 ): WorldState {
   const player = selectPlayerEntity(world),
     sequence = (player.feedback.notice?.sequence ?? 0) + 1;
-  z.number().int().positive().max(Number.MAX_SAFE_INTEGER).parse(sequence);
   return parseWorldState({
     ...world,
     entities: world.entities.map(entity =>

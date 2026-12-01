@@ -1,15 +1,11 @@
-/** Generate once after visit commerce. Restore replays captured entry facts,
- * never consuming RNG or recreating a removed/consumed offer. */
+/** Generate missions once after visit commerce. Restore checks saved offers
+ * using the original entry inputs and leaves the live random stream intact. */
 import type { GameModule } from '../../content/game-module';
+import { effectiveSystem } from '../../simulation/features/effective-stations';
 import { hasExactStandingScope } from '../../simulation/model/lifecycle-state';
-import {
-  ContractNegotiationResultSchema,
-  VisitMissionsResultSchema,
-  type VisitMissionState,
-} from './mission-state';
 import { validateProgressionState } from '../../simulation/model/progression-state';
 import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
-import { effectiveSystem } from '../../simulation/features/effective-stations';
+import { ContractNegotiationResultSchema, VisitMissionsResultSchema, type VisitMissionState } from './mission-state';
 
 function generate(
   world: WorldState,
@@ -47,8 +43,8 @@ function generate(
   return result;
 }
 
-/** Capture the current visit stream exactly as C6 does, after commerce. Policy
- * returns the advanced stream. No capability means no state and no RNG draws. */
+/** Start from the random state left by commerce. Modules with mission policy
+ * create offers and advance the visit stream. */
 export function initializeVisitMissions(world: WorldState, game: GameModule): WorldState {
   if (!game.rules.missions || world.missions) return world;
   if (!game.definition.resources.some(resource => resource.id === game.rules.missions!.paymentResourceId))
@@ -84,8 +80,8 @@ export function initializeVisitMissions(world: WorldState, game: GameModule): Wo
   });
 }
 
-/** Content consistency, not authenticated history: consumed offers may remain
- * absent. Live prices must replay from creation plus a successful negotiation. */
+/** Check surviving offers against their original generation and any successful
+ * negotiation. Accepted or removed offers may remain absent. */
 export function validateSavedMissions(world: WorldState, game: GameModule): void {
   const player = selectPlayerEntity(world),
     state = world.missions,

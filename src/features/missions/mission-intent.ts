@@ -1,24 +1,22 @@
-/** Bind callbacks to the displayed session AND allocated planet identity.
- * Runtime planet identity prevents a repeated seed from reviving stale intents. */
+import type { AppStore } from '../../app/app-store';
+import { getCurrentSessionState } from '../../app/session-guard';
 import type { ContractOfferRef } from './mission-state';
 import type { MissionView } from './mission-view';
-import type { AppStore } from '../../app/app-store';
 
 export function createMissionIntents(store: AppStore, view: MissionView | null, sessionRevision: number) {
-  // Boarding does not require missions. Capture the allocated visit identity so
-  // a boarding-only module still rejects stale callbacks after travel/reload.
+  // Boarding can run without a mission view. The planet ID ties Transport to
+  // the visit that displayed it, even when two visits use the same seed.
   const planetId = store.getState().world?.entities.find(entity => entity.kind === 'planet')?.id;
-  const current = () => {
-    const state = store.getState(),
-      visit = state.world?.missions;
-    return Boolean(
-      view &&
-      state.screen === 'game' &&
-      state.sessionRevision === sessionRevision &&
-      visit?.visitEntityId === view.visitEntityId &&
-      visit.systemId === view.systemId &&
-      visit.seed === view.seed
-    );
+  const currentVisitState = () => {
+    const state = getCurrentSessionState(store, 'game', sessionRevision);
+    if (!state?.world) return null;
+    if (!view) {
+      return state.world.entities.some(entity => entity.kind === 'planet' && entity.id === planetId) ? state : null;
+    }
+    const visit = state.world.missions;
+    if (visit?.visitEntityId !== view.visitEntityId || visit.systemId !== view.systemId || visit.seed !== view.seed)
+      return null;
+    return state;
   };
   const hasOffer = (ref: ContractOfferRef) =>
     view?.offers.some(
@@ -30,20 +28,14 @@ export function createMissionIntents(store: AppStore, view: MissionView | null, 
         shown.stationId === ref.stationId
     );
   return Object.freeze({
-    acceptContract: (ref: ContractOfferRef) =>
-      current() && hasOffer(ref) === true && store.getState().acceptContract(ref),
-    negotiateContract: (ref: ContractOfferRef) =>
-      current() && hasOffer(ref) === true && store.getState().negotiateContract(ref),
-    transportToSurface: () => {
-      const state = store.getState();
-      if (view) return current() && state.transportToSurface();
-      return (
-        state.screen === 'game' &&
-        state.sessionRevision === sessionRevision &&
-        planetId !== undefined &&
-        state.world?.entities.some(entity => entity.kind === 'planet' && entity.id === planetId) === true &&
-        state.transportToSurface()
-      );
+    acceptContract: (ref: ContractOfferRef) => {
+      const state = currentVisitState();
+      return state !== null && hasOffer(ref) === true && state.acceptContract(ref);
     },
+    negotiateContract: (ref: ContractOfferRef) => {
+      const state = currentVisitState();
+      return state !== null && hasOffer(ref) === true && state.negotiateContract(ref);
+    },
+    transportToSurface: () => currentVisitState()?.transportToSurface() ?? false,
   });
 }
