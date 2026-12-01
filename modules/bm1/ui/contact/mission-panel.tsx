@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
-import type { ContractOfferRef } from '@engine/simulation/model/mission-state';
+import type { ContractOfferRef } from '@engine/features/missions/mission-state';
 import { HudFieldSchema } from '../hud/hud-content';
 import { HudGlyphField } from '../hud/hud-glyphs';
 import raw from '../mission-panel-data.json';

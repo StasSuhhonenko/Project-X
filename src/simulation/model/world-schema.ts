@@ -35,7 +35,7 @@ import {
 import { equipmentArmaments, EquipmentStateSchema, hasOwnedEquipment } from './equipment-state';
 import { FleetStateSchema } from './fleet-state';
 import { NpcGenerationSchema, StationCombatSchema, WorldLifecycleSchema } from './lifecycle-state';
-import { VisitMissionStateSchema } from './mission-state';
+import { VisitMissionStateSchema } from '../../features/missions/mission-state';
 import { NpcCombatStateSchema, NpcDepartureStateSchema } from './npc-state';
 import { PlayerIdentitySchema } from './player-identity';
 import { ProgressionStateSchema } from './progression-schema';

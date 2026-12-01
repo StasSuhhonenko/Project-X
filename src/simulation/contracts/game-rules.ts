@@ -38,7 +38,7 @@ import type {
   StationMembershipContext,
   StationMembershipPolicyRecord,
 } from './lifecycle-rules';
-import type { MissionRules } from './mission-rules';
+import type { MissionRules } from '../../features/missions/mission-rules';
 import type { NpcDecision, NpcDecisionContext, NpcPlayerShotContext, NpcTargetResponse } from './npc-decision-rules';
 import type { ProgressionEvent, ProgressionResult } from './progression-rules';
 import type { ProjectileFlightDefinition, ProjectileMotion, ProjectileMotionContext } from './projectile-rules';

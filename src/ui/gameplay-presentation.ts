@@ -20,7 +20,7 @@ import type {
 } from '../simulation/features/fleet-orders';
 import type { VesselPurchaseIntent } from '../simulation/features/vessel-purchase';
 import type { CargoTradeIntent, CargoTradeRefusal } from '../features/trade/cargo-transactions';
-import type { ContractOfferRef } from '../simulation/model/mission-state';
+import type { ContractOfferRef } from '../features/missions/mission-state';
 import type { PlayerIdentity } from '../simulation/model/player-identity';
 import type { ActorDeathSource } from './actor-death-source';
 import type { CargoHoldView, CommodityMarketView, ResourceSalesView } from '../features/trade/cargo-trade-view';
@@ -31,7 +31,7 @@ import type { EquipmentView } from './equipment-view';
 import type { FleetManagementView } from './fleet-management-view';
 import type { FleetView } from './fleet-view';
 import type { GameHudView } from './game-hud-view';
-import type { MissionView } from './mission-view';
+import type { MissionView } from '../features/missions/mission-view';
 import type { PlayerSpatialView } from './player-spatial-view';
 import type { ProgressionView } from './progression-view';
 import type { PurchaseView } from '../features/trade/purchase-view';

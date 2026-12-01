@@ -3,19 +3,19 @@
  * or random draws occur while quoting acceptance. */
 import { z } from 'zod';
 import type { GameModule } from '../../content/game-module';
-import { ContractAcceptanceResultSchema, SurfaceMissionResultSchema } from '../contracts/mission-rules';
-import { totalCargoTons } from '../../features/cargo/cargo-quantities';
-import { NoticeMessageSchema } from '../model/entity-components';
-import { applyStandingDelta } from '../model/lifecycle-state';
+import { ContractAcceptanceResultSchema, SurfaceMissionResultSchema } from './mission-rules';
+import { totalCargoTons } from '../cargo/cargo-quantities';
+import { NoticeMessageSchema } from '../../simulation/model/entity-components';
+import { applyStandingDelta } from '../../simulation/model/lifecycle-state';
 import {
   ContractNegotiationContextSchema,
   ContractNegotiationResultSchema,
   ContractOfferRefSchema,
   type ContractOffer,
   type ContractOfferRef,
-} from '../model/mission-state';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../model/world-state';
-import { resolveProgression } from './progression';
+} from './mission-state';
+import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
+import { resolveProgression } from '../../simulation/features/progression';
 
 /** Live identity/availability check shared by operations and display quotes. */
 export function resolveContractOffer(world: WorldState, input: ContractOfferRef): ContractOffer | null {

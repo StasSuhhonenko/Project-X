@@ -3,7 +3,7 @@
 import type { GameModule } from '../../content/game-module';
 import type { WorldState } from '../model/world-state';
 import { boardSelectedShip } from './boarding';
-import { transportToSurface } from './missions';
+import { transportToSurface } from '../../features/missions/missions';
 
 /** Store callers publish the completed return value once, or retain their prior
  * world if either policy throws. Absent boarding preserves surface identity. */

@@ -815,15 +815,15 @@ destination system ID and fixed safe-integer payment. All cargo reconstruction
 preserves it; allocation and transaction validation exclude contracts from both
 sales and purchase merging. Accepted contracts survive refit, travel and reload.
 
-`model/mission-state.ts` owns visit offers, pending surface index and entry
-evidence. `features/visit-missions.ts` captures `world.randomState` after commerce,
+`src/features/missions/mission-state.ts` owns visit offers, pending surface index and entry
+evidence. `src/features/missions/visit-missions.ts` captures `world.randomState` after commerce,
 calls the pure optional mission capability and commits its returned stream.
 Captured standing and stable station placement keys preserve creation context
 through standing changes and station loss. Restore replays this context and any
 successful negotiation inputs; absent offers and consumed index zero stay absent.
 This proves content consistency, not authenticated player history, just like C6.
 
-`features/missions.ts` owns validated atomic accept, negotiate and surface
+`src/features/missions/missions.ts` owns validated atomic accept, negotiate and surface
 transport candidates. Acceptance clamps whole tons and uses the first empty
 position; negotiation is once per station offer, awards progression first on
 its separate stream, then draws from `world.randomState`. Transport requires
@@ -835,8 +835,8 @@ validated replacement owner. Index zero is fallback with zero standing change;
 module progression policy must award no fallback experience. Long mission text
 uses the shared notice message schema (up to 4096 characters).
 
-`ui/mission-view.ts` exposes copied frozen facts and refusal text; guarded
-`app/mission-intent.ts` callbacks reject stale sessions, systems and allocated
+`src/features/missions/mission-view.ts` exposes copied frozen facts and refusal text. Guarded
+`src/features/missions/mission-intent.ts` callbacks reject stale sessions, systems and allocated
 planet identities, even if a seed repeats. Encapsulated store actions retain
 travel/refit locks and validate a save before one publication. Save12 includes
 offers, captured seeds/context, negotiation evidence, pending index and cargo

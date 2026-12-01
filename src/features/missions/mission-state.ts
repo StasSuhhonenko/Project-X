@@ -3,10 +3,10 @@
  * restore validation, even after standing changes or a station is destroyed. */
 import { z } from 'zod';
 import { UInt32Schema } from '../../random/seeded-random';
-import { CargoGoodsIdSchema, CargoQuantitySchema } from '../../features/cargo/cargo-state';
-import { RuntimeEntityIdSchema, StationPlacementIdSchema, SystemIdSchema } from './entity-components';
-import { SystemStandingSchema } from './lifecycle-state';
-import { ProgressionStateSchema } from './progression-schema';
+import { CargoGoodsIdSchema, CargoQuantitySchema } from '../cargo/cargo-state';
+import { RuntimeEntityIdSchema, StationPlacementIdSchema, SystemIdSchema } from '../../simulation/model/entity-components';
+import { SystemStandingSchema } from '../../simulation/model/lifecycle-state';
+import { ProgressionStateSchema } from '../../simulation/model/progression-schema';
 
 export const ContractOfferSchema = z
   .object({

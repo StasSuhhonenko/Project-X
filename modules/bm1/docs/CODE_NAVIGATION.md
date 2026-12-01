@@ -62,6 +62,11 @@ station105 and ship sale; equipment's planet-sale view also hosts resource
 selectors101/103. `commodity-data.json`, commerce preparation/provenance and
 `C6_CARGO_TRADE.md` own source facts and acceptance.
 
+For delivery contracts and surface missions, `mission-rules.ts` supplies module
+policy to `src/features/missions/`. `ui/contact/mission-panel.tsx` and
+`ui/contact/mission-text.ts` use the shared mission view and guarded callbacks.
+`src/simulation/features/transport.ts` runs surface transport before boarding.
+
 For ship trade-ins, follow contact's named listing slots -> shipyard preview ->
 injected purchase capability -> host preflight -> store action -> shared vessel
 feature + module `vessel-purchase.ts` policy. The store holds exact rollback

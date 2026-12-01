@@ -1,8 +1,8 @@
 /** Bind callbacks to the displayed session AND allocated planet identity.
  * Runtime planet identity prevents a repeated seed from reviving stale intents. */
-import type { ContractOfferRef } from '../simulation/model/mission-state';
-import type { MissionView } from '../ui/mission-view';
-import type { AppStore } from './app-store';
+import type { ContractOfferRef } from './mission-state';
+import type { MissionView } from './mission-view';
+import type { AppStore } from '../../app/app-store';
 
 export function createMissionIntents(store: AppStore, view: MissionView | null, sessionRevision: number) {
   // Boarding does not require missions. Capture the allocated visit identity so

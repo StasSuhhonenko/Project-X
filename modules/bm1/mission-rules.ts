@@ -5,8 +5,8 @@
  * Cross-clip ordering is adapted to host initialization (see C8 plan Results). */
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import { CommerceDefinitionSchema } from '@engine/features/trade/trade-rules';
-import type { MissionRules } from '@engine/simulation/contracts/mission-rules';
-import type { ContractOffer } from '@engine/simulation/model/mission-state';
+import type { MissionRules } from '@engine/features/missions/mission-rules';
+import type { ContractOffer } from '@engine/features/missions/mission-state';
 import goodsData from './commodity-data.json';
 import { missionData } from './mission-data';
 import { surfaceOverlap } from './planet-overlap';

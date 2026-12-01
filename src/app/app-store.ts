@@ -42,7 +42,7 @@ import {
   type FleetOrderIntent,
   type FleetRecallIntent,
 } from '../simulation/features/fleet-orders';
-import { acceptContract, negotiateContract } from '../simulation/features/missions';
+import { acceptContract, negotiateContract } from '../features/missions/missions';
 import { beginPlayerRepair, cancelPlayerRepair } from '../simulation/features/repair';
 import { purchaseResource } from '../features/trade/resource-purchase';
 import { sellResource } from '../features/trade/resource-sale';
@@ -64,7 +64,7 @@ import {
   type CargoTradeIntent,
   type CargoTradeRefusal,
 } from '../features/trade/cargo-transactions';
-import type { ContractOfferRef } from '../simulation/model/mission-state';
+import type { ContractOfferRef } from '../features/missions/mission-state';
 import { PlayerIdentitySchema, type PlayerIdentity } from '../simulation/model/player-identity';
 import { createStartingWorld } from '../simulation/model/world-construction';
 import {

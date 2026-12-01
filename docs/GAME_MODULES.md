@@ -838,7 +838,7 @@ full inventory silently loses the copy. Capture links the existing actor through
 the fleet allocator without resetting condition or birth provenance. Already
 owned capture acknowledges success without allocating another record.
 
-`features/transport.ts` composes surface Transport first, then boarding regardless
+`src/simulation/features/transport.ts` composes surface Transport first, then boarding regardless
 of surface reachability. The app publishes one fully save-validated candidate;
 invalid outcomes roll back both branches. Self-destruction enters the single
 hit/death owner without a weapon hit or new blame. Modules without boarding keep
@@ -850,7 +850,7 @@ compatible.
 ## Optional mission capability (Rules22 / save12)
 
 `GameRules.missions?: MissionRules` is a coherent optional pure capability in
-`simulation/contracts/mission-rules.ts`. It declares an existing
+`src/features/missions/mission-rules.ts`. It declares an existing
 `paymentResourceId` (the same resource/units used for ordinary module payments)
 and these functions:
 

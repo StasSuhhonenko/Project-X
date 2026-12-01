@@ -8,7 +8,7 @@ import { initializeConstruction, initializeConstructionPresence } from './constr
 import { enterEquipmentMarket } from './equipment';
 import { initializeFleetPresence } from './fleet';
 import { initializeVisitEncounters } from './visit-encounters';
-import { initializeVisitMissions } from './visit-missions';
+import { initializeVisitMissions } from '../../features/missions/visit-missions';
 
 /** Pure detached composition; callers publish only after every stage succeeds. */
 export function initializeSystemVisit(world: WorldState, game: GameModule, startId: string | null): WorldState {

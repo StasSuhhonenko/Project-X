@@ -1,15 +1,15 @@
 /** Copied, frozen presentation facts. No actor/store aliases or mutable offer
  * references escape; acceptance refusals retain module-authored wording. */
 import { z } from 'zod';
-import type { AppStoreState } from '../app/app-store';
-import type { GameModule } from '../content/game-module';
-import { UInt32Schema } from '../random/seeded-random';
-import { ContractAcceptanceResultSchema } from '../simulation/contracts/mission-rules';
-import { quoteContractAcceptance } from '../simulation/features/missions';
-import { CargoPodSchema } from '../features/cargo/cargo-state';
-import { RuntimeEntityIdSchema, SystemIdSchema } from '../simulation/model/entity-components';
-import { ContractOfferRefSchema, ContractOfferSchema } from '../simulation/model/mission-state';
-import { selectPlayerEntity } from '../simulation/model/world-state';
+import type { AppStoreState } from '../../app/app-store';
+import type { GameModule } from '../../content/game-module';
+import { UInt32Schema } from '../../random/seeded-random';
+import { ContractAcceptanceResultSchema } from './mission-rules';
+import { quoteContractAcceptance } from './missions';
+import { CargoPodSchema } from '../cargo/cargo-state';
+import { RuntimeEntityIdSchema, SystemIdSchema } from '../../simulation/model/entity-components';
+import { ContractOfferRefSchema, ContractOfferSchema } from './mission-state';
+import { selectPlayerEntity } from '../../simulation/model/world-state';
 
 export const MissionViewSchema = z
   .object({

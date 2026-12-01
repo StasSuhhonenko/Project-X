@@ -1,15 +1,15 @@
 /** Generate once after visit commerce. Restore replays captured entry facts,
  * never consuming RNG or recreating a removed/consumed offer. */
 import type { GameModule } from '../../content/game-module';
-import { hasExactStandingScope } from '../model/lifecycle-state';
+import { hasExactStandingScope } from '../../simulation/model/lifecycle-state';
 import {
   ContractNegotiationResultSchema,
   VisitMissionsResultSchema,
   type VisitMissionState,
-} from '../model/mission-state';
-import { validateProgressionState } from '../model/progression-state';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../model/world-state';
-import { effectiveSystem } from './effective-stations';
+} from './mission-state';
+import { validateProgressionState } from '../../simulation/model/progression-state';
+import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
+import { effectiveSystem } from '../../simulation/features/effective-stations';
 
 function generate(
   world: WorldState,

@@ -70,24 +70,24 @@ Resource exchange uses the separate `features/trade/resource-sale.ts` operation.
 
 A delivery contract follows this path:
 
-1. `features/visit-missions.ts` captures the world seed after commerce at entry,
+1. `features/missions/visit-missions.ts` captures the world seed after commerce at entry,
    calls the module's `rules.missions.createVisitMissions` once and saves the
    realized offers, entry standing/station identities and pending surface index.
-2. `ui/mission-view.ts` projects frozen offers, acceptance quotes/refusals,
-   occupied contract positions and the pending index. `app/mission-intent.ts`
+2. `features/missions/mission-view.ts` projects frozen offers, acceptance quotes/refusals,
+   occupied contract positions and the pending index. `features/missions/mission-intent.ts`
    binds callbacks to the displayed session, system and allocated planet ID.
-3. Store `acceptContract` / `negotiateContract` delegate to `features/missions.ts`.
+3. Store `acceptContract` / `negotiateContract` delegate to `features/missions/missions.ts`.
    Acceptance uses the first empty cargo position. Negotiation settles C7 first,
    then consumes the active visit stream and retains replay evidence for its price.
-4. `features/transport.ts` composes surface then optional boarding, as one store
+4. `simulation/features/transport.ts` composes surface then optional boarding, as one store
    publication. `transportToSurface` asks module geometry policy, pays/clears the first matching
    contract regardless of population, otherwise consumes a populated surface
    mission. `model/lifecycle-state.ts` owns validated standing deltas; C7 owns
    progression. Store publication happens only after complete save validation.
 
-`model/mission-state.ts` owns mission schemas. Contract metadata stays in the sole
+`features/missions/mission-state.ts` owns mission schemas. Contract metadata stays in the sole
 `features/cargo/cargo-state.ts` position schema and cannot be traded or enlarged by purchases.
-`features/visit-missions.ts` also validates restore by replaying captured entry
+`features/missions/visit-missions.ts` also validates restore by replaying captured entry
 context without changing the current stream. Re-entry generates a new visit;
 rollback retains the exact previous world. Modules without `rules.missions`
 keep null mission state and consume no mission draws.

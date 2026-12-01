@@ -1,7 +1,7 @@
 /** Independent survey logistics: fixed linear payment and one helpful survey.
  * Generation deliberately consumes one draw even with fixed authored terms. */
 import { nextRandomUnit } from '@engine/random/seeded-random';
-import type { MissionRules } from '@engine/simulation/contracts/mission-rules';
+import type { MissionRules } from '@engine/features/missions/mission-rules';
 
 export const missions: MissionRules = Object.freeze<MissionRules>({
   paymentResourceId: 'credits',
