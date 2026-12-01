@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { Ref } from 'react';
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
-import type { ResourcePurchaseIntent, ResourcePurchaseResult } from '@engine/features/trade/resource-purchase-rules';
+import type { ResourcePurchaseIntent, ResourcePurchaseResult } from '@engine/features/trade/trade-rules';
 import type { EquipmentIntent } from '@engine/simulation/features/equipment';
 import type { CargoTradeIntent, CargoTradeRefusal } from '@engine/features/trade/cargo-transactions';
 import type { CommodityMarketView } from '@engine/features/trade/cargo-trade-view';

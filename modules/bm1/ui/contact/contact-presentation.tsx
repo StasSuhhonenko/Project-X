@@ -6,8 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { createPortal } from 'react-dom';
 import { eventHasUiInputOwner } from '@engine/platform/keyboard/ui-input-ownership';
 import type { PixiSceneDefinition as GameModuleDefinition } from '@engine/rendering/pixi/configuration';
-import type { ResourceSaleIntent } from '@engine/features/trade/trade-rules';
-import type { ResourcePurchaseIntent, ResourcePurchaseResult } from '@engine/features/trade/resource-purchase-rules';
+import type { ResourcePurchaseIntent, ResourcePurchaseResult, ResourceSaleIntent } from '@engine/features/trade/trade-rules';
 import type { EquipmentIntent } from '@engine/simulation/features/equipment';
 import type { FleetAcquisitionIntent, FleetReleaseIntent } from '@engine/simulation/features/fleet';
 import type { VesselPurchaseIntent } from '@engine/simulation/features/vessel-purchase';

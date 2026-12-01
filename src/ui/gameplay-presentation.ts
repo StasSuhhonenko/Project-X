@@ -2,8 +2,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { GameModuleDefinition } from '../content/schemas/game-module';
 import type { PresentedFrameSource } from '../rendering/contracts/presented-frame';
-import type { ResourceSaleIntent } from '../features/trade/trade-rules';
-import type { ResourcePurchaseIntent, ResourcePurchaseResult } from '../features/trade/resource-purchase-rules';
+import type { ResourcePurchaseIntent, ResourcePurchaseResult, ResourceSaleIntent } from '../features/trade/trade-rules';
 import type { TextCommandIntent } from '../simulation/contracts/text-command';
 import type {
   DeletePlanIntent,

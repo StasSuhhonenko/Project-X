@@ -50,7 +50,7 @@ Compatibility tests spanning several screens remain at the UI root.
 `viewport/use-fullscreen` owns the frame's native fullscreen listener/requests.
 
 For cargo purchase, follow contact artwork -> injected host purchase intent ->
-store action -> `src/features/trade/trade.ts` and `purchase-quote.ts` ->
+store action -> `src/features/trade/trade.ts` ->
 `src/features/trade/purchase-view.ts` -> contact read model. The module owns
 labels and source controls. Shared code owns eligibility, payment and atomic
 publication. See `src/README.md` for shared flow.

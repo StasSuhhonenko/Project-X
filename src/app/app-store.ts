@@ -9,8 +9,7 @@ import type { GameModule } from '../content/game-module';
 import { assertSaveable, createSaveSnapshot, parseSaveSnapshot, type SaveSnapshot } from '../persistence/save-snapshot';
 import type { DestinationSelectionIntent } from '../simulation/commands/destination-selection';
 import type { PlayerControls } from '../simulation/commands/player-controls';
-import type { ResourceSaleIntent } from '../features/trade/trade-rules';
-import type { ResourcePurchaseIntent, ResourcePurchaseResult } from '../features/trade/resource-purchase-rules';
+import type { ResourcePurchaseIntent, ResourcePurchaseResult, ResourceSaleIntent } from '../features/trade/trade-rules';
 import type { TextCommandIntent } from '../simulation/contracts/text-command';
 import { advanceWorld as advanceWorldState } from '../simulation/features/advance-world';
 import {

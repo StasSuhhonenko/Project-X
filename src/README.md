@@ -55,13 +55,14 @@ lives in `simulation/geometry/` and requires no presentation assets.
 A purchase follows this path:
 
 1. Module contact artwork invokes the injected `onPurchaseCargo(quantityTons)`.
-2. `features/trade/purchase-intent.ts` rejects callbacks from a stale merchant/session.
-3. The store action delegates to `features/trade/trade.ts`.
-4. `features/trade/purchase-quote.ts` delegates to `features/trade/cargo-transactions.ts`, which
-   rechecks and commits payment, occupied positions and finite stock atomically.
+2. `features/trade/trade-intent.ts` checks that the callback belongs to the displayed
+   merchant and uses `app/session-guard.ts` to check the session.
+3. The store action delegates to `features/trade/trade.ts` for quotes and commits.
+4. `features/trade/cargo-transactions.ts` checks current terms and commits payment,
+   occupied positions and finite stock atomically.
 5. `features/trade/purchase-view.ts` projects the published world back to presentation.
 
-Station/ship sales and station purchases use `features/trade/cargo-trade-intent.ts` -> store
+Station/ship sales and station purchases use `features/trade/trade-intent.ts` -> store
 `tradeCargo` -> the same cargo transaction owner. `features/trade/commerce.ts` generates
 visit-owned markets and validates captured seed/terms on restore. Module policies
 own allocation/pricing. `features/trade/cargo-trade-view.ts` copies focused hold/market facts.

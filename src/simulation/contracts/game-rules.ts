@@ -22,6 +22,8 @@ import type {
   CargoMarketResult,
   CargoTransferContext,
   CargoTransferPlan,
+  ResourcePurchaseContext,
+  ResourcePurchaseResult,
   ResourceSaleContext,
   ResourceSaleQuote,
 } from '../../features/trade/trade-rules';
@@ -40,7 +42,6 @@ import type { MissionRules } from './mission-rules';
 import type { NpcDecision, NpcDecisionContext, NpcPlayerShotContext, NpcTargetResponse } from './npc-decision-rules';
 import type { ProgressionEvent, ProgressionResult } from './progression-rules';
 import type { ProjectileFlightDefinition, ProjectileMotion, ProjectileMotionContext } from './projectile-rules';
-import type { ResourcePurchaseContext, ResourcePurchaseResult } from '../../features/trade/resource-purchase-rules';
 import type { ShieldRechargeRule } from './shield-recharge-rules';
 import type { SpecialEffectSlotsContext, SpecialWeaponDefinition } from './special-weapon-rules';
 import type { TextCommandContext, TextCommandResult } from './text-command';

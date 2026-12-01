@@ -5,11 +5,11 @@ import { z } from 'zod';
 import type { GameModule } from '../../content/game-module';
 import {
   CargoTransferPlanSchema,
-  GoodsTermsSchema,
   MAX_CARGO_SLOT_CAPACITY,
   type CargoTransferContext,
   type CargoTransferPlan,
 } from './trade-rules';
+import { GoodsTermsSchema } from './trade-state';
 import { planLinearCargoTransfer } from './cargo-allocation';
 import { totalCargoTons } from '../cargo/cargo-quantities';
 import { CargoQuantitySchema, changeCargoPods } from '../cargo/cargo-state';
@@ -28,16 +28,7 @@ export const CargoTradeIntentSchema = z
   .strict()
   .readonly();
 export type CargoTradeIntent = z.infer<typeof CargoTradeIntentSchema>;
-export const CargoTradeRefusalSchema = z.enum([
-  'unavailable',
-  'quantity',
-  'stock',
-  'positions',
-  'capacity',
-  'funds',
-  'overflow',
-]);
-export type CargoTradeRefusal = z.infer<typeof CargoTradeRefusalSchema>;
+export type CargoTradeRefusal = 'unavailable' | 'quantity' | 'stock' | 'positions' | 'capacity' | 'funds' | 'overflow';
 const QuoteSchema = z
   .object({
     terms: GoodsTermsSchema,

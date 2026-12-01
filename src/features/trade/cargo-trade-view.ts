@@ -1,105 +1,76 @@
-/** Copied commerce projections. UI receives quotes/intents, never writable pods,
- * merchant actors or rules. The host memoizes by the focused input signature. */
-import { z } from 'zod';
+/** Copy the facts each trade panel displays so it can render and dispatch
+ * actions without holding references to merchant actors or cargo pods. */
 import type { AppStoreState } from '../../app/app-store';
 import type { GameModule } from '../../content/game-module';
-import { ResourceSaleQuoteSchema } from './trade-rules';
-import { quoteResourceSale } from './resource-sale';
+import { selectPlayerEntity, selectSelectedWorldTarget } from '../../simulation/model/world-selectors';
 import { totalCargoTons } from '../cargo/cargo-quantities';
-import {
-  assessCargoTrade,
-  CargoTradeIntentSchema,
-  CargoTradeRefusalSchema,
-} from './cargo-transactions';
-import { selectPlayerEntity, selectSelectedWorldTarget } from '../../simulation/model/world-state';
+import { assessCargoTrade, type CargoTradeIntent, type CargoTradeRefusal } from './cargo-transactions';
+import { quoteResourceSale } from './resource-sale';
+import type { ResourceSaleQuote } from './trade-rules';
+import type { GoodsTerms } from './trade-state';
 
-const ActionSchema = z
-  .object({
-    intent: CargoTradeIntentSchema,
-    refusal: CargoTradeRefusalSchema.nullable(),
-    quantityTons: z.number().int().nonnegative(),
-    amount: z.number().int().nonnegative(),
-  })
-  .strict()
-  .readonly();
-export const CommodityMarketViewSchema = z
-  .object({
-    merchantEntityId: z.string(),
-    merchantDefinitionId: z.number().int(),
-    stationId: z.string().nullable(),
-    kind: z.enum(['npc-ship', 'station']),
-    systemId: z.number().int(),
-    rows: z
-      .array(
-        z
-          .object({
-            key: z.string(),
-            goodsId: z.string(),
-            label: z.string(),
-            pricePerTon: z.number(),
-            currencyId: z.string(),
-            stockTons: z.number().nullable(),
-            advertisedTons: z.number().int().nonnegative().nullable(),
-            buy: ActionSchema.nullable(),
-            buyStock: ActionSchema.nullable(),
-            sell: ActionSchema.nullable(),
-          })
-          .strict()
-          .readonly()
-      )
-      .readonly(),
-  })
-  .strict()
-  .readonly();
-export type CommodityMarketView = z.infer<typeof CommodityMarketViewSchema>;
-export const CargoHoldViewSchema = z
-  .object({
-    capacityTons: z.number(),
-    usedTons: z.number(),
-    positions: z
-      .array(
-        z
-          .object({
-            slot: z.number().int(),
-            goodsId: z.string().nullable(),
-            label: z.string(),
-            tons: z.number().int().nonnegative(),
-          })
-          .strict()
-          .readonly()
-      )
-      .readonly(),
-  })
-  .strict()
-  .readonly();
-export type CargoHoldView = z.infer<typeof CargoHoldViewSchema>;
-export const ResourceSalesViewSchema = z
-  .array(
-    z
-      .object({
-        resourceId: z.string(),
-        label: z.string(),
-        balance: z.number(),
-        one: ResourceSaleQuoteSchema.nullable(),
-        all: ResourceSaleQuoteSchema.nullable(),
-      })
-      .strict()
-      .readonly()
-  )
-  .readonly();
-export type ResourceSalesView = z.infer<typeof ResourceSalesViewSchema>;
+interface CommodityMarketAction {
+  readonly intent: CargoTradeIntent;
+  readonly refusal: CargoTradeRefusal | null;
+  readonly quantityTons: number;
+  readonly amount: number;
+}
+
+interface CommodityMarketRow extends GoodsTerms {
+  readonly key: string;
+  readonly stockTons: number | null;
+  readonly advertisedTons: number | null;
+  readonly buy: CommodityMarketAction | null;
+  readonly buyStock: CommodityMarketAction | null;
+  readonly sell: CommodityMarketAction | null;
+}
+
+export interface CommodityMarketView {
+  readonly merchantEntityId: string;
+  readonly merchantDefinitionId: number;
+  readonly stationId: string | null;
+  readonly kind: 'npc-ship' | 'station';
+  readonly systemId: number;
+  readonly rows: readonly CommodityMarketRow[];
+}
+
+interface CargoHoldPosition {
+  readonly slot: number;
+  readonly goodsId: string | null;
+  readonly label: string;
+  readonly tons: number;
+}
+
+export interface CargoHoldView {
+  readonly capacityTons: number;
+  readonly usedTons: number;
+  readonly positions: readonly CargoHoldPosition[];
+}
+
+interface ResourceSaleRow {
+  readonly resourceId: string;
+  readonly label: string;
+  readonly balance: number;
+  readonly one: ResourceSaleQuote | null;
+  readonly all: ResourceSaleQuote | null;
+}
+
+export type ResourceSalesView = readonly ResourceSaleRow[];
+
 export function selectResourceSalesView(state: AppStoreState, game: GameModule): ResourceSalesView | null {
   if (!state.world || !game.rules.quoteResourceSale) return null;
   const world = state.world,
     player = selectPlayerEntity(world);
-  return ResourceSalesViewSchema.parse(
-    game.definition.resources.map(resource => ({
-      resourceId: resource.id,
-      label: resource.label,
-      balance: player.inventory.resources[resource.id] ?? 0,
-      one: quoteResourceSale(world, game, { resourceId: resource.id, all: false }),
-      all: quoteResourceSale(world, game, { resourceId: resource.id, all: true }),
-    }))
+  return Object.freeze(
+    game.definition.resources.map(resource =>
+      Object.freeze({
+        resourceId: resource.id,
+        label: resource.label,
+        balance: player.inventory.resources[resource.id] ?? 0,
+        one: quoteResourceSale(world, game, { resourceId: resource.id, all: false }),
+        all: quoteResourceSale(world, game, { resourceId: resource.id, all: true }),
+      })
+    )
   );
 }
 
@@ -130,18 +101,19 @@ export function selectCargoHoldView(state: AppStoreState, game: GameModule): Car
     config = game.definition.commerce;
   const vessel = game.catalog.getShipDefinition(player.definitionId);
   if (!vessel) return null;
-  return CargoHoldViewSchema.parse({
+  const positions = Array.from({ length: config.slotCapacity }, (_, slot) => {
+    const pod = player.inventory.cargo.find(pod => pod.slot === slot);
+    return Object.freeze({
+      slot,
+      goodsId: pod?.goodsId ?? null,
+      tons: pod?.tons ?? 0,
+      label: config.goods.find(goods => goods.id === pod?.goodsId)?.label ?? '',
+    });
+  });
+  return Object.freeze({
     capacityTons: vessel.cargoCapacity,
     usedTons: totalCargoTons(player.inventory.cargo),
-    positions: Array.from({ length: config.slotCapacity }, (_, slot) => {
-      const pod = player.inventory.cargo.find(pod => pod.slot === slot);
-      return {
-        slot,
-        goodsId: pod?.goodsId ?? null,
-        tons: pod?.tons ?? 0,
-        label: config.goods.find(goods => goods.id === pod?.goodsId)?.label ?? '',
-      };
-    }),
+    positions: Object.freeze(positions),
   });
 }
 
@@ -154,8 +126,8 @@ export function selectCommodityMarketView(state: AppStoreState, game: GameModule
   if (!merchant) return null;
   const vessel = game.catalog.getShipDefinition(player.definitionId);
   if (!vessel) return null;
-  const action = (side: 'buy' | 'sell', row: number, quantityTons: number) => {
-    const intent = CargoTradeIntentSchema.parse({
+  const action = (side: 'buy' | 'sell', row: number, quantityTons: number): CommodityMarketAction => {
+    const intent: CargoTradeIntent = Object.freeze({
       merchantEntityId: merchant.id,
       systemId: merchant.location.systemId,
       side,
@@ -171,12 +143,12 @@ export function selectCommodityMarketView(state: AppStoreState, game: GameModule
       },
       intent
     );
-    return {
+    return Object.freeze({
       intent,
       refusal: assessment.refusal,
       quantityTons: assessment.quote?.quantityTons ?? 0,
       amount: assessment.quote?.amount ?? 0,
-    };
+    });
   };
   const rows =
     merchant.kind === 'station'
@@ -216,12 +188,12 @@ export function selectCommodityMarketView(state: AppStoreState, game: GameModule
             : []),
         ];
   if (rows.length === 0) return null;
-  return CommodityMarketViewSchema.parse({
+  return Object.freeze({
     merchantEntityId: merchant.id,
     merchantDefinitionId: merchant.definitionId,
     stationId: merchant.kind === 'station' ? merchant.stationId : null,
     kind: merchant.kind,
     systemId: merchant.location.systemId,
-    rows,
+    rows: Object.freeze(rows.map(row => Object.freeze(row))),
   });
 }

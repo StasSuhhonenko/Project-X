@@ -53,12 +53,11 @@ import { TravelPresentationOptionsSchema } from '../ui/travel-presentation-view'
 import { selectVesselOffers } from '../ui/vessel-purchase-view';
 import type { AppStore } from './app-store';
 import { useAppStore } from './app-store-context';
-import { createCargoTradeIntent } from '../features/trade/cargo-trade-intent';
 import { createCommunicationCueLifetime } from './communication-cue-intent';
 import { createEntryStartIntent } from './entry-start-intent';
 import { GameSceneErrorBoundary } from './game-scene-error-boundary';
 import { createMissionIntents } from './mission-intent';
-import { createPurchaseIntent } from '../features/trade/purchase-intent';
+import { createCargoTradeIntent, createPurchaseIntent } from '../features/trade/trade-intent';
 import { createRouteIntents } from './route-intent';
 import { createScenePreparation } from './scene-preparation';
 import { createSceneRevealGate, type SceneRevealGate } from './scene-reveal';

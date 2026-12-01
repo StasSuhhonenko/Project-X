@@ -1,29 +1,13 @@
-/** Game-neutral trade terms and bounded policy outputs. Values are whole tons
- * and currency units; policy cannot write a world, actor ID or resource key. */
+/** Module policies receive readonly facts. The engine validates their results
+ * before using them to change cargo, stock or resource balances. */
 import { z } from 'zod';
+import type { ShipDefinition } from '../../content/schemas/game-content';
 import type { SystemDefinition } from '../../content/schemas/game-module';
 import { UInt32Schema } from '../../random/seeded-random';
-import { CargoGoodsIdSchema, CargoQuantitySchema, type CargoPods } from '../cargo/cargo-state';
 import type { Position, ResourceBalances } from '../../simulation/model/entity-components';
-import type { TradeOffer } from './trade-state';
+import { CargoGoodsIdSchema, CargoQuantitySchema, type CargoPods } from '../cargo/cargo-state';
+import { GoodsTermsSchema, TradeDemandSchema, TradeOfferSchema, type GoodsTerms, type TradeOffer } from './trade-state';
 
-export const GoodsTermsSchema = z
-  .object({
-    goodsId: CargoGoodsIdSchema,
-    label: z.string().min(1),
-    pricePerTon: CargoQuantitySchema,
-    currencyId: CargoGoodsIdSchema,
-  })
-  .strict()
-  .readonly();
-export const TradeDemandSchema = GoodsTermsSchema.unwrap()
-  .extend({ advertisedTons: CargoQuantitySchema })
-  .strict()
-  .readonly();
-export const StationCommodityMarketSchema = z
-  .object({ seed: UInt32Schema, rows: z.array(GoodsTermsSchema).min(1).max(32).readonly() })
-  .strict()
-  .readonly();
 /** Largest ordered cargo-position count the shared hold model supports. */
 export const MAX_CARGO_SLOT_CAPACITY = 128;
 export const CommerceDefinitionSchema = z
@@ -43,7 +27,6 @@ export const CommerceDefinitionSchema = z
   .strict()
   .readonly();
 export type CommerceDefinition = z.infer<typeof CommerceDefinitionSchema>;
-export type GoodsTerms = z.infer<typeof GoodsTermsSchema>;
 export const CargoTransferPlanSchema = z
   .object({
     feedback: z.string().min(1).max(160).optional(),
@@ -64,11 +47,7 @@ export const CargoTransferPlanSchema = z
 export type CargoTransferPlan = z.infer<typeof CargoTransferPlanSchema>;
 export const CargoMarketResultSchema = z
   .object({
-    supply: GoodsTermsSchema.unwrap()
-      .extend({ stockTons: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER) })
-      .strict()
-      .readonly()
-      .nullable(),
+    supply: TradeOfferSchema.nullable(),
     demand: TradeDemandSchema.nullable(),
     rows: z.array(GoodsTermsSchema).max(32).readonly(),
     randomState: UInt32Schema,
@@ -119,4 +98,24 @@ export interface ResourceSaleContext {
   readonly system: SystemDefinition;
   readonly playerPosition: Position;
   readonly cameraZoom: number;
+}
+
+/** Planet purchases use resource units and leave cargo positions alone. */
+export const ResourcePurchaseIntentSchema = z.object({ resourceId: CargoGoodsIdSchema }).strict().readonly();
+export type ResourcePurchaseIntent = z.infer<typeof ResourcePurchaseIntentSchema>;
+/** A zero transfer can carry a refusal message without spending resources. */
+export const ResourcePurchaseResultSchema = z
+  .object({
+    resourceId: CargoGoodsIdSchema,
+    currencyId: CargoGoodsIdSchema,
+    quantityUnits: z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
+    amount: z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
+    notice: z.string().min(1).max(160).optional(),
+    description: z.string().min(1).max(500).optional(),
+  })
+  .strict()
+  .readonly();
+export type ResourcePurchaseResult = z.infer<typeof ResourcePurchaseResultSchema>;
+export interface ResourcePurchaseContext extends Omit<ResourceSaleContext, 'all'> {
+  readonly vessel: ShipDefinition;
 }

@@ -5,7 +5,7 @@ import {
   ResourcePurchaseIntentSchema,
   ResourcePurchaseResultSchema,
   type ResourcePurchaseIntent,
-} from './resource-purchase-rules';
+} from './trade-rules';
 import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 
 export function purchaseResource(world: WorldState, game: GameModule, input: ResourcePurchaseIntent) {

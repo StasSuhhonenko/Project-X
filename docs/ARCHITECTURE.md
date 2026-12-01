@@ -312,8 +312,9 @@ Full world parsing and focused tick commits share the weapon-history invariant
 from `world-schema.ts`: accepted/resolved sequences, the latest shot's weapon
 and its completed tick must agree. Tick publication retains the parsed armament
 copy so caller-owned input cannot rewrite or acquire ownership of live history.
-Display purchase quotes and commit revalidation share `src/features/trade/purchase-quote.ts`; an
-earlier quote never grants authority to spend against a changed world.
+`src/features/trade/trade.ts` quotes and commits selected-merchant purchases.
+Both use the live checks in `src/features/trade/cargo-transactions.ts` so an
+earlier quote cannot reserve stock or payment.
 
 Scene travel coordination belongs to `app/travel-lifecycle.ts`, an encapsulated
 transient controller observed by React. It owns preflight cancellation, the exact
