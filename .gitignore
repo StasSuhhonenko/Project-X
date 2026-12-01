@@ -14,6 +14,9 @@ archive/
 !docs/CONVERSION_PLAN.md
 !docs/ARCHITECTURE.md
 !docs/GAME_MODULES.md
+!docs/migrations/
+docs/migrations/*
+!docs/migrations/2026-12-module-layout.json
 tests/
 tools/
 tmp/
@@ -28,6 +31,17 @@ modules/*
 !modules/demo/
 !modules/bm1/
 modules/bm1/recovery/
+# Protect private workspaces that have yet to move local recovery files.
+modules/bm1/*.cjs
+modules/bm1/build-markers.json
+modules/bm1/c2-alias-data.json
+modules/bm1/construction-data-provenance.json
+modules/bm1/provenance.json
+modules/bm1/ui/*-assets/
+modules/bm1/ui/assets/
+modules/bm1/ui/*-provenance.json
+modules/bm1/ui/*.cjs
+modules/bm1/ui/*/prepare-*.cjs
 modules/demo/*
 !modules/demo/*.ts
 !modules/demo/*.tsx

@@ -59,6 +59,15 @@ changes require their relevant feature checks, explicit regeneration, diff revie
 and a passing freshness check before acceptance; normal builds intentionally do
 not need evidence to prove freshness. Preserve original/frozen evidence separately.
 
+After pulling into an existing private workspace, move local recovery files
+into the module's `recovery/` directory, keeping their relative names. For
+example, `ui/prepare-map-assets.cjs` moves to `recovery/ui/prepare-map-assets.cjs`.
+Use the [layout move map](migrations/2026-12-module-layout.json) to update imports
+in local tests and tools. From the repository root, run
+`node tools/move-source.cjs docs/migrations/2026-12-module-layout.json --local-only`
+to preview the changes, then add `--write` to apply them. Update imports from
+split or removed files and any fixture paths by hand.
+
 Public artwork uses role folders and descriptive filenames. The selected module
 owns naming and any source-to-public path map; shared rendering consumes validated
 manifest paths without knowing entity names or recovery IDs. BM1's maintained
