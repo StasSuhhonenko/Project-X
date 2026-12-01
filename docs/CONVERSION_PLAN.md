@@ -2,7 +2,7 @@
 
 ## Product direction
 
-Finish original BM1 mechanics, content, Flash UI and interaction flow before an enhanced edition. Keep the engine independent of game modules and use the independent demo to verify shared contracts. A complete second game is outside the active sequence. Technical separation does not establish copyright clearance.
+Finish original BM1 mechanics, content, Flash UI and interaction flow before an enhanced edition. Keep the engine independent of game modules and use the independent demo to verify shared contracts. A second game prototype, a 2.5D top-down trading game, comes next and tests the engine contracts before a later Godot/Unity port. See the [direction plan](../DIRECTION_PLAN.md). Technical separation does not establish copyright clearance.
 
 ## Current checkpoint
 
@@ -20,7 +20,9 @@ Contract versions are module schema 25, Rules API 35, save format 21, BM1 packag
 
 ## Active next task
 
-User browser check of [2026-11-27 display-rate presentation](architecture/RENDER_INTERPOLATION.md#display-rate-inventory-2026-11-27). Explosions should stay fixed in the world during flight. F8, the interstellar map, and the main HUD panel should open smoothly. The lead's headless checks passed for construction bots, minimap markers, the tactical slide, the contact panel, and HUD opening, closing, and mid-opening reversal. The [selection fix](../modules/bm1/docs/foundation/TARGET_SELECTION.md#original-marker-and-select-then-hail-2026-11-27) passed BM1 browser checks. The demo placeholder ring remains unconfirmed. The user has yet to select the next gameplay segment from the [open backlog](../modules/bm1/docs/IMPLEMENTATION_SEGMENTS.md#phase-3-complete-the-original-working-systems).
+Feature folders (direction plan step 1) are in place for cargo, trade, missions and travel under `src/features/`. Other features move only when work touches them. Next: the second-game vertical slice (direction plan step 3).
+
+Still open from 2026-11-27: user browser check of [2026-11-27 display-rate presentation](architecture/RENDER_INTERPOLATION.md#display-rate-inventory-2026-11-27). Explosions should stay fixed in the world during flight. F8, the interstellar map, and the main HUD panel should open smoothly. The lead's headless checks passed for construction bots, minimap markers, the tactical slide, the contact panel, and HUD opening, closing, and mid-opening reversal. The [selection fix](../modules/bm1/docs/foundation/TARGET_SELECTION.md#original-marker-and-select-then-hail-2026-11-27) passed BM1 browser checks. The demo placeholder ring remains unconfirmed. The user has yet to select the next gameplay segment from the [open backlog](../modules/bm1/docs/IMPLEMENTATION_SEGMENTS.md#phase-3-complete-the-original-working-systems).
 
 ## Carry-over constraints
 
