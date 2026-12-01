@@ -1,8 +1,8 @@
 /** Validated maintained recovery derivatives; no runtime recovery dependency. */
 import { z } from 'zod';
 import raw from '../construction-data.json';
-import { HudFieldSchema } from '../hud/hud-content';
-import { runtimeAssetUrl } from '../runtime-assets';
+import { HudFieldSchema } from '../../shell/hud/hud-content';
+import { runtimeAssetUrl } from '../../shell/artwork/runtime-assets';
 
 const finite = z.number().finite();
 const BoundsSchema = z.object({ left: finite, top: finite, right: finite, bottom: finite }).strict().readonly();

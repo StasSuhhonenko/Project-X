@@ -59,14 +59,14 @@ saves must be compatible with the current build; older formats are rejected.
 
 ## Developer navigation
 
-`rules.ts` assembles the rules. Player and NPC navigation lives in
-`features/flight/`. Focused root files own weapons, repair, travel
-and station lifecycle. `entry-presentation.tsx` and `gameplay-presentation.tsx`
-compose the selected interface. Maintained UI code is grouped by feature under
-`ui/` (cheat, contact, commerce, communication, entry, equipment, fleet, HUD, map, repair, shipyard, tactical, travel, terminal
-and viewport); controllers own transient navigation, read models own display
-facts, and presentations own ink/interactions. Shared state and commands live
-in the engine; see [runtime navigation](../../src/README.md).
+`rules.ts` assembles the rules. Flight, trade, missions, and travel live under
+`features/`. Focused root files own weapons, repair, and station lifecycle.
+`entry-presentation.tsx` composes the entry screens, and `shell/` owns the
+gameplay screen, HUD, tactical display, viewport, and shared artwork loading.
+Trade, mission, and travel panels live in their feature's `ui/` folder. Other
+panels, including the contact panel that hosts trade and mission actions, live
+under the module's `ui/`. The engine owns shared state and commands. See
+[runtime navigation](../../src/README.md).
 
 `public/game/` and `runtime-asset-paths.json` are reviewed generated snapshots.
 `client.tsx` explicitly binds the Pixi adapter and the original React presentation.

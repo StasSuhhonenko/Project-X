@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { createStore } from 'zustand/vanilla';
 import { StartConstructionIntentSchema as DraftSchema } from '@engine/simulation/features/construction';
 import { stepConstructionDestination } from '../../construction-rules';
-import { stepToward } from '../frame-step';
+import { stepToward } from '../../shell/frame-step';
 
 /** Symbol 3 frame 15 grows both axes by 20 percentage points per authored frame. */
 export const BUILDER_GROWTH = Object.freeze({ initialScale: 0, maximumScale: 100, growthPerFrame: 20 });

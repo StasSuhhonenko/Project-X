@@ -7,7 +7,7 @@ import type { VesselOfferView } from '@engine/ui/vessel-purchase-view';
 import { hasVesselPurchaseStanding } from '../../vessel-purchase';
 import { equipmentContent, sourceMatrix } from '../equipment/equipment-content';
 import { shipyardAsset, shipyardContent } from '../shipyard/shipyard-content';
-import { SourceControl } from '../source-control';
+import { SourceControl } from '../../shell/source-control';
 
 export const STATION_SHIP_PRESTIGE_REFUSAL =
   'You inquire about this item, but several security guards rush in and stop the transaction. Apparently the government does not want you buying this.';

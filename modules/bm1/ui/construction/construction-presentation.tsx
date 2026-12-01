@@ -3,10 +3,10 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import type { ConstructionView } from '@engine/ui/construction-view';
 import { isConstructionDestinationHidden } from '../../construction-rules';
-import { displayedStep } from '../frame-step';
-import { HudGlyphField } from '../hud/hud-glyphs';
-import { SourceControl } from '../source-control';
-import { usePresentationClock } from '../use-presentation-clock';
+import { displayedStep } from '../../shell/frame-step';
+import { HudGlyphField } from '../../shell/hud/hud-glyphs';
+import { SourceControl } from '../../shell/source-control';
+import { usePresentationClock } from '../../shell/use-presentation-clock';
 import {
   constructionAsset,
   constructionAssets,

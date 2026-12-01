@@ -1,8 +1,8 @@
 /** Source-positioned station plans. Refused purchases deliberately produce no UI change. */
 import type { ConstructionView } from '@engine/ui/construction-view';
-import type { GameplayPresentationProps } from '../../presentation-contract';
+import type { GameplayPresentationProps } from '../../shell/presentation-contract';
 import { equipmentContent, sourceMatrix } from '../equipment/equipment-content';
-import { SourceControl } from '../source-control';
+import { SourceControl } from '../../shell/source-control';
 import { constructionAsset, hitPath, planIcon } from './construction-content';
 
 export interface ContactConstructionProps {

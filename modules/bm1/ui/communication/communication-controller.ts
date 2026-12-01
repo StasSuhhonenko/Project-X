@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { createStore } from 'zustand/vanilla';
 import { CommunicationViewSchema, type CommunicationView } from '@engine/ui/communication-view';
 import { CONTACT_LAYOUT as layout } from '../contact/contact-layout';
-import { stepToward } from '../frame-step';
+import { stepToward } from '../../shell/frame-step';
 
 export type CommunicationOutcome = CommunicationView;
 // Type13 receives full planet scans, C8 surface and C9 boarding notices.

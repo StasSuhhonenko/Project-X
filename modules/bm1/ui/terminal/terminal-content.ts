@@ -2,8 +2,8 @@
  * pixels. Each nested object/array is frozen at validation; callers cannot
  * alter the selected source frame or replace a staged asset reference. */
 import { z } from 'zod';
-import { SourceMatrixSchema } from '../player-hull-art';
-import { runtimeAssetUrl } from '../runtime-assets';
+import { SourceMatrixSchema } from '../../shell/artwork/player-hull-art';
+import { runtimeAssetUrl } from '../../shell/artwork/runtime-assets';
 import raw from '../terminal-data.json';
 
 const finite = z.number().finite();

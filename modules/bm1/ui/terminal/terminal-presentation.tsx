@@ -3,11 +3,11 @@
  * crosses this boundary. The host has already disposed gameplay services. */
 import { useEffect, useRef, useState } from 'react';
 import type { TerminalPresentationProps } from '@engine/ui/terminal-presentation';
-import { SourceControl } from '../source-control';
+import { SourceControl } from '../../shell/source-control';
 import { terminalAsset, terminalAssets, terminalContent, terminalPose, terminalSourceAction } from './terminal-content';
 import './terminal.css';
-import { playerActorScale } from '../player-actor-scale';
-import { playerHull, playerHullAsset, PlayerHullImage } from '../player-hull-art';
+import { playerActorScale } from '../../shell/artwork/player-actor-scale';
+import { playerHull, playerHullAsset, PlayerHullImage } from '../../shell/artwork/player-hull-art';
 
 export function TerminalPresentation({
   terminal,

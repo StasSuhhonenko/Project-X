@@ -3,7 +3,7 @@
  * Page1 graphics and are rendered separately without that translation. */
 import type { EquipmentIntent } from '@engine/simulation/features/equipment';
 import type { EquipmentView } from '@engine/ui/equipment-view';
-import { SourceControl } from '../source-control';
+import { SourceControl } from '../../shell/source-control';
 import { equipmentContent, equipmentHitPath, sourceMatrix } from './equipment-content';
 import { EquipmentIcon } from './equipment-icon';
 

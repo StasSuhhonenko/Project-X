@@ -7,8 +7,8 @@ import type { CommodityMarketView } from '@engine/features/trade/cargo-trade-vie
 import type { PlanetContactView, SelectedContactView } from '@engine/ui/contact-view';
 import type { PurchaseView } from '@engine/features/trade/purchase-view';
 import { unownedWorldContent } from '../../unowned-world-content';
-import { layoutHudText } from '../hud/hud-glyphs';
-import { purchaseTexts } from '../purchase-read-model';
+import { layoutHudText } from '../../shell/hud/hud-glyphs';
+import { purchaseTexts } from '../../features/trade/ui/purchase-read-model';
 import { ContactAssetSchema, contactContent, ContactPlaneSchema } from './contact-content';
 import type { PurchaseHint } from './contact-controller';
 

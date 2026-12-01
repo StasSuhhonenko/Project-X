@@ -20,7 +20,7 @@ fan-out uses the existing staged government census. No source evidence or schema
 shape changed. The [BM1 handoff](../../../archive/docs-2026-11-26/modules/bm1/docs/features/c10-npc-combat/C10C_BM1_HANDOFF_2026-11-09.md)
 owns the source citations, adaptations and verification.
 
-C8 ordinary missions (2026-11-07) adds the staged `mission-data.json` table,
+C8 ordinary missions (2026-11-07) adds the staged `features/missions/mission-data.json` table,
 numeric overlap geometry and source-index destination joins. `recovery/stage-missions.cjs`
 projects preserved C8 recovery without modifying originals. The type17 panel
 and selector104 are prepared by `recovery/ui/prepare-mission-assets.cjs`, authenticated
@@ -41,7 +41,7 @@ in order, with ten cargo positions. `C6_COMMERCE_RECOVERY.json` authenticates
 consumed catalogue, market-generation, transfer, resource-sale and display
 scripts. Station offer105 positions come from the same source-record join as
 equipment offers. Four passive SVGs (merchant plane and selectors101/103/105),
-`ui/commerce-data.json` and `recovery/ui/commerce-provenance.json` are prepared explicitly
+`features/trade/ui/commerce-data.json` and `recovery/ui/commerce-provenance.json` are prepared explicitly
 and staged with their hashes. They publish under UI commerce/resources roles;
 the current BM1 public snapshot contains565 files. Earlier snapshots/saves and
 original source/evidence are preserved, with explicit prior-envelope rejection.
@@ -112,7 +112,7 @@ increment above. Module/rules/save/pack versions and consumed art bytes remain u
 The [sky/legend correction](../../../archive/docs-2026-11-26/modules/bm1/docs/presentation/SKY_LEGEND_REVIEW_2026-11-03.md) authenticates the
 scene-load sun randomization that overrides its authored matrix, compiled
 white/gray navigation-star outlines and exact static map legend glyph matrices.
-`ui/sky-data.json`, `recovery/ui/sky-provenance.json` and updated `recovery/ui/map-provenance.json` own
+`shell/viewport/sky-data.json`, `recovery/ui/sky-provenance.json` and updated `recovery/ui/map-provenance.json` own
 these maintained projections. Source/recovery originals remain preserved;
 simulation/save contracts and source layer speeds/depth remain unchanged.
 

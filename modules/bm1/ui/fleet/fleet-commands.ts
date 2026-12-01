@@ -9,9 +9,9 @@ import {
   inFleetStageRectangle,
   type FleetCommand,
 } from '../../fleet-order-rules';
-import type { GameplayPresentationProps } from '../../presentation-contract';
+import type { GameplayPresentationProps } from '../../shell/presentation-contract';
 import { worldToSourceStage } from '../../source-geometry';
-import type { HudAction } from '../hud/hud-content';
+import type { HudAction } from '../../shell/hud/hud-content';
 import { fleetSourceScan, storedCraftReport } from './fleet-read-model';
 
 interface FleetHost {

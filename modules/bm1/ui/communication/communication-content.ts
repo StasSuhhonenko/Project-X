@@ -2,8 +2,8 @@
  * pixels; maintained derivative provenance is checked separately at staging. */
 import { z } from 'zod';
 import raw from '../communication-data.json';
-import { HudFieldSchema } from '../hud/hud-content';
-import { runtimeAssetUrl } from '../runtime-assets';
+import { HudFieldSchema } from '../../shell/hud/hud-content';
+import { runtimeAssetUrl } from '../../shell/artwork/runtime-assets';
 
 const finite = z.number().finite();
 export const CommunicationContentSchema = z

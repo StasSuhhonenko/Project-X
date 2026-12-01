@@ -2,7 +2,7 @@
  * the old communication clip; closing never clears authoritative selection. */
 import { z } from 'zod';
 import { createStore } from 'zustand/vanilla';
-import { stepToward } from '../frame-step';
+import { stepToward } from '../../shell/frame-step';
 import { CONTACT_LAYOUT as layout } from './contact-layout';
 
 const RouteSchema = z.enum(['planet', 'selected']);

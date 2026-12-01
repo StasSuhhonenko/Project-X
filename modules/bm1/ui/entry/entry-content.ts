@@ -3,7 +3,7 @@
  * matrices and twips. Asset names are local reviewed SVGs, never arbitrary URLs. */
 import { z } from 'zod';
 import raw from '../entry-data.json';
-import { runtimeAssetUrl } from '../runtime-assets';
+import { runtimeAssetUrl } from '../../shell/artwork/runtime-assets';
 
 const asset = z.string().regex(/^[A-Za-z0-9-]+\.svg$/);
 const control = z

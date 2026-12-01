@@ -779,7 +779,7 @@ immutable validated module inputs. BM1 uses recovered map markers; its static
 `arrival` entries are still marked provisional but are never used, because the
 module's `createTravelArrival` rule (recovered jump arrival) always places the
 player. The independent demo supplies authored positions. BM1 route duration and
-fuel follow the source formula (`modules/bm1/travel.ts`). Every BM1 system shows
+fuel follow the source formula (`modules/bm1/features/travel/travel.ts`). Every BM1 system shows
 the same recovered planet placement, as the source has one named planet instance
 (Vulcan's provisional slice origin was superseded 2026-11-14).
 

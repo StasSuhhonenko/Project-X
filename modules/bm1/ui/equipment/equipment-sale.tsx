@@ -9,9 +9,9 @@ import type { FleetReleaseIntent } from '@engine/simulation/features/fleet';
 import type { ResourceSalesView } from '@engine/features/trade/cargo-trade-view';
 import type { EquipmentView } from '@engine/ui/equipment-view';
 import type { FleetView } from '@engine/ui/fleet-view';
-import { commerceAsset, commerceHitPath, commerceIcon } from '../commerce/commerce-content';
-import { HudGlyphField } from '../hud/hud-glyphs';
-import { SourceControl } from '../source-control';
+import { commerceAsset, commerceHitPath, commerceIcon } from '../../features/trade/ui/commerce-content';
+import { HudGlyphField } from '../../shell/hud/hud-glyphs';
+import { SourceControl } from '../../shell/source-control';
 import { equipmentAsset, equipmentContent, equipmentHitPath, sourceMatrix } from './equipment-content';
 import { EquipmentIcon } from './equipment-icon';
 

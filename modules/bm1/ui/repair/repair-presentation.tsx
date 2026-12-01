@@ -2,9 +2,9 @@
  * this component never prices or heals. */
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import type { GameplayPresentationProps } from '../../presentation-contract';
-import { SourceControl } from '../source-control';
-import { usePresentationClock } from '../use-presentation-clock';
+import type { GameplayPresentationProps } from '../../shell/presentation-contract';
+import { SourceControl } from '../../shell/source-control';
+import { usePresentationClock } from '../../shell/use-presentation-clock';
 import { REPAIR_LAYOUT as layout, repairAsset, repairAssets, repairContent } from './repair-content';
 import { createRepairController, REPAIR_LAST_FRAME, repairPose, repairScale } from './repair-controller';
 

@@ -1,7 +1,7 @@
 /** Nine original item receivers, including the deliberately empty selector100. */
 import type { ConstructionView } from '@engine/ui/construction-view';
 import { equipmentContent, sourceMatrix } from '../equipment/equipment-content';
-import { SourceControl } from '../source-control';
+import { SourceControl } from '../../shell/source-control';
 import { constructionAsset, hitPath, planIcon } from './construction-content';
 
 export function ConstructionHud({

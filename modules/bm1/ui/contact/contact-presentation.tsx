@@ -24,21 +24,21 @@ import type { WorldActivation } from '@engine/ui/spatial-overview-view';
 import type { SystemStandingView } from '@engine/ui/system-standing-view';
 import type { VesselOfferView } from '@engine/ui/vessel-purchase-view';
 import { worldToSourceStage } from '../../source-geometry';
-import { commerceAsset, commerceIcon } from '../commerce/commerce-content';
+import { commerceAsset, commerceIcon } from '../../features/trade/ui/commerce-content';
 import type { ContactConstructionProps } from '../construction/plan-offers';
-import { DeferredPanel, type PanelBusyChange } from '../deferred-panel';
+import { DeferredPanel, type PanelBusyChange } from '../../shell/deferred-panel';
 import { equipmentAsset, equipmentContent } from '../equipment/equipment-content';
-import { displayedStep } from '../frame-step';
-import { equipmentSalePanel, merchantPanel, shipyardPanel } from '../panel-loaders';
+import { displayedStep } from '../../shell/frame-step';
+import { equipmentSalePanel, merchantPanel, shipyardPanel } from '../../shell/panel-loaders';
 import { shipyardAsset, shipyardContent } from '../shipyard/shipyard-content';
-import { usePresentationClock } from '../use-presentation-clock';
+import { usePresentationClock } from '../../shell/use-presentation-clock';
 import { ContactArtwork } from './contact-artwork';
 import { contactAsset, contactContent } from './contact-content';
 import { createContactController } from './contact-controller';
 import { CONTACT_LAYOUT as layout } from './contact-layout';
 import { createContactReadModel } from './contact-read-model';
 import { requestContactHail } from './hail-access';
-import { MissionPanel, missionPanelAssets } from './mission-panel';
+import { MissionPanel, missionPanelAssets } from '../../features/missions/ui/mission-panel';
 import { requestStationShipPreview } from './station-ship-offers';
 
 /** Merchant quotes, trade feedback and optional planet resource exchange. */

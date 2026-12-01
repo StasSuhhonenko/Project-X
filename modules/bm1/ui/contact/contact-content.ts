@@ -3,8 +3,8 @@
  * to presentation. These records grant no eligibility or economic command. */
 import { z } from 'zod';
 import raw from '../contact-data.json';
-import { HudFieldSchema } from '../hud/hud-content';
-import { runtimeAssetUrl } from '../runtime-assets';
+import { HudFieldSchema } from '../../shell/hud/hud-content';
+import { runtimeAssetUrl } from '../../shell/artwork/runtime-assets';
 
 const finite = z.number().finite();
 /** Safe maintained contact filename; staging separately authenticates its bytes. */

@@ -1,8 +1,8 @@
 /** Maintained original type21 geometry. Source offsets identify controls;
  * they never grant authority to charge resources or replace a vessel. */
 import { z } from 'zod';
-import { HudFieldSchema } from '../hud/hud-content';
-import { runtimeAssetUrl } from '../runtime-assets';
+import { HudFieldSchema } from '../../shell/hud/hud-content';
+import { runtimeAssetUrl } from '../../shell/artwork/runtime-assets';
 import raw from '../shipyard-data.json';
 
 const finite = z.number().finite();

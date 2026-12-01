@@ -1,7 +1,7 @@
 /** Maintained UI-27 source geometry; all distances are local logical pixels. */
 import { z } from 'zod';
 import raw from '../repair-data.json';
-import { runtimeAssetUrl } from '../runtime-assets';
+import { runtimeAssetUrl } from '../../shell/artwork/runtime-assets';
 
 /** Accepted baseline fixture canvas and registration, in logical source pixels. */
 export const REPAIR_LAYOUT = Object.freeze({ stageWidth: 600, stageHeight: 450, fixtureX: 300, fixtureY: 225 });

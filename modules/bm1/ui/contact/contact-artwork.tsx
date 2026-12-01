@@ -11,21 +11,21 @@ import type { EquipmentView } from '@engine/ui/equipment-view';
 import type { PurchaseView } from '@engine/features/trade/purchase-view';
 import type { RepairView } from '@engine/ui/repair-view';
 import type { VesselOfferView } from '@engine/ui/vessel-purchase-view';
-import { missionData } from '../../mission-data';
-import { commerceAsset, commerceHitPath, commerceIcon } from '../commerce/commerce-content';
-import { cargoTradeRefusalMessage } from '../commerce/trade-feedback';
+import { missionData } from '../../features/missions/mission-data';
+import { commerceAsset, commerceHitPath, commerceIcon } from '../../features/trade/ui/commerce-content';
+import { cargoTradeRefusalMessage } from '../../features/trade/ui/trade-feedback';
 import { PlanOffers, type ContactConstructionProps } from '../construction/plan-offers';
 import { equipmentContent, sourceMatrix } from '../equipment/equipment-content';
 import { EquipmentStationOffers } from '../equipment/equipment-station-offers';
-import { HudGlyphField } from '../hud/hud-glyphs';
+import { HudGlyphField } from '../../shell/hud/hud-glyphs';
 import { shipyardAsset, shipyardContent } from '../shipyard/shipyard-content';
-import { SourceControl } from '../source-control';
+import { SourceControl } from '../../shell/source-control';
 import { CONTACT_BUY_OFFSET, CONTACT_EXIT_OFFSETS, contactAsset } from './contact-content';
 import type { PurchaseHint } from './contact-controller';
 import { CONTACT_LAYOUT as layout } from './contact-layout';
 import type { ContactReadModel } from './contact-read-model';
-import { missionPanelContent } from './mission-panel';
-import { acceptanceText, contractTexts, podRefusal, type DisplayedContract } from './mission-text';
+import { missionPanelContent } from '../../features/missions/ui/mission-panel';
+import { acceptanceText, contractTexts, podRefusal, type DisplayedContract } from '../../features/missions/ui/mission-text';
 import { StationShipOffers } from './station-ship-offers';
 
 /**

@@ -5,7 +5,7 @@ import { z } from 'zod';
 import type { FleetView } from '@engine/ui/fleet-view';
 import { equipmentAsset, equipmentContent, sourceMatrix } from '../equipment/equipment-content';
 import raw from '../fleet-data.json';
-import { SourceControl } from '../source-control';
+import { SourceControl } from '../../shell/source-control';
 
 const finite = z.number().finite();
 const content = z

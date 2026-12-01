@@ -3,8 +3,8 @@ import { z } from 'zod';
 import type { FleetManagementView } from '@engine/ui/fleet-management-view';
 import { equipmentAsset, equipmentContent } from '../equipment/equipment-content';
 import raw from '../fleet-management-data.json';
-import { HudFieldSchema } from '../hud/hud-content';
-import { runtimeAssetUrl } from '../runtime-assets';
+import { HudFieldSchema } from '../../shell/hud/hud-content';
+import { runtimeAssetUrl } from '../../shell/artwork/runtime-assets';
 
 const finite = z.number().finite();
 const PathSchema = z.string().regex(/^M -?\d+(?:\.\d+)? -?\d+(?:\.\d+)?(?: L -?\d+(?:\.\d+)? -?\d+(?:\.\d+)?)+ Z$/);

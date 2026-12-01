@@ -1,20 +1,20 @@
 import type { GameRules } from '@engine/simulation/contracts/game-rules';
 import { boarding } from './boarding-rules';
-import { createCargoMarket, planCargoTransfer, quoteResourceSale } from './cargo-rules';
+import { createCargoMarket, planCargoTransfer, quoteResourceSale } from './features/trade/cargo-rules';
 import { resolveTextCommand } from './cheat-rules';
 import { construction } from './construction-rules';
 import { createVisitEncounter } from './encounter-rules';
 import { createEquipmentMarket, evaluateEquipmentPrice, validateEquipmentMarket } from './equipment-rules';
 import { fleet } from './fleet-rules';
 import { createStartingNpc, updateNpcMovement, updatePlayerMovement } from './features/flight/navigation';
-import { missions } from './mission-rules';
+import { missions } from './features/missions/mission-rules';
 import { decideNpcCombat, respondToPlayerShot } from './npc-combat-rules';
 import { resolvePrimaryHit } from './primary-hit';
 import { evaluatePrimaryFire } from './primary-weapon';
 import { resolveProgression } from './progression-rules';
 import { advanceProjectileMotion, getProjectileFlight } from './projectile-rules';
 import { evaluateRepairStart, updateRepair } from './repair';
-import { quoteResourcePurchase } from './resource-purchase';
+import { quoteResourcePurchase } from './features/trade/resource-purchase';
 import { rechargePlayerShields } from './shield-recharge';
 import { getSpecialWeapon, selectSpecialEffectSlots } from './special-weapon-rules';
 import {
@@ -24,8 +24,8 @@ import {
   validateGeneratedActor,
   validateStationMembership,
 } from './station-lifecycle';
-import { canDepart, estimateTravel } from './travel';
-import { createTravelArrival } from './travel-arrival';
+import { canDepart, estimateTravel } from './features/travel/travel';
+import { createTravelArrival } from './features/travel/travel-arrival';
 import { evaluateVesselPurchase } from './vessel-purchase';
 
 /** Trusted compatibility implementation; only the BM1 build imports this. */

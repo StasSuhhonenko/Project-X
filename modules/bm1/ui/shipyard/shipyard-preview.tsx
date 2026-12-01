@@ -8,8 +8,8 @@ import type { FleetAcquisitionIntent } from '@engine/simulation/features/fleet';
 import type { VesselPurchaseIntent } from '@engine/simulation/features/vessel-purchase';
 import type { FleetView } from '@engine/ui/fleet-view';
 import type { VesselOfferView } from '@engine/ui/vessel-purchase-view';
-import { HudGlyphField } from '../hud/hud-glyphs';
-import { SourceControl } from '../source-control';
+import { HudGlyphField } from '../../shell/hud/hud-glyphs';
+import { SourceControl } from '../../shell/source-control';
 import { shipyardAsset, shipyardContent } from './shipyard-content';
 
 /** Panel ink plus one offered vessel's portrait; shared with local preparation. */

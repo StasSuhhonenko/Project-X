@@ -6,10 +6,10 @@ import type { ComponentProps } from 'react';
 import { createPortal } from 'react-dom';
 import { eventHasUiInputOwner } from '@engine/platform/keyboard/ui-input-ownership';
 import { CONTACT_LAYOUT as layout } from '../contact/contact-layout';
-import { displayedStep } from '../frame-step';
-import { HudGlyphField } from '../hud/hud-glyphs';
-import { SourceControl } from '../source-control';
-import { usePresentationClock } from '../use-presentation-clock';
+import { displayedStep } from '../../shell/frame-step';
+import { HudGlyphField } from '../../shell/hud/hud-glyphs';
+import { SourceControl } from '../../shell/source-control';
+import { usePresentationClock } from '../../shell/use-presentation-clock';
 import { communicationAsset, communicationContent as content } from './communication-content';
 import type { CommunicationController } from './communication-controller';
 

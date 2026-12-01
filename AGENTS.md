@@ -29,4 +29,4 @@ The user's requirements apply throughout development:
 - Use `<feature>-view.ts` for the selector and plain TypeScript view type, `*-intent.ts` to bind UI callbacks to store actions, and `*.tsx` for React components.
 - Keep the shared world core in `src/simulation/`, including world state and schemas, entity components, tick ordering, geometry, and commands.
 - In game modules, group feature rules, data, panels, and read models in `features/<feature>/`. Keep the gameplay screen, HUD, viewport, and shared hooks in `shell/` and local extraction tooling in `recovery/`. Keep the rules composition and client entry files at the root. Small modules may stay flat.
-- Keep local-only tests in `tests/` and `modules/*/tests/`. Update only test imports when moving features.
+- Keep tests local-only, with engine tests in `tests/`, module tests in `modules/*/tests/`, and component tests allowed beside the components they test.

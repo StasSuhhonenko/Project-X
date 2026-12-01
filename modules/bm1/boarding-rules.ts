@@ -5,7 +5,7 @@ import { WeaponDefinitionSchema } from '@engine/content/schemas/game-content';
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import type { BoardingContext, BoardingResult, BoardingRules } from '@engine/simulation/contracts/boarding-rules';
 import type { Position } from '@engine/simulation/model/entity-components';
-import { missionData } from './mission-data';
+import { missionData } from './features/missions/mission-data';
 import moduleData from './public/game/module.json';
 import { rotatedHullBounds, worldOffsetToSourceStage, worldToSourceStage } from './source-geometry';
 

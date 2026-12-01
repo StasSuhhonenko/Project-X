@@ -4,7 +4,7 @@ import type { ModuleClient } from '@engine/ui/module-client';
 import { createDeferredGameplay } from '@engine/ui/module-client';
 import { EntryPresentation } from './entry-presentation';
 import { entryArtworkAssets } from './ui/entry/entry-scenes';
-import { artworkStore } from './ui/use-artwork';
+import { artworkStore } from './shell/artwork/use-artwork';
 
 export async function createModuleClient(game: GameModule): Promise<ModuleClient> {
   // Page lifetime: the complete entry is decoded once and retained, so Return to

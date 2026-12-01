@@ -3,7 +3,7 @@
  * Contact hail and surface policy share this owner, without standing gates. */
 import type { SystemDefinition } from '@engine/content/schemas/game-module';
 import type { Position } from '@engine/simulation/model/entity-components';
-import { missionData } from './mission-data';
+import { missionData } from './features/missions/mission-data';
 import { PLAYER_STAGE_ANCHOR, rotatedHullBounds, worldToSourceStage } from './source-geometry';
 
 export function overlapsPlanet(

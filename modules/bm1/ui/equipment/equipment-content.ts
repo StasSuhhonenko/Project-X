@@ -1,8 +1,8 @@
 /** Maintained original selector geometry; simulation never imports these data. */
 import { z } from 'zod';
 import raw from '../equipment-data.json';
-import { HudFieldSchema } from '../hud/hud-content';
-import { runtimeAssetUrl } from '../runtime-assets';
+import { HudFieldSchema } from '../../shell/hud/hud-content';
+import { runtimeAssetUrl } from '../../shell/artwork/runtime-assets';
 
 const finite = z.number().finite();
 const matrix = z.object({ a: finite, b: finite, c: finite, d: finite, tx: finite, ty: finite }).strict().readonly();

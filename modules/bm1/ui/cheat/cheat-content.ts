@@ -1,8 +1,8 @@
 /** Validated prepared UI-26 geometry, in logical stage pixels. */
 import { z } from 'zod';
 import raw from '../cheat-data.json';
-import { HudFieldSchema } from '../hud/hud-content';
-import { runtimeAssetUrl } from '../runtime-assets';
+import { HudFieldSchema } from '../../shell/hud/hud-content';
+import { runtimeAssetUrl } from '../../shell/artwork/runtime-assets';
 
 export const CheatContentSchema = z
   .object({

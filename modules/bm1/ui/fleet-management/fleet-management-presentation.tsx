@@ -7,10 +7,10 @@ import type { FleetManagementView } from '@engine/ui/fleet-management-view';
 import { CONTACT_LAYOUT as layout } from '../contact/contact-layout';
 import { hasUnsupportedSourceGlyph } from '../entry/editable-source-input';
 import { sourceMatrix } from '../equipment/equipment-content';
-import { displayedStep } from '../frame-step';
-import { HudGlyphField } from '../hud/hud-glyphs';
-import { isKeyboardVisibleFocus, SourceControl } from '../source-control';
-import { usePresentationClock } from '../use-presentation-clock';
+import { displayedStep } from '../../shell/frame-step';
+import { HudGlyphField } from '../../shell/hud/hud-glyphs';
+import { isKeyboardVisibleFocus, SourceControl } from '../../shell/source-control';
+import { usePresentationClock } from '../../shell/use-presentation-clock';
 import {
   fleetManagementContent as content,
   fleetManagementArtworkAssets,

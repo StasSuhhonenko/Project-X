@@ -2,8 +2,8 @@
  * composition, caret and selection; authenticated Arial paths own visible ink.
  * Native caret/selection metrics can differ from Flash glyph-path metrics. */
 import { useState } from 'react';
-import { hudContent, type HudField } from '../hud/hud-content';
-import { HudGlyphField } from '../hud/hud-glyphs';
+import { hudContent, type HudField } from '../../shell/hud/hud-content';
+import { HudGlyphField } from '../../shell/hud/hud-glyphs';
 
 const codes = new Set(hudContent.font.glyphs.map(glyph => glyph.code));
 /** Missing embedded characters are retained, never replaced or silently dropped. */

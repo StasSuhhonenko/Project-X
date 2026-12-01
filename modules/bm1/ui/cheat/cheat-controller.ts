@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { createStore } from 'zustand/vanilla';
 import type { TextCommandIntent } from '@engine/simulation/contracts/text-command';
-import { stepToward } from '../frame-step';
+import { stepToward } from '../../shell/frame-step';
 import { CHEAT_GROWTH as growth } from './cheat-growth';
 
 const ViewSchema = z

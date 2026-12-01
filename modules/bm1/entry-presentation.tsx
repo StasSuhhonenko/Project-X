@@ -9,8 +9,8 @@ import { createEditableStartController, editableStartFields, type EditableStartD
 import { entryAsset, entryContent, type EntryControl } from './ui/entry/entry-content';
 import { createEntryController, entryStartRequest } from './ui/entry/entry-controller';
 import { entryArtworkAssets, entryScene } from './ui/entry/entry-scenes';
-import { SourceControl } from './ui/source-control';
-import { useArtwork } from './ui/use-artwork';
+import { SourceControl } from './shell/source-control';
+import { useArtwork } from './shell/artwork/use-artwork';
 import './ui/entry/entry.css';
 
 const menuRoutes = { menu1: 'start', menu2: 'instructions', menu3: 'saved', menu4: 'options' } as const;

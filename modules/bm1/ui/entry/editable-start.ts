@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { createStore } from 'zustand/vanilla';
 import { PlayerIdentitySchema } from '@engine/simulation/model/player-identity';
 import raw from '../editable-start-data.json';
-import { HudFieldSchema } from '../hud/hud-content';
+import { HudFieldSchema } from '../../shell/hud/hud-content';
 import type { EntrySelection } from './entry-controller';
 
 const content = z
