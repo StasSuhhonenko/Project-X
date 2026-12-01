@@ -1,10 +1,10 @@
 /** One selected-merchant cargo purchase, independent of rendering and UI. */
 import type { ShipDefinition } from '../../content/schemas/game-content';
-import type { CargoTradeEnvironment } from '../model/cargo-transactions';
-import { quoteTradePurchase, type PurchaseQuote } from '../model/purchase-quote';
-import { commitTradePurchase, selectSelectedWorldTarget, type WorldState } from '../model/world-state';
+import type { CargoTradeEnvironment } from './cargo-transactions';
+import { quoteTradePurchase, type PurchaseQuote } from './purchase-quote';
+import { commitTradePurchase, selectSelectedWorldTarget, type WorldState } from '../../simulation/model/world-state';
 
-export type { PurchaseQuote } from '../model/purchase-quote';
+export type { PurchaseQuote } from './purchase-quote';
 
 /** Quote only fully affordable, fully storable quantities; no partial transfer. */
 export function quotePurchase(

@@ -4,9 +4,9 @@ import type { GameModule } from '../content/game-module';
 import { GAME_MODULE_SCHEMA_VERSION } from '../content/schemas/game-module';
 import { GAME_RULES_API_VERSION } from '../simulation/contracts/game-rules';
 import { ProjectileFlightDefinitionSchema } from '../simulation/contracts/projectile-rules';
-import { validateSavedCommerce } from '../simulation/features/commerce';
+import { validateSavedCommerce } from '../features/trade/commerce';
 import { validateSavedMissions } from '../simulation/features/visit-missions';
-import { totalCargoTons } from '../simulation/model/cargo-quantities';
+import { totalCargoTons } from '../features/cargo/cargo-quantities';
 import { isEarlierRuntimeEntityId } from '../simulation/model/entity-components';
 import {
   parseWorldState,

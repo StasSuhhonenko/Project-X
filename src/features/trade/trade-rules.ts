@@ -3,9 +3,9 @@
 import { z } from 'zod';
 import type { SystemDefinition } from '../../content/schemas/game-module';
 import { UInt32Schema } from '../../random/seeded-random';
-import { CargoGoodsIdSchema, CargoQuantitySchema, type CargoPods } from '../model/cargo-state';
-import type { Position, ResourceBalances } from '../model/entity-components';
-import type { TradeOffer } from '../model/trade-offer';
+import { CargoGoodsIdSchema, CargoQuantitySchema, type CargoPods } from '../cargo/cargo-state';
+import type { Position, ResourceBalances } from '../../simulation/model/entity-components';
+import type { TradeOffer } from './trade-state';
 
 export const GoodsTermsSchema = z
   .object({

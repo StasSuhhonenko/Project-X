@@ -1,5 +1,5 @@
 ﻿/** Independent generic merchant presentation; no store or policy access. */
-import type { GameModuleDefinition } from '../content/schemas/game-module';
+import type { GameModuleDefinition } from '../../content/schemas/game-module';
 import type { PurchaseView } from './purchase-view';
 
 export function PurchaseReadout({

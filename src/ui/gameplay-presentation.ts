@@ -2,8 +2,8 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { GameModuleDefinition } from '../content/schemas/game-module';
 import type { PresentedFrameSource } from '../rendering/contracts/presented-frame';
-import type { ResourceSaleIntent } from '../simulation/contracts/cargo-trade';
-import type { ResourcePurchaseIntent, ResourcePurchaseResult } from '../simulation/contracts/resource-purchase';
+import type { ResourceSaleIntent } from '../features/trade/trade-rules';
+import type { ResourcePurchaseIntent, ResourcePurchaseResult } from '../features/trade/resource-purchase-rules';
 import type { TextCommandIntent } from '../simulation/contracts/text-command';
 import type {
   DeletePlanIntent,
@@ -20,11 +20,11 @@ import type {
   FleetRecallIntent,
 } from '../simulation/features/fleet-orders';
 import type { VesselPurchaseIntent } from '../simulation/features/vessel-purchase';
-import type { CargoTradeIntent, CargoTradeRefusal } from '../simulation/model/cargo-transactions';
+import type { CargoTradeIntent, CargoTradeRefusal } from '../features/trade/cargo-transactions';
 import type { ContractOfferRef } from '../simulation/model/mission-state';
 import type { PlayerIdentity } from '../simulation/model/player-identity';
 import type { ActorDeathSource } from './actor-death-source';
-import type { CargoHoldView, CommodityMarketView, ResourceSalesView } from './cargo-trade-view';
+import type { CargoHoldView, CommodityMarketView, ResourceSalesView } from '../features/trade/cargo-trade-view';
 import type { CommunicationView } from './communication-view';
 import type { ConstructionView } from './construction-view';
 import type { PlanetContactView, SelectedContactView } from './contact-view';
@@ -35,7 +35,7 @@ import type { GameHudView } from './game-hud-view';
 import type { MissionView } from './mission-view';
 import type { PlayerSpatialView } from './player-spatial-view';
 import type { ProgressionView } from './progression-view';
-import type { PurchaseView } from './purchase-view';
+import type { PurchaseView } from '../features/trade/purchase-view';
 import type { RepairView } from './repair-view';
 import type { RouteErrorKind, RoutePhase, RouteView } from './route-view';
 import type { SelectedTargetView } from './selected-target-view';

@@ -2,8 +2,8 @@
  * of cargo pods. Modules own pricing, capacity and presentation messages. */
 import { z } from 'zod';
 import type { ShipDefinition } from '../../content/schemas/game-content';
-import { CargoGoodsIdSchema } from '../model/cargo-state';
-import type { ResourceSaleContext } from './cargo-trade';
+import { CargoGoodsIdSchema } from '../cargo/cargo-state';
+import type { ResourceSaleContext } from './trade-rules';
 
 export const ResourcePurchaseIntentSchema = z.object({ resourceId: CargoGoodsIdSchema }).strict().readonly();
 export type ResourcePurchaseIntent = z.infer<typeof ResourcePurchaseIntentSchema>;

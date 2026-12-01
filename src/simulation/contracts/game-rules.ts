@@ -24,7 +24,7 @@ import type {
   CargoTransferPlan,
   ResourceSaleContext,
   ResourceSaleQuote,
-} from './cargo-trade';
+} from '../../features/trade/trade-rules';
 import type { ConstructionRules } from './construction-rules';
 import type { VisitEncounterContext, VisitEncounterResult } from './encounter-rules';
 import type { EquipmentMarket, EquipmentMarketContext, EquipmentPrice, EquipmentPriceContext } from './equipment-rules';
@@ -40,7 +40,7 @@ import type { MissionRules } from './mission-rules';
 import type { NpcDecision, NpcDecisionContext, NpcPlayerShotContext, NpcTargetResponse } from './npc-decision-rules';
 import type { ProgressionEvent, ProgressionResult } from './progression-rules';
 import type { ProjectileFlightDefinition, ProjectileMotion, ProjectileMotionContext } from './projectile-rules';
-import type { ResourcePurchaseContext, ResourcePurchaseResult } from './resource-purchase';
+import type { ResourcePurchaseContext, ResourcePurchaseResult } from '../../features/trade/resource-purchase-rules';
 import type { ShieldRechargeRule } from './shield-recharge-rules';
 import type { SpecialEffectSlotsContext, SpecialWeaponDefinition } from './special-weapon-rules';
 import type { TextCommandContext, TextCommandResult } from './text-command';

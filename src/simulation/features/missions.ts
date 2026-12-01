@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import type { GameModule } from '../../content/game-module';
 import { ContractAcceptanceResultSchema, SurfaceMissionResultSchema } from '../contracts/mission-rules';
-import { totalCargoTons } from '../model/cargo-quantities';
+import { totalCargoTons } from '../../features/cargo/cargo-quantities';
 import { NoticeMessageSchema } from '../model/entity-components';
 import { applyStandingDelta } from '../model/lifecycle-state';
 import {

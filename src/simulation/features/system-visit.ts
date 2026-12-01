@@ -3,7 +3,7 @@
 import type { GameModule } from '../../content/game-module';
 import { freezeWorld } from '../model/world-schema';
 import type { WorldState } from '../model/world-state';
-import { initializeCommerce } from './commerce';
+import { initializeCommerce } from '../../features/trade/commerce';
 import { initializeConstruction, initializeConstructionPresence } from './construction';
 import { enterEquipmentMarket } from './equipment';
 import { initializeFleetPresence } from './fleet';

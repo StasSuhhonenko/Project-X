@@ -26,7 +26,7 @@ import {
   selectCommerceInputs,
   selectCommodityMarketView,
   selectResourceSalesView,
-} from '../ui/cargo-trade-view';
+} from '../features/trade/cargo-trade-view';
 import { selectCommunicationView } from '../ui/communication-selector';
 import { selectConstructionView } from '../ui/construction-view';
 import { selectPlanetContactView, selectSelectedContactView } from '../ui/contact-selector';
@@ -41,7 +41,7 @@ import { selectMissionInputs, selectMissionView } from '../ui/mission-view';
 import type { GameplayClient } from '../ui/module-client';
 import { PlayerDeathScreen } from '../ui/player-death-screen';
 import { selectProgressionView } from '../ui/progression-view';
-import { selectPurchaseView } from '../ui/purchase-selector';
+import { selectPurchaseView } from '../features/trade/purchase-view';
 import { selectRepairView } from '../ui/repair-selector';
 import { selectRouteView } from '../ui/route-selector';
 import { useSavePanel } from '../ui/save-panel';
@@ -53,12 +53,12 @@ import { TravelPresentationOptionsSchema } from '../ui/travel-presentation-view'
 import { selectVesselOffers } from '../ui/vessel-purchase-view';
 import type { AppStore } from './app-store';
 import { useAppStore } from './app-store-context';
-import { createCargoTradeIntent } from './cargo-trade-intent';
+import { createCargoTradeIntent } from '../features/trade/cargo-trade-intent';
 import { createCommunicationCueLifetime } from './communication-cue-intent';
 import { createEntryStartIntent } from './entry-start-intent';
 import { GameSceneErrorBoundary } from './game-scene-error-boundary';
 import { createMissionIntents } from './mission-intent';
-import { createPurchaseIntent } from './purchase-intent';
+import { createPurchaseIntent } from '../features/trade/purchase-intent';
 import { createRouteIntents } from './route-intent';
 import { createScenePreparation } from './scene-preparation';
 import { createSceneRevealGate, type SceneRevealGate } from './scene-reveal';

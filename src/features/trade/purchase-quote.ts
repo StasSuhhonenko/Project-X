@@ -1,9 +1,9 @@
 /** The single purchase eligibility/calculation authority for quotes and commits. */
 import { z } from 'zod';
 import { assessCargoTrade, DEFAULT_CARGO_SLOT_CAPACITY, type CargoTradeEnvironment } from './cargo-transactions';
-import { TradeOfferSchema } from './trade-offer';
-import type { WorldState } from './world-schema';
-import { selectSelectedWorldTarget } from './world-selectors';
+import { TradeOfferSchema } from './trade-state';
+import type { WorldState } from '../../simulation/model/world-schema';
+import { selectSelectedWorldTarget } from '../../simulation/model/world-selectors';
 
 export const PurchaseQuoteSchema = TradeOfferSchema.unwrap()
   .pick({ goodsId: true, label: true, currencyId: true })

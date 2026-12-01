@@ -2,7 +2,7 @@
  * These are resource balances, never cargo pods or cargo tonnage. No stock,
  * standing or government pricing modifier exists in these source functions;
  * the contact presentation separately enforces hail access. */
-import type { ResourcePurchaseContext, ResourcePurchaseResult } from '@engine/simulation/contracts/resource-purchase';
+import type { ResourcePurchaseContext, ResourcePurchaseResult } from '@engine/features/trade/resource-purchase-rules';
 import { worldToSourceStage } from './source-geometry';
 
 export function quoteResourcePurchase(context: ResourcePurchaseContext): ResourcePurchaseResult | null {

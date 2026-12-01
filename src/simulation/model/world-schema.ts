@@ -8,7 +8,7 @@
  */
 import { z } from 'zod';
 import { UInt32Schema } from '../../random/seeded-random';
-import { StationCommodityMarketSchema, TradeDemandSchema } from '../contracts/cargo-trade';
+import { StationCommodityMarketSchema, TradeDemandSchema } from '../../features/trade/trade-rules';
 import { EncounterNameSchema } from '../contracts/encounter-rules';
 import { NpcBeamEventsSchema } from '../contracts/npc-decision-rules';
 import { ActorDeathEventsSchema } from './actor-death-event';
@@ -41,7 +41,7 @@ import { PlayerIdentitySchema } from './player-identity';
 import { ProgressionStateSchema } from './progression-schema';
 import { ProjectileStateSchema } from './projectile-state';
 import { ActorSpecialStatusSchema, NpcSpecialStatusSchema, SpecialEffectStateSchema } from './special-effect-state';
-import { TradeOfferSchema } from './trade-offer';
+import { TradeOfferSchema } from '../../features/trade/trade-state';
 
 export { RuntimeEntityIdSchema } from './entity-components';
 

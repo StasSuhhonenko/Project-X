@@ -1,17 +1,17 @@
 /** Copied commerce projections. UI receives quotes/intents, never writable pods,
  * merchant actors or rules. The host memoizes by the focused input signature. */
 import { z } from 'zod';
-import type { AppStoreState } from '../app/app-store';
-import type { GameModule } from '../content/game-module';
-import { ResourceSaleQuoteSchema } from '../simulation/contracts/cargo-trade';
-import { quoteResourceSale } from '../simulation/features/resource-sale';
-import { totalCargoTons } from '../simulation/model/cargo-quantities';
+import type { AppStoreState } from '../../app/app-store';
+import type { GameModule } from '../../content/game-module';
+import { ResourceSaleQuoteSchema } from './trade-rules';
+import { quoteResourceSale } from './resource-sale';
+import { totalCargoTons } from '../cargo/cargo-quantities';
 import {
   assessCargoTrade,
   CargoTradeIntentSchema,
   CargoTradeRefusalSchema,
-} from '../simulation/model/cargo-transactions';
-import { selectPlayerEntity, selectSelectedWorldTarget } from '../simulation/model/world-state';
+} from './cargo-transactions';
+import { selectPlayerEntity, selectSelectedWorldTarget } from '../../simulation/model/world-state';
 
 const ActionSchema = z
   .object({

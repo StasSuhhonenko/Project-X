@@ -3,12 +3,12 @@
 import { useState } from 'react';
 import type { Ref } from 'react';
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
-import type { ResourcePurchaseIntent, ResourcePurchaseResult } from '@engine/simulation/contracts/resource-purchase';
+import type { ResourcePurchaseIntent, ResourcePurchaseResult } from '@engine/features/trade/resource-purchase-rules';
 import type { EquipmentIntent } from '@engine/simulation/features/equipment';
-import type { CargoTradeIntent, CargoTradeRefusal } from '@engine/simulation/model/cargo-transactions';
-import type { CommodityMarketView } from '@engine/ui/cargo-trade-view';
+import type { CargoTradeIntent, CargoTradeRefusal } from '@engine/features/trade/cargo-transactions';
+import type { CommodityMarketView } from '@engine/features/trade/cargo-trade-view';
 import type { EquipmentView } from '@engine/ui/equipment-view';
-import type { PurchaseView } from '@engine/ui/purchase-view';
+import type { PurchaseView } from '@engine/features/trade/purchase-view';
 import type { RepairView } from '@engine/ui/repair-view';
 import type { VesselOfferView } from '@engine/ui/vessel-purchase-view';
 import { missionData } from '../../mission-data';

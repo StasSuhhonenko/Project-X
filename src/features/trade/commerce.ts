@@ -1,9 +1,9 @@
 /** Active-visit market ownership. Generate once at entry, persist realized
  * offers, discard with actors on departure, and never reroll quotes/restores. */
 import type { GameModule } from '../../content/game-module';
-import { CargoMarketResultSchema, type CargoMarketContext, type CargoMarketResult } from '../contracts/cargo-trade';
-import { parseWorldState, selectPlayerEntity, type WorldEntity, type WorldState } from '../model/world-state';
-import { effectiveStations, effectiveSystem } from './effective-stations';
+import { CargoMarketResultSchema, type CargoMarketContext, type CargoMarketResult } from './trade-rules';
+import { parseWorldState, selectPlayerEntity, type WorldEntity, type WorldState } from '../../simulation/model/world-state';
+import { effectiveStations, effectiveSystem } from '../../simulation/features/effective-stations';
 
 function authoredSupply(game: GameModule, startId: string | null, actor: WorldEntity) {
   const start = game.definition.starts.find(start => start.id === startId);

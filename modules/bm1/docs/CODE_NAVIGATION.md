@@ -50,12 +50,13 @@ Compatibility tests spanning several screens remain at the UI root.
 `viewport/use-fullscreen` owns the frame's native fullscreen listener/requests.
 
 For cargo purchase, follow contact artwork -> injected host purchase intent ->
-store action -> shared trade feature/quote/commit -> purchase selector -> contact
-read model. The module owns labels and source controls; shared code owns current
-eligibility, payment and atomic publication. See `src/README.md` for shared flow.
+store action -> `src/features/trade/trade.ts` and `purchase-quote.ts` ->
+`src/features/trade/purchase-view.ts` -> contact read model. The module owns
+labels and source controls. Shared code owns eligibility, payment and atomic
+publication. See `src/README.md` for shared flow.
 
 `cargo-rules.ts` owns commodity generation/allocation/payout policy; shared
-`cargo-transactions.ts` owns one assessment/settlement. `ui/commerce/` holds the
+`src/features/trade/cargo-transactions.ts` owns assessment and settlement. `ui/commerce/` holds the
 lazy original eight-row merchant panel and source selectors. Contact opens
 station105 and ship sale; equipment's planet-sale view also hosts resource
 selectors101/103. `commodity-data.json`, commerce preparation/provenance and

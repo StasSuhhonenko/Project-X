@@ -9,13 +9,13 @@ import {
   MAX_CARGO_SLOT_CAPACITY,
   type CargoTransferContext,
   type CargoTransferPlan,
-} from '../contracts/cargo-trade';
+} from './trade-rules';
 import { planLinearCargoTransfer } from './cargo-allocation';
-import { totalCargoTons } from './cargo-quantities';
-import { CargoQuantitySchema, changeCargoPods } from './cargo-state';
-import { RuntimeEntityIdSchema, SystemIdSchema } from './entity-components';
-import { parseWorldState, type WorldState } from './world-schema';
-import { selectPlayerEntity, selectSelectedWorldTarget } from './world-selectors';
+import { totalCargoTons } from '../cargo/cargo-quantities';
+import { CargoQuantitySchema, changeCargoPods } from '../cargo/cargo-state';
+import { RuntimeEntityIdSchema, SystemIdSchema } from '../../simulation/model/entity-components';
+import { parseWorldState, type WorldState } from '../../simulation/model/world-schema';
+import { selectPlayerEntity, selectSelectedWorldTarget } from '../../simulation/model/world-selectors';
 
 export const CargoTradeIntentSchema = z
   .object({

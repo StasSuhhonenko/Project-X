@@ -1,13 +1,13 @@
 /** Versioned module boundary, including cross-references needed by navigation. */
 import { z } from 'zod';
 import { UInt32Schema } from '../../random/seeded-random';
-import { CommerceDefinitionSchema } from '../../simulation/contracts/cargo-trade';
+import { CommerceDefinitionSchema } from '../../features/trade/trade-rules';
 import { CombatGeometrySchema } from '../../simulation/geometry/combat-geometry';
 import { CalendarDateSchema } from '../../simulation/model/entity-components';
 import { hasExactStandingScope } from '../../simulation/model/lifecycle-state';
 import { StartingPlayerSchema } from '../../simulation/model/player-state';
 import { ProgressionDefinitionSchema } from '../../simulation/model/progression-state';
-import { TradeOfferSchema } from '../../simulation/model/trade-offer';
+import { TradeOfferSchema } from '../../features/trade/trade-state';
 import { isBuildableStructure } from '../construction-eligibility';
 import { GameContentSchema } from './game-content';
 import { LifecycleDefinitionSchema, SystemStandingSchema } from './lifecycle-content';

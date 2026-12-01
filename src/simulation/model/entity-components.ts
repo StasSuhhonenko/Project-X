@@ -1,6 +1,6 @@
 /** Authoritative schemas for reusable runtime entity components. */
 import { z } from 'zod';
-import { CargoPodsSchema } from './cargo-state';
+import { CargoPodsSchema } from '../../features/cargo/cargo-state';
 
 /** Authored station placement key, distinct from a runtime entity identity. */
 export const StationPlacementIdSchema = z.string().regex(/^[a-z][a-z0-9-]*$/);

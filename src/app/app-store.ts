@@ -9,8 +9,8 @@ import type { GameModule } from '../content/game-module';
 import { assertSaveable, createSaveSnapshot, parseSaveSnapshot, type SaveSnapshot } from '../persistence/save-snapshot';
 import type { DestinationSelectionIntent } from '../simulation/commands/destination-selection';
 import type { PlayerControls } from '../simulation/commands/player-controls';
-import type { ResourceSaleIntent } from '../simulation/contracts/cargo-trade';
-import type { ResourcePurchaseIntent, ResourcePurchaseResult } from '../simulation/contracts/resource-purchase';
+import type { ResourceSaleIntent } from '../features/trade/trade-rules';
+import type { ResourcePurchaseIntent, ResourcePurchaseResult } from '../features/trade/resource-purchase-rules';
 import type { TextCommandIntent } from '../simulation/contracts/text-command';
 import { advanceWorld as advanceWorldState } from '../simulation/features/advance-world';
 import {
@@ -45,11 +45,11 @@ import {
 } from '../simulation/features/fleet-orders';
 import { acceptContract, negotiateContract } from '../simulation/features/missions';
 import { beginPlayerRepair, cancelPlayerRepair } from '../simulation/features/repair';
-import { purchaseResource } from '../simulation/features/resource-purchase';
-import { sellResource } from '../simulation/features/resource-sale';
+import { purchaseResource } from '../features/trade/resource-purchase';
+import { sellResource } from '../features/trade/resource-sale';
 import { initializeSystemVisit } from '../simulation/features/system-visit';
 import { submitTextCommand } from '../simulation/features/text-command';
-import { purchaseCargo } from '../simulation/features/trade';
+import { purchaseCargo } from '../features/trade/trade';
 import { transport } from '../simulation/features/transport';
 import { travelToSelectedDestination } from '../simulation/features/travel';
 import {
@@ -64,7 +64,7 @@ import {
   settleCargoTrade,
   type CargoTradeIntent,
   type CargoTradeRefusal,
-} from '../simulation/model/cargo-transactions';
+} from '../features/trade/cargo-transactions';
 import type { ContractOfferRef } from '../simulation/model/mission-state';
 import { PlayerIdentitySchema, type PlayerIdentity } from '../simulation/model/player-identity';
 import { createStartingWorld } from '../simulation/model/world-construction';

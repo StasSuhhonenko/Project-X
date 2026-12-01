@@ -1,7 +1,7 @@
 /** UI-18's supported output writers. The host owns quantity eligibility and the
  * atomic command; this module only binds its validated offer to source text. */
-import type { PurchaseView } from '@engine/ui/purchase-view';
-import { PurchaseViewSchema } from '@engine/ui/purchase-view';
+import type { PurchaseView } from '@engine/features/trade/purchase-view';
+import { PurchaseViewSchema } from '@engine/features/trade/purchase-view';
 import { contactContent } from './contact/contact-content';
 import { PurchaseHintSchema, type PurchaseHint } from './contact/contact-controller';
 import { layoutHudText } from './hud/hud-glyphs';

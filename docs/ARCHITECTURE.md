@@ -256,7 +256,7 @@ remain unchanged. Independent fixtures render the same definition as both roles.
 Ordinary commerce owns one sorted occupied-position array, never a second
 mutable commodity total. The Zod cargo schema enforces positive safe whole tons
 and unique ordered positions; selected content/save boundaries additionally
-check module goods, position limits and vessel capacity. `cargo-transactions.ts`
+check module goods, position limits and vessel capacity. `src/features/trade/cargo-transactions.ts`
 assesses and settles live intent once, validating module-selected allocation,
 payment, finite stock and arithmetic before publishing cargo/resources/notice
 together. Legacy ship purchase delegates to the same assessment. Module policies
@@ -312,7 +312,7 @@ Full world parsing and focused tick commits share the weapon-history invariant
 from `world-schema.ts`: accepted/resolved sequences, the latest shot's weapon
 and its completed tick must agree. Tick publication retains the parsed armament
 copy so caller-owned input cannot rewrite or acquire ownership of live history.
-Display purchase quotes and commit revalidation share `purchase-quote.ts`; an
+Display purchase quotes and commit revalidation share `src/features/trade/purchase-quote.ts`; an
 earlier quote never grants authority to spend against a changed world.
 
 Scene travel coordination belongs to `app/travel-lifecycle.ts`, an encapsulated
@@ -809,7 +809,7 @@ Apply these requirements from the first slice onward. Refactoring exploratory wo
 
 ## Delivery contracts and surface missions
 
-`model/cargo-state.ts` owns optional occupied-position `contract` metadata:
+`src/features/cargo/cargo-state.ts` owns optional occupied-position `contract` metadata:
 destination system ID and fixed safe-integer payment. All cargo reconstruction
 preserves it; allocation and transaction validation exclude contracts from both
 sales and purchase merging. Accepted contracts survive refit, travel and reload.

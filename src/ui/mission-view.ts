@@ -6,7 +6,7 @@ import type { GameModule } from '../content/game-module';
 import { UInt32Schema } from '../random/seeded-random';
 import { ContractAcceptanceResultSchema } from '../simulation/contracts/mission-rules';
 import { quoteContractAcceptance } from '../simulation/features/missions';
-import { CargoPodSchema } from '../simulation/model/cargo-state';
+import { CargoPodSchema } from '../features/cargo/cargo-state';
 import { RuntimeEntityIdSchema, SystemIdSchema } from '../simulation/model/entity-components';
 import { ContractOfferRefSchema, ContractOfferSchema } from '../simulation/model/mission-state';
 import { selectPlayerEntity } from '../simulation/model/world-state';

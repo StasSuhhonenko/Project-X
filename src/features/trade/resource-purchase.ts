@@ -5,8 +5,8 @@ import {
   ResourcePurchaseIntentSchema,
   ResourcePurchaseResultSchema,
   type ResourcePurchaseIntent,
-} from '../contracts/resource-purchase';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../model/world-state';
+} from './resource-purchase-rules';
+import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 
 export function purchaseResource(world: WorldState, game: GameModule, input: ResourcePurchaseIntent) {
   const unchanged = { world, result: null };

@@ -6,7 +6,7 @@ import type { GameplayPresentationProps } from '@engine/ui/gameplay-presentation
 import { MapReadout } from '@engine/ui/map-panel';
 import { RepairReadout } from '@engine/ui/repair-panel';
 import { TargetReadout } from '@engine/ui/target-panel';
-import { PurchaseReadout } from '@engine/ui/trade-panel';
+import { PurchaseReadout } from '@engine/features/trade/trade-panel';
 import { TravelReadout } from '@engine/ui/travel-readout';
 import { EquipmentPanel } from './equipment-panel';
 

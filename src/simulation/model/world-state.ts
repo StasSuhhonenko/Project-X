@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { isUInt32 } from '../../random/seeded-random';
 import { DestinationSelectionIntentSchema, type DestinationSelectionIntent } from '../commands/destination-selection';
-import { DEFAULT_CARGO_SLOT_CAPACITY, settleCargoTrade, type CargoTradeEnvironment } from './cargo-transactions';
+import { DEFAULT_CARGO_SLOT_CAPACITY, settleCargoTrade, type CargoTradeEnvironment } from '../../features/trade/cargo-transactions';
 import { actorCombat, actorNavigation, isDecisionActor } from './decision-actor';
 import {
   DurabilityComponentSchema,

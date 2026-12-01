@@ -528,7 +528,7 @@ existing unrefunded cancellation. Local closing/unmounting must not call cancel
 implicitly. Repair no longer appears in `sliceTools`; place authored controls
 once. Demo/default use `RepairReadout` with the same props and intents.
 
-`purchase` is a nullable frozen flat `PurchaseView` (`src/ui/purchase-view.ts`).
+`purchase` is a nullable frozen flat `PurchaseView` (`src/features/trade/purchase-view.ts`).
 It identifies the actual selected merchant by `merchantEntityId`,
 `merchantDefinitionId` and `systemId`, with commodity ID/label, finite `stockTons`,
 `pricePerTon`, `currencyId`, total occupied `cargoTons`, `cargoCapacity` and

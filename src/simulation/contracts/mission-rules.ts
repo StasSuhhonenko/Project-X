@@ -2,7 +2,7 @@
  * geometry and text; shared operations own allocation and reward ordering. */
 import { z } from 'zod';
 import type { SystemDefinition } from '../../content/schemas/game-module';
-import { CargoQuantitySchema } from '../model/cargo-state';
+import { CargoQuantitySchema } from '../../features/cargo/cargo-state';
 import type { Position } from '../model/entity-components';
 import { NoticeMessageSchema } from '../model/entity-components';
 import type { SystemStanding } from '../model/lifecycle-state';

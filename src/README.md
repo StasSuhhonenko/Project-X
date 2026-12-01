@@ -55,17 +55,17 @@ lives in `simulation/geometry/` and requires no presentation assets.
 A purchase follows this path:
 
 1. Module contact artwork invokes the injected `onPurchaseCargo(quantityTons)`.
-2. `app/purchase-intent.ts` rejects callbacks from a stale merchant/session.
-3. The store action delegates to `simulation/features/trade.ts`.
-4. `model/purchase-quote.ts` delegates to `model/cargo-transactions.ts`, which
+2. `features/trade/purchase-intent.ts` rejects callbacks from a stale merchant/session.
+3. The store action delegates to `features/trade/trade.ts`.
+4. `features/trade/purchase-quote.ts` delegates to `features/trade/cargo-transactions.ts`, which
    rechecks and commits payment, occupied positions and finite stock atomically.
-5. `ui/purchase-selector.ts` projects the published world back to presentation.
+5. `features/trade/purchase-view.ts` projects the published world back to presentation.
 
-Station/ship sales and station purchases use `app/cargo-trade-intent.ts` -> store
-`tradeCargo` -> the same cargo transaction owner. `features/commerce.ts` generates
+Station/ship sales and station purchases use `features/trade/cargo-trade-intent.ts` -> store
+`tradeCargo` -> the same cargo transaction owner. `features/trade/commerce.ts` generates
 visit-owned markets and validates captured seed/terms on restore. Module policies
-own allocation/pricing. `ui/cargo-trade-view.ts` copies focused hold/market facts.
-Resource exchange uses the separate `features/resource-sale.ts` operation.
+own allocation/pricing. `features/trade/cargo-trade-view.ts` copies focused hold/market facts.
+Resource exchange uses the separate `features/trade/resource-sale.ts` operation.
 
 A delivery contract follows this path:
 
@@ -85,7 +85,7 @@ A delivery contract follows this path:
    progression. Store publication happens only after complete save validation.
 
 `model/mission-state.ts` owns mission schemas. Contract metadata stays in the sole
-`cargo-state.ts` position schema and cannot be traded or enlarged by purchases.
+`features/cargo/cargo-state.ts` position schema and cannot be traded or enlarged by purchases.
 `features/visit-missions.ts` also validates restore by replaying captured entry
 context without changing the current stream. Re-entry generates a new visit;
 rollback retains the exact previous world. Modules without `rules.missions`
@@ -228,9 +228,9 @@ Single owners for shared helpers:
   monotone deltas, explicit absolute experience assignments and read-only selectors; `model/progression-schema.ts` holds
   dependency-free Zod definitions re-exported by that public owner.
 - `features/progression.ts`: the sole resolve/validate/apply policy boundary.
-- `model/cargo-transactions.ts`: `resolveCargoTransferEnvironment` and the default
+- `features/trade/cargo-transactions.ts`: `resolveCargoTransferEnvironment` and the default
   slot capacity. The maximum (`MAX_CARGO_SLOT_CAPACITY`) lives in
-  `contracts/cargo-trade.ts` beside the schema that enforces it.
+  `features/trade/trade-rules.ts` beside the schema that enforces it.
 - `features/lifecycle-hit.ts`: `createLifecycleDefinitions`, the entity/ship lookup
   adapter used by every hit path.
 - `features/combat-effects.ts`: the projectile and special-effect tail of a tick,

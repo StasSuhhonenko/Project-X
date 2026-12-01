@@ -1,8 +1,8 @@
 /** Resource exchange is separate from pod cargo: module policy owns thresholds
  * and units; shared settlement prevents underflow, overflow and stale payment. */
 import type { GameModule } from '../../content/game-module';
-import { ResourceSaleIntentSchema, ResourceSaleQuoteSchema, type ResourceSaleIntent } from '../contracts/cargo-trade';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../model/world-state';
+import { ResourceSaleIntentSchema, ResourceSaleQuoteSchema, type ResourceSaleIntent } from './trade-rules';
+import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 
 export function quoteResourceSale(world: WorldState, game: GameModule, input: ResourceSaleIntent) {
   const intent = ResourceSaleIntentSchema.safeParse(input),

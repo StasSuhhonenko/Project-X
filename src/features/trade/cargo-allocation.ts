@@ -1,6 +1,6 @@
 /** Bounded position allocation shared by concrete policies. Options describe
  * actual module behavior, not a global assumption about commodity merging. */
-import type { CargoTransferContext, CargoTransferPlan } from '../contracts/cargo-trade';
+import type { CargoTransferContext, CargoTransferPlan } from './trade-rules';
 
 export function allocateCargoPositions(
   context: CargoTransferContext,

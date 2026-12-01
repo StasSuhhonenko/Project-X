@@ -1,7 +1,7 @@
 /** Bind a presentation intent to its displayed merchant and owning session. */
-import { selectSelectedWorldTarget } from '../simulation/model/world-state';
-import type { PurchaseView } from '../ui/purchase-view';
-import type { AppStore } from './app-store';
+import { selectSelectedWorldTarget } from '../../simulation/model/world-state';
+import type { PurchaseView } from './purchase-view';
+import type { AppStore } from '../../app/app-store';
 
 /**
  * IDs restart after new/restored sessions, so identity alone is insufficient.

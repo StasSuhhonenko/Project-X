@@ -1,6 +1,6 @@
 /** One merchant offer. Runtime stock may reach zero after a purchase. */
 import { z } from 'zod';
-import { GoodsTermsSchema } from '../contracts/cargo-trade';
+import { GoodsTermsSchema } from './trade-rules';
 
 export const TradeOfferSchema = GoodsTermsSchema.unwrap()
   .extend({

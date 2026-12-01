@@ -3,10 +3,10 @@
 import { useState } from 'react';
 import type { ComponentProps } from 'react';
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
-import type { ResourceSaleIntent } from '@engine/simulation/contracts/cargo-trade';
+import type { ResourceSaleIntent } from '@engine/features/trade/trade-rules';
 import type { EquipmentIntent } from '@engine/simulation/features/equipment';
 import type { FleetReleaseIntent } from '@engine/simulation/features/fleet';
-import type { ResourceSalesView } from '@engine/ui/cargo-trade-view';
+import type { ResourceSalesView } from '@engine/features/trade/cargo-trade-view';
 import type { EquipmentView } from '@engine/ui/equipment-view';
 import type { FleetView } from '@engine/ui/fleet-view';
 import { commerceAsset, commerceHitPath, commerceIcon } from '../commerce/commerce-content';
