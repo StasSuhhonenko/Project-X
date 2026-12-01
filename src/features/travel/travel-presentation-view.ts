@@ -1,6 +1,9 @@
 import { z } from 'zod';
+import type { GameModule } from '../../content/game-module';
 import type { CalendarDate, UnsequencedNotice } from '../../simulation/model/entity-components';
-import type { PlayerSpatialView } from '../../ui/player-spatial-view';
+import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
+import { PlayerSpatialViewSchema, type PlayerSpatialView } from '../../ui/player-spatial-view';
+import { quoteSelectedTravel } from './travel-quote';
 
 export const TravelPresentationOptionsSchema = z
   .object({
@@ -28,4 +31,44 @@ export interface TravelPresentationView {
   readonly fuelUnits: number;
   readonly arrivalDate: CalendarDate;
   readonly completionNotices?: readonly UnsequencedNotice[];
+}
+
+/** Snapshot only facts consumed by departure and supported arrival reports. */
+export function createTravelPresentation(
+  source: WorldState,
+  arrival: WorldState,
+  gameModule: GameModule,
+  originSpatial: PlayerSpatialView | null,
+  operationId: number,
+  departureStartedAtMs: number
+): TravelPresentationView {
+  const player = selectPlayerEntity(source);
+  const arrivedPlayer = selectPlayerEntity(arrival);
+  const vessel = gameModule.catalog.getShipDefinition(player.definitionId);
+  if (!vessel) throw new Error('Travel presentation vessel is unavailable.');
+  const quote = quoteSelectedTravel(source, {
+    vessel,
+    systems: gameModule.definition.systems,
+    rules: gameModule.rules,
+    resourceIds: gameModule.definition.resources.map(resource => resource.id),
+  });
+  if (quote?.status !== 'estimated') throw new Error('Travel presentation requires an estimated route.');
+  const fuelUnits =
+    player.inventory.resources[quote.fuelResourceId]! - arrivedPlayer.inventory.resources[quote.fuelResourceId]!;
+  if (!Number.isFinite(fuelUnits) || fuelUnits < 0) throw new Error('Travel presentation requires a valid fuel debit.');
+  const notices = arrival.constructionArrivalNotices;
+  return Object.freeze({
+    operationId,
+    departureStartedAtMs,
+    originSystemId: player.location.systemId,
+    destinationSystemId: arrivedPlayer.location.systemId,
+    playerDefinitionId: player.definitionId,
+    originSpatial: originSpatial === null ? null : PlayerSpatialViewSchema.parse(originSpatial),
+    durationDays: quote.durationDays,
+    advanceDays: quote.advanceDays,
+    fuelResourceId: quote.fuelResourceId,
+    fuelUnits,
+    arrivalDate: Object.freeze({ ...arrival.date }),
+    ...(notices ? { completionNotices: Object.freeze(notices.map(notice => Object.freeze({ ...notice }))) } : {}),
+  });
 }

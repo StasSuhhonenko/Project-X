@@ -14,13 +14,17 @@
 import { createStore } from 'zustand/vanilla';
 import type { GameModule } from '../content/game-module';
 import type { RouteErrorKind, RoutePhase } from '../features/travel/route-view';
-import type { TravelPresentationOptions, TravelPresentationView } from '../features/travel/travel-presentation-view';
+import {
+  createTravelPresentation,
+  type TravelPresentationOptions,
+  type TravelPresentationView,
+} from '../features/travel/travel-presentation-view';
 import { travelToSelectedDestination } from '../features/travel/travel';
 import { createBrowserAudioCue } from '../platform/browser/browser-audio-cue';
 import { selectPlayerEntity, type WorldState } from '../simulation/model/world-state';
 import type { AppStore } from './app-store';
 import type { ScenePreparation } from './scene-preparation';
-import { createDepartureHold, createTravelPresentation } from './travel-presentation';
+import { createDepartureHold } from './departure-hold';
 import { prepareTravelScene } from './travel-scene-preparation';
 
 interface TravelLifecycleView {

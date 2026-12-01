@@ -68,7 +68,7 @@ import {
   type TerminalBackdrop,
 } from './terminal-presentation';
 import { createTravelLifecycle } from './travel-lifecycle';
-import { createTravelDismissIntent } from './travel-presentation';
+import { createTravelDismissIntent } from '../features/travel/travel-intent';
 import { createVesselPurchaseLifecycle } from './vessel-purchase-lifecycle';
 
 type AppProps = {

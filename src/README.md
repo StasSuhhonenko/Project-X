@@ -92,7 +92,7 @@ context without changing the current stream. Re-entry generates a new visit;
 rollback retains the exact previous world. Modules without `rules.missions`
 keep null mission state and consume no mission draws.
 
-`features/boarding.ts` validates module assessment/outcomes and settles rewards
+`simulation/features/boarding.ts` validates module assessment/outcomes and settles rewards
 through resource, owned-equipment, standing, progression and fleet owners.
 Boarding draws use the selected NPC's stream; progression and self-destruction
 retain their own streams. Capture links the existing actor via the shared fleet
@@ -112,9 +112,9 @@ once. Module policy calculates permitted effects; the model validates ownership
 and invariants. Rendering samples completed snapshots independently of tick rate.
 
 Equipment follows the injected view/intent -> store `equipmentCommand` ->
-`features/equipment.ts` path. `model/equipment-state.ts` owns inventory/channel
+`simulation/features/equipment.ts` path. `model/equipment-state.ts` owns inventory/channel
 invariants; `persistence/equipment-validation.ts` checks content-aware restore.
-`features/equipped-combat.ts` orders three channels through the existing effects
+`simulation/features/equipped-combat.ts` orders three channels through the existing effects
 inside one unpublished tick. Module rules own price/market policy and module UI
 owns the controls. See [module contracts](../docs/GAME_MODULES.md) for the optional content contract.
 
@@ -129,7 +129,7 @@ and shared invariants; `world-selectors.ts` owns read-only projections;
 
 System entry has one composition owner, `simulation/features/system-visit.ts`, used
 by both start and travel arrival: constructed stations/defenders ->
-`features/visit-encounters.ts` -> equipment market -> commerce -> missions.
+`simulation/features/visit-encounters.ts` -> equipment market -> commerce -> missions.
 `contracts/encounter-rules.ts` owns the optional `createVisitEncounter(context)`
 spec/result schemas. Modules receive frozen system/government definitions,
 population in billions, the world seed and live station placement IDs/count;
@@ -155,13 +155,13 @@ Rules API24 adds optional `decideNpcCombat(context)` and `respondToPlayerShot(co
 `contracts/npc-decision-rules.ts` owns their validated result schemas and frozen
 focused inputs. `model/npc-state.ts` owns the required combat history and the sole
 fresh-state factory (alert, scan/rescue cursors, nullable signed tick timers, hail).
-Navigation remains the sole target/offset owner. `features/npc-combat.ts` validates
+Navigation remains the sole target/offset owner. `simulation/features/npc-combat.ts` validates
 each complete decision before applying its state, other-actor writes, notice and
 beams. NPCs run in saved slot order (holes retained); unslotted ships follow in
 entity order. Each actor sees earlier writes. New actors wait until next tick.
 
 Rules API29 adds optional `rechargePlayerShields(context)`
-(`contracts/shield-recharge-rules.ts`). `features/shield-recharge.ts` evaluates it
+(`contracts/shield-recharge-rules.ts`). `simulation/features/shield-recharge.ts` evaluates it
 once per tick against tick-entry shields, rejects any lower, non-finite or
 above-maximum answer, and hands the value to `commitWorldTick` (`playerShields`)
 so it lands atomically with movement; later repair and incoming fire see the
@@ -215,7 +215,7 @@ last-tick captured origins/targets for multi-emitter rendering; restore never
 replays damage. Current player-only renderer beam components need an NPC adapter.
 
 Progression follows accepted travel/paid repair/fire ->
-`features/progression.ts` -> module `resolveProgression(event)` ->
+`simulation/features/progression.ts` -> module `resolveProgression(event)` ->
 `model/progression-state.ts` -> the same host publication. Fire evaluators
 attach an event only to accepted commands; equipped channels settle events in
 channel order inside the unpublished tick. Restore validates the same declared
@@ -228,13 +228,13 @@ Single owners for shared helpers:
 - `model/progression-state.ts`: construction, exact declared-key validation,
   monotone deltas, explicit absolute experience assignments and read-only selectors; `model/progression-schema.ts` holds
   dependency-free Zod definitions re-exported by that public owner.
-- `features/progression.ts`: the sole resolve/validate/apply policy boundary.
+- `simulation/features/progression.ts`: the sole resolve/validate/apply policy boundary.
 - `features/trade/cargo-transactions.ts`: `resolveCargoTransferEnvironment` and the default
   slot capacity. The maximum (`MAX_CARGO_SLOT_CAPACITY`) lives in
   `features/trade/trade-rules.ts` beside the schema that enforces it.
-- `features/lifecycle-hit.ts`: `createLifecycleDefinitions`, the entity/ship lookup
+- `simulation/features/lifecycle-hit.ts`: `createLifecycleDefinitions`, the entity/ship lookup
   adapter used by every hit path.
-- `features/combat-effects.ts`: the projectile and special-effect tail of a tick,
+- `simulation/features/combat-effects.ts`: the projectile and special-effect tail of a tick,
   shared by both combat hosts after the shared NPC phase and terminal guard.
 - `persistence/save-snapshot.ts`: `assertSaveable`, the pre-publication check
   that a candidate world would produce a valid save.
@@ -259,10 +259,10 @@ runtime source, reviewed public snapshots and root package/configuration files;
 tests, tools, evidence and internal docs are optional development inputs.
 
 Shared decision actors (Rules26/save16): model/decision-actor.ts adapts the same
-combat history for ships and scalar-durability stations. features/npc-combat.ts
+combat history for ships and scalar-durability stations. simulation/features/npc-combat.ts
 owns sequential validated writes, beams and projectile emission;
-features/projectiles.ts owns allocation, flight and delayed impact for every
-emitter. features/departure.ts owns outcome-free leaving: an immediate removal, or
+simulation/features/projectiles.ts owns allocation, flight and delayed impact for every
+emitter. simulation/features/departure.ts owns outcome-free leaving: an immediate removal, or
 a saved timed warp-out (`npc-ship.departure`, save19) during which the actor keeps
 its slot but neither decides, moves, takes damage nor accepts selection, and is
 removed with its notice when the duration elapses;
@@ -279,14 +279,14 @@ release policy DTOs; `model/fleet-state.ts` owns stable `owned-N` identities and
 visit deployment joins. A module that omits `rules.fleet` gets no world/save key,
 no fleet draws or entry work, and a null `ui/fleet-view.ts` projection.
 
-`features/vessel-offer.ts` authenticates the shared planet/selected-station offer
-for both captain and fleet purchases. `features/fleet.ts` validates policy output,
+`simulation/features/vessel-offer.ts` authenticates the shared planet/selected-station offer
+for both captain and fleet purchases. `simulation/features/fleet.ts` validates policy output,
 rechecks resources and publishes payment, roster and one full-condition actor
 atomically. Named actors use `model/encounter-actor.ts`, shared with ordinary
 visit encounters; its per-actor seed consumes no world draws. Policy owns name,
 race and placement draws, never engine identity or mutable state.
 
-`features/system-visit.ts` composes encounters, fleet placement, equipment,
+`simulation/features/system-visit.ts` composes encounters, fleet placement, equipment,
 commerce and missions in that order. Fleet ships have no generated merchant
 market: acquisition adds no draws after creation; release preserves the live
 non-merchant actor. Travel discards deployments while retaining roster locations.
@@ -303,7 +303,7 @@ optional fleet props; synchronous store release requires no artwork preparation.
 `persistence/fleet-validation.ts` enforces capability presence, declared roster
 hulls/systems/geometry and deployed allegiance before restore publication.
 
-`features/fleet-orders.ts` owns optional live orders, persisted missions,
+`simulation/features/fleet-orders.ts` owns optional live orders, persisted missions,
 world-stream launch placement and outcome-free recall. The sole C11 placement
 owner is reused for launch in roster order; new deployments always start without
 an order. Travel follows only declared follow orders before discarding visit
@@ -315,12 +315,12 @@ saved keys or draws exist. Store commands validate complete candidates and
 publish once; `FleetView` exposes copied nullable intent and live-slot order.
 
 `fleet.management` requires orders and declares destination stops, a fixed-tick
-departure duration and a live station predicate. `features/fleet-management.ts`
+departure duration and a live station predicate. `simulation/features/fleet-management.ts`
 authenticates the attached station by its runtime ID in the active system.
 Opening access starts at hail, while an existing attachment survives selection
 changes. Send checks both the module's destination stops and spatial content.
 An incoming undeployed row appears through normal entry placement on a revisit.
-The roster mission writer in `features/fleet-orders.ts` also serves commands
+The roster mission writer in `simulation/features/fleet-orders.ts` also serves commands
 addressed directly to a persistent owned ID.
 
 Send and Decommission detach a live deployment immediately. The source leaves
@@ -339,7 +339,7 @@ write path to either. Rules API31/save18 reject previous envelopes.
 `contracts/text-command.ts` owns the strict Zod intent/result schemas and frozen
 policy context. The selected presentation receives `onSubmitTextCommand` only
 when `rules.resolveTextCommand` exists. The app rejects stale session/system
-callbacks and transitions, then the store delegates to `features/text-command.ts`.
+callbacks and transitions, then the store delegates to `simulation/features/text-command.ts`.
 The policy interprets exact text (up to 1024 UTF-16 code units); shared code owns
 no command vocabulary. It validates sparse absolute resource balances, experience
 and standing writes, refusing the entire result on malformed values, foreign IDs
