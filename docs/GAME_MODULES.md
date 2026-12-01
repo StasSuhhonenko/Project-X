@@ -528,7 +528,7 @@ existing unrefunded cancellation. Local closing/unmounting must not call cancel
 implicitly. Repair no longer appears in `sliceTools`; place authored controls
 once. Demo/default use `RepairReadout` with the same props and intents.
 
-`purchase` is a nullable frozen flat `PurchaseView` (`src/ui/purchase-view.ts`).
+`purchase` is a nullable frozen flat `PurchaseView` (`src/features/trade/purchase-view.ts`).
 It identifies the actual selected merchant by `merchantEntityId`,
 `merchantDefinitionId` and `systemId`, with commodity ID/label, finite `stockTons`,
 `pricePerTon`, `currencyId`, total occupied `cargoTons`, `cargoCapacity` and
@@ -547,7 +547,7 @@ Purchase controls leave `sliceTools`; modules place them once. Demo/default use
 `PurchaseReadout`, including one-ton and whole-stock actions with the same props.
 No world/store aliases, simulation/rules API or save fields cross this seam.
 
-`route` is a nullable deeply frozen `RouteView` (`src/ui/route-view.ts`). It carries
+`route` is a nullable deeply frozen `RouteView` (`src/features/travel/route-view.ts`). It carries
 `systemId` / `currentSystemName`, all supported `destinations` with copied
 evidence-qualified `mapPosition` and a simulation `quote` for each noncurrent
 system, plus selected `destinationSystemId` / `destinationName`, `quote`,
@@ -577,7 +577,7 @@ default place the pure `MapReadout` with their independent route policy. These
 props add no persisted state or rules API version.
 
 `travel` is a nullable deeply frozen `TravelPresentationView`
-(`src/ui/travel-presentation-view.ts`) retained by the host across system-keyed
+(`src/features/travel/travel-presentation-view.ts`) retained by the host across system-keyed
 presentation remounts. It supplies an `operationId`, monotonic
 `departureStartedAtMs` (`performance.now()` milliseconds), origin/destination
 system IDs, player definition ID, copied `originSpatial`, quoted `durationDays`,
@@ -838,7 +838,7 @@ full inventory silently loses the copy. Capture links the existing actor through
 the fleet allocator without resetting condition or birth provenance. Already
 owned capture acknowledges success without allocating another record.
 
-`features/transport.ts` composes surface Transport first, then boarding regardless
+`src/simulation/features/transport.ts` composes surface Transport first, then boarding regardless
 of surface reachability. The app publishes one fully save-validated candidate;
 invalid outcomes roll back both branches. Self-destruction enters the single
 hit/death owner without a weapon hit or new blame. Modules without boarding keep
@@ -850,7 +850,7 @@ compatible.
 ## Optional mission capability (Rules22 / save12)
 
 `GameRules.missions?: MissionRules` is a coherent optional pure capability in
-`simulation/contracts/mission-rules.ts`. It declares an existing
+`src/features/missions/mission-rules.ts`. It declares an existing
 `paymentResourceId` (the same resource/units used for ordinary module payments)
 and these functions:
 

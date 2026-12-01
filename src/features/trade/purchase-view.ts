@@ -1,0 +1,52 @@
+/** Selected finite merchant offer; units are tons or module currency units. */
+import type { AppStoreState } from '../../app/app-store';
+import type { GameModule } from '../../content/game-module';
+import { selectPlayerEntity, selectSelectedWorldTarget } from '../../simulation/model/world-selectors';
+import { totalCargoTons } from '../cargo/cargo-quantities';
+import { resolveCargoTransferEnvironment } from './cargo-transactions';
+import { quotePurchase } from './trade';
+
+export interface PurchaseView {
+  readonly merchantEntityId: string;
+  readonly merchantDefinitionId: number;
+  readonly systemId: number;
+  readonly goodsId: string;
+  readonly label: string;
+  readonly stockTons: number;
+  readonly pricePerTon: number;
+  readonly currencyId: string;
+  readonly cargoTons: number;
+  readonly cargoCapacity: number;
+  readonly balance: number;
+  /** Quotes for exactly one ton and the whole advertised stock. */
+  readonly canPurchaseOne: boolean;
+  readonly canPurchaseStock: boolean;
+}
+
+/** Flat scalars let shallow subscribers ignore movement, durability and the clock. */
+export function selectPurchaseView(state: AppStoreState, gameModule: GameModule): PurchaseView | null {
+  const world = state.world;
+  if (!world || world.status !== 'active') return null;
+  const merchant = selectSelectedWorldTarget(world);
+  if (!merchant || merchant.kind !== 'npc-ship' || !merchant.tradeOffer) return null;
+  const player = selectPlayerEntity(world);
+  const vessel = gameModule.catalog.getShipDefinition(player.definitionId);
+  if (!vessel) throw new Error('Active purchase vessel definition is unavailable.');
+  const offer = merchant.tradeOffer;
+  const environment = resolveCargoTransferEnvironment(gameModule);
+  return Object.freeze({
+    merchantEntityId: merchant.id,
+    merchantDefinitionId: merchant.definitionId,
+    systemId: merchant.location.systemId,
+    goodsId: offer.goodsId,
+    label: offer.label,
+    stockTons: offer.stockTons,
+    pricePerTon: offer.pricePerTon,
+    currencyId: offer.currencyId,
+    cargoTons: totalCargoTons(player.inventory.cargo),
+    cargoCapacity: vessel.cargoCapacity,
+    balance: player.inventory.resources[offer.currencyId] ?? 0,
+    canPurchaseOne: quotePurchase(world, vessel, 1, environment) !== null,
+    canPurchaseStock: quotePurchase(world, vessel, offer.stockTons, environment) !== null,
+  });
+}

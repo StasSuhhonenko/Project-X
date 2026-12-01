@@ -1,6 +1,6 @@
 /** Project trusted authoritative state without broad entity/world subscriptions. */
 import type { AppStoreState } from '../app/app-store';
-import { totalCargoTons } from '../simulation/model/cargo-quantities';
+import { totalCargoTons } from '../features/cargo/cargo-quantities';
 import { selectPlayerEntity } from '../simulation/model/world-state';
 import type { GameHudView } from './game-hud-view';
 

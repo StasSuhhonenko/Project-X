@@ -30,7 +30,7 @@
  * appears at the drawn stage corner at the retained camera zoom.
  */
 import { nextRandomInteger } from '@engine/random/seeded-random';
-import type { TravelArrivalContext, TravelArrivalResult } from '@engine/simulation/contracts/travel-arrival-rules';
+import type { TravelArrivalContext, TravelArrivalResult } from '@engine/features/travel/travel-rules';
 import { flightModeAt } from './flight-mode';
 import { PLAYER_STAGE_ANCHOR, sourceStageToWorld } from './source-geometry';
 

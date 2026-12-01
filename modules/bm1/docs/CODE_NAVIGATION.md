@@ -50,16 +50,27 @@ Compatibility tests spanning several screens remain at the UI root.
 `viewport/use-fullscreen` owns the frame's native fullscreen listener/requests.
 
 For cargo purchase, follow contact artwork -> injected host purchase intent ->
-store action -> shared trade feature/quote/commit -> purchase selector -> contact
-read model. The module owns labels and source controls; shared code owns current
-eligibility, payment and atomic publication. See `src/README.md` for shared flow.
+store action -> `src/features/trade/trade.ts` ->
+`src/features/trade/purchase-view.ts` -> contact read model. The module owns
+labels and source controls. Shared code owns eligibility, payment and atomic
+publication. See `src/README.md` for shared flow.
 
 `cargo-rules.ts` owns commodity generation/allocation/payout policy; shared
-`cargo-transactions.ts` owns one assessment/settlement. `ui/commerce/` holds the
+`src/features/trade/cargo-transactions.ts` owns assessment and settlement. `ui/commerce/` holds the
 lazy original eight-row merchant panel and source selectors. Contact opens
 station105 and ship sale; equipment's planet-sale view also hosts resource
 selectors101/103. `commodity-data.json`, commerce preparation/provenance and
 `C6_CARGO_TRADE.md` own source facts and acceptance.
+
+For delivery contracts and surface missions, `mission-rules.ts` supplies module
+policy to `src/features/missions/`. `ui/contact/mission-panel.tsx` and
+`ui/contact/mission-text.ts` use the shared mission view and guarded callbacks.
+`src/simulation/features/transport.ts` runs surface transport before boarding.
+
+For interstellar travel, `travel.ts` and `travel-arrival.ts` supply module policy
+to `src/features/travel/`. The module's `ui/map/` and `ui/travel/` consume
+the shared route and journey views. The host's `src/app/travel-lifecycle.ts`
+coordinates preloading, viewport readiness and rollback.
 
 For ship trade-ins, follow contact's named listing slots -> shipyard preview ->
 injected purchase capability -> host preflight -> store action -> shared vessel

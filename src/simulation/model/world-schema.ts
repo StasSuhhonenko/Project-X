@@ -7,8 +7,8 @@
  * only when their components are consumed by an implemented feature.
  */
 import { z } from 'zod';
+import { StationCommodityMarketSchema, TradeDemandSchema, TradeOfferSchema } from '../../features/trade/trade-state';
 import { UInt32Schema } from '../../random/seeded-random';
-import { StationCommodityMarketSchema, TradeDemandSchema } from '../contracts/cargo-trade';
 import { EncounterNameSchema } from '../contracts/encounter-rules';
 import { NpcBeamEventsSchema } from '../contracts/npc-decision-rules';
 import { ActorDeathEventsSchema } from './actor-death-event';
@@ -35,13 +35,12 @@ import {
 import { equipmentArmaments, EquipmentStateSchema, hasOwnedEquipment } from './equipment-state';
 import { FleetStateSchema } from './fleet-state';
 import { NpcGenerationSchema, StationCombatSchema, WorldLifecycleSchema } from './lifecycle-state';
-import { VisitMissionStateSchema } from './mission-state';
+import { VisitMissionStateSchema } from '../../features/missions/mission-state';
 import { NpcCombatStateSchema, NpcDepartureStateSchema } from './npc-state';
 import { PlayerIdentitySchema } from './player-identity';
 import { ProgressionStateSchema } from './progression-schema';
 import { ProjectileStateSchema } from './projectile-state';
 import { ActorSpecialStatusSchema, NpcSpecialStatusSchema, SpecialEffectStateSchema } from './special-effect-state';
-import { TradeOfferSchema } from './trade-offer';
 
 export { RuntimeEntityIdSchema } from './entity-components';
 

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { eventHasUiInputOwner } from '@engine/platform/keyboard/ui-input-ownership';
 import type { FleetView } from '@engine/ui/fleet-view';
-import type { RouteErrorKind, RoutePhase, RouteView } from '@engine/ui/route-view';
+import type { RouteErrorKind, RoutePhase, RouteView } from '@engine/features/travel/route-view';
 import { getTravelRestriction } from '../../travel-restrictions';
 import { displayedStep } from '../frame-step';
 import { usePresentationClock } from '../use-presentation-clock';

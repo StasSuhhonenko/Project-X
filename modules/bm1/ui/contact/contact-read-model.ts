@@ -3,9 +3,9 @@
  * stand in for authoritative world facts. */
 import { z } from 'zod';
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
-import type { CommodityMarketView } from '@engine/ui/cargo-trade-view';
+import type { CommodityMarketView } from '@engine/features/trade/cargo-trade-view';
 import type { PlanetContactView, SelectedContactView } from '@engine/ui/contact-view';
-import type { PurchaseView } from '@engine/ui/purchase-view';
+import type { PurchaseView } from '@engine/features/trade/purchase-view';
 import { unownedWorldContent } from '../../unowned-world-content';
 import { layoutHudText } from '../hud/hud-glyphs';
 import { purchaseTexts } from '../purchase-read-model';

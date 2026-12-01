@@ -26,7 +26,7 @@ import {
   selectCommerceInputs,
   selectCommodityMarketView,
   selectResourceSalesView,
-} from '../ui/cargo-trade-view';
+} from '../features/trade/cargo-trade-view';
 import { selectCommunicationView } from '../ui/communication-selector';
 import { selectConstructionView } from '../ui/construction-view';
 import { selectPlanetContactView, selectSelectedContactView } from '../ui/contact-selector';
@@ -37,29 +37,28 @@ import { selectFleetInputs, selectFleetView } from '../ui/fleet-view';
 import { selectGameHudView } from '../ui/game-hud-selector';
 import { GameViewport } from '../ui/game-viewport';
 import type { GameplayPresentation, PresentationReadiness } from '../ui/gameplay-presentation';
-import { selectMissionInputs, selectMissionView } from '../ui/mission-view';
+import { selectMissionInputs, selectMissionView } from '../features/missions/mission-view';
 import type { GameplayClient } from '../ui/module-client';
 import { PlayerDeathScreen } from '../ui/player-death-screen';
 import { selectProgressionView } from '../ui/progression-view';
-import { selectPurchaseView } from '../ui/purchase-selector';
+import { selectPurchaseView } from '../features/trade/purchase-view';
 import { selectRepairView } from '../ui/repair-selector';
-import { selectRouteView } from '../ui/route-selector';
+import { selectRouteView } from '../features/travel/route-view';
 import { useSavePanel } from '../ui/save-panel';
 import { selectSelectedTargetView } from '../ui/selected-target-selector';
 import { selectSpatialOverview, WorldActivationSchema, type WorldActivation } from '../ui/spatial-overview-view';
 import { selectSystemStandingView } from '../ui/system-standing-view';
 import type { TerminalPresentation } from '../ui/terminal-presentation';
-import { TravelPresentationOptionsSchema } from '../ui/travel-presentation-view';
+import { TravelPresentationOptionsSchema } from '../features/travel/travel-presentation-view';
 import { selectVesselOffers } from '../ui/vessel-purchase-view';
 import type { AppStore } from './app-store';
 import { useAppStore } from './app-store-context';
-import { createCargoTradeIntent } from './cargo-trade-intent';
 import { createCommunicationCueLifetime } from './communication-cue-intent';
 import { createEntryStartIntent } from './entry-start-intent';
 import { GameSceneErrorBoundary } from './game-scene-error-boundary';
-import { createMissionIntents } from './mission-intent';
-import { createPurchaseIntent } from './purchase-intent';
-import { createRouteIntents } from './route-intent';
+import { createMissionIntents } from '../features/missions/mission-intent';
+import { createCargoTradeIntent, createPurchaseIntent } from '../features/trade/trade-intent';
+import { createRouteIntents } from '../features/travel/route-intent';
 import { createScenePreparation } from './scene-preparation';
 import { createSceneRevealGate, type SceneRevealGate } from './scene-reveal';
 import {
@@ -69,7 +68,7 @@ import {
   type TerminalBackdrop,
 } from './terminal-presentation';
 import { createTravelLifecycle } from './travel-lifecycle';
-import { createTravelDismissIntent } from './travel-presentation';
+import { createTravelDismissIntent } from '../features/travel/travel-intent';
 import { createVesselPurchaseLifecycle } from './vessel-purchase-lifecycle';
 
 type AppProps = {

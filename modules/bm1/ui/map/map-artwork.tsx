@@ -3,7 +3,7 @@
  */
 import { useId, type RefObject } from 'react';
 import type { FleetView } from '@engine/ui/fleet-view';
-import type { RoutePhase, RouteView } from '@engine/ui/route-view';
+import type { RoutePhase, RouteView } from '@engine/features/travel/route-view';
 import { HudGlyphField } from '../hud/hud-glyphs';
 import { SourceControl } from '../source-control';
 import { mapAsset, mapContent } from './map-content';

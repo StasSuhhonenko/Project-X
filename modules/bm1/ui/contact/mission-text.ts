@@ -1,7 +1,7 @@
 /** Source receiver strings: Symbol3:40563 rollover/accept; Page1:25841:1031;
  * Symbol3:10214 negotiation. Quotes/outcomes always come from MissionView. */
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
-import type { MissionView } from '@engine/ui/mission-view';
+import type { MissionView } from '@engine/features/missions/mission-view';
 
 export type DisplayedContract = MissionView['offers'][number];
 export const negotiationLoss =

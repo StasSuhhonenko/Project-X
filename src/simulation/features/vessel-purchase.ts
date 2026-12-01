@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import type { GameModule } from '../../content/game-module';
 import { VesselPurchaseApprovalSchema, type VesselPurchaseApproval } from '../contracts/vessel-purchase';
-import { totalCargoTons } from '../model/cargo-quantities';
+import { totalCargoTons } from '../../features/cargo/cargo-quantities';
 import { ResourceBalancesSchema } from '../model/entity-components';
 import { createEquipment } from '../model/equipment-state';
 import { parseWorldState, selectPlayerEntity, type WorldState } from '../model/world-state';

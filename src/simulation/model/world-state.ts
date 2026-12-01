@@ -3,7 +3,6 @@
 import { z } from 'zod';
 import { isUInt32 } from '../../random/seeded-random';
 import { DestinationSelectionIntentSchema, type DestinationSelectionIntent } from '../commands/destination-selection';
-import { DEFAULT_CARGO_SLOT_CAPACITY, settleCargoTrade, type CargoTradeEnvironment } from './cargo-transactions';
 import { actorCombat, actorNavigation, isDecisionActor } from './decision-actor';
 import {
   DurabilityComponentSchema,
@@ -88,30 +87,6 @@ export function commitPlayerRepairState(world: WorldState, input: PlayerRepairSt
           }
     ),
   });
-}
-
-/** Commit an already quoted quantity, checking payment, capacity and stock again. */
-export function commitTradePurchase(
-  world: WorldState,
-  npcId: string,
-  quantityTons: number,
-  cargoCapacityTons: number,
-  environment?: Omit<CargoTradeEnvironment, 'cargoCapacityTons'>
-): WorldState {
-  const target = world.entities.find(entity => entity.id === npcId);
-  if (!target) throw new Error('Purchase merchant is unavailable.');
-  const result = settleCargoTrade(
-    world,
-    {
-      cargoCapacityTons,
-      slotCapacity: environment?.slotCapacity ?? DEFAULT_CARGO_SLOT_CAPACITY,
-      plan: environment?.plan,
-    },
-    { merchantEntityId: npcId, systemId: target.location.systemId, side: 'buy', row: 0, quantityTons }
-  );
-  if (result.refusal)
-    throw new Error('Purchase is unavailable for the current merchant, quantity, capacity or balance.');
-  return result.world;
 }
 
 export interface NpcWorldUpdate {

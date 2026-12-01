@@ -2,8 +2,8 @@
  * this component owns only authored ink, focus, dismissal and intent routing. */
 import { useEffect, useRef, type ComponentProps } from 'react';
 import { eventHasUiInputOwner } from '@engine/platform/keyboard/ui-input-ownership';
-import type { CargoTradeIntent, CargoTradeRefusal } from '@engine/simulation/model/cargo-transactions';
-import type { CommodityMarketView } from '@engine/ui/cargo-trade-view';
+import type { CargoTradeIntent, CargoTradeRefusal } from '@engine/features/trade/cargo-transactions';
+import type { CommodityMarketView } from '@engine/features/trade/cargo-trade-view';
 import { CONTACT_LAYOUT as layout } from '../contact/contact-layout';
 import { HudGlyphField } from '../hud/hud-glyphs';
 import { SourceControl } from '../source-control';

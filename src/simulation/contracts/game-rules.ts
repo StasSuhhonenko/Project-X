@@ -22,9 +22,11 @@ import type {
   CargoMarketResult,
   CargoTransferContext,
   CargoTransferPlan,
+  ResourcePurchaseContext,
+  ResourcePurchaseResult,
   ResourceSaleContext,
   ResourceSaleQuote,
-} from './cargo-trade';
+} from '../../features/trade/trade-rules';
 import type { ConstructionRules } from './construction-rules';
 import type { VisitEncounterContext, VisitEncounterResult } from './encounter-rules';
 import type { EquipmentMarket, EquipmentMarketContext, EquipmentPrice, EquipmentPriceContext } from './equipment-rules';
@@ -36,15 +38,14 @@ import type {
   StationMembershipContext,
   StationMembershipPolicyRecord,
 } from './lifecycle-rules';
-import type { MissionRules } from './mission-rules';
+import type { MissionRules } from '../../features/missions/mission-rules';
 import type { NpcDecision, NpcDecisionContext, NpcPlayerShotContext, NpcTargetResponse } from './npc-decision-rules';
 import type { ProgressionEvent, ProgressionResult } from './progression-rules';
 import type { ProjectileFlightDefinition, ProjectileMotion, ProjectileMotionContext } from './projectile-rules';
-import type { ResourcePurchaseContext, ResourcePurchaseResult } from './resource-purchase';
 import type { ShieldRechargeRule } from './shield-recharge-rules';
 import type { SpecialEffectSlotsContext, SpecialWeaponDefinition } from './special-weapon-rules';
 import type { TextCommandContext, TextCommandResult } from './text-command';
-import type { TravelArrivalRule } from './travel-arrival-rules';
+import type { TravelArrivalRule, TravelEstimate } from '../../features/travel/travel-rules';
 import type { VesselPurchaseApproval, VesselPurchaseContext } from './vessel-purchase';
 
 /** The reviewed rule contract version accepted by the shared engine. */
@@ -144,15 +145,6 @@ export interface TravelEstimateContext {
   readonly origin: Position;
   readonly destination: Position;
   readonly vessel: Readonly<{ fuelEfficiency: number }>;
-}
-
-/** A displayed estimate; the travel feature revalidates before committing departure. */
-export interface TravelEstimate {
-  readonly durationDays: number;
-  /** Whole days committed to the calendar on departure. */
-  readonly advanceDays: number;
-  readonly fuelResourceId: string;
-  readonly fuelUnits: number;
 }
 
 /** A module may reject source-specific route conditions after shared checks. */
@@ -278,7 +270,7 @@ export interface GameRules {
   /** Source-specific departure eligibility, with no state mutation. */
   canDepart(context: TravelDepartureContext): boolean;
   /**
-   * Optional arrival placement/motion after a jump; see `travel-arrival-rules.ts`.
+   * Optional arrival placement/motion after a jump; see `src/features/travel/travel-rules.ts`.
    * Absent means the destination's authored static arrival.
    */
   readonly createTravelArrival?: TravelArrivalRule | undefined;

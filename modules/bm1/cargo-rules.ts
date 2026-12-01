@@ -9,8 +9,8 @@ import {
   type CargoTransferPlan,
   type ResourceSaleContext,
   type ResourceSaleQuote,
-} from '@engine/simulation/contracts/cargo-trade';
-import { allocateCargoPositions } from '@engine/simulation/model/cargo-allocation';
+} from '@engine/features/trade/trade-rules';
+import { allocateCargoPositions } from '@engine/features/trade/cargo-allocation';
 import raw from './commodity-data.json';
 import { worldToSourceStage } from './source-geometry';
 import { drawStationContract } from './station-contract';

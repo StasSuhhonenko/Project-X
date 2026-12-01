@@ -3,12 +3,12 @@
 import type { GameModule } from '../../content/game-module';
 import { freezeWorld } from '../model/world-schema';
 import type { WorldState } from '../model/world-state';
-import { initializeCommerce } from './commerce';
+import { initializeCommerce } from '../../features/trade/commerce';
 import { initializeConstruction, initializeConstructionPresence } from './construction';
 import { enterEquipmentMarket } from './equipment';
 import { initializeFleetPresence } from './fleet';
 import { initializeVisitEncounters } from './visit-encounters';
-import { initializeVisitMissions } from './visit-missions';
+import { initializeVisitMissions } from '../../features/missions/visit-missions';
 
 /** Pure detached composition; callers publish only after every stage succeeds. */
 export function initializeSystemVisit(world: WorldState, game: GameModule, startId: string | null): WorldState {

@@ -11,29 +11,29 @@
  * - `arriving` and the retained arrival summary: fixed updates pause until the
  *   destination view is ready and the player acknowledges the report.
  */
-import { z } from 'zod';
 import { createStore } from 'zustand/vanilla';
 import type { GameModule } from '../content/game-module';
+import type { RouteErrorKind, RoutePhase } from '../features/travel/route-view';
+import {
+  createTravelPresentation,
+  type TravelPresentationOptions,
+  type TravelPresentationView,
+} from '../features/travel/travel-presentation-view';
+import { travelToSelectedDestination } from '../features/travel/travel';
 import { createBrowserAudioCue } from '../platform/browser/browser-audio-cue';
-import { travelToSelectedDestination } from '../simulation/features/travel';
 import { selectPlayerEntity, type WorldState } from '../simulation/model/world-state';
-import { RouteErrorKindSchema, RoutePhaseSchema, type RouteErrorKind } from '../ui/route-view';
-import { TravelPresentationViewSchema, type TravelPresentationOptions } from '../ui/travel-presentation-view';
 import type { AppStore } from './app-store';
 import type { ScenePreparation } from './scene-preparation';
-import { createDepartureHold, createTravelPresentation } from './travel-presentation';
+import { createDepartureHold } from './departure-hold';
 import { prepareTravelScene } from './travel-scene-preparation';
 
-const TravelLifecycleViewSchema = z
-  .object({
-    phase: RoutePhaseSchema,
-    travel: TravelPresentationViewSchema.nullable(),
-    error: z.string().nullable(),
-    errorKind: RouteErrorKindSchema.nullable(),
-    errorRevision: z.number().int().nonnegative(),
-  })
-  .strict()
-  .readonly();
+interface TravelLifecycleView {
+  readonly phase: RoutePhase;
+  readonly travel: TravelPresentationView | null;
+  readonly error: string | null;
+  readonly errorKind: RouteErrorKind | null;
+  readonly errorRevision: number;
+}
 
 /** Operation handles are private service state, never serializable game data.
  * A preparing operation records only its session and origin system: the world
@@ -55,8 +55,8 @@ export function createTravelLifecycle(
   resetInput: () => void,
   scenes: Pick<ScenePreparation, 'prepare' | 'projectPlayer' | 'cancelTravel' | 'confirmVisit'>
 ) {
-  const view = createStore(() =>
-    TravelLifecycleViewSchema.parse({
+  const view = createStore<TravelLifecycleView>(() =>
+    Object.freeze({
       phase: 'ready',
       travel: null,
       error: null,
@@ -69,8 +69,12 @@ export function createTravelLifecycle(
   let active = true;
   const cue = gameModule.definition.audio?.travel;
   const audio = createBrowserAudioCue(cue ? `/game/${cue}` : null);
-  const publish = (patch: Partial<z.input<typeof TravelLifecycleViewSchema>>) => {
-    view.setState(TravelLifecycleViewSchema.parse({ ...view.getState(), ...patch }), true);
+  const publish = (patch: Partial<TravelLifecycleView>) => {
+    const next = { ...view.getState(), ...patch };
+    // Each publication gets a new journey handle so a callback from before
+    // viewport readiness cannot dismiss the ready report.
+    const travel = next.travel === null ? null : Object.freeze({ ...next.travel });
+    view.setState(Object.freeze({ ...next, travel }), true);
     resetInput();
   };
   const reportError = (message: string, kind: RouteErrorKind = 'departure') => {

@@ -25,9 +25,10 @@ Use the following layout as runtime implementation begins. Create directories wh
 ```text
 src/
   app/                  Application startup, composition, scene lifecycle
+  features/             Cargo, trade, missions, interstellar travel
   simulation/
     model/              Entity IDs, component data, state ownership
-    features/           Movement, combat, economy, fleets, travel, conquest
+    features/           Movement, combat, fleets, system visits, conquest
     commands/           Typed player/AI intents and validation
     contracts/          Interfaces for externally supplied time, randomness, content
   content/              Typed definitions, schema validation, catalogs
@@ -51,6 +52,29 @@ controllers, content adapters, read models, presentations and their tests.
 Prepared inputs and original evidence retain their independently governed paths.
 Update the publication allowlist when introducing nested maintained runtime code;
 a working local import does not prove the file is included in a minimal build.
+
+### Feature folders
+
+Group each gameplay feature in `src/features/<feature>/`. Keep the shared world
+state and schemas, entity components, tick ordering, geometry, and commands in
+`src/simulation/`. Existing feature paths remain in use during migration.
+
+Use `<feature>-state.ts` for saved-state Zod schemas and inferred types,
+`<feature>-rules.ts` for injected module policy contracts, and `<feature>.ts` or
+other plain `.ts` files for pure headless operations. Use `<feature>-view.ts` for
+the selector and plain TypeScript view type, `*-intent.ts` to connect UI callbacks
+to store actions, and `*.tsx` for React components.
+
+The boundary audit treats the view, intent, and React files as presentation.
+Headless feature code, simulation, content, persistence, and random code are
+independent of presentation, store and renderer packages, and browser globals.
+All feature roles are independent of concrete renderers.
+
+Use Zod at save, content, and module input boundaries. Use plain TypeScript
+types internally. Keep one operation and one selector unless a second caller
+exists, and move code into the shared engine only when two games need it.
+Keep local-only tests in `tests/` and `modules/*/tests/` and update their imports
+when moving features.
 
 ## Components and ownership
 
@@ -233,7 +257,7 @@ remain unchanged. Independent fixtures render the same definition as both roles.
 Ordinary commerce owns one sorted occupied-position array, never a second
 mutable commodity total. The Zod cargo schema enforces positive safe whole tons
 and unique ordered positions; selected content/save boundaries additionally
-check module goods, position limits and vessel capacity. `cargo-transactions.ts`
+check module goods, position limits and vessel capacity. `src/features/trade/cargo-transactions.ts`
 assesses and settles live intent once, validating module-selected allocation,
 payment, finite stock and arithmetic before publishing cargo/resources/notice
 together. Legacy ship purchase delegates to the same assessment. Module policies
@@ -289,8 +313,9 @@ Full world parsing and focused tick commits share the weapon-history invariant
 from `world-schema.ts`: accepted/resolved sequences, the latest shot's weapon
 and its completed tick must agree. Tick publication retains the parsed armament
 copy so caller-owned input cannot rewrite or acquire ownership of live history.
-Display purchase quotes and commit revalidation share `purchase-quote.ts`; an
-earlier quote never grants authority to spend against a changed world.
+`src/features/trade/trade.ts` quotes and commits selected-merchant purchases.
+Both use the live checks in `src/features/trade/cargo-transactions.ts` so an
+earlier quote cannot reserve stock or payment.
 
 Scene travel coordination belongs to `app/travel-lifecycle.ts`, an encapsulated
 transient controller observed by React. It owns preflight cancellation, the exact
@@ -488,7 +513,8 @@ current stock, room and payment remain simulation authority. Purchase leaves
 `sliceTools`; authored modules and the independent generic readout place it once.
 No simulation, rules or save API changes are needed.
 
-Route presentation receives a deeply frozen Zod-inferred `RouteView`: current
+Route presentation receives a deeply frozen `RouteView` from
+`src/features/travel/route-view.ts`: current
 system, copied evidence-qualified map positions, per-destination simulation
 quotes for local hover inspection, selected route/fuel facts and concrete
 departure readiness. A cached selector observes only origin, vessel, destination,
@@ -508,7 +534,7 @@ Map controls leave `sliceTools`; modules place them once. Demo/default use the
 pure generic `MapReadout`, exercising the independent demo route policy. No save
 or rules API change accompanies this presentation seam.
 
-The bounded journey presentation adds a frozen Zod-inferred `travel` snapshot,
+The bounded journey presentation adds a frozen `travel` snapshot,
 owned above the system-keyed module frame. It contains origin/destination and
 vessel keys, copied origin sprite geometry, a monotonic start time, quoted days,
 actual calendar days, fuel debit and arrival date. Preflight facts are provisional
@@ -786,20 +812,20 @@ Apply these requirements from the first slice onward. Refactoring exploratory wo
 
 ## Delivery contracts and surface missions
 
-`model/cargo-state.ts` owns optional occupied-position `contract` metadata:
+`src/features/cargo/cargo-state.ts` owns optional occupied-position `contract` metadata:
 destination system ID and fixed safe-integer payment. All cargo reconstruction
 preserves it; allocation and transaction validation exclude contracts from both
 sales and purchase merging. Accepted contracts survive refit, travel and reload.
 
-`model/mission-state.ts` owns visit offers, pending surface index and entry
-evidence. `features/visit-missions.ts` captures `world.randomState` after commerce,
+`src/features/missions/mission-state.ts` owns visit offers, pending surface index and entry
+evidence. `src/features/missions/visit-missions.ts` captures `world.randomState` after commerce,
 calls the pure optional mission capability and commits its returned stream.
 Captured standing and stable station placement keys preserve creation context
 through standing changes and station loss. Restore replays this context and any
 successful negotiation inputs; absent offers and consumed index zero stay absent.
 This proves content consistency, not authenticated player history, just like C6.
 
-`features/missions.ts` owns validated atomic accept, negotiate and surface
+`src/features/missions/missions.ts` owns validated atomic accept, negotiate and surface
 transport candidates. Acceptance clamps whole tons and uses the first empty
 position; negotiation is once per station offer, awards progression first on
 its separate stream, then draws from `world.randomState`. Transport requires
@@ -811,8 +837,8 @@ validated replacement owner. Index zero is fallback with zero standing change;
 module progression policy must award no fallback experience. Long mission text
 uses the shared notice message schema (up to 4096 characters).
 
-`ui/mission-view.ts` exposes copied frozen facts and refusal text; guarded
-`app/mission-intent.ts` callbacks reject stale sessions, systems and allocated
+`src/features/missions/mission-view.ts` exposes copied frozen facts and refusal text. Guarded
+`src/features/missions/mission-intent.ts` callbacks reject stale sessions, systems and allocated
 planet identities, even if a seed repeats. Encapsulated store actions retain
 travel/refit locks and validate a save before one publication. Save12 includes
 offers, captured seeds/context, negotiation evidence, pending index and cargo

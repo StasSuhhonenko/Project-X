@@ -5,9 +5,9 @@ import type {
   CargoMarketResult,
   ResourceSaleContext,
   ResourceSaleQuote,
-} from '@engine/simulation/contracts/cargo-trade';
+} from '@engine/features/trade/trade-rules';
 
-export { planLinearCargoTransfer as planCargoTransfer } from '@engine/simulation/model/cargo-allocation';
+export { planLinearCargoTransfer as planCargoTransfer } from '@engine/features/trade/cargo-allocation';
 
 export function createCargoMarket(context: CargoMarketContext): CargoMarketResult {
   const step = nextRandomInteger(context.seed, 5);
