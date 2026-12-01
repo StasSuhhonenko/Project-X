@@ -20,8 +20,8 @@ modules/**/*.json
 modules/*/public/
 modules/**/*-assets/
 modules/*/assets/
-# BM1 root staging/recovery entrypoints preserve their reviewed source bytes.
-modules/bm1/*.cjs
+# BM1 recovery entrypoints preserve their reviewed source formatting.
+modules/bm1/recovery/*.cjs
 **/generated/
 **/extracted/
 

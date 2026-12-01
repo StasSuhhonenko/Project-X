@@ -31,7 +31,7 @@
  */
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import type { TravelArrivalContext, TravelArrivalResult } from '@engine/features/travel/travel-rules';
-import { flightModeAt } from './flight-mode';
+import { flightModeAt } from './features/flight/flight-mode';
 import { PLAYER_STAGE_ANCHOR, sourceStageToWorld } from './source-geometry';
 
 /** Page-1-93293.as planet stage positions, indexed by the `random(3)` draw. */

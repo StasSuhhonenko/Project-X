@@ -5,12 +5,14 @@ complete private development workspace; ordinary builds need no recovery inputs.
 
 ## Feature ownership
 
-The root `rules.ts` exports the injected rules object and navigation policy.
+The root `rules.ts` assembles the injected rules object. Player and NPC
+movement and initial NPC placement live in `features/flight/navigation.ts`
+alongside the flight-mode policy in `features/flight/flight-mode.ts`.
 Focused files own primary fire/hits, repair, travel, energy, vessel purchase,
 equipment pricing/market policy, cargo policy and station lifecycle.
 `projectile-rules.ts` validates maintained flight profiles and owns source
 lead/echo motion. Shared projectile state, collision, impact settlement and Pixi
-effects remain in the engine. `stage-weapon-families.cjs` authenticates source
+effects remain in the engine. `recovery/stage-weapon-families.cjs` authenticates source
 profile/art regeneration explicitly; it is never a runtime dependency.
 `entry-presentation.tsx` and `gameplay-presentation.tsx` are stable selected-module
 entrypoints. The latter composes feature presentations and overlay navigation.
@@ -38,8 +40,8 @@ the UI root because the composed frame consumes them directly.
 `purchase-read-model` serves contact text, and `player-actor-scale` shares the
 reviewed player-art scale contract across entry, travel and terminal adapters.
 `player-hull-art` owns the single selected-hull registration (projected from the
-flight manifest by `prepare-player-hull-art.cjs`) that travel departure and
-terminal death paint under their recorded Symbol2 parent; `player-pose-selector.cjs`
+flight manifest by `recovery/ui/prepare-player-hull-art.cjs`) that travel departure and
+terminal death paint under their recorded Symbol2 parent; `recovery/ui/player-pose-selector.cjs`
 is the preparation-only splitter that makes those pose fixtures hull-neutral.
 `hud/hud-frame-clock` owns the HUD's 13 Hz clock and draws its slide between the
 last two authored positions at display rate;
@@ -75,14 +77,14 @@ coordinates preloading, viewport readiness and rollback.
 For ship trade-ins, follow contact's named listing slots -> shipyard preview ->
 injected purchase capability -> host preflight -> store action -> shared vessel
 feature + module `vessel-purchase.ts` policy. The store holds exact rollback
-ownership until the replacement renderer is ready. `ui/prepare-shipyard-assets.cjs`
+ownership until the replacement renderer is ready. `recovery/ui/prepare-shipyard-assets.cjs`
 is an explicit developer projection; staging consumes reviewed files only.
 The [C3 contract](features/c3-ship-acquisition/C3_SHIP_ACQUISITION.md) owns evidence, adaptations and limits.
 
 For equipment, follow `ui/equipment/` station/HUD/sale -> injected guarded intent
 -> shared equipment feature -> module `equipment-rules.ts` policy. The original
-slot controls are routed by the HUD controller. `ui/prepare-equipment-assets.cjs`
-authenticates selector/depth/hit evidence; `stage-equipment.cjs` joins original
+slot controls are routed by the HUD controller. `recovery/ui/prepare-equipment-assets.cjs`
+authenticates selector/depth/hit evidence; `recovery/stage-equipment.cjs` joins original
 six-slot offers to lifecycle station placements. The [C5 contract](features/c5-equipment/C5_EQUIPMENT.md)
 owns price quirks, passive dispositions and acceptance evidence.
 
@@ -100,17 +102,17 @@ unsupported glyph rendering are qualified adaptations. There is no Enter submit,
 Q close or Close control. See the
 [C17a plan/results](features/c17a-cheat-console/C17A_CHEAT_CONSOLE_PLAN.md#results).
 
-Prepare with `node modules/bm1/ui/cheat/prepare-cheat-content.cjs` (`--check`
+Prepare with `node modules/bm1/recovery/ui/cheat/prepare-cheat-content.cjs` (`--check`
 authenticates without writes), then `npm run module -- bm1 stage` and
 `npm run module -- bm1 check-artifacts`. Reviewed `ui/cheat-data.json`,
-`ui/cheat-provenance.json` and `ui/cheat-assets/cheat-submit.svg` retain the
+`recovery/ui/cheat-provenance.json` and `recovery/ui/cheat-assets/cheat-submit.svg` retain the
 field91878/control3432/library127/media117 joins. The role layout publishes
 `assets/ui/cheat/submit.svg` and regenerates the runtime index. Originals and
 recovery artifacts remain unchanged; normal builds need no recovery sources.
 
 Maintained code consumes prepared `ui/*-data.json`, `hud-actions.json` and root
 lifecycle data through schemas. Those prepared records retain their existing
-paths. `ui/*-assets/` and `*-provenance.json` are preparation/evidence inputs;
+paths. `recovery/ui/*-assets/` and `*-provenance.json` are preparation/evidence inputs;
 they are not ordinary runtime imports. `public/game/` is the reviewed generated
 distribution snapshot. `runtime-asset-paths.json` is a generated publication
 index, validated by `ui/runtime-assets.ts`.
@@ -122,7 +124,7 @@ tool, review data/assets/provenance together, stage explicitly and run
 and does not establish freshness. Original evidence under `analysis/bm1/` and
 the preserved Flash source stays unchanged.
 
-`provenance.json` links consumed facts to source evidence. The module conversion
+`recovery/provenance.json` links consumed facts to source evidence. The module conversion
 plan defines scope; `IMPLEMENTATION_SEGMENTS.md` owns detailed status; the root
 conversion plan owns the current cross-project checkpoint. Historical reviews
 retain their recorded paths and results. Use the current feature plan/recovery

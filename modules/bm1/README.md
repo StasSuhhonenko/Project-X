@@ -59,7 +59,8 @@ saves must be compatible with the current build; older formats are rejected.
 
 ## Developer navigation
 
-`rules.ts` is the rule entrypoint; focused root files own weapons, repair, travel
+`rules.ts` assembles the rules. Player and NPC navigation lives in
+`features/flight/`. Focused root files own weapons, repair, travel
 and station lifecycle. `entry-presentation.tsx` and `gameplay-presentation.tsx`
 compose the selected interface. Maintained UI code is grouped by feature under
 `ui/` (cheat, contact, commerce, communication, entry, equipment, fleet, HUD, map, repair, shipyard, tactical, travel, terminal
@@ -76,8 +77,8 @@ module versions.
 `ui/fleet/` owns command dispatch, the transient eleven-slot Zustand selection,
 source portraits and read-outs. The [C12 plan](docs/features/c12-fleet-orders/C12_FLEET_ORDERS_PLAN.md)
 links the exact source evidence and accepted adaptations. Explicit UI preparation
-is `node modules/bm1/ui/fleet/prepare-fleet-content.cjs` (writes `ui/fleet-data.json`)
-and `node modules/bm1/ui/prepare-hud-assets.cjs` (controls/hints); builds consume
+is `node modules/bm1/recovery/ui/fleet/prepare-fleet-content.cjs` (writes `ui/fleet-data.json`)
+and `node modules/bm1/recovery/ui/prepare-hud-assets.cjs` (controls/hints); builds consume
 reviewed snapshots and do not run recovery.
 Content adapters validate prepared data before use. The complete development
 workspace also includes recovery tools, source assets, provenance and tests.

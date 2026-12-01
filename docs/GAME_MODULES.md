@@ -24,6 +24,14 @@ dist/demo/                   Default browser distribution
 dist/bm1/                    Separate compatibility distribution
 ```
 
+### Module layout
+
+Group each feature's rules, data, panels, and read models in
+`features/<feature>/`. Put the gameplay screen, HUD, viewport, and shared hooks
+under `shell/` and local extraction tooling under `recovery/`. Keep `rules.ts`
+as the root composition file alongside client entry files. Small modules may
+keep their code flat.
+
 Normal module commands live in root `module.cjs`; they need no `tools/` folder.
 Vite selects maintained rules/client assembly and `public/game` snapshots without
 running staging hooks. Production type checking excludes optional development
@@ -39,10 +47,11 @@ Public root/module READMEs describe installation, normal run/build commands,
 controls and player-facing limitations. Internal recovery, staging, freshness
 checks and acceptance procedures belong in project/module development documents.
 
-In the complete development workspace, a module staging hook may accept
-`--output-root DIRECTORY`, writing only `public/` and optional `provenance.json`
-and `runtime-asset-paths.json`
-under that directory while reading its normal source/evidence inputs. The generic
+In the complete development workspace, module hooks live at `recovery/stage.cjs`
+and `recovery/verify.cjs`. The stage hook accepts `--output-root DIRECTORY` and
+writes generated files beneath that directory using their usual module-relative
+paths, including `public/`, optional runtime data, and optional
+`recovery/provenance.json`. It reads its usual source and evidence inputs. The generic
 `check-artifacts` command uses an empty owned temporary directory and compares
 filenames and SHA-256 hashes without repairing maintained artifacts. Module
 tests invoke it before their suites when a staging hook exists. Recovery/preparation
