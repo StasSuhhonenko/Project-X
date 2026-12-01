@@ -1,5 +1,5 @@
 /** Independent journey presentation; acknowledgment cannot finish host loading. */
-import type { GameModuleDefinition } from '../content/schemas/game-module';
+import type { GameModuleDefinition } from '../../content/schemas/game-module';
 import type { RoutePhase } from './route-view';
 import type { TravelPresentationView } from './travel-presentation-view';
 

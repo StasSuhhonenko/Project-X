@@ -1,11 +1,49 @@
-/** Cache only route-relevant inputs; world ticks never publish new map facts. */
-import type { AppStoreState } from '../app/app-store';
-import type { GameModule } from '../content/game-module';
-import { assessSelectedDeparture } from '../simulation/features/departure-readiness';
-import { quoteSelectedTravel } from '../simulation/features/travel-quote';
-import { selectPlayerEntity } from '../simulation/model/world-state';
-import type { RouteView } from './route-view';
+/** Neutral map facts and simulation-owned departure readiness. */
+import { z } from 'zod';
+import type { AppStoreState } from '../../app/app-store';
+import type { GameModule } from '../../content/game-module';
+import { selectPlayerEntity } from '../../simulation/model/world-state';
+import { assessSelectedDeparture, DepartureStatusSchema } from './departure-readiness';
+import { quoteSelectedTravel, TravelQuoteSchema } from './travel-quote';
 
+const DestinationSchema = z
+  .object({
+    systemId: z.number().int().positive(),
+    name: z.string().min(1),
+    mapPosition: z
+      .object({
+        x: z.number().finite(),
+        y: z.number().finite(),
+        status: z.enum(['authored', 'verified', 'provisional']),
+      })
+      .strict()
+      .readonly()
+      .nullable(),
+    quote: TravelQuoteSchema.nullable(),
+  })
+  .strict()
+  .readonly();
+export const RoutePhaseSchema = z.enum(['ready', 'loading', 'arriving']);
+export type RoutePhase = z.infer<typeof RoutePhaseSchema>;
+export const RouteErrorKindSchema = z.enum(['departure', 'assets', 'view']);
+export type RouteErrorKind = z.infer<typeof RouteErrorKindSchema>;
+export const RouteViewSchema = z
+  .object({
+    systemId: z.number().int().positive(),
+    currentSystemName: z.string().min(1),
+    destinations: z.array(DestinationSchema).readonly(),
+    destinationSystemId: z.number().int().positive().nullable(),
+    destinationName: z.string().min(1).nullable(),
+    quote: TravelQuoteSchema.nullable(),
+    fuelBalance: z.number().finite().nonnegative().nullable(),
+    fuelLabel: z.string().min(1).nullable(),
+    departureStatus: DepartureStatusSchema,
+  })
+  .strict()
+  .readonly();
+export type RouteView = z.infer<typeof RouteViewSchema>;
+
+/** Cache only route-relevant inputs; world ticks never publish new map facts. */
 const caches = new WeakMap<GameModule, { quoteKey: string; key: string; view: RouteView }>();
 export function selectRouteView(state: AppStoreState, gameModule: GameModule): RouteView | null {
   const world = state.world;

@@ -13,7 +13,7 @@
  */
 import { z } from 'zod';
 import { UInt32Schema } from '../../random/seeded-random';
-import { FlightModeSchema, PositionSchema, RotationDegreesSchema } from '../model/entity-components';
+import { FlightModeSchema, PositionSchema, RotationDegreesSchema } from '../../simulation/model/entity-components';
 
 export const TravelArrivalContextSchema = z
   .object({

@@ -6,15 +6,15 @@ import {
   TravelArrivalContextSchema,
   TravelArrivalResultSchema,
   type TravelArrivalResult,
-} from '../contracts/travel-arrival-rules';
-import { CalendarDateSchema, type CalendarDate, type Position } from '../model/entity-components';
-import type { ProgressionDefinition } from '../model/progression-state';
-import { createSystemSpatialEntities } from '../model/world-construction';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../model/world-state';
-import { advanceConstruction, composeConstructionPresence } from './construction';
+} from './travel-rules';
+import { CalendarDateSchema, type CalendarDate, type Position } from '../../simulation/model/entity-components';
+import type { ProgressionDefinition } from '../../simulation/model/progression-state';
+import { createSystemSpatialEntities } from '../../simulation/model/world-construction';
+import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
+import { advanceConstruction, composeConstructionPresence } from '../../simulation/features/construction';
 import { assessSelectedDeparture } from './departure-readiness';
-import { effectiveStations } from './effective-stations';
-import { resolveProgression } from './progression';
+import { effectiveStations } from '../../simulation/features/effective-stations';
+import { resolveProgression } from '../../simulation/features/progression';
 import type { TravelQuoteEnvironment } from './travel-quote';
 
 export interface TravelEnvironment extends TravelQuoteEnvironment {

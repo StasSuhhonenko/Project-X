@@ -1,7 +1,7 @@
 /** Transient host-owned journey facts; never persisted or writable by modules. */
 import { z } from 'zod';
-import { CalendarDateSchema, UnsequencedNoticeSchema } from '../simulation/model/entity-components';
-import { PlayerSpatialViewSchema } from './player-spatial-view';
+import { CalendarDateSchema, UnsequencedNoticeSchema } from '../../simulation/model/entity-components';
+import { PlayerSpatialViewSchema } from '../../ui/player-spatial-view';
 
 export const TravelPresentationOptionsSchema = z
   .object({

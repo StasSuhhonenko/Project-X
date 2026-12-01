@@ -25,9 +25,10 @@ Use the following layout as runtime implementation begins. Create directories wh
 ```text
 src/
   app/                  Application startup, composition, scene lifecycle
+  features/             Cargo, trade, missions, interstellar travel
   simulation/
     model/              Entity IDs, component data, state ownership
-    features/           Movement, combat, economy, fleets, travel, conquest
+    features/           Movement, combat, fleets, system visits, conquest
     commands/           Typed player/AI intents and validation
     contracts/          Interfaces for externally supplied time, randomness, content
   content/              Typed definitions, schema validation, catalogs
@@ -512,7 +513,8 @@ current stock, room and payment remain simulation authority. Purchase leaves
 `sliceTools`; authored modules and the independent generic readout place it once.
 No simulation, rules or save API changes are needed.
 
-Route presentation receives a deeply frozen Zod-inferred `RouteView`: current
+Route presentation receives a deeply frozen Zod-inferred `RouteView` from
+`src/features/travel/route-view.ts`: current
 system, copied evidence-qualified map positions, per-destination simulation
 quotes for local hover inspection, selected route/fuel facts and concrete
 departure readiness. A cached selector observes only origin, vessel, destination,

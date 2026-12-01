@@ -45,7 +45,7 @@ import type { ProjectileFlightDefinition, ProjectileMotion, ProjectileMotionCont
 import type { ShieldRechargeRule } from './shield-recharge-rules';
 import type { SpecialEffectSlotsContext, SpecialWeaponDefinition } from './special-weapon-rules';
 import type { TextCommandContext, TextCommandResult } from './text-command';
-import type { TravelArrivalRule } from './travel-arrival-rules';
+import type { TravelArrivalRule } from '../../features/travel/travel-rules';
 import type { VesselPurchaseApproval, VesselPurchaseContext } from './vessel-purchase';
 
 /** The reviewed rule contract version accepted by the shared engine. */
@@ -279,7 +279,7 @@ export interface GameRules {
   /** Source-specific departure eligibility, with no state mutation. */
   canDepart(context: TravelDepartureContext): boolean;
   /**
-   * Optional arrival placement/motion after a jump; see `travel-arrival-rules.ts`.
+   * Optional arrival placement/motion after a jump; see `src/features/travel/travel-rules.ts`.
    * Absent means the destination's authored static arrival.
    */
   readonly createTravelArrival?: TravelArrivalRule | undefined;

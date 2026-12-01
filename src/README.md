@@ -191,7 +191,7 @@ actor sprite or swaps in its private flash sprite; departing actors are excluded
 from masks and shield flashes. Saves carry no presentation state.
 
 Rules API29 also adds optional `createTravelArrival(context)`
-(`contracts/travel-arrival-rules.ts`): `features/travel.ts` calls it after the
+(`features/travel/travel-rules.ts`): `features/travel/travel.ts` calls it after the
 departure progression event and before the destination's entry draws, validates
 position/heading/speed/flight mode/stream, and otherwise uses the destination's
 authored static `arrival`. `createAppStore(gameModule, { sessionSeed })` seeds each

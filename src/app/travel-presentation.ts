@@ -1,9 +1,9 @@
 /** Snapshot only facts consumed by departure and supported arrival reports. */
 import type { GameModule } from '../content/game-module';
-import { quoteSelectedTravel } from '../simulation/features/travel-quote';
+import { quoteSelectedTravel } from '../features/travel/travel-quote';
 import { selectPlayerEntity, type WorldState } from '../simulation/model/world-state';
 import type { PlayerSpatialView } from '../ui/player-spatial-view';
-import { TravelPresentationViewSchema, type TravelPresentationView } from '../ui/travel-presentation-view';
+import { TravelPresentationViewSchema, type TravelPresentationView } from '../features/travel/travel-presentation-view';
 import type { AppStore } from './app-store';
 
 export function createTravelPresentation(

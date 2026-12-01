@@ -36,11 +36,11 @@ import type { PlayerSpatialView } from './player-spatial-view';
 import type { ProgressionView } from './progression-view';
 import type { PurchaseView } from '../features/trade/purchase-view';
 import type { RepairView } from './repair-view';
-import type { RouteErrorKind, RoutePhase, RouteView } from './route-view';
+import type { RouteErrorKind, RoutePhase, RouteView } from '../features/travel/route-view';
 import type { SelectedTargetView } from './selected-target-view';
 import type { SpatialOverview, WorldActivation } from './spatial-overview-view';
 import type { SystemStandingView } from './system-standing-view';
-import type { TravelPresentationOptions, TravelPresentationView } from './travel-presentation-view';
+import type { TravelPresentationOptions, TravelPresentationView } from '../features/travel/travel-presentation-view';
 import type { VesselOfferView } from './vessel-purchase-view';
 
 /**

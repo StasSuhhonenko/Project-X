@@ -3,11 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 import { ContactReadout } from '@engine/ui/contact-readout';
 import { GameHudReadout } from '@engine/ui/game-hud-readout';
 import type { GameplayPresentationProps } from '@engine/ui/gameplay-presentation';
-import { MapReadout } from '@engine/ui/map-panel';
+import { MapReadout } from '@engine/features/travel/map-panel';
 import { RepairReadout } from '@engine/ui/repair-panel';
 import { TargetReadout } from '@engine/ui/target-panel';
 import { PurchaseReadout } from '@engine/features/trade/trade-panel';
-import { TravelReadout } from '@engine/ui/travel-readout';
+import { TravelReadout } from '@engine/features/travel/travel-readout';
 import { EquipmentPanel } from './equipment-panel';
 
 export { TerminalPresentation } from './terminal-presentation';

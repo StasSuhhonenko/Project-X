@@ -2,8 +2,8 @@
 import { z } from 'zod';
 import type { ShipDefinition } from '../../content/schemas/game-content';
 import type { SystemDefinition } from '../../content/schemas/game-module';
-import type { GameRules } from '../contracts/game-rules';
-import { selectPlayerEntity, type WorldState } from '../model/world-state';
+import type { GameRules } from '../../simulation/contracts/game-rules';
+import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 
 const TravelEstimateSchema = z
   .object({

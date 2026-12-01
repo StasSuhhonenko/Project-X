@@ -4,7 +4,7 @@ import type { SpatialPresentation } from '../rendering/contracts/spatial-present
 import type { EntryPresentation } from './entry-presentation';
 import type { GameplayPresentation } from './gameplay-presentation';
 import type { TerminalPresentation } from './terminal-presentation';
-import { TravelPresentationOptionsSchema } from './travel-presentation-view';
+import { TravelPresentationOptionsSchema } from '../features/travel/travel-presentation-view';
 
 export interface GameplayClient {
   readonly GameplayPresentation: GameplayPresentation;

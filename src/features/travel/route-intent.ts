@@ -1,7 +1,7 @@
 /** Session/system/selection-bound presentation intents; dispatch revalidates. */
-import { selectPlayerEntity } from '../simulation/model/world-state';
-import type { RouteView } from '../ui/route-view';
-import type { AppStore } from './app-store';
+import { selectPlayerEntity } from '../../simulation/model/world-state';
+import type { RouteView } from './route-view';
+import type { AppStore } from '../../app/app-store';
 
 export function createRouteIntents(
   store: AppStore,

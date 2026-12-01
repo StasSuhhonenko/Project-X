@@ -1,6 +1,6 @@
 /** Read-only departure validation shared by UI projection and atomic travel. */
 import { z } from 'zod';
-import { selectPlayerEntity, type WorldState } from '../model/world-state';
+import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { quoteSelectedTravel, type TravelQuote, type TravelQuoteEnvironment } from './travel-quote';
 
 export const DepartureStatusSchema = z.enum([

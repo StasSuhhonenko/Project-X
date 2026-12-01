@@ -50,7 +50,7 @@ import { initializeSystemVisit } from '../simulation/features/system-visit';
 import { submitTextCommand } from '../simulation/features/text-command';
 import { purchaseCargo } from '../features/trade/trade';
 import { transport } from '../simulation/features/transport';
-import { travelToSelectedDestination } from '../simulation/features/travel';
+import { travelToSelectedDestination } from '../features/travel/travel';
 import {
   isVesselPurchaseIntentCurrent,
   purchaseVessel,

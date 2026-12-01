@@ -547,7 +547,7 @@ Purchase controls leave `sliceTools`; modules place them once. Demo/default use
 `PurchaseReadout`, including one-ton and whole-stock actions with the same props.
 No world/store aliases, simulation/rules API or save fields cross this seam.
 
-`route` is a nullable deeply frozen `RouteView` (`src/ui/route-view.ts`). It carries
+`route` is a nullable deeply frozen `RouteView` (`src/features/travel/route-view.ts`). It carries
 `systemId` / `currentSystemName`, all supported `destinations` with copied
 evidence-qualified `mapPosition` and a simulation `quote` for each noncurrent
 system, plus selected `destinationSystemId` / `destinationName`, `quote`,
@@ -577,7 +577,7 @@ default place the pure `MapReadout` with their independent route policy. These
 props add no persisted state or rules API version.
 
 `travel` is a nullable deeply frozen `TravelPresentationView`
-(`src/ui/travel-presentation-view.ts`) retained by the host across system-keyed
+(`src/features/travel/travel-presentation-view.ts`) retained by the host across system-keyed
 presentation remounts. It supplies an `operationId`, monotonic
 `departureStartedAtMs` (`performance.now()` milliseconds), origin/destination
 system IDs, player definition ID, copied `originSpatial`, quoted `durationDays`,
