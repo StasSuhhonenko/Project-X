@@ -45,7 +45,7 @@ import type { ProjectileFlightDefinition, ProjectileMotion, ProjectileMotionCont
 import type { ShieldRechargeRule } from './shield-recharge-rules';
 import type { SpecialEffectSlotsContext, SpecialWeaponDefinition } from './special-weapon-rules';
 import type { TextCommandContext, TextCommandResult } from './text-command';
-import type { TravelArrivalRule } from '../../features/travel/travel-rules';
+import type { TravelArrivalRule, TravelEstimate } from '../../features/travel/travel-rules';
 import type { VesselPurchaseApproval, VesselPurchaseContext } from './vessel-purchase';
 
 /** The reviewed rule contract version accepted by the shared engine. */
@@ -145,15 +145,6 @@ export interface TravelEstimateContext {
   readonly origin: Position;
   readonly destination: Position;
   readonly vessel: Readonly<{ fuelEfficiency: number }>;
-}
-
-/** A displayed estimate; the travel feature revalidates before committing departure. */
-export interface TravelEstimate {
-  readonly durationDays: number;
-  /** Whole days committed to the calendar on departure. */
-  readonly advanceDays: number;
-  readonly fuelResourceId: string;
-  readonly fuelUnits: number;
 }
 
 /** A module may reject source-specific route conditions after shared checks. */

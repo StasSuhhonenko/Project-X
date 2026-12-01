@@ -1,43 +1,22 @@
-/** Read-only destination estimate; travel.ts owns departure validation and commit. */
-import { z } from 'zod';
+/** Read-only destination estimate for the map and departure checks. */
 import type { ShipDefinition } from '../../content/schemas/game-content';
 import type { SystemDefinition } from '../../content/schemas/game-module';
 import type { GameRules } from '../../simulation/contracts/game-rules';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
+import { TravelEstimateSchema, type TravelEstimate } from './travel-rules';
 
-const TravelEstimateSchema = z
-  .object({
-    durationDays: z.number().finite().nonnegative(),
-    advanceDays: z.number().int().nonnegative(),
-    fuelResourceId: z.string().regex(/^[a-z][a-z0-9-]*$/),
-    fuelUnits: z.number().int().nonnegative(),
-  })
-  .strict()
-  .readonly();
-
-export const TravelQuoteSchema = z.discriminatedUnion('status', [
-  z
-    .object({
-      status: z.literal('unavailable'),
-      destinationSystemId: z.number().int().positive(),
-      reason: z.enum(['map-geometry-unavailable', 'vessel-cannot-travel']),
-    })
-    .strict()
-    .readonly(),
-  z
-    .object({
-      status: z.literal('estimated'),
-      destinationSystemId: z.number().int().positive(),
-      routeEvidence: z.enum(['authored', 'verified', 'provisional']),
-      durationDays: z.number().finite().nonnegative(),
-      advanceDays: z.number().int().nonnegative(),
-      fuelResourceId: z.string().regex(/^[a-z][a-z0-9-]*$/),
-      fuelUnits: z.number().int().nonnegative(),
-    })
-    .strict()
-    .readonly(),
-]);
-export type TravelQuote = z.infer<typeof TravelQuoteSchema>;
+export type TravelQuote =
+  | Readonly<{
+      status: 'unavailable';
+      destinationSystemId: number;
+      reason: 'map-geometry-unavailable' | 'vessel-cannot-travel';
+    }>
+  | (TravelEstimate &
+      Readonly<{
+        status: 'estimated';
+        destinationSystemId: number;
+        routeEvidence: NonNullable<SystemDefinition['mapPosition']>['status'];
+      }>);
 
 export interface TravelQuoteEnvironment {
   readonly systems: readonly SystemDefinition[];
@@ -83,7 +62,5 @@ export function quoteSelectedTravel(world: WorldState, environment: TravelQuoteE
       : origin.mapPosition.status === 'verified' && destination.mapPosition.status === 'verified'
         ? 'verified'
         : 'authored';
-  return Object.freeze(
-    TravelQuoteSchema.parse({ status: 'estimated', destinationSystemId: destination.id, routeEvidence, ...estimate })
-  );
+  return Object.freeze({ status: 'estimated', destinationSystemId: destination.id, routeEvidence, ...estimate });
 }

@@ -1,47 +1,32 @@
 /** Neutral map facts and simulation-owned departure readiness. */
-import { z } from 'zod';
 import type { AppStoreState } from '../../app/app-store';
 import type { GameModule } from '../../content/game-module';
+import type { SystemDefinition } from '../../content/schemas/game-module';
 import { selectPlayerEntity } from '../../simulation/model/world-state';
-import { assessSelectedDeparture, DepartureStatusSchema } from './departure-readiness';
-import { quoteSelectedTravel, TravelQuoteSchema } from './travel-quote';
+import { assessSelectedDeparture, type DepartureStatus } from './departure-readiness';
+import { quoteSelectedTravel, type TravelQuote } from './travel-quote';
 
-const DestinationSchema = z
-  .object({
-    systemId: z.number().int().positive(),
-    name: z.string().min(1),
-    mapPosition: z
-      .object({
-        x: z.number().finite(),
-        y: z.number().finite(),
-        status: z.enum(['authored', 'verified', 'provisional']),
-      })
-      .strict()
-      .readonly()
-      .nullable(),
-    quote: TravelQuoteSchema.nullable(),
-  })
-  .strict()
-  .readonly();
-export const RoutePhaseSchema = z.enum(['ready', 'loading', 'arriving']);
-export type RoutePhase = z.infer<typeof RoutePhaseSchema>;
-export const RouteErrorKindSchema = z.enum(['departure', 'assets', 'view']);
-export type RouteErrorKind = z.infer<typeof RouteErrorKindSchema>;
-export const RouteViewSchema = z
-  .object({
-    systemId: z.number().int().positive(),
-    currentSystemName: z.string().min(1),
-    destinations: z.array(DestinationSchema).readonly(),
-    destinationSystemId: z.number().int().positive().nullable(),
-    destinationName: z.string().min(1).nullable(),
-    quote: TravelQuoteSchema.nullable(),
-    fuelBalance: z.number().finite().nonnegative().nullable(),
-    fuelLabel: z.string().min(1).nullable(),
-    departureStatus: DepartureStatusSchema,
-  })
-  .strict()
-  .readonly();
-export type RouteView = z.infer<typeof RouteViewSchema>;
+interface DestinationView {
+  readonly systemId: number;
+  readonly name: string;
+  readonly mapPosition: SystemDefinition['mapPosition'];
+  readonly quote: TravelQuote | null;
+}
+
+export type RoutePhase = 'ready' | 'loading' | 'arriving';
+export type RouteErrorKind = 'departure' | 'assets' | 'view';
+
+export interface RouteView {
+  readonly systemId: number;
+  readonly currentSystemName: string;
+  readonly destinations: readonly DestinationView[];
+  readonly destinationSystemId: number | null;
+  readonly destinationName: string | null;
+  readonly quote: TravelQuote | null;
+  readonly fuelBalance: number | null;
+  readonly fuelLabel: string | null;
+  readonly departureStatus: DepartureStatus;
+}
 
 /** Cache only route-relevant inputs; world ticks never publish new map facts. */
 const caches = new WeakMap<GameModule, { quoteKey: string; key: string; view: RouteView }>();

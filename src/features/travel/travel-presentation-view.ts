@@ -1,7 +1,6 @@
-/** Transient host-owned journey facts; never persisted or writable by modules. */
 import { z } from 'zod';
-import { CalendarDateSchema, UnsequencedNoticeSchema } from '../../simulation/model/entity-components';
-import { PlayerSpatialViewSchema } from '../../ui/player-spatial-view';
+import type { CalendarDate, UnsequencedNotice } from '../../simulation/model/entity-components';
+import type { PlayerSpatialView } from '../../ui/player-spatial-view';
 
 export const TravelPresentationOptionsSchema = z
   .object({
@@ -14,22 +13,19 @@ export const TravelPresentationOptionsSchema = z
   .readonly();
 export type TravelPresentationOptions = z.infer<typeof TravelPresentationOptionsSchema>;
 
-export const TravelPresentationViewSchema = z
-  .object({
-    operationId: z.number().int().positive(),
-    /** Monotonic performance.now() epoch, allowing a system remount to keep time. */
-    departureStartedAtMs: z.number().finite().nonnegative(),
-    originSystemId: z.number().int().positive(),
-    destinationSystemId: z.number().int().positive(),
-    playerDefinitionId: z.number().int().positive(),
-    originSpatial: PlayerSpatialViewSchema.nullable(),
-    durationDays: z.number().finite().nonnegative(),
-    advanceDays: z.number().int().nonnegative(),
-    fuelResourceId: z.string().min(1),
-    fuelUnits: z.number().finite().nonnegative(),
-    arrivalDate: CalendarDateSchema.readonly(),
-    completionNotices: z.array(UnsequencedNoticeSchema).readonly().optional(),
-  })
-  .strict()
-  .readonly();
-export type TravelPresentationView = z.infer<typeof TravelPresentationViewSchema>;
+/** The host supplies these journey facts across system remounts. */
+export interface TravelPresentationView {
+  readonly operationId: number;
+  /** Monotonic start time in milliseconds, shared across world views. */
+  readonly departureStartedAtMs: number;
+  readonly originSystemId: number;
+  readonly destinationSystemId: number;
+  readonly playerDefinitionId: number;
+  readonly originSpatial: PlayerSpatialView | null;
+  readonly durationDays: number;
+  readonly advanceDays: number;
+  readonly fuelResourceId: string;
+  readonly fuelUnits: number;
+  readonly arrivalDate: CalendarDate;
+  readonly completionNotices?: readonly UnsequencedNotice[];
+}

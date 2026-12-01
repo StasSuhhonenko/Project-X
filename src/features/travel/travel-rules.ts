@@ -15,6 +15,18 @@ import { z } from 'zod';
 import { UInt32Schema } from '../../random/seeded-random';
 import { FlightModeSchema, PositionSchema, RotationDegreesSchema } from '../../simulation/model/entity-components';
 
+export const TravelEstimateSchema = z
+  .object({
+    durationDays: z.number().finite().nonnegative(),
+    /** Whole days added to the calendar on departure. */
+    advanceDays: z.number().int().nonnegative(),
+    fuelResourceId: z.string().regex(/^[a-z][a-z0-9-]*$/),
+    fuelUnits: z.number().int().nonnegative(),
+  })
+  .strict()
+  .readonly();
+export type TravelEstimate = z.infer<typeof TravelEstimateSchema>;
+
 export const TravelArrivalContextSchema = z
   .object({
     destinationSystemId: z.number().int().positive(),

@@ -1,9 +1,6 @@
 /** BM1 map quote policy recovered from Symbol 3 map and Page 1 travel handlers. */
-import type {
-  TravelDepartureContext,
-  TravelEstimate,
-  TravelEstimateContext,
-} from '@engine/simulation/contracts/game-rules';
+import type { TravelEstimate } from '@engine/features/travel/travel-rules';
+import type { TravelDepartureContext, TravelEstimateContext } from '@engine/simulation/contracts/game-rules';
 import { getTravelRestriction } from './travel-restrictions';
 
 const MAP_UNITS_PER_DAY = 5; // Page-1-25841.as initializes `_root.maxwarp` to 5.

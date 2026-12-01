@@ -513,7 +513,7 @@ current stock, room and payment remain simulation authority. Purchase leaves
 `sliceTools`; authored modules and the independent generic readout place it once.
 No simulation, rules or save API changes are needed.
 
-Route presentation receives a deeply frozen Zod-inferred `RouteView` from
+Route presentation receives a deeply frozen `RouteView` from
 `src/features/travel/route-view.ts`: current
 system, copied evidence-qualified map positions, per-destination simulation
 quotes for local hover inspection, selected route/fuel facts and concrete
@@ -534,7 +534,7 @@ Map controls leave `sliceTools`; modules place them once. Demo/default use the
 pure generic `MapReadout`, exercising the independent demo route policy. No save
 or rules API change accompanies this presentation seam.
 
-The bounded journey presentation adds a frozen Zod-inferred `travel` snapshot,
+The bounded journey presentation adds a frozen `travel` snapshot,
 owned above the system-keyed module frame. It contains origin/destination and
 vessel keys, copied origin sprite geometry, a monotonic start time, quoted days,
 actual calendar days, fuel debit and arrival date. Preflight facts are provisional

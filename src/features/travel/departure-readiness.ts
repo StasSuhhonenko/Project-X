@@ -3,17 +3,14 @@ import { z } from 'zod';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { quoteSelectedTravel, type TravelQuote, type TravelQuoteEnvironment } from './travel-quote';
 
-export const DepartureStatusSchema = z.enum([
-  'no-destination',
-  'map-geometry-unavailable',
-  'vessel-cannot-travel',
-  'repairing',
-  'fuel-unavailable',
-  'insufficient-fuel',
-  'rule-refused',
-  'ready',
-]);
-export type DepartureStatus = z.infer<typeof DepartureStatusSchema>;
+export type DepartureStatus =
+  | Extract<TravelQuote, { status: 'unavailable' }>['reason']
+  | 'no-destination'
+  | 'repairing'
+  | 'fuel-unavailable'
+  | 'insufficient-fuel'
+  | 'rule-refused'
+  | 'ready';
 
 /** Does not advance calendars, allocate entities or create an arrival world. */
 export function assessSelectedDeparture(

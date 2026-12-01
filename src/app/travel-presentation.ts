@@ -1,9 +1,9 @@
 /** Snapshot only facts consumed by departure and supported arrival reports. */
 import type { GameModule } from '../content/game-module';
+import type { TravelPresentationView } from '../features/travel/travel-presentation-view';
 import { quoteSelectedTravel } from '../features/travel/travel-quote';
 import { selectPlayerEntity, type WorldState } from '../simulation/model/world-state';
-import type { PlayerSpatialView } from '../ui/player-spatial-view';
-import { TravelPresentationViewSchema, type TravelPresentationView } from '../features/travel/travel-presentation-view';
+import { PlayerSpatialViewSchema, type PlayerSpatialView } from '../ui/player-spatial-view';
 import type { AppStore } from './app-store';
 
 export function createTravelPresentation(
@@ -25,20 +25,23 @@ export function createTravelPresentation(
     resourceIds: gameModule.definition.resources.map(resource => resource.id),
   });
   if (quote?.status !== 'estimated') throw new Error('Travel presentation requires an estimated route.');
-  return TravelPresentationViewSchema.parse({
+  const fuelUnits =
+    player.inventory.resources[quote.fuelResourceId]! - arrivedPlayer.inventory.resources[quote.fuelResourceId]!;
+  if (!Number.isFinite(fuelUnits) || fuelUnits < 0) throw new Error('Travel presentation requires a valid fuel debit.');
+  const notices = arrival.constructionArrivalNotices;
+  return Object.freeze({
     operationId,
     departureStartedAtMs,
     originSystemId: player.location.systemId,
     destinationSystemId: arrivedPlayer.location.systemId,
     playerDefinitionId: player.definitionId,
-    originSpatial,
+    originSpatial: originSpatial === null ? null : PlayerSpatialViewSchema.parse(originSpatial),
     durationDays: quote.durationDays,
     advanceDays: quote.advanceDays,
     fuelResourceId: quote.fuelResourceId,
-    fuelUnits:
-      player.inventory.resources[quote.fuelResourceId]! - arrivedPlayer.inventory.resources[quote.fuelResourceId]!,
-    arrivalDate: arrival.date,
-    ...(arrival.constructionArrivalNotices ? { completionNotices: arrival.constructionArrivalNotices } : {}),
+    fuelUnits,
+    arrivalDate: Object.freeze({ ...arrival.date }),
+    ...(notices ? { completionNotices: Object.freeze(notices.map(notice => Object.freeze({ ...notice }))) } : {}),
   });
 }
 
