@@ -59,25 +59,24 @@ saves must be compatible with the current build; older formats are rejected.
 
 ## Developer navigation
 
-`rules.ts` is the rule entrypoint; focused root files own weapons, repair, travel
-and station lifecycle. `entry-presentation.tsx` and `gameplay-presentation.tsx`
-compose the selected interface. Maintained UI code is grouped by feature under
-`ui/` (cheat, contact, commerce, communication, entry, equipment, fleet, HUD, map, repair, shipyard, tactical, travel, terminal
-and viewport); controllers own transient navigation, read models own display
-facts, and presentations own ink/interactions. Shared state and commands live
-in the engine; see [runtime navigation](../../src/README.md).
+`rules.ts` assembles the rules. Feature rules, data, and panels live under
+`features/`, including the contact panel that hosts trade and mission actions.
+`shell/` owns the entry, gameplay, and terminal screens, HUD, viewport, and
+shared artwork loading. `world/` holds shared geometry and world facts.
+The engine owns shared state and commands. See
+[runtime navigation](../../src/README.md).
 
 `public/game/` and `runtime-asset-paths.json` are reviewed generated snapshots.
 `client.tsx` explicitly binds the Pixi adapter and the original React presentation.
 `public/game/spatial.json` holds image/camera data separately from gameplay and
-collision geometry in `module.json`. Current saves require format 18 and matching
+collision geometry in `module.json`. Current saves require format 21 and matching
 module versions.
-`fleet-order-rules.ts` owns C12 order/mission declarations and recall geometry;
-`ui/fleet/` owns command dispatch, the transient eleven-slot Zustand selection,
+`features/fleet/fleet-order-rules.ts` owns C12 order/mission declarations and recall geometry;
+`features/fleet/ui/` owns command dispatch, the transient eleven-slot Zustand selection,
 source portraits and read-outs. The [C12 plan](docs/features/c12-fleet-orders/C12_FLEET_ORDERS_PLAN.md)
 links the exact source evidence and accepted adaptations. Explicit UI preparation
-is `node modules/bm1/ui/fleet/prepare-fleet-content.cjs` (writes `ui/fleet-data.json`)
-and `node modules/bm1/ui/prepare-hud-assets.cjs` (controls/hints); builds consume
+is `node modules/bm1/recovery/ui/fleet/prepare-fleet-content.cjs` (writes `features/fleet/ui/fleet-data.json`)
+and `node modules/bm1/recovery/ui/prepare-hud-assets.cjs` (controls/hints); builds consume
 reviewed snapshots and do not run recovery.
 Content adapters validate prepared data before use. The complete development
 workspace also includes recovery tools, source assets, provenance and tests.
