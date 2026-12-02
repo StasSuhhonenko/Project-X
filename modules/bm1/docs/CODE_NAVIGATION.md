@@ -9,19 +9,19 @@ The root `rules.ts` assembles the injected rules object. Player and NPC
 movement and initial NPC placement live in `features/flight/navigation.ts`
 alongside the flight-mode policy in `features/flight/flight-mode.ts`.
 Trade, missions, and travel keep their rules and presentation in
-`features/trade/`, `features/missions/`, and `features/travel/`. Focused root
-files own primary fire and hits, repair, energy, vessel purchase, equipment
-policy, and station lifecycle.
-`projectile-rules.ts` validates maintained flight profiles and owns source
+`features/trade/`, `features/missions/`, and `features/travel/`. Combat, repair,
+power, shipyard, equipment, and population own their rules and data in their
+feature folders. `world/` holds geometry and world facts shared across features.
+`features/combat/projectile-rules.ts` validates maintained flight profiles and owns source
 lead/echo motion. Shared projectile state, collision, impact settlement and Pixi
 effects remain in the engine. `recovery/stage-weapon-families.cjs` authenticates source
 profile/art regeneration explicitly; it is never a runtime dependency.
-`entry-presentation.tsx` composes the entry screens.
+`shell/entry/entry-presentation.tsx` composes the entry screens.
 `shell/gameplay-presentation.tsx` composes gameplay panels and overlay navigation.
 
-Feature panels live in their feature's `ui/` folder. Other panels, including
-contact, communication, entry, equipment, repair, shipyard, and terminal,
-live under the module's `ui/`. Files use these suffixes for their roles.
+Feature panels live in their feature's `ui/` folder. Entry and terminal
+presentation live in `shell/entry/` and `shell/terminal/`. Files use these
+suffixes for their roles.
 
 - `*-content.ts`: Zod validation and access to reviewed prepared inputs.
 - `*-controller.ts`: isolated transient navigation state and named actions.
@@ -29,7 +29,7 @@ live under the module's `ui/`. Files use these suffixes for their roles.
 - `*-layout.ts`: authored geometry and presentation constants.
 - `*-artwork.tsx` / `*-presentation.tsx`: passive ink, interactions and attachment.
 
-`ui/contact/contact-presentation.tsx` receives its feature inputs as typed bundles
+`features/contact/ui/contact-presentation.tsx` receives its feature inputs as typed bundles
 declared beside the component (commerce, equipment, shipyard and repair), each
 holding one feature's views and intents. Add a new contact feature as a bundle
 rather than as more flat props, and keep each bundle's optionality explicit.
@@ -42,7 +42,7 @@ the selected hull registration shared by travel and terminal. The
 the flight manifest. `recovery/ui/player-pose-selector.cjs` prepares hull-neutral
 poses for travel departure and terminal death.
 `shell/hud/` owns identity, standing, and status text, the HUD's 13 Hz clock,
-and technology slots. The module-root `power-allocation.ts` owns the four
+and technology slots. `features/power/power-allocation.ts` owns the four
 source OPS defaults shared by energy recharge, shield recharge, and the
 UI-13 covers. `shell/viewport/use-fullscreen.ts` owns native fullscreen
 requests and listener cleanup.
@@ -74,13 +74,13 @@ coordinates preloading, viewport readiness and rollback.
 
 For ship trade-ins, follow contact's named listing slots -> shipyard preview ->
 injected purchase capability -> host preflight -> store action -> shared vessel
-feature + module `vessel-purchase.ts` policy. The store holds exact rollback
+feature + module `features/shipyard/vessel-purchase.ts` policy. The store holds exact rollback
 ownership until the replacement renderer is ready. `recovery/ui/prepare-shipyard-assets.cjs`
 is an explicit developer projection; staging consumes reviewed files only.
 The [C3 contract](features/c3-ship-acquisition/C3_SHIP_ACQUISITION.md) owns evidence, adaptations and limits.
 
-For equipment, follow `ui/equipment/` station/HUD/sale -> injected guarded intent
--> shared equipment feature -> module `equipment-rules.ts` policy. The original
+For equipment, follow `features/equipment/ui/` station/HUD/sale -> injected guarded intent
+-> shared equipment feature -> module `features/equipment/equipment-rules.ts` policy. The original
 slot controls are routed by the HUD controller. `recovery/ui/prepare-equipment-assets.cjs`
 authenticates selector/depth/hit evidence; `recovery/stage-equipment.cjs` joins original
 six-slot offers to lifecycle station placements. The [C5 contract](features/c5-equipment/C5_EQUIPMENT.md)
@@ -88,8 +88,8 @@ owns price quirks, passive dispositions and acceptance evidence.
 
 ## Inputs, outputs and evidence
 
-C17a: `cheat-rules.ts` owns the fourteen literal predicates and their absolute
-assignments, installed by `rules.ts` (API32). `ui/cheat/` owns validated content,
+C17a: `features/cheats/cheat-rules.ts` owns the fourteen literal predicates and their absolute
+assignments, installed by `rules.ts` (API32). `features/cheats/ui/` owns validated content,
 the transient Zustand controller, React input and source submit control.
 `shell/transport-input.ts` samples F8 after T and before fleet digits with a100-frame
 delay. `shell/gameplay-presentation.tsx` reuses contact's existing communication
@@ -102,7 +102,7 @@ Q close or Close control. See the
 
 Prepare with `node modules/bm1/recovery/ui/cheat/prepare-cheat-content.cjs` (`--check`
 authenticates without writes), then `npm run module -- bm1 stage` and
-`npm run module -- bm1 check-artifacts`. Reviewed `ui/cheat-data.json`,
+`npm run module -- bm1 check-artifacts`. Reviewed `features/cheats/ui/cheat-data.json`,
 `recovery/ui/cheat-provenance.json` and `recovery/ui/cheat-assets/cheat-submit.svg` retain the
 field91878/control3432/library127/media117 joins. The role layout publishes
 `assets/ui/cheat/submit.svg` and regenerates the runtime index. Originals and
@@ -130,7 +130,7 @@ document before changing a source-dependent contract.
 ## Validation
 
 Pure rules/content/save scenarios live in `tests/`. Presentation/controller tests
-also live under `ui/`. Recovery/tool checks live under `tools/`, with
+also live alongside their components in `features/` and `shell/`. Recovery/tool checks live under `tools/`, with
 native-browser probes named `browser-*.cjs`. `npm run module -- bm1 test` includes
 artifact freshness, module Vitest, tooling and recovery verification. Use focused
 Vitest paths while developing, then the integration gates required by the change.

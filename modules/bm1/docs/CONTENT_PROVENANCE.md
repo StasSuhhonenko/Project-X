@@ -56,7 +56,7 @@ The prior checkpoints below retain their historical contract/count scope.
 
 The active [C4 projectile and beam batches](features/c4-weapons/C4_WEAPON_FAMILIES.md) add eighteen original
 PNG exports: fourteen weapon-specific flight paths and four shared impact frames.
-`weapon-flight-data.json` owns fourteen validated source profiles. The recovery
+`features/combat/weapon-flight-data.json` owns fourteen validated source profiles. The recovery
 sidecar authenticates both37-frame layers and retains previously unindexed damage
 without changing the934-candidate index. Runtime imports maintained profiles only;
 explicit staging authenticates their regeneration and all media hashes. The
@@ -78,7 +78,7 @@ Module17/Rules16/save6/demo0.18.0 remain; earlier BM1 pack saves reject explicit
 
 The [C3 delivery](features/c3-ship-acquisition/C3_SHIP_ACQUISITION.md) adds67 source-derived shipyard SVGs
 (the type21 plane and66 ship selector frames) under `assets/ui/shipyard`.
-`ui/shipyard-data.json` and `recovery/ui/shipyard-provenance.json` retain original matrices,
+`features/shipyard/ui/shipyard-data.json` and `recovery/ui/shipyard-provenance.json` retain original matrices,
 named listing slots, text/control offsets and source/media hashes. In particular,
 item3/item4 are joined by source name rather than body order. Existing public
 artwork bytes are retained. The public set is now504 files,503 image/audio files
@@ -136,7 +136,7 @@ The preceding [unowned delivery](../../../archive/docs-2026-11-26/modules/bm1/do
 module15, Rules14/save5 and demo0.15.0. It represents48 ordinary systems with159
 mutable station records;32 strength/51 standing scopes are unchanged. Source0
 ownership converts to null without a government-zero faction. Module-owned
-`unowned-world-data.json` preserves the actual None receiver and Konae/Konael
+`world/unowned-world-data.json` preserves the actual None receiver and Konae/Konael
 table distinction. `recovery/provenance.json.unownedComposition` owns the five-world
 source joins and final four C16 exclusions. Earlier bytes/evidence are preserved.
 
@@ -150,7 +150,7 @@ Final timing acceptance remains failed/user-deferred.
 Historical [ordinary delivery](../../../archive/docs-2026-11-26/modules/bm1/docs/features/c2-systems/C2_ORDINARY_REVIEW_2026-11-02.md) uses BM1 content0.20.0/
 module14, Rules14/save5 and independent demo0.14.0. It owns43 systems,159 mutable
 station records,32 strength scopes and51 finite source standing scopes. The
-complete ordinary projection has one current owner in `ordinary-lifecycle-data.json`;
+complete ordinary projection has one current owner in `features/population/ordinary-lifecycle-data.json`;
 earlier partial metadata remains preserved. `recovery/provenance.json.ordinaryComposition`
 and `.ordinaryLifecycle` record source joins, exclusion reasons and current scope.
 Module14 adds explicit per-axis source artwork scale without altering bitmap

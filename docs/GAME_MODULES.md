@@ -27,10 +27,12 @@ dist/bm1/                    Separate compatibility distribution
 ### Module layout
 
 Group each feature's rules, data, panels, and read models in
-`features/<feature>/`. Put the gameplay screen, HUD, viewport, and shared hooks
-under `shell/` and local extraction tooling under `recovery/`. Keep `rules.ts`
-as the root composition file alongside client entry files. Small modules may
-keep their code flat.
+`features/<feature>/`. Put the entry, gameplay, and terminal screens, HUD,
+viewport, and shared hooks in `shell/`. Use `world/` for geometry and world facts
+shared by several features.
+Put local extraction tooling in `recovery/`. At the root, keep only the rules
+composition, client entry files, and JSON files read by tooling. Small modules
+may keep their code flat.
 
 Normal module commands live in root `module.cjs`; they need no `tools/` folder.
 Vite selects maintained rules/client assembly and `public/game` snapshots without
@@ -59,14 +61,11 @@ changes require their relevant feature checks, explicit regeneration, diff revie
 and a passing freshness check before acceptance; normal builds intentionally do
 not need evidence to prove freshness. Preserve original/frozen evidence separately.
 
-After pulling into an existing private workspace, move local recovery files
-into the module's `recovery/` directory, keeping their relative names. For
-example, `ui/prepare-map-assets.cjs` moves to `recovery/ui/prepare-map-assets.cjs`.
-Use the [layout move map](migrations/2026-12-module-layout.json) to update imports
-in local tests and tools. From the repository root, run
-`node tools/move-source.cjs docs/migrations/2026-12-module-layout.json --local-only`
-to preview the changes, then add `--write` to apply them. Update imports from
-split or removed files and any fixture paths by hand.
+Private workspaces receive a matching patch for local-only files outside Git.
+After pulling, run `git apply --binary docs/migrations/2026-12-module-layout-private.patch`
+from the repository root, then run `npm run module -- bm1 check-artifacts`.
+If your private files changed since the snapshot, use the
+[layout move map](migrations/2026-12-module-layout.json) to reconcile rejected changes.
 
 Public artwork uses role folders and descriptive filenames. The selected module
 owns naming and any source-to-public path map; shared rendering consumes validated
@@ -84,15 +83,15 @@ input commands, and rendering infrastructure. It contains no BM1 start IDs,
 resource names, artwork paths, acceleration thresholds or game title.
 
 Each module has `rules.ts` exporting a `GameRules` object and
-`public/game/module.json` validated by `GameModuleSchema`. Module schema version23
+`public/game/module.json` validated by `GameModuleSchema`. Module schema version 25
 contains gameplay definitions, authoritative `combatGeometry`, `gameplayZoomLevels`,
 logical viewport dimensions, government/system records, starting encounters,
 calendar and evidence-qualified map/arrival placements. It permits empty
 positions in the six-slot planet offer tuple. Headless parsing and save validation
 require no image manifest or spatial loader.
 
-Each module also provides `client.tsx`, `spatial-presentation.ts` and a reviewed
-`public/game/spatial.json`. The sole `selected-game-client` alias is imported by
+Each module also provides `client.tsx`, a module-owned spatial adapter (BM1 keeps
+it in `shell/spatial-presentation.ts`) and a reviewed `public/game/spatial.json`. The sole `selected-game-client` alias is imported by
 main. Its entry factory returns `EntryPresentation`, `loadGameplay()` and
 `dispose()`. Only content and entry code are needed to publish the menu/store.
 `loadGameplay()` imports module-owned `gameplay-client` assembly, validates
@@ -397,11 +396,11 @@ by Vite. Preserved originals and evidence have not been deleted or relocated.
 
 ## Entry presentation
 
-A module can export a named `EntryPresentation` React component from
-`modules/<id>/entry-presentation.tsx`. Vite selects exactly that file through
-`selected-game-presentation`; only the browser composition root imports the
-alias. Modules without the file retain the shared generic entry fallback.
-The independent demo explicitly supplies its presentation through this seam.
+A module's `client.tsx` returns its `EntryPresentation` React component from the
+`selected-game-client` entry factory described above; only the browser
+composition root imports that alias. The module chooses where the component
+lives (BM1: `shell/entry/`). A module may explicitly reuse the shared generic
+entry. The independent demo supplies its own presentation through this seam.
 
 `EntryPresentationProps` in `src/ui/entry-presentation.ts` supplies the validated
 read-only definition, `onStart(startId, identity?)`, `saveTools` and an optional
@@ -433,11 +432,11 @@ start fields beyond the identity triple require their own concrete contract.
 
 ## Gameplay presentation
 
-A module may export `GameplayPresentation` from
-`modules/<id>/gameplay-presentation.tsx`. The `selected-gameplay-presentation`
-alias resolves one reviewed component or the generic fallback. The browser
-composition root awaits this import inside the same startup error boundary as
-the entry capability. The independently authored demo explicitly implements it.
+A module's `loadGameplay()` returns its `GameplayPresentation` from the
+module-owned `gameplay-client` assembly (BM1 keeps the component in `shell/`).
+The browser composition root awaits this preparation inside the same startup
+error boundary as the entry. The independently authored demo explicitly
+implements it.
 
 `GameplayPresentationProps` supplies immutable definitions, a frozen Zod-inferred
 `GameHudView`, a separate nullable frozen `identity: PlayerIdentity | null`, a
@@ -663,10 +662,9 @@ changes the rules, content or save format API.
 
 ## Terminal presentation
 
-A gameplay presentation file may additionally export `TerminalPresentation`.
-The composition root selects this optional export through the existing
-`selected-gameplay-presentation` import. Modules without it use the generic
-terminal fallback; the independent demo supplies its own survey outcome.
+`loadGameplay()` may also return an optional `TerminalPresentation` (BM1 keeps
+it in `shell/terminal/`). Modules without it use the generic terminal fallback;
+the independent demo supplies its own survey outcome.
 
 `TerminalPresentationProps` in `src/ui/terminal-presentation.ts` supplies immutable
 `definition`, frozen Zod-inferred `terminal`, `backdrop`, `onReturnToMenu`, `onRestart` and
