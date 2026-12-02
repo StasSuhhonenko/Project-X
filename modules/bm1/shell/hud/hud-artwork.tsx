@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { useRef } from 'react';
 import type { GameplayPresentationProps } from '../presentation-contract';
-import { SourceIdentityText } from '../../ui/entry/editable-source-input';
+import { SourceIdentityText } from '../entry/editable-source-input';
 import { SourceControl } from '../source-control';
 import { hudAsset, type HudAction, type hudContent } from './hud-content';
 import type { createHudController } from './hud-controller';

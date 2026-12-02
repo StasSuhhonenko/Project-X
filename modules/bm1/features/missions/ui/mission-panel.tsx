@@ -8,8 +8,8 @@ import { HudFieldSchema } from '../../../shell/hud/hud-content';
 import { HudGlyphField } from '../../../shell/hud/hud-glyphs';
 import raw from './mission-panel-data.json';
 import { SourceControl } from '../../../shell/source-control';
-import { contactAsset } from '../../../ui/contact/contact-content';
-import { CONTACT_LAYOUT as layout } from '../../../ui/contact/contact-layout';
+import { contactAsset } from '../../contact/ui/contact-content';
+import { CONTACT_LAYOUT as layout } from '../../contact/ui/contact-layout';
 import {
   acceptanceText,
   contractTexts,

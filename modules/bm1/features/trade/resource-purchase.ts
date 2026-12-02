@@ -3,7 +3,7 @@
  * standing or government pricing modifier exists in these source functions;
  * the contact presentation separately enforces hail access. */
 import type { ResourcePurchaseContext, ResourcePurchaseResult } from '@engine/features/trade/trade-rules';
-import { worldToSourceStage } from '../../source-geometry';
+import { worldToSourceStage } from '../../world/source-geometry';
 
 export function quoteResourcePurchase(context: ResourcePurchaseContext): ResourcePurchaseResult | null {
   const { resourceId, resources, vessel, system } = context;

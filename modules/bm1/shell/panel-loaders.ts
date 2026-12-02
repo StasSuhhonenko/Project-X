@@ -37,7 +37,7 @@ export function createPanelLoader<T>(importer: () => Promise<T>): PanelLoader<T>
 const panel = <P>(importer: () => Promise<PanelModule<P>>) => createPanelLoader(importer);
 
 export const contactPanel = panel(() =>
-  import('../ui/contact/contact-presentation').then(module => ({
+  import('../features/contact/ui/contact-presentation').then(module => ({
     Component: module.ContactPresentation,
     assets: module.contactPresentationAssets,
   }))
@@ -55,43 +55,43 @@ export const navigationPanels = panel(() =>
   }))
 );
 export const repairPanel = panel(() =>
-  import('../ui/repair/repair-presentation').then(module => ({
+  import('../features/repair/ui/repair-presentation').then(module => ({
     Component: module.RepairPresentation,
     assets: module.repairPresentationAssets,
   }))
 );
 export const communicationPanel = panel(() =>
-  import('../ui/communication/communication-presentation').then(module => ({
+  import('../features/communication/ui/communication-presentation').then(module => ({
     Component: module.CommunicationPresentation,
     assets: module.communicationPresentationAssets,
   }))
 );
 export const cheatPanel = panel(() =>
-  import('../ui/cheat/cheat-presentation').then(module => ({
+  import('../features/cheats/ui/cheat-presentation').then(module => ({
     Component: module.CheatPresentation,
     assets: module.cheatPresentationAssets,
   }))
 );
 export const constructionPanel = panel(() =>
-  import('../ui/construction/construction-presentation').then(module => ({
+  import('../features/construction/ui/construction-presentation').then(module => ({
     Component: module.ConstructionPresentation,
     assets: module.constructionPresentationAssets,
   }))
 );
 export const fleetManagementPanel = panel(() =>
-  import('../ui/fleet-management/fleet-management-presentation').then(module => ({
+  import('../features/fleet/ui/management/fleet-management-presentation').then(module => ({
     Component: module.FleetManagementPresentation,
     assets: module.fleetManagementPresentationAssets,
   }))
 );
 export const shipyardPanel = panel(() =>
-  import('../ui/shipyard/shipyard-preview').then(module => ({
+  import('../features/shipyard/ui/shipyard-preview').then(module => ({
     Component: module.ShipyardPreview,
     assets: module.shipyardPresentationAssets,
   }))
 );
 export const equipmentSalePanel = panel(() =>
-  import('../ui/equipment/equipment-sale').then(module => ({
+  import('../features/equipment/ui/equipment-sale').then(module => ({
     Component: module.EquipmentSale,
     assets: module.equipmentSaleAssets,
   }))

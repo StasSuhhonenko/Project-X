@@ -2,7 +2,7 @@
  * Source hitkey is20 frames for ordinary branches and100 for F8.
  * This transient latch owns only held keys/delay; callbacks own eligibility and
  * gameplay. Focus/visibility/readiness loss releases held input, as for P/Q. */
-import { fleetKeyboardCommands, type FleetCommand } from '../fleet-order-rules';
+import { fleetKeyboardCommands, type FleetCommand } from '../features/fleet/fleet-order-rules';
 
 const MAIN_ROW_FIRST = 49;
 const NUMPAD_FIRST = 97;

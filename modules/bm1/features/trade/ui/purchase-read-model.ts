@@ -1,8 +1,8 @@
 /** Format contact text from the host's current offer. The trade operation
  * checks what the player can buy when they act on the offer. */
 import type { PurchaseView } from '@engine/features/trade/purchase-view';
-import { contactContent } from '../../../ui/contact/contact-content';
-import { PurchaseHintSchema, type PurchaseHint } from '../../../ui/contact/contact-controller';
+import { contactContent } from '../../contact/ui/contact-content';
+import { PurchaseHintSchema, type PurchaseHint } from '../../contact/ui/contact-controller';
 import { layoutHudText } from '../../../shell/hud/hud-glyphs';
 
 /** Source Symbol 3:34761 rollOver/rollOut. Empty entry deliberately avoids

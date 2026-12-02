@@ -12,7 +12,7 @@
  * port does not yet model as technology (see C1 audits); only modelled
  * technologies can appear here. */
 import type { EquipmentView } from '@engine/ui/equipment-view';
-import { EquipmentIcon } from '../../ui/equipment/equipment-icon';
+import { EquipmentIcon } from '../../features/equipment/ui/equipment-icon';
 import type { hudContent } from './hud-content';
 
 type ItemSlots = NonNullable<(typeof hudContent.planes)[number]['itemSlots']>;

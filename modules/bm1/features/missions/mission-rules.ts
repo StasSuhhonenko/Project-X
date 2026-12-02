@@ -9,8 +9,8 @@ import type { MissionRules } from '@engine/features/missions/mission-rules';
 import type { ContractOffer } from '@engine/features/missions/mission-state';
 import goodsData from '../trade/commodity-data.json';
 import { missionData } from './mission-data';
-import { surfaceOverlap } from '../../planet-overlap';
-import { drawStationContract } from '../../station-contract';
+import { surfaceOverlap } from '../../world/planet-overlap';
+import { drawStationContract } from '../trade/station-contract';
 
 const commerce = CommerceDefinitionSchema.parse(goodsData);
 /** Null is an explicit unavailable maintained destination, never a reroll. */

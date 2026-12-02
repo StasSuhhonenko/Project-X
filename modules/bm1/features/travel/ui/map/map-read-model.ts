@@ -1,7 +1,7 @@
 /** Glyph preflight is shared with the authenticated HUD font. No route arithmetic. */
 import type { RouteErrorKind, RouteView } from '@engine/features/travel/route-view';
 import { getTravelRestriction } from '../../travel-restrictions';
-import { sourceMapLabel } from '../../../../unowned-world-content';
+import { sourceMapLabel } from '../../../../world/unowned-world-content';
 import { layoutHudText } from '../../../../shell/hud/hud-glyphs';
 import { mapContent } from './map-content';
 

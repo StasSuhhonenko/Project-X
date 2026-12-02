@@ -12,8 +12,8 @@ import {
 } from '@engine/features/trade/trade-rules';
 import { allocateCargoPositions } from '@engine/features/trade/cargo-allocation';
 import raw from './commodity-data.json';
-import { worldToSourceStage } from '../../source-geometry';
-import { drawStationContract } from '../../station-contract';
+import { worldToSourceStage } from '../../world/source-geometry';
+import { drawStationContract } from './station-contract';
 
 const commerce = CommerceDefinitionSchema.parse(raw);
 

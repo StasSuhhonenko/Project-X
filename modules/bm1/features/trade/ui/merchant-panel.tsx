@@ -4,7 +4,7 @@ import { useEffect, useRef, type ComponentProps } from 'react';
 import { eventHasUiInputOwner } from '@engine/platform/keyboard/ui-input-ownership';
 import type { CargoTradeIntent, CargoTradeRefusal } from '@engine/features/trade/cargo-transactions';
 import type { CommodityMarketView } from '@engine/features/trade/cargo-trade-view';
-import { CONTACT_LAYOUT as layout } from '../../../ui/contact/contact-layout';
+import { CONTACT_LAYOUT as layout } from '../../contact/ui/contact-layout';
 import { HudGlyphField } from '../../../shell/hud/hud-glyphs';
 import { SourceControl } from '../../../shell/source-control';
 import { commerceAsset, commerceContent } from './commerce-content';

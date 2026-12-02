@@ -21,21 +21,21 @@ import {
   type StartingNpcPlacement,
 } from '@engine/simulation/model/npc-state';
 import { freezePlayerMovementState, type PlayerMovementState } from '@engine/simulation/model/player-state';
-import { energyCapacity } from '../../energy-capacity';
+import { energyCapacity } from '../power/energy-capacity';
 import {
   flightModeAt,
   IMPULSE_ACCELERATION_PER_FRAME,
   canWarp as isWarpCapable,
   WARP_THRESHOLD_PER_FRAME,
 } from './flight-mode';
-import { hasNpcFlightStrength } from '../../npc-combat-rules';
-import { INITIAL_POWER_ALLOCATION_PERCENT } from '../../power-allocation';
+import { hasNpcFlightStrength } from '../combat/npc-combat-rules';
+import { INITIAL_POWER_ALLOCATION_PERCENT } from '../power/power-allocation';
 import {
   PLAYER_STAGE_ANCHOR,
   sourceStageToWorld,
   worldOffsetToSourceStage,
   worldToSourceStage,
-} from '../../source-geometry';
+} from '../../world/source-geometry';
 
 const ABSOLUTE_SPEED_LIMIT_PER_FRAME = -100;
 const DEGREES_TO_RADIANS = Math.PI / 180;

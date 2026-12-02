@@ -3,8 +3,8 @@
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
 import type { EquipmentView } from '@engine/ui/equipment-view';
 import type { GameHudView } from '@engine/ui/game-hud-view';
-import { energyCapacity } from '../../energy-capacity';
-import { INITIAL_POWER_ALLOCATION_PERCENT } from '../../power-allocation';
+import { energyCapacity } from '../../features/power/energy-capacity';
+import { INITIAL_POWER_ALLOCATION_PERCENT } from '../../features/power/power-allocation';
 
 /** Formats live source resource/cargo writers and black cover percentages.
  * Inputs are immutable host values and validated module definitions. Returned

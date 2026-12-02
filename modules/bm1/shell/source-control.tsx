@@ -2,8 +2,8 @@
  * bitmap plane; focus never changes geometry. Pointer ordering follows reviewed
  * source depth, including rectangular corners outside the painted ovals. */
 import { useRef, useState } from 'react';
-import type { EntryControl } from '../ui/entry/entry-content';
-import { entryAsset } from '../ui/entry/entry-content';
+import type { EntryControl } from './entry/entry-content';
+import { entryAsset } from './entry/entry-content';
 
 /**
  * The dashed focus indicator and focus-driven "over" ink are a keyboard

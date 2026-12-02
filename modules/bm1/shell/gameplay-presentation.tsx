@@ -4,32 +4,32 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createBrowserAudioCue } from '@engine/platform/browser/browser-audio-cue';
 import { eventHasUiInputOwner } from '@engine/platform/keyboard/ui-input-ownership';
-import { inBoardingBeamRange } from '../boarding-rules';
+import { inBoardingBeamRange } from '../features/boarding/boarding-rules';
 import {
   constructionDestinationNames,
   initialConstructionDestination,
   isConstructionDestinationHidden,
   proposeStationName,
-} from '../construction-rules';
-import type { FleetCommand } from '../fleet-order-rules';
+} from '../features/construction/construction-rules';
+import type { FleetCommand } from '../features/fleet/fleet-order-rules';
 import type { GameplayPresentationProps } from './presentation-contract';
-import { createCheatController } from '../ui/cheat/cheat-controller';
-import { createCommunicationController } from '../ui/communication/communication-controller';
+import { createCheatController } from '../features/cheats/ui/cheat-controller';
+import { createCommunicationController } from '../features/communication/ui/communication-controller';
 import {
   createConstructionController,
   incompleteStationReport,
   presentConstructionNotice,
-} from '../ui/construction/construction-controller';
-import { ConstructionHud } from '../ui/construction/construction-hud';
-import { canHailPlanet } from '../ui/contact/contact-eligibility';
+} from '../features/construction/ui/construction-controller';
+import { ConstructionHud } from '../features/construction/ui/construction-hud';
+import { canHailPlanet } from '../features/contact/ui/contact-eligibility';
 import { DeferredPanel, type PanelBusyChange } from './deferred-panel';
-import { hasUnsupportedSourceGlyph } from '../ui/entry/editable-source-input';
-import { EquipmentHud } from '../ui/equipment/equipment-hud';
-import { createFleetManagementController } from '../ui/fleet-management/fleet-management-controller';
-import { FleetArtwork } from '../ui/fleet/fleet-artwork';
-import { dispatchFleetCommand, dispatchFleetControl } from '../ui/fleet/fleet-commands';
-import { fleetReadModel } from '../ui/fleet/fleet-read-model';
-import { createFleetSelection } from '../ui/fleet/fleet-selection';
+import { hasUnsupportedSourceGlyph } from './entry/editable-source-input';
+import { EquipmentHud } from '../features/equipment/ui/equipment-hud';
+import { createFleetManagementController } from '../features/fleet/ui/management/fleet-management-controller';
+import { FleetArtwork } from '../features/fleet/ui/fleet-artwork';
+import { dispatchFleetCommand, dispatchFleetControl } from '../features/fleet/ui/fleet-commands';
+import { fleetReadModel } from '../features/fleet/ui/fleet-read-model';
+import { createFleetSelection } from '../features/fleet/ui/fleet-selection';
 import { HudArtwork } from './hud/hud-artwork';
 import { hudContent } from './hud/hud-content';
 import { createHudController, visibleHudInventory } from './hud/hud-controller';
@@ -62,7 +62,7 @@ import { useFullscreen } from './viewport/use-fullscreen';
 import { ViewportPresentation } from './viewport/viewport-presentation';
 import './hud/hud.css';
 
-export { TerminalPresentation } from '../ui/terminal/terminal-presentation';
+export { TerminalPresentation } from './terminal/terminal-presentation';
 
 const planeIds = {
   default: 'UI-09',

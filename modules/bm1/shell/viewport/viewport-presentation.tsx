@@ -4,7 +4,7 @@ import { useId } from 'react';
 import { worldToScreen } from '@engine/rendering/shared/world-camera';
 import { usePresentedFrame } from '@engine/ui/use-presented-frame';
 import type { GameplayPresentationProps } from '../presentation-contract';
-import { EquippedIcons } from '../../ui/equipment/equipment-hud';
+import { EquippedIcons } from '../../features/equipment/ui/equipment-hud';
 import { HudGlyphField } from '../hud/hud-glyphs';
 import { MinimapMarker } from './minimap-marker';
 import { viewportAsset, viewportContent } from './viewport-content';

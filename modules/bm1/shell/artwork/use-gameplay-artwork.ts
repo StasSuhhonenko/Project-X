@@ -11,7 +11,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { EquipmentView } from '@engine/ui/equipment-view';
-import { equipmentAsset, equipmentContent } from '../../ui/equipment/equipment-content';
+import { equipmentAsset, equipmentContent } from '../../features/equipment/ui/equipment-content';
 import { hudAsset, hudContent } from '../hud/hud-content';
 import type { LocalPreparationInput } from './local-preparation';
 import { localPanels, localPreparation } from '../panel-loaders';

@@ -15,15 +15,15 @@
 import type { PixiSceneDefinition } from '@engine/rendering/pixi/configuration';
 import type { EquipmentView } from '@engine/ui/equipment-view';
 import type { FleetView } from '@engine/ui/fleet-view';
-import { cheatPresentationAssets } from '../../ui/cheat/cheat-presentation';
+import { cheatPresentationAssets } from '../../features/cheats/ui/cheat-presentation';
 import { merchantArtworkAssets } from '../../features/trade/ui/merchant-panel';
-import { communicationArtworkAssets } from '../../ui/communication/communication-presentation';
-import { constructionAssets } from '../../ui/construction/construction-content';
-import { contactSceneAssets } from '../../ui/contact/contact-presentation';
-import { equipmentSaleViewAssets } from '../../ui/equipment/equipment-sale';
-import { fleetManagementArtworkAssets } from '../../ui/fleet-management/fleet-management-content';
-import { repairArtworkAssets } from '../../ui/repair/repair-presentation';
-import { shipyardVesselAssets } from '../../ui/shipyard/shipyard-preview';
+import { communicationArtworkAssets } from '../../features/communication/ui/communication-presentation';
+import { constructionAssets } from '../../features/construction/ui/construction-content';
+import { contactSceneAssets } from '../../features/contact/ui/contact-presentation';
+import { equipmentSaleViewAssets } from '../../features/equipment/ui/equipment-sale';
+import { fleetManagementArtworkAssets } from '../../features/fleet/ui/management/fleet-management-content';
+import { repairArtworkAssets } from '../../features/repair/ui/repair-presentation';
+import { shipyardVesselAssets } from '../../features/shipyard/ui/shipyard-preview';
 import { tacticalDefinitionAssets } from '../tactical/tactical-content';
 import { navigationVesselAssets } from '../../features/travel/ui/navigation-panels';
 
