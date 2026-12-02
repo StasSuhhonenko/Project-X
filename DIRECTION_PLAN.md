@@ -54,14 +54,15 @@ While moving, also:
 - use a single shared stale-session guard in place of `app/*-intent.ts`.
 
 **Status (2026-12-01):** 1a, 1b and step 2 are done. Missions and travel were also
-migrated. The remaining features move only when work touches them. The big-file
-splits wait until the prototype shows which parts it reuses.
+migrated. BM1 has moved its rules, panels, and shared world data into feature,
+shell, and world folders. Remaining engine features move as work touches them.
+The big-file splits wait until the prototype shows which parts it reuses.
 
 **1c. Migrate the remaining features one at a time**, prioritizing the next
 feature being worked on. Split only the files that mix several jobs:
-`modules/bm1/gameplay-presentation.tsx` (973 lines), `src/app/app.tsx` (918),
+`modules/bm1/shell/gameplay-presentation.tsx` (973 lines), `src/app/app.tsx` (918),
 `src/rendering/pixi/pixi-game-view.ts` (663),
-`modules/bm1/ui/contact/contact-presentation.tsx` (594).
+`modules/bm1/features/contact/ui/contact-presentation.tsx` (594).
 
 **Rules for every migration:**
 - Commit `git mv` moves separately from code changes.

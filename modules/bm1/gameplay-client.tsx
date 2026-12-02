@@ -4,8 +4,8 @@ import type { GameModule } from '@engine/content/game-module';
 import { loadPixiSceneDefinition } from '@engine/rendering/pixi/configuration';
 import type { GameplayPresentation as HostGameplay } from '@engine/ui/gameplay-presentation';
 import type { GameplayClient } from '@engine/ui/module-client';
-import { GameplayPresentation, TerminalPresentation } from './gameplay-presentation';
-import { createSpatialPresentation } from './spatial-presentation';
+import { GameplayPresentation, TerminalPresentation } from './shell/gameplay-presentation';
+import { createSpatialPresentation } from './shell/spatial-presentation';
 
 export async function createGameplayClient(game: GameModule): Promise<GameplayClient> {
   const definition = await loadPixiSceneDefinition(game.definition);

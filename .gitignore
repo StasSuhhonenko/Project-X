@@ -14,6 +14,9 @@ archive/
 !docs/CONVERSION_PLAN.md
 !docs/ARCHITECTURE.md
 !docs/GAME_MODULES.md
+!docs/migrations/
+docs/migrations/*
+!docs/migrations/2026-12-module-layout.json
 tests/
 tools/
 tmp/
@@ -27,16 +30,25 @@ tsconfig.development.json
 modules/*
 !modules/demo/
 !modules/bm1/
+modules/bm1/recovery/
+# Protect private workspaces that have yet to move local recovery files.
+modules/bm1/*.cjs
+modules/bm1/build-markers.json
+modules/bm1/c2-alias-data.json
+modules/bm1/construction-data-provenance.json
+modules/bm1/provenance.json
+modules/bm1/ui/*-assets/
+modules/bm1/ui/assets/
+modules/bm1/ui/*-provenance.json
+modules/bm1/ui/*.cjs
+modules/bm1/ui/*/prepare-*.cjs
 modules/demo/*
-modules/bm1/*
 !modules/demo/*.ts
 !modules/demo/*.tsx
 !modules/demo/README.md
 !modules/demo/renderer-policy.json
 !modules/demo/public/
 !modules/demo/public/**
-!modules/bm1/*.ts
-!modules/bm1/*.tsx
 !modules/bm1/README.md
 # Essential BM1 collaborator documentation: module plan, documentation index,
 # backlog, code map and content provenance. Other module docs remain local.
@@ -47,47 +59,6 @@ modules/bm1/docs/*
 !modules/bm1/docs/IMPLEMENTATION_SEGMENTS.md
 !modules/bm1/docs/CODE_NAVIGATION.md
 !modules/bm1/docs/CONTENT_PROVENANCE.md
-!modules/bm1/renderer-policy.json
-!modules/bm1/lifecycle-data.json
-!modules/bm1/ordinary-lifecycle-data.json
-!modules/bm1/weapon-flight-data.json
-!modules/bm1/unowned-world-data.json
-!modules/bm1/runtime-asset-paths.json
-!modules/bm1/commodity-data.json
-!modules/bm1/mission-data.json
-!modules/bm1/encounter-data.json
-!modules/bm1/construction-data.json
-!modules/bm1/ui/
-modules/bm1/ui/*
-!modules/bm1/ui/*.ts
-!modules/bm1/ui/*.tsx
-!modules/bm1/ui/*.css
-!modules/bm1/ui/*-data.json
-!modules/bm1/ui/hud-actions.json
-# Prepared by ui/prepare-player-hull-art.cjs and imported by the runtime.
-!modules/bm1/ui/player-hull-art.json
-# Maintained feature code only; prepared data/source assets stay at ui/ root.
-!modules/bm1/ui/contact/
-!modules/bm1/ui/commerce/
-!modules/bm1/ui/communication/
-!modules/bm1/ui/entry/
-!modules/bm1/ui/hud/
-!modules/bm1/ui/map/
-!modules/bm1/ui/repair/
-!modules/bm1/ui/shipyard/
-!modules/bm1/ui/equipment/
-!modules/bm1/ui/fleet/
-!modules/bm1/ui/cheat/
-!modules/bm1/ui/construction/
-!modules/bm1/ui/fleet-management/
-!modules/bm1/ui/tactical/
-!modules/bm1/ui/travel/
-!modules/bm1/ui/terminal/
-!modules/bm1/ui/viewport/
-modules/bm1/ui/*/*
-!modules/bm1/ui/*/*.ts
-!modules/bm1/ui/*/*.tsx
-!modules/bm1/ui/*/*.css
 !modules/bm1/public/
 !modules/bm1/public/**
 modules/**/*.test.*

@@ -28,4 +28,5 @@ The user's requirements apply throughout development:
 - Group each gameplay feature in `src/features/<feature>/`. Use `<feature>-state.ts` for saved-state Zod schemas and inferred types, `<feature>.ts` and other plain `.ts` files for pure headless operations, and `<feature>-rules.ts` for the policy contract injected by a game module.
 - Use `<feature>-view.ts` for the selector and plain TypeScript view type, `*-intent.ts` to bind UI callbacks to store actions, and `*.tsx` for React components.
 - Keep the shared world core in `src/simulation/`, including world state and schemas, entity components, tick ordering, geometry, and commands.
-- Keep local-only tests in `tests/` and `modules/*/tests/`. Update only test imports when moving features.
+- In game modules, group feature rules, data, panels, and read models in `features/<feature>/`. Keep the entry, gameplay, and terminal screens, HUD, viewport, and shared hooks in `shell/`. Use `world/` for geometry and world facts shared by several features. Keep local extraction tooling in `recovery/`. At the root, keep only the rules composition, client entry files, and JSON files read by tooling. Small modules may stay flat.
+- Keep tests local-only, with engine tests in `tests/`, module tests in `modules/*/tests/`, and component tests allowed beside the components they test.

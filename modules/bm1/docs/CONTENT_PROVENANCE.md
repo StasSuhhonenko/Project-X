@@ -5,8 +5,8 @@
 C9 boarding (2026-11-11) consumes existing hull/weapon definitions and C8 numeric
 geometry without a second balance table. [Recovery](features/c9-boarding/C9_BOARDING_RECOVERY.md)
 records every source site, verbatim text and draw owner. The original `beam`
-linkage (Media250 MP3) is copied additively by `ui/prepare-boarding-audio.cjs`,
-authenticated in `ui/boarding-audio-provenance.json`, and published unchanged as
+linkage (Media250 MP3) is copied additively by `recovery/ui/prepare-boarding-audio.cjs`,
+authenticated in `recovery/ui/boarding-audio-provenance.json`, and published unchanged as
 `assets/audio/transport-beam.mp3`; the asset path schemas now accept MP3. The
 staging version owner advances BM1 to0.39.0 in both module and spatial manifests.
 No original source/media is rewritten. Exact condition saves through C11 while
@@ -20,11 +20,11 @@ fan-out uses the existing staged government census. No source evidence or schema
 shape changed. The [BM1 handoff](../../../archive/docs-2026-11-26/modules/bm1/docs/features/c10-npc-combat/C10C_BM1_HANDOFF_2026-11-09.md)
 owns the source citations, adaptations and verification.
 
-C8 ordinary missions (2026-11-07) adds the staged `mission-data.json` table,
-numeric overlap geometry and source-index destination joins. `stage-missions.cjs`
+C8 ordinary missions (2026-11-07) adds the staged `features/missions/mission-data.json` table,
+numeric overlap geometry and source-index destination joins. `recovery/stage-missions.cjs`
 projects preserved C8 recovery without modifying originals. The type17 panel
-and selector104 are prepared by `ui/prepare-mission-assets.cjs`, authenticated
-by `ui/mission-provenance.json`, and published through the existing role layout.
+and selector104 are prepared by `recovery/ui/prepare-mission-assets.cjs`, authenticated
+by `recovery/ui/mission-provenance.json`, and published through the existing role layout.
 Rules22/save12/BM1 0.31.0 are unchanged from the shared-engine handoff. The
 [C8 results](features/c8-missions/C8_MISSIONS_PLAN.md#results) record draw ownership, unavailable
 destinations, engine input corrections, UI behavior and verification limits.
@@ -41,7 +41,7 @@ in order, with ten cargo positions. `C6_COMMERCE_RECOVERY.json` authenticates
 consumed catalogue, market-generation, transfer, resource-sale and display
 scripts. Station offer105 positions come from the same source-record join as
 equipment offers. Four passive SVGs (merchant plane and selectors101/103/105),
-`ui/commerce-data.json` and `commerce-provenance.json` are prepared explicitly
+`features/trade/ui/commerce-data.json` and `recovery/ui/commerce-provenance.json` are prepared explicitly
 and staged with their hashes. They publish under UI commerce/resources roles;
 the current BM1 public snapshot contains565 files. Earlier snapshots/saves and
 original source/evidence are preserved, with explicit prior-envelope rejection.
@@ -56,7 +56,7 @@ The prior checkpoints below retain their historical contract/count scope.
 
 The active [C4 projectile and beam batches](features/c4-weapons/C4_WEAPON_FAMILIES.md) add eighteen original
 PNG exports: fourteen weapon-specific flight paths and four shared impact frames.
-`weapon-flight-data.json` owns fourteen validated source profiles. The recovery
+`features/combat/weapon-flight-data.json` owns fourteen validated source profiles. The recovery
 sidecar authenticates both37-frame layers and retains previously unindexed damage
 without changing the934-candidate index. Runtime imports maintained profiles only;
 explicit staging authenticates their regeneration and all media hashes. The
@@ -78,7 +78,7 @@ Module17/Rules16/save6/demo0.18.0 remain; earlier BM1 pack saves reject explicit
 
 The [C3 delivery](features/c3-ship-acquisition/C3_SHIP_ACQUISITION.md) adds67 source-derived shipyard SVGs
 (the type21 plane and66 ship selector frames) under `assets/ui/shipyard`.
-`ui/shipyard-data.json` and `shipyard-provenance.json` retain original matrices,
+`features/shipyard/ui/shipyard-data.json` and `recovery/ui/shipyard-provenance.json` retain original matrices,
 named listing slots, text/control offsets and source/media hashes. In particular,
 item3/item4 are joined by source name rather than body order. Existing public
 artwork bytes are retained. The public set is now504 files,503 image/audio files
@@ -86,7 +86,7 @@ plus the manifest at that checkpoint. C3 contracts: module15/Rules15/save5, BM1 
 demo0.16.0; prior exact-version saves reject without migration.
 
 The [asset layout](presentation/ASSET_LAYOUT.md) supersedes earlier public filename references.
-`stage-asset-layout.cjs` publishes descriptive names by role and records every
+`recovery/stage-asset-layout.cjs` publishes descriptive names by role and records every
 source/public path plus SHA-256 in maintained provenance. The validated runtime
 path index preserves source-qualified UI keys; shared rendering still reads only
 module paths. All436 published image/audio files retain their original bytes.
@@ -112,7 +112,7 @@ increment above. Module/rules/save/pack versions and consumed art bytes remain u
 The [sky/legend correction](../../../archive/docs-2026-11-26/modules/bm1/docs/presentation/SKY_LEGEND_REVIEW_2026-11-03.md) authenticates the
 scene-load sun randomization that overrides its authored matrix, compiled
 white/gray navigation-star outlines and exact static map legend glyph matrices.
-`ui/sky-data.json`, `sky-provenance.json` and updated `map-provenance.json` own
+`shell/viewport/sky-data.json`, `recovery/ui/sky-provenance.json` and updated `recovery/ui/map-provenance.json` own
 these maintained projections. Source/recovery originals remain preserved;
 simulation/save contracts and source layer speeds/depth remain unchanged.
 
@@ -125,7 +125,7 @@ the same module/rules/save/pack compatibility.
 
 The [2026-11-03 viewport delivery](../../../archive/docs-2026-11-26/modules/bm1/docs/presentation/VIEWPORT_FIDELITY_REVIEW_2026-11-03.md) restores
 the confirmed SWF's four actual backgrounds, top HUD/minimap ink and all18
-compiled warp transform/opacity samples. `ui/viewport-provenance.json` owns
+compiled warp transform/opacity samples. `recovery/ui/viewport-provenance.json` owns
 source bindings and25 staged passive SVG assets. FLA backgrounds differ in tone
 and remain preserved; the selected reference's JPEG bytes join their shared
 tables without recoloring/recompression. Existing type70/Media354 circular
@@ -136,8 +136,8 @@ The preceding [unowned delivery](../../../archive/docs-2026-11-26/modules/bm1/do
 module15, Rules14/save5 and demo0.15.0. It represents48 ordinary systems with159
 mutable station records;32 strength/51 standing scopes are unchanged. Source0
 ownership converts to null without a government-zero faction. Module-owned
-`unowned-world-data.json` preserves the actual None receiver and Konae/Konael
-table distinction. `provenance.json.unownedComposition` owns the five-world
+`world/unowned-world-data.json` preserves the actual None receiver and Konae/Konael
+table distinction. `recovery/provenance.json.unownedComposition` owns the five-world
 source joins and final four C16 exclusions. Earlier bytes/evidence are preserved.
 
 The [parent C2 review](../../../archive/docs-2026-11-26/modules/bm1/docs/features/c2-systems/C2_INTEGRATION_REVIEW_2026-11-02.md) delivers functional
@@ -150,8 +150,8 @@ Final timing acceptance remains failed/user-deferred.
 Historical [ordinary delivery](../../../archive/docs-2026-11-26/modules/bm1/docs/features/c2-systems/C2_ORDINARY_REVIEW_2026-11-02.md) uses BM1 content0.20.0/
 module14, Rules14/save5 and independent demo0.14.0. It owns43 systems,159 mutable
 station records,32 strength scopes and51 finite source standing scopes. The
-complete ordinary projection has one current owner in `ordinary-lifecycle-data.json`;
-earlier partial metadata remains preserved. `provenance.json.ordinaryComposition`
+complete ordinary projection has one current owner in `features/population/ordinary-lifecycle-data.json`;
+earlier partial metadata remains preserved. `recovery/provenance.json.ordinaryComposition`
 and `.ordinaryLifecycle` record source joins, exclusion reasons and current scope.
 Module14 adds explicit per-axis source artwork scale without altering bitmap
 bytes. Prior envelopes reject without migration. Five government-zero ordinary
@@ -161,7 +161,7 @@ Historical C2g runtime uses BM1 content0.18.0/module13, Rules14/save5 and indepe
 demo0.13.0. The [module implementation](features/c2-systems/C2G_MODULE_IMPLEMENTATION.md) owns the
 bounded PS-102 active/durable continuation and focused acceptance. The selected
 21 records now allow eight mutable IDs: Earth3/12/14 and Vulcan55-59. Staging
-adds `provenance.json.c2gLifecycle`; earlier evidence and assets remain preserved.
+adds `recovery/provenance.json.c2gLifecycle`; earlier evidence and assets remain preserved.
 The [ownership decision](features/c2-systems/C2G_OWNERSHIP_DECISION_2026-11-01.md) and
 [source execution](features/c2-systems/C2G_ALIAS_SOURCE_RECOVERY_2026-11-01.md) own the witness contract
 and full-census strength invariant. Earlier envelopes reject without migration.
@@ -193,14 +193,14 @@ C2d runtime has [completed bounded acceptance](../../../archive/docs-2026-11-26/
 [implementation](features/c2-systems/C2D_IMPLEMENTATION.md) and [fidelity ledger](features/c2-systems/C2D_FIDELITY_LEDGER.md)
 own consumed signed system12 strength, all five unique mutable Vulcan records,
 exact source1/1/1/1/11 generation and the independent demo strength/report consumer.
-`provenance.json.c2dLifecycle` adds the reviewed scope/limit/recovery links while
+`recovery/provenance.json.c2dLifecycle` adds the reviewed scope/limit/recovery links while
 `c2cLifecycle` retains its historical narrower checkpoint. That selected lifecycle
 definition had five records; BM1 policy separately owns the authenticated166-row
 immutable source census. Neither collection is a mutable full-world cache.
 
 The [original communication implementation](features/c2-systems/C2D_PRESENTATION_IMPLEMENTATION.md)
 uses separately staged type13 report artwork and exact recovered comp3 WAV.
-`ui/communication-provenance.json` records source joins, asset hashes and the
+`recovery/ui/communication-provenance.json` records source joins, asset hashes and the
 narrow reader/derivative qualifications. Active saves retain authoritative
 strength and sequence-numbered communication separately from the explosion
 notice; prior pack0.15.0/module10/Rules11/save3 contracts reject without migration.
@@ -221,12 +221,12 @@ supersedes that execution status.
 The [C2c implementation](features/c2-systems/C2C_IMPLEMENTATION.md) and
 [fidelity ledger](features/c2-systems/C2C_FIDELITY_LEDGER.md) document authenticated166-row station
 and52-row government metadata, start-scoped Vulcan standing, five staged Vulcan
-stations and real allied25/26/59 replacements. `provenance.json.c2cLifecycle`
+stations and real allied25/26/59 replacements. `recovery/provenance.json.c2cLifecycle`
 owns selector/frame/media references and hashes. Source pivots/scale now replace
 the former provisional mappings for25/72; original bitmap bytes are preserved.
 Earlier mapping qualifications below remain historical until superseded by
 their owning sidecars. Additive selected-actor explosion derivatives and hashes
-belong to `ui/actor-explosion-provenance.json`, with explicit NPC-explosionwave
+belong to `recovery/ui/actor-explosion-provenance.json`, with explicit NPC-explosionwave
 and native timing limits in the presentation review. Standing initializes once
 into the exact consumed collection plus a start binding; membership uses sparse
 overrides. No mutable full source-vector or inactive NPC cache is introduced.
@@ -248,7 +248,7 @@ world artifacts remain unchanged. Prior save1 and pack versions explicitly rejec
 
 Historical C1h pack: BM1 content0.13.0/module9, Rules10/save1. The fresh Shift-gated
 Borg consumes actual Cube44/Vex34, H5000/S100/E5000 and equipment5/17/empty.
-Its [world audit](features/c1-starts/C1H_WORLD_RECOVERY.md) and `provenance.json` own authenticated
+Its [world audit](features/c1-starts/C1H_WORLD_RECOVERY.md) and `recovery/provenance.json` own authenticated
 media, base registration plus player-only half scale, the complete station-table
 audit (no Vex stations), reused planet12/Media78, map/offers and fresh/inherited
 qualifications. Module policy preserves source nebula-entry restriction until C7.
@@ -267,7 +267,7 @@ happened to use version 2. `src/content/schemas/game-module.ts`
 and `game-content.ts` are the authoritative Zod schemas. The complete independently
 authored example is `modules/demo/public/game/module.json`.
 
-`modules/bm1/stage.cjs` is the BM1 recovery-to-runtime conversion boundary. It reads
+`modules/bm1/recovery/stage.cjs` is the BM1 recovery-to-runtime conversion boundary. It reads
 preserved recovery JSON and media plus the original loose bitmap folder, writes
 `modules/bm1/public/game/module.json`, and stages eight selected-scene/effect assets
 into that module's assets folder. Runtime code never imports generated ActionScript
@@ -315,7 +315,7 @@ shared validation does not depend on BM1 values.
 ## Selected-scene asset manifest
 
 D4 established four mappings for Earth and the later S9 NPC increment; S6 adds
-three for Vulcan. `modules/bm1/provenance.json` is the authoritative machine-readable
+three for Vulcan. `modules/bm1/recovery/provenance.json` is the authoritative machine-readable
 sidecar for their source files, hashes, dimensions, mapping evidence and
 registration limits:
 
@@ -375,7 +375,7 @@ Structure definitions separately expose `constructionScale`,
 daily-update code confirms that structure completion applies the signed population
 and strength fields to its planet. The Bar therefore preserves its authored `-2`
 population effect. The old SPD value has no reviewed structure behavior yet;
-it and the literal turn marker are retained in `modules/bm1/provenance.json`,
+it and the literal turn marker are retained in `modules/bm1/recovery/provenance.json`,
 outside runtime definitions. A `0` weapon slot becomes `null` in both categories.
 
 Legacy entity IDs 67-69 contain field-name templates rather than content. They are
@@ -403,8 +403,8 @@ geometry and save schemas will be introduced together with their runtime feature
 Run `npm run module -- bm1 stage` after regenerating recovery evidence. Use
 `npm run module -- bm1 test` for module tests and its verification hook, and
 `npm run module -- bm1 build` for the selected build and distribution audit.
-BM1 dev/build stage through the Vite module selection; default `npm test`, demo
-dev/build and `test:engine` do not read recovery. Correct recovery/conversion in the maintained
+BM1 and demo dev/build use their reviewed snapshots. Default `npm test` and
+`test:engine` also run repository development checks. Correct recovery/conversion in the maintained
 tooling without rewriting extracted originals; never edit staged BM1 JSON as the
 sole source of a change because staging replaces it. For an original module,
 author its own document/assets and rules using the demo's structure as a guide.

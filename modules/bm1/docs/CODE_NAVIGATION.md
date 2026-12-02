@@ -5,49 +5,47 @@ complete private development workspace; ordinary builds need no recovery inputs.
 
 ## Feature ownership
 
-The root `rules.ts` exports the injected rules object and navigation policy.
-Focused files own primary fire/hits, repair, travel, energy, vessel purchase,
-equipment pricing/market policy, cargo policy and station lifecycle.
-`projectile-rules.ts` validates maintained flight profiles and owns source
+The root `rules.ts` assembles the injected rules object. Player and NPC
+movement and initial NPC placement live in `features/flight/navigation.ts`
+alongside the flight-mode policy in `features/flight/flight-mode.ts`.
+Trade, missions, and travel keep their rules and presentation in
+`features/trade/`, `features/missions/`, and `features/travel/`. Combat, repair,
+power, shipyard, equipment, and population own their rules and data in their
+feature folders. `world/` holds geometry and world facts shared across features.
+`features/combat/projectile-rules.ts` validates maintained flight profiles and owns source
 lead/echo motion. Shared projectile state, collision, impact settlement and Pixi
-effects remain in the engine. `stage-weapon-families.cjs` authenticates source
+effects remain in the engine. `recovery/stage-weapon-families.cjs` authenticates source
 profile/art regeneration explicitly; it is never a runtime dependency.
-`entry-presentation.tsx` and `gameplay-presentation.tsx` are stable selected-module
-entrypoints. The latter composes feature presentations and overlay navigation.
+`shell/entry/entry-presentation.tsx` composes the entry screens.
+`shell/gameplay-presentation.tsx` composes gameplay panels and overlay navigation.
 
-Maintained UI code and tests are grouped under `ui/contact`, `commerce`, `communication`,
-`entry`, `equipment`, `hud`, `map`, `repair`, `shipyard`, `tactical`, `travel`, `terminal` and `viewport`.
-The filename roles are consistent:
+Feature panels live in their feature's `ui/` folder. Entry and terminal
+presentation live in `shell/entry/` and `shell/terminal/`. Files use these
+suffixes for their roles.
 
 - `*-content.ts`: Zod validation and access to reviewed prepared inputs.
 - `*-controller.ts`: isolated transient navigation state and named actions.
 - `*-read-model.ts`: frozen text/display facts from injected world projections.
-
-`ui/contact/contact-presentation.tsx` receives its feature inputs as typed bundles
-declared beside the component (commerce, equipment, shipyard and repair), each
-holding one feature's views and intents. Add a new contact feature as a bundle
-rather than as more flat props, and keep each bundle's optionality explicit.
 - `*-layout.ts`: authored geometry and presentation constants.
 - `*-artwork.tsx` / `*-presentation.tsx`: passive ink, interactions and attachment.
 
-Cross-feature root helpers remain explicit: `source-control` serves authored Hit
-regions, `use-presentation-clock` serves source-cadence panels,
-`use-gameplay-artwork` owns shared decode readiness, and `runtime-assets` resolves
-source-qualified keys to public URLs. Identity/standing projections remain at
-the UI root because the composed frame consumes them directly.
-`purchase-read-model` serves contact text, and `player-actor-scale` shares the
-reviewed player-art scale contract across entry, travel and terminal adapters.
-`player-hull-art` owns the single selected-hull registration (projected from the
-flight manifest by `prepare-player-hull-art.cjs`) that travel departure and
-terminal death paint under their recorded Symbol2 parent; `player-pose-selector.cjs`
-is the preparation-only splitter that makes those pose fixtures hull-neutral.
-`hud/hud-frame-clock` owns the HUD's 13 Hz clock and draws its slide between the
-last two authored positions at display rate;
-`hud/technology-slots` paints UI-12 owned technologies with the equipment icons;
-the module-root `power-allocation` owns the four source OPS defaults shared by
-energy recharge, shield recharge and the UI-13 covers until C17.
-Compatibility tests spanning several screens remain at the UI root.
-`viewport/use-fullscreen` owns the frame's native fullscreen listener/requests.
+`features/contact/ui/contact-presentation.tsx` receives its feature inputs as typed bundles
+declared beside the component (commerce, equipment, shipyard and repair), each
+holding one feature's views and intents. Add a new contact feature as a bundle
+rather than as more flat props, and keep each bundle's optionality explicit.
+
+`shell/source-control.tsx` serves authored Hit regions, and
+`shell/use-presentation-clock.ts` serves source-cadence panels.
+`shell/artwork/` owns artwork loading, decode readiness, public URL lookup, and
+the selected hull registration shared by travel and terminal. The
+`recovery/ui/prepare-player-hull-art.cjs` tool projects that registration from
+the flight manifest. `recovery/ui/player-pose-selector.cjs` prepares hull-neutral
+poses for travel departure and terminal death.
+`shell/hud/` owns identity, standing, and status text, the HUD's 13 Hz clock,
+and technology slots. `features/power/power-allocation.ts` owns the four
+source OPS defaults shared by energy recharge, shield recharge, and the
+UI-13 covers. `shell/viewport/use-fullscreen.ts` owns native fullscreen
+requests and listener cleanup.
 
 For cargo purchase, follow contact artwork -> injected host purchase intent ->
 store action -> `src/features/trade/trade.ts` ->
@@ -55,44 +53,46 @@ store action -> `src/features/trade/trade.ts` ->
 labels and source controls. Shared code owns eligibility, payment and atomic
 publication. See `src/README.md` for shared flow.
 
-`cargo-rules.ts` owns commodity generation/allocation/payout policy; shared
-`src/features/trade/cargo-transactions.ts` owns assessment and settlement. `ui/commerce/` holds the
+`features/trade/cargo-rules.ts` owns commodity generation, allocation, and
+payout policy. `src/features/trade/cargo-transactions.ts` owns assessment and
+settlement. `features/trade/ui/` holds the
 lazy original eight-row merchant panel and source selectors. Contact opens
 station105 and ship sale; equipment's planet-sale view also hosts resource
-selectors101/103. `commodity-data.json`, commerce preparation/provenance and
+selectors101/103. `features/trade/commodity-data.json`, commerce preparation/provenance and
 `C6_CARGO_TRADE.md` own source facts and acceptance.
 
-For delivery contracts and surface missions, `mission-rules.ts` supplies module
-policy to `src/features/missions/`. `ui/contact/mission-panel.tsx` and
-`ui/contact/mission-text.ts` use the shared mission view and guarded callbacks.
+For delivery contracts and surface missions, `features/missions/mission-rules.ts`
+supplies module policy to `src/features/missions/`. The panel and text in
+`features/missions/ui/` use the shared mission view and guarded callbacks.
 `src/simulation/features/transport.ts` runs surface transport before boarding.
 
-For interstellar travel, `travel.ts` and `travel-arrival.ts` supply module policy
-to `src/features/travel/`. The module's `ui/map/` and `ui/travel/` consume
-the shared route and journey views. The host's `src/app/travel-lifecycle.ts`
+For interstellar travel, `features/travel/travel.ts` and
+`features/travel/travel-arrival.ts` supply module policy to `src/features/travel/`.
+`features/travel/ui/` handles departure, arrival, and the map with shared route
+and journey views. The host's `src/app/travel-lifecycle.ts`
 coordinates preloading, viewport readiness and rollback.
 
 For ship trade-ins, follow contact's named listing slots -> shipyard preview ->
 injected purchase capability -> host preflight -> store action -> shared vessel
-feature + module `vessel-purchase.ts` policy. The store holds exact rollback
-ownership until the replacement renderer is ready. `ui/prepare-shipyard-assets.cjs`
+feature + module `features/shipyard/vessel-purchase.ts` policy. The store holds exact rollback
+ownership until the replacement renderer is ready. `recovery/ui/prepare-shipyard-assets.cjs`
 is an explicit developer projection; staging consumes reviewed files only.
 The [C3 contract](features/c3-ship-acquisition/C3_SHIP_ACQUISITION.md) owns evidence, adaptations and limits.
 
-For equipment, follow `ui/equipment/` station/HUD/sale -> injected guarded intent
--> shared equipment feature -> module `equipment-rules.ts` policy. The original
-slot controls are routed by the HUD controller. `ui/prepare-equipment-assets.cjs`
-authenticates selector/depth/hit evidence; `stage-equipment.cjs` joins original
+For equipment, follow `features/equipment/ui/` station/HUD/sale -> injected guarded intent
+-> shared equipment feature -> module `features/equipment/equipment-rules.ts` policy. The original
+slot controls are routed by the HUD controller. `recovery/ui/prepare-equipment-assets.cjs`
+authenticates selector/depth/hit evidence; `recovery/stage-equipment.cjs` joins original
 six-slot offers to lifecycle station placements. The [C5 contract](features/c5-equipment/C5_EQUIPMENT.md)
 owns price quirks, passive dispositions and acceptance evidence.
 
 ## Inputs, outputs and evidence
 
-C17a: `cheat-rules.ts` owns the fourteen literal predicates and their absolute
-assignments, installed by `rules.ts` (API32). `ui/cheat/` owns validated content,
+C17a: `features/cheats/cheat-rules.ts` owns the fourteen literal predicates and their absolute
+assignments, installed by `rules.ts` (API32). `features/cheats/ui/` owns validated content,
 the transient Zustand controller, React input and source submit control.
-`ui/transport-input.ts` samples F8 after T and before fleet digits with a100-frame
-delay. `gameplay-presentation.tsx` reuses contact's existing communication
+`shell/transport-input.ts` samples F8 after T and before fleet digits with a100-frame
+delay. `shell/gameplay-presentation.tsx` reuses contact's existing communication
 replacement flag; hail/report, travel and scene disposal discard the console.
 The field owns typing through the engine's UI-input contract. Supported text
 uses embedded Arial336 glyphs; browser textarea caret, selection, wrapping and
@@ -100,20 +100,19 @@ unsupported glyph rendering are qualified adaptations. There is no Enter submit,
 Q close or Close control. See the
 [C17a plan/results](features/c17a-cheat-console/C17A_CHEAT_CONSOLE_PLAN.md#results).
 
-Prepare with `node modules/bm1/ui/cheat/prepare-cheat-content.cjs` (`--check`
+Prepare with `node modules/bm1/recovery/ui/cheat/prepare-cheat-content.cjs` (`--check`
 authenticates without writes), then `npm run module -- bm1 stage` and
-`npm run module -- bm1 check-artifacts`. Reviewed `ui/cheat-data.json`,
-`ui/cheat-provenance.json` and `ui/cheat-assets/cheat-submit.svg` retain the
+`npm run module -- bm1 check-artifacts`. Reviewed `features/cheats/ui/cheat-data.json`,
+`recovery/ui/cheat-provenance.json` and `recovery/ui/cheat-assets/cheat-submit.svg` retain the
 field91878/control3432/library127/media117 joins. The role layout publishes
 `assets/ui/cheat/submit.svg` and regenerates the runtime index. Originals and
 recovery artifacts remain unchanged; normal builds need no recovery sources.
 
-Maintained code consumes prepared `ui/*-data.json`, `hud-actions.json` and root
-lifecycle data through schemas. Those prepared records retain their existing
-paths. `ui/*-assets/` and `*-provenance.json` are preparation/evidence inputs;
-they are not ordinary runtime imports. `public/game/` is the reviewed generated
-distribution snapshot. `runtime-asset-paths.json` is a generated publication
-index, validated by `ui/runtime-assets.ts`.
+Prepared data sits alongside its feature or shell consumer. The recovery tools
+use `recovery/ui/*-assets/` and `*-provenance.json` as preparation and evidence
+inputs. `public/game/` is the reviewed generated distribution snapshot.
+The module-root `runtime-asset-paths.json` is a generated publication index
+validated by `shell/artwork/runtime-assets.ts`.
 
 Do not hand-edit generated JSON, public artwork or the index. For a content/art
 change, consult [asset layout](presentation/ASSET_LAYOUT.md), run the affected preparation
@@ -122,7 +121,7 @@ tool, review data/assets/provenance together, stage explicitly and run
 and does not establish freshness. Original evidence under `analysis/bm1/` and
 the preserved Flash source stays unchanged.
 
-`provenance.json` links consumed facts to source evidence. The module conversion
+`recovery/provenance.json` links consumed facts to source evidence. The module conversion
 plan defines scope; `IMPLEMENTATION_SEGMENTS.md` owns detailed status; the root
 conversion plan owns the current cross-project checkpoint. Historical reviews
 retain their recorded paths and results. Use the current feature plan/recovery
@@ -130,8 +129,8 @@ document before changing a source-dependent contract.
 
 ## Validation
 
-Pure rules/content/save scenarios live in `tests/`; presentation/controller tests
-also live beside their feature. Recovery/tool checks live under `tools/`, with
+Pure rules/content/save scenarios live in `tests/`. Presentation/controller tests
+also live alongside their components in `features/` and `shell/`. Recovery/tool checks live under `tools/`, with
 native-browser probes named `browser-*.cjs`. `npm run module -- bm1 test` includes
 artifact freshness, module Vitest, tooling and recovery verification. Use focused
 Vitest paths while developing, then the integration gates required by the change.
@@ -141,7 +140,7 @@ alone does not verify command-to-visible-result behavior.
 ## Module-selected renderer assembly
 
 `modules/bm1/client.tsx` selects the BM1 React panels and
-`spatial-presentation.ts` selects the Pixi adapter. `presentation-contract.ts`
+`shell/spatial-presentation.ts` selects the Pixi adapter. `shell/presentation-contract.ts`
 types the module-local enriched panel definition. Shared application lifecycle
 and scene leases live in `src/app/scene-preparation.ts`; neutral contracts in
 `src/rendering/contracts`, numeric helpers in `src/rendering/shared`, bitmap
