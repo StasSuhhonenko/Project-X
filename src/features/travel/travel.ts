@@ -2,23 +2,21 @@
 import { z } from 'zod';
 import type { GameModuleDefinition, SystemDefinition } from '../../content/schemas/game-module';
 import type { LifecycleDefinition } from '../../content/schemas/lifecycle-content';
-import {
-  TravelArrivalContextSchema,
-  TravelArrivalResultSchema,
-  type TravelArrivalResult,
-} from './travel-rules';
+import { advanceConstruction, composeConstructionPresence } from '../../simulation/features/construction';
+import { effectiveStations } from '../../simulation/features/effective-stations';
+import { resolveProgression } from '../../simulation/features/progression';
 import { CalendarDateSchema, type CalendarDate, type Position } from '../../simulation/model/entity-components';
 import type { ProgressionDefinition } from '../../simulation/model/progression-state';
 import { createSystemSpatialEntities } from '../../simulation/model/world-construction';
 import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
-import { advanceConstruction, composeConstructionPresence } from '../../simulation/features/construction';
+import { settleProductionArrival } from '../production/production';
 import { assessSelectedDeparture } from './departure-readiness';
-import { effectiveStations } from '../../simulation/features/effective-stations';
-import { resolveProgression } from '../../simulation/features/progression';
 import type { TravelQuoteEnvironment } from './travel-quote';
+import { TravelArrivalContextSchema, TravelArrivalResultSchema, type TravelArrivalResult } from './travel-rules';
 
 export interface TravelEnvironment extends TravelQuoteEnvironment {
   readonly content?: GameModuleDefinition['content'] | undefined;
+  readonly governments?: GameModuleDefinition['governments'] | undefined;
   readonly progression?: ProgressionDefinition | undefined;
   /** Calendar days in one major unit, validated by the selected module schema. */
   readonly daysPerMajor: number;
@@ -71,72 +69,93 @@ export function travelToSelectedDestination(world: WorldState, environment: Trav
 
   const date = advanceCalendarDate(world.date, quote.advanceDays, environment.daysPerMajor);
   if (world.construction && !environment.content) throw Error('Construction travel requires selected content.');
-  const constructionProgress = environment.content
-    ? advanceConstruction(
-        world,
-        { rules: environment.rules, definition: { systems: environment.systems, content: environment.content } },
-        quote.durationDays
-      )
-    : { construction: undefined, notices: [] };
-  const spatial = createSystemSpatialEntities(
-    {
-      ...destination,
-      stations: effectiveStations(destination, constructionProgress.construction, environment.rules.construction),
-    },
-    world.nextEntitySequence,
-    environment.lifecycle,
-    world.lifecycle,
-    environment.content?.entityDefinitions
-  );
-  // Replacing the active-system entity set is one publication. Old NPCs and
-  // target references leave together; IDs continue from the allocator.
+  const constructionProgress =
+    environment.content && !environment.rules.production
+      ? advanceConstruction(
+          world,
+          { rules: environment.rules, definition: { systems: environment.systems, content: environment.content } },
+          quote.durationDays
+        )
+      : { construction: undefined, notices: [] };
   const progressed = resolveProgression(world, environment.rules, environment.progression, {
     kind: 'travel-departure',
     originSystemId: player.location.systemId,
     destinationSystemId: destination.id,
   });
-  // After departure progression and before any entry draw (encounters follow
-  // in system-visit initialization), matching a legacy arrival script that
-  // runs before the destination frame's entry code.
-  const arrival = resolveArrival(progressed, destination, spatial.planet.location.position, environment);
+  let detached: WorldState = {
+    ...progressed,
+    ...(constructionProgress.construction
+      ? { construction: constructionProgress.construction, arrivalNotices: constructionProgress.notices }
+      : {}),
+    // Follow only live links with a declared follow flag. Entry owns fresh placement.
+    ...(world.fleet
+      ? {
+          fleet: {
+            ...world.fleet,
+            ships: world.fleet.ships.map(ship => {
+              const link = world.fleet!.deployments.find(link => link.ownedShipId === ship.id);
+              const follows =
+                link &&
+                environment.rules.fleet?.orders?.declaredOrders.some(
+                  order => order.id === link.orderId && order.followsTravel
+                );
+              return follows ? { ...ship, systemId: destination.id } : ship;
+            }),
+            deployments: [],
+          },
+        }
+      : {}),
+    entities: progressed.entities.map(entity =>
+      entity.id !== player.id
+        ? entity
+        : {
+            ...player,
+            inventory: {
+              ...player.inventory,
+              resources: { ...player.inventory.resources, [quote.fuelResourceId]: balance - quote.fuelUnits },
+            },
+          }
+    ),
+  };
+  if (environment.rules.production) {
+    if (!environment.content || !environment.governments)
+      throw Error('Production travel requires selected content and governments.');
+    detached = settleProductionArrival(
+      detached,
+      {
+        definition: {
+          systems: environment.systems,
+          content: environment.content,
+          governments: environment.governments,
+        },
+        rules: environment.rules,
+        lifecycle: environment.lifecycle,
+      },
+      {
+        originSystemId: player.location.systemId,
+        destinationSystemId: destination.id,
+        durationDays: quote.durationDays,
+        advanceDays: quote.advanceDays,
+      }
+    );
+  }
+  const spatial = createSystemSpatialEntities(
+    { ...destination, stations: effectiveStations(destination, detached.construction, environment.rules.construction) },
+    detached.nextEntitySequence,
+    environment.lifecycle,
+    detached.lifecycle,
+    environment.content?.entityDefinitions
+  );
+  const arrival = resolveArrival(detached, destination, spatial.planet.location.position, environment);
   const arrivedPlayer = {
-    ...player,
+    ...selectPlayerEntity(detached),
     location: { systemId: destination.id, position: arrival.position, rotationDegrees: arrival.rotationDegrees },
     motion: { speedPerFrame: arrival.speedPerFrame, flightMode: arrival.flightMode },
-    inventory: {
-      ...player.inventory,
-      resources: {
-        ...player.inventory.resources,
-        [quote.fuelResourceId]: balance - quote.fuelUnits,
-      },
-    },
   };
   return parseWorldState(
     composeConstructionPresence({
-      ...progressed,
-      ...(constructionProgress.construction
-        ? { construction: constructionProgress.construction, constructionArrivalNotices: constructionProgress.notices }
-        : {}),
+      ...detached,
       randomState: arrival.randomState,
-      // The fuel debit above authorizes departure. Follow only live links with a
-      // declared follow flag; arrival owns fresh placement and clears the order.
-      ...(world.fleet
-        ? {
-            fleet: {
-              ...world.fleet,
-              ships: world.fleet.ships.map(ship => {
-                const link = world.fleet!.deployments.find(link => link.ownedShipId === ship.id);
-                const follows =
-                  link &&
-                  environment.rules.fleet?.orders?.declaredOrders.some(
-                    order => order.id === link.orderId && order.followsTravel
-                  );
-                return follows ? { ...ship, systemId: destination.id } : ship;
-              }),
-              deployments: [],
-            },
-          }
-        : {}),
       missions: null,
       date,
       projectiles: [],
@@ -152,7 +171,7 @@ export function travelToSelectedDestination(world: WorldState, environment: Trav
       selectedTargetEntityId: null,
       selectedDestinationSystemId: null,
       lifecycle: {
-        ...world.lifecycle,
+        ...detached.lifecycle,
         stationSpawnSlots: spatial.stationSpawnSlots,
         activeStationVisit: spatial.activeStationVisit,
       },

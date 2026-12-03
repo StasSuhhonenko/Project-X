@@ -34,6 +34,13 @@ export function TravelReadout({
       <p>
         Fuel used: {travel.fuelUnits} {fuelLabel}.
       </p>
+      {travel.arrivalNotices && travel.arrivalNotices.length > 0 && (
+        <ul aria-label="Arrival events">
+          {travel.arrivalNotices.map((notice, index) => (
+            <li key={notice.code + '-' + index}>{notice.message}</li>
+          ))}
+        </ul>
+      )}
       <button type="button" onClick={onDismissTravel}>
         Continue journey
       </button>

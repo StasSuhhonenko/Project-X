@@ -1,5 +1,6 @@
 /** Frozen contact projections for narrow host subscriptions and module inspection. */
 import type { AppStoreState } from '../app/app-store';
+import { selectPopulation } from '../features/production/production';
 import type { GameModuleDefinition } from '../content/schemas/game-module';
 import { canSelectNpc, selectPlayerEntity, selectSelectedWorldTarget } from '../simulation/model/world-state';
 import type { PlanetContactView, SelectedContactView } from './contact-view';
@@ -16,15 +17,17 @@ export function selectPlanetContactView(
     entity => entity.kind === 'planet' && entity.location.systemId === player.location.systemId
   );
   if (!planet) return null;
+  const system = definition.systems.find(system => system.id === planet.location.systemId);
   const strength =
     world.lifecycle.systemStrength.find(entry => entry.systemId === planet.location.systemId)?.value ??
-    definition.systems.find(system => system.id === planet.location.systemId)?.initialStrength ??
+    system?.initialStrength ??
     null;
   return Object.freeze({
     kind: 'planet',
     id: planet.id,
     systemId: planet.location.systemId,
     strength,
+    populationBillions: system ? selectPopulation(world, system) : null,
     relativeX: planet.location.position.x - player.location.position.x,
     relativeY: planet.location.position.y - player.location.position.y,
   });

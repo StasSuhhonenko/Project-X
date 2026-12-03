@@ -14,9 +14,10 @@ The playable slice and C1–C13c were implemented by 2026-11-26. The November br
 | C3–C6 | Ship acquisition, weapons, equipment, and commerce implemented | [Core gameplay backlog](../modules/bm1/docs/IMPLEMENTATION_SEGMENTS.md#phase-3-complete-the-original-working-systems) |
 | C7–C10e | Progression, missions, boarding, NPC combat, and fidelity fixes implemented | [Progression and combat backlog](../modules/bm1/docs/IMPLEMENTATION_SEGMENTS.md#phase-3-complete-the-original-working-systems) |
 | C11–C13c | Fleet roster and orders implemented. Construction and Subspace Comm browser-accepted by 2026-11-26, with type 85 pending | [Fleet and construction backlog](../modules/bm1/docs/IMPLEMENTATION_SEGMENTS.md#phase-3-complete-the-original-working-systems) |
+| C14 | Arrival production implemented 2026-12-03: station completion effects, planet attacks, evacuation, empire and station income, fleet upkeep, danger and missions. Browser acceptance pending | [C14 plan and results](../modules/bm1/docs/features/c14-production/C14_PRODUCTION_PLAN.md) |
 | C17a and presentation | F8 cheat console, shields, hull-damage mask, local-warp guard, and loading improvements implemented | [BM1 documentation](../modules/bm1/docs/README.md), [client loading](architecture/CLIENT_LOADING_2026-11-06.md) |
 
-Contract versions are module schema 25, Rules API 35, save format 21, BM1 package 0.46.0, Pixi spatial publication 4, and demo package 0.35.0.
+Contract versions are module schema 25, Rules API 36, save format 22, BM1 package 0.46.0, Pixi spatial publication 4, and demo package 0.35.0.
 
 ## Active next task
 
@@ -26,7 +27,7 @@ Still open from 2026-11-27: user browser check of [2026-11-27 display-rate prese
 
 ## Carry-over constraints
 
-- C14 owns population and strength effects of built stations. C17 owns cargo pods and remaining original HUD commands. Ship 48 still lacks source combat geometry.
+- C15 owns government writes left out of C14: emergence, collapse, war declarations, the uninhabited-system branch of evacuation and the four inert government cheats. It also owns Transport colonisation, conquest crowning, the faction flag sales that colonisation consumes, and interstellar map colours. C16 owns NPC Thaleron use and Thaleron hit-flag blame. C17 owns cargo pods, remaining original HUD commands and holodisc, pass and training purchases. Ship 48 still lacks source combat geometry.
 - Route prestige and tallies through [C2 standing and C7 progression](../modules/bm1/docs/features/c7-progression/C7_PROGRESSION_PLAN.md#owned-by-later-features-recorded-not-implemented). Preserve C3's planet self-purchase boundary and C11 fleet ownership.
 - Follow the [architecture](ARCHITECTURE.md) and [module contract](GAME_MODULES.md). Keep simulation renderer-independent and operations atomic, with explicit state ownership, validated boundaries, and recovery provenance. Add abstractions for implemented behavior. Keep scope, statuses, acceptance, and evidence in the owning feature plan and backlog. Use one contrasting demo example per new shared capability.
 

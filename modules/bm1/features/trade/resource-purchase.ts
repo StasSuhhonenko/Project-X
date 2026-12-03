@@ -12,7 +12,7 @@ export function quoteResourcePurchase(context: ResourcePurchaseContext): Resourc
   const point = worldToSourceStage(system.planet.placement.position, context.playerPosition, context.cameraZoom);
   if (point.x < -50 || point.x > 700 || point.y < -50 || point.y > 450) return null;
   const result = { resourceId, currencyId: 'latinum', quantityUnits: 0, amount: 0 };
-  const available = system.initialPopulationBillions > 0;
+  const available = context.populationBillions > 0;
   const credits = resources.latinum ?? 0;
   if (resourceId === 'deuranium') {
     if (!available) return { ...result, description: 'There is no deuranium available here.' };

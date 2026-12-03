@@ -1,6 +1,6 @@
 /** BM1 C13 source policy. The engine owns offers, inventory, atomic payment,
- * standing, stable identity and completion transitions. C14 settlement effects
- * are deliberately absent. Source citations refer to analysis/bm1/scripts/. */
+ * standing, stable identity and completion transitions. The arrival policy
+ * settles production. Source citations refer to analysis/bm1/scripts/. */
 import { z } from 'zod';
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import {

@@ -148,6 +148,22 @@ export const WorldLifecycleSchema = z
   .readonly();
 export type WorldLifecycle = z.infer<typeof WorldLifecycleSchema>;
 
+/** Update an existing strength scope without changing the combat-only decrease guard. */
+export function applyStrengthUpdate(
+  state: WorldLifecycle,
+  systemId: number,
+  operation: 'set' | 'adjust',
+  amount: number
+): WorldLifecycle {
+  const prior = state.systemStrength.find(row => row.systemId === systemId);
+  if (!prior) throw Error('Strength update requires a declared scope.');
+  const update = SystemStrengthSchema.parse({
+    systemId,
+    value: operation === 'set' ? amount : prior.value + amount,
+  });
+  return { ...state, systemStrength: state.systemStrength.map(row => row === prior ? update : row) };
+}
+
 /** Fresh empty value per session; no mutable singleton can escape into a store. */
 export function createEmptyLifecycle(): WorldLifecycle {
   return WorldLifecycleSchema.parse({

@@ -15,11 +15,13 @@ const ContactIdentitySchema = z.object({
   relativeY: z.number().finite(),
 });
 
-/** Planet descriptions and initial population/government remain module content. */
+/** Planet descriptions and government remain module content. */
 export const PlanetContactViewSchema = ContactIdentitySchema.extend({
   kind: z.literal('planet'),
   /** Actual scoped system strength; null only when content/facts are unavailable. */
   strength: z.number().finite().nullable(),
+  /** Current population in billions; null when system content is unavailable. */
+  populationBillions: z.number().finite().nullable(),
 })
   .strict()
   .readonly();

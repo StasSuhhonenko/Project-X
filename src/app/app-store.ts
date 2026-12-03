@@ -357,6 +357,7 @@ export function createAppStore(gameModule: GameModule, options: AppStoreOptions 
       const vessel = requireActiveVessel(world, 'Active travel vessel definition is unavailable.');
       let next = travelToSelectedDestination(world, {
         content: definition.content,
+        governments: definition.governments,
         systems: definition.systems,
         progression: definition.progression,
         vessel,
@@ -367,6 +368,7 @@ export function createAppStore(gameModule: GameModule, options: AppStoreOptions 
       });
       if (next === world) return null;
       next = initializeSystemVisit(next, gameModule, get().activeStartId);
+      if (rules.production) assertSaveable(next, get().activeStartId!, gameModule);
       publishTransition({ kind: 'arrival', before: world, after: next }, get, set);
       return next;
     },

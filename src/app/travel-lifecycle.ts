@@ -106,6 +106,7 @@ export function createTravelLifecycle(
       if (!vessel) throw new Error('Active travel vessel definition is unavailable.');
       const preview = travelToSelectedDestination(source, {
         content: gameModule.definition.content,
+        governments: gameModule.definition.governments,
         systems: gameModule.definition.systems,
         progression: gameModule.definition.progression,
         vessel,

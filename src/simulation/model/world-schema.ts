@@ -7,6 +7,7 @@
  * only when their components are consumed by an implemented feature.
  */
 import { z } from 'zod';
+import { ProductionStateSchema } from '../../features/production/production-state';
 import { StationCommodityMarketSchema, TradeDemandSchema, TradeOfferSchema } from '../../features/trade/trade-state';
 import { UInt32Schema } from '../../random/seeded-random';
 import { EncounterNameSchema } from '../contracts/encounter-rules';
@@ -192,7 +193,8 @@ export const WorldStateSchema = z
     fleet: FleetStateSchema.optional(),
     construction: ConstructionStateSchema.optional(),
     /** Last accepted travel's ordered completion report, never replayed as effects. */
-    constructionArrivalNotices: z.array(UnsequencedNoticeSchema).readonly().optional(),
+    production: ProductionStateSchema.optional(),
+    arrivalNotices: z.array(UnsequencedNoticeSchema).readonly().optional(),
     missions: VisitMissionStateSchema.nullable().default(null),
     /** Captain-owned progress survives vessel replacement; null means no module declaration. */
     progression: ProgressionStateSchema.nullable(),
@@ -428,8 +430,8 @@ export const WorldStateSchema = z
     }
     const stations = world.entities.filter(entity => entity.kind === 'station');
     const construction = world.construction;
-    if (world.constructionArrivalNotices && !construction)
-      context.addIssue({ code: 'custom', message: 'Construction reports require construction state.' });
+    if (world.arrivalNotices && !construction && !world.production)
+      context.addIssue({ code: 'custom', message: 'Arrival reports require a reporting capability.' });
     if (construction) {
       if (
         stations.some(

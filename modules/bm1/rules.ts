@@ -12,6 +12,7 @@ import { decideNpcCombat, respondToPlayerShot } from './features/combat/npc-comb
 import { resolvePrimaryHit } from './features/combat/primary-hit';
 import { evaluatePrimaryFire } from './features/combat/primary-weapon';
 import { resolveProgression } from './features/progression/progression-rules';
+import { production } from './features/production/production-rules';
 import { advanceProjectileMotion, getProjectileFlight } from './features/combat/projectile-rules';
 import { evaluateRepairStart, updateRepair } from './features/repair/repair';
 import { quoteResourcePurchase } from './features/trade/resource-purchase';
@@ -30,7 +31,7 @@ import { evaluateVesselPurchase } from './features/shipyard/vessel-purchase';
 
 /** Trusted compatibility implementation; only the BM1 build imports this. */
 export const rules: GameRules = Object.freeze({
-  apiVersion: 35,
+  apiVersion: 36,
   resolveTextCommand,
   boarding,
   decideNpcCombat,
@@ -38,6 +39,7 @@ export const rules: GameRules = Object.freeze({
   missions,
   fleet,
   construction,
+  production,
   createVisitEncounter,
   resolveProgression,
   createCargoMarket,

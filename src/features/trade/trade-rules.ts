@@ -96,6 +96,8 @@ export interface ResourceSaleContext {
   readonly all: boolean;
   readonly resources: ResourceBalances;
   readonly system: SystemDefinition;
+  /** Current population in billions, including signed evacuation results. */
+  readonly populationBillions: number;
   readonly playerPosition: Position;
   readonly cameraZoom: number;
 }

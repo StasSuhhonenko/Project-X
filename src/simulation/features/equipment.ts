@@ -1,6 +1,7 @@
 /** Atomic equipment operations. Modules quote prices; this owner validates
  * session/offer/owned-copy identity and publishes payment and slot changes once. */
 import { z } from 'zod';
+import { selectPopulation } from '../../features/production/production';
 import type { GameModule } from '../../content/game-module';
 import { EquipmentMarketSchema, EquipmentPriceSchema } from '../contracts/equipment-rules';
 import { createArmament } from '../model/armament-state';
@@ -131,7 +132,7 @@ export function assessEquipment(
     if (!config.technologyWeaponIds.includes(weaponId) && !equipment.ownedWeaponIds.includes(null))
       return refused('inventory-full');
   }
-  if (operation === 'sell' && (!equipment.ownedWeaponIds.includes(weaponId) || system.initialPopulationBillions <= 0))
+  if (operation === 'sell' && (!equipment.ownedWeaponIds.includes(weaponId) || selectPopulation(world, system) <= 0))
     return refused('unavailable');
   const price = game.rules.evaluateEquipmentPrice?.(
     Object.freeze({

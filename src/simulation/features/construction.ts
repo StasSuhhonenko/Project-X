@@ -14,7 +14,7 @@ import {
   TravelProgressContextSchema,
 } from '../contracts/construction-rules';
 import type { GameRules } from '../contracts/game-rules';
-import type { ConstructedStation, ConstructionState } from '../model/construction-state';
+import { ConstructionStateSchema, type ConstructedStation, type ConstructionState } from '../model/construction-state';
 import { RuntimeEntityIdSchema, UnsequencedNoticeSchema, type UnsequencedNotice } from '../model/entity-components';
 import { applyStandingDelta } from '../model/lifecycle-state';
 import { debitResource } from '../model/resource-balances';
@@ -322,39 +322,72 @@ export function composeConstructionPresence(world: WorldState): WorldState {
   };
 }
 
-/** Travel's detached transaction calls this once before destination spawning.
- * Completion notices follow record creation order and overshoot is discarded. */
-export function advanceConstruction(
+type ConstructionEnvironment = {
+  readonly rules: GameRules;
+  readonly definition: Pick<GameModule['definition'], 'systems' | 'content'>;
+};
+
+/** Advance unfinished work and identify ready sites without completing them.
+ * The arrival transaction can destroy a ready site before it finishes. */
+export function prepareConstructionAdvance(
   world: WorldState,
-  game: { readonly rules: GameRules; readonly definition: Pick<GameModule['definition'], 'systems' | 'content'> },
+  game: ConstructionEnvironment,
   durationDays: number
-): { readonly construction: ConstructionState | undefined; readonly notices: readonly UnsequencedNotice[] } {
+) {
   const state = world.construction,
     rules = game.rules.construction;
-  if (!state || !rules) return { construction: state, notices: [] };
+  if (!state || !rules) return { construction: state, ready: [] };
   const increment = z
     .number()
     .finite()
     .nonnegative()
     .parse(rules.travelProgress(TravelProgressContextSchema.parse({ durationDays })));
-  const notices: UnsequencedNotice[] = [];
+  const ready: ConstructedStation[] = [];
   const stations = state.stations.map(station => {
     if (station.phase.kind !== 'pending') return station;
     const progress = station.phase.progress + increment;
     if (progress < 0) return { ...station, phase: { kind: 'pending' as const, progress } };
-    const structure = game.definition.content.entityDefinitions.find(
-      definition => definition.id === station.structureDefinitionId
-    );
-    const system = game.definition.systems.find(system => system.id === station.systemId);
-    notices.push(
-      UnsequencedNoticeSchema.parse(
-        rules.completionNotice(CompletionNoticeContextSchema.parse({ structure, system, name: station.name }))
-      )
-    );
-    return { ...station, phase: { kind: 'complete' as const } };
+    ready.push(station);
+    return station;
   });
   return {
-    construction: { ...state, revision: state.revision + 1, stations, deployments: [] },
+    construction: ConstructionStateSchema.parse({ ...state, revision: state.revision + 1, stations, deployments: [] }),
+    ready: Object.freeze(ready),
+  };
+}
+
+/** Finish one prepared site. Both travel hosts use this transition and notice. */
+export function completeConstructionStation(
+  station: ConstructedStation,
+  game: ConstructionEnvironment
+): { station: ConstructedStation; notice: UnsequencedNotice } {
+  const rules = game.rules.construction;
+  if (!rules || station.phase.kind !== 'pending')
+    throw Error('Construction completion requires a ready pending site.');
+  const structure = game.definition.content.entityDefinitions.find(row => row.id === station.structureDefinitionId);
+  const system = game.definition.systems.find(row => row.id === station.systemId);
+  return {
+    station: { ...station, phase: { kind: 'complete' } },
+    notice: UnsequencedNoticeSchema.parse(
+      rules.completionNotice(CompletionNoticeContextSchema.parse({ structure, system, name: station.name }))
+    ),
+  };
+}
+
+/** Ordinary construction travel finishes ready sites in creation order. */
+export function advanceConstruction(world: WorldState, game: ConstructionEnvironment, durationDays: number) {
+  const { construction, ready } = prepareConstructionAdvance(world, game, durationDays);
+  if (!construction || !ready.length) return { construction, notices: [] };
+  const readyIds = new Set(ready.map(station => station.id));
+  const notices: UnsequencedNotice[] = [];
+  const stations = construction.stations.map(station => {
+    if (!readyIds.has(station.id)) return station;
+    const completed = completeConstructionStation(station, game);
+    notices.push(completed.notice);
+    return completed.station;
+  });
+  return {
+    construction: ConstructionStateSchema.parse({ ...construction, stations }),
     notices: Object.freeze(notices),
   };
 }

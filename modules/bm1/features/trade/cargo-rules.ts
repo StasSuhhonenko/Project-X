@@ -92,7 +92,7 @@ export function planCargoTransfer(context: CargoTransferContext): CargoTransferP
 export function quoteResourceSale(context: ResourceSaleContext): ResourceSaleQuote | null {
   const { resourceId, resources, system, all } = context;
   const point = worldToSourceStage(system.planet.placement.position, context.playerPosition, context.cameraZoom);
-  if (system.initialPopulationBillions <= 0 || point.x < -50 || point.x > 700 || point.y < -50 || point.y > 450)
+  if (context.populationBillions <= 0 || point.x < -50 || point.x > 700 || point.y < -50 || point.y > 450)
     return null;
   const units = resources[resourceId] ?? 0;
   if (resourceId === 'antimatter' && units > 5)

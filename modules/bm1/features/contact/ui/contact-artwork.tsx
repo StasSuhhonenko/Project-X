@@ -170,6 +170,7 @@ export function ContactArtwork({
   };
   const purchaseHint = (offset: number, hint: PurchaseHint) => {
     if (offset === 40475 && definition) {
+      // Symbol-3-40563.as:33 uses the authored planet field for this rollover.
       const population = definition.systems.find(s => s.id === contract?.ref.systemId)?.initialPopulationBillions ?? 0;
       setEquipmentHint(
         hint === 'offer' ? contractTexts(contract, definition, population, true) : { name: '', description: '' }

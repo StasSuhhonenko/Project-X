@@ -6,6 +6,7 @@ import { NoticeMessageSchema } from '../../simulation/model/entity-components';
 import { applyStandingDelta } from '../../simulation/model/lifecycle-state';
 import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { totalCargoTons } from '../cargo/cargo-quantities';
+import { selectPopulation } from '../production/production';
 import { ContractAcceptanceResultSchema, SurfaceMissionResultSchema } from './mission-rules';
 import {
   ContractNegotiationContextSchema,
@@ -151,7 +152,7 @@ export function transportToSurface(world: WorldState, game: GameModule): WorldSt
   const system = game.definition.systems.find(system => system.id === player.location.systemId),
     planet = world.entities.find(entity => entity.kind === 'planet');
   if (!system || !planet) return world;
-  const context = Object.freeze({ system, population: system.initialPopulationBillions });
+  const context = Object.freeze({ system, population: selectPopulation(world, system) });
   if (
     policy.canReachSurface(
       Object.freeze({

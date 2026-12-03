@@ -36,7 +36,7 @@ export const FleetAcquisitionContextSchema = z
     resources: ResourceBalancesSchema,
     ownedShipCount: z.number().int().nonnegative(),
     empire: z
-      .array(z.object({ systemId: Id, governmentId: Id, populationBillions: Amount }).strict().readonly())
+      .array(z.object({ systemId: Id, governmentId: Id, populationBillions: z.number().finite() }).strict().readonly())
       .readonly(),
   })
   .strict()

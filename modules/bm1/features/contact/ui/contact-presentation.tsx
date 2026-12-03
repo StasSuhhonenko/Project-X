@@ -498,7 +498,7 @@ export function ContactPresentation({
               onOpenEquipmentSale={
                 model.kind === 'planet' &&
                 equipment &&
-                definition.systems.find(s => s.id === planetContact?.systemId)!.initialPopulationBillions > 0
+                (planetContact?.populationBillions ?? 0) > 0
                   ? () => setSaleOpen(true)
                   : undefined
               }

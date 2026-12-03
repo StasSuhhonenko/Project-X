@@ -9,6 +9,12 @@ import { hudContent, type GlyphFont, type HudField } from './hud-content';
 const fonts = new WeakMap<GlyphFont, ReadonlyMap<number, GlyphFont['glyphs'][number]>>();
 const twips = (value: number) => Math.trunc(value * 20) / 20;
 
+/** Baseline spacing in logical pixels, including the authored leading. */
+export const hudTextLineHeight = (field: HudField, font: GlyphFont) => {
+  const scale = field.size / font.em;
+  return twips(font.ascent * scale) + twips(font.descent * scale) + field.lineSpacing;
+};
+
 /** Lays out a uniform dynamic source field without DOM measurements.
  * Returns glyph ink in logical pixels relative to the receiver origin. The
  * caller owns clipping to the source rectangle. Unsupported codepoints throw
@@ -53,7 +59,7 @@ export function layoutHudText(field: HudField, input: string, font: GlyphFont = 
       lines.push({ text, left: Math.max(0, field.leftMargin + (first ? field.indent : 0)) });
     });
   const ascent = twips(font.ascent * scale);
-  const step = ascent + twips(font.descent * scale) + field.lineSpacing;
+  const step = hudTextLineHeight(field, font);
   return lines.flatMap((line, row) => {
     let x = line.left;
     if (field.alignment === 'center')
@@ -63,7 +69,7 @@ export function layoutHudText(field: HudField, input: string, font: GlyphFont = 
       const at = x;
       x += advance(character);
       if (character === '\t') return [];
-      return [{ path: glyphFor(character).path, x: at, y: ascent + row * step, scale }];
+      return [{ path: glyphFor(character).path, x: at, y: ascent + row * step, scale, row }];
     });
   });
 }
@@ -75,13 +81,17 @@ export function HudGlyphField({
   field,
   text,
   font,
+  firstLine,
 }: {
   readonly field: HudField;
   readonly text: string;
   readonly font?: GlyphFont;
+  readonly firstLine?: number;
 }) {
   const clip = useId();
   const paths = layoutHudText(field, text, font);
+  const line = firstLine ?? 0;
+  const offset = line * hudTextLineHeight(field, font ?? hudContent.font);
   return (
     <g
       transform={`translate(${field.x} ${field.y})`}
@@ -96,9 +106,15 @@ export function HudGlyphField({
         </clipPath>
       </defs>
       <g clipPath={`url(#${clip})`} fill={`rgb(${field.rgba.slice(0, 3).join(',')})`} fillOpacity={field.rgba[3] / 255}>
-        {paths.map((glyph, index) => (
-          <path key={index} d={glyph.path} transform={`translate(${glyph.x} ${glyph.y}) scale(${glyph.scale})`} />
-        ))}
+        {paths
+          .filter(glyph => firstLine === undefined || (glyph.row >= line && glyph.y - offset <= field.height))
+          .map((glyph, index) => (
+            <path
+              key={index}
+              d={glyph.path}
+              transform={`translate(${glyph.x} ${glyph.y - offset}) scale(${glyph.scale})`}
+            />
+          ))}
       </g>
     </g>
   );

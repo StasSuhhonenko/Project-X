@@ -5,15 +5,11 @@ import { TRAVEL_DEPARTURE_DURATION_MS } from './travel-content';
 
 export type TravelFacts = NonNullable<GameplayPresentationProps['travel']>;
 
-/** Original report intentionally displays the unrounded route distance while
- * simulation separately advances the whole-day count. Do not add unimplemented
- * income, attacks, autosave messages or an extra terminal period. */
+/** The report displays raw route days and the notices in settlement order. */
 export function travelReport(travel: TravelFacts): string {
   const summary = `${travel.durationDays} days have passed. The current stardate is now ${travel.arrivalDate.major}.${travel.arrivalDate.minor}.\n\nYour ship has consumed ${travel.fuelUnits} tons of antimatter`;
-  const notices =
-    travel.completionNotices?.filter(notice => notice.code === 'construction-complete').map(notice => notice.message) ??
-    [];
-  return [summary, ...notices].join('\n\n');
+  const notices = travel.arrivalNotices?.map(notice => notice.message) ?? [];
+  return [summary, ...notices].join('\n');
 }
 
 /** Display-rate sampling of compiled tween frames. Only adjacent samples of the

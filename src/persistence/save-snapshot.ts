@@ -22,11 +22,8 @@ import { validateSavedLifecycle } from './lifecycle-validation';
 import { validateSavedProgression } from './progression-validation';
 import { validateSavedSpecialEffects } from './special-effect-validation';
 
-/** Version 21 allows a silent, unlinked fleet actor's warp-out to survive
- * reload. Version 19 saves an NPC's warp-out in progress (`npc-ship.departure`).
- * Version 18 added optional fleet deployment orders, roster missions and stowed
- * locations. Earlier saves reject before replacing an active session. */
-export const SAVE_SCHEMA_VERSION = 21 as const;
+/** Version 22 adds optional production state and unified arrival notices. */
+export const SAVE_SCHEMA_VERSION = 22 as const;
 
 export const SaveSnapshotSchema = z
   .object({
@@ -115,6 +112,17 @@ export function parseSaveSnapshot(input: unknown, gameModule: GameModule): SaveS
   validateSavedSpecialEffects(world, gameModule);
   const expectedStationIds = validateSavedLifecycle(world, parsed.startId, gameModule);
   const player = selectPlayerEntity(world);
+  if (Object.hasOwn(world, 'production') !== Boolean(rules.production) || (rules.production && !world.production))
+    throw Error('Saved production state differs from the selected capability.');
+  if (world.production) {
+    const enteredIds = new Set(world.production.population.map(entry => entry.systemId));
+    if (
+      !enteredIds.has(player.location.systemId) ||
+      world.production.population.some(entry => !definition.systems.some(system => system.id === entry.systemId)) ||
+      world.construction?.stations.some(station => !enteredIds.has(station.systemId))
+    )
+      throw Error('Saved production population scopes do not match the entered systems.');
+  }
   const system = definition.systems.find(candidate => candidate.id === player.location.systemId);
   const vessel = catalog.getShipDefinition(player.definitionId);
   world.projectiles.forEach(projectile => {

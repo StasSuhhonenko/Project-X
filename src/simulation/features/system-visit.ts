@@ -9,9 +9,11 @@ import { enterEquipmentMarket } from './equipment';
 import { initializeFleetPresence } from './fleet';
 import { initializeVisitEncounters } from './visit-encounters';
 import { initializeVisitMissions } from '../../features/missions/visit-missions';
+import { enterProductionSystem } from '../../features/production/production';
 
 /** Pure detached composition; callers publish only after every stage succeeds. */
 export function initializeSystemVisit(world: WorldState, game: GameModule, startId: string | null): WorldState {
+  world = enterProductionSystem(world, game);
   world = initializeConstructionPresence(initializeConstruction(world, game.rules), game);
   const entered = freezeWorld({ ...world, entryActorSlotCount: world.specialActorSlots.length });
   const encountered = initializeVisitEncounters(entered, game);

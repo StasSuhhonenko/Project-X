@@ -2,6 +2,7 @@
  * publication. A caller supplies session currency; the app host checks it against
  * its session owner, while this owner authenticates roster and world currency. */
 import { z } from 'zod';
+import { selectPopulation } from '../../features/production/production';
 import type { GameModule } from '../../content/game-module';
 import {
   FleetAcquisitionContextSchema,
@@ -121,9 +122,6 @@ export function quoteFleetAcquisition(
         marketAdjustment: offer.player.equipment?.marketAdjustment ?? null,
         resources: offer.player.inventory.resources,
         ownedShipCount: world.fleet.ships.length,
-        // Government and population currently have immutable system owners.
-        // Future conquest/population changes must extend those owners, never
-        // introduce a second fleet-maintained empire/capacity cache.
         empire: game.definition.systems.flatMap(system =>
           system.governmentId === null
             ? []
@@ -131,7 +129,7 @@ export function quoteFleetAcquisition(
                 {
                   systemId: system.id,
                   governmentId: system.governmentId,
-                  populationBillions: system.initialPopulationBillions,
+                  populationBillions: selectPopulation(world, system),
                 },
               ]
         ),

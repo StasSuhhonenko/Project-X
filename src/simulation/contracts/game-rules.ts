@@ -28,6 +28,7 @@ import type {
   ResourceSaleQuote,
 } from '../../features/trade/trade-rules';
 import type { ConstructionRules } from './construction-rules';
+import type { ProductionRules } from '../../features/production/production-rules';
 import type { VisitEncounterContext, VisitEncounterResult } from './encounter-rules';
 import type { EquipmentMarket, EquipmentMarketContext, EquipmentPrice, EquipmentPriceContext } from './equipment-rules';
 import type { FleetRules } from './fleet-rules';
@@ -49,7 +50,7 @@ import type { TravelArrivalRule, TravelEstimate } from '../../features/travel/tr
 import type { VesselPurchaseApproval, VesselPurchaseContext } from './vessel-purchase';
 
 /** The reviewed rule contract version accepted by the shared engine. */
-export const GAME_RULES_API_VERSION = 35 as const;
+export const GAME_RULES_API_VERSION = 36 as const;
 
 export interface PlayerVesselCapabilities {
   /** Current owned inventory for module-derived passive capabilities. */
@@ -164,6 +165,7 @@ export interface GameRules {
   readonly boarding?: BoardingRules | undefined;
   readonly fleet?: FleetRules | undefined;
   readonly construction?: ConstructionRules | undefined;
+  readonly production?: ProductionRules | undefined;
   /** One actor decision, applied before the next slot is observed. */
   /** Null explicitly declines policy for this actor; its state/stream stay unchanged. */
   readonly decideNpcCombat?: ((context: NpcDecisionContext) => NpcDecision | null) | undefined;

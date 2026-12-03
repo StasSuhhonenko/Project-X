@@ -10,7 +10,6 @@ export function validateSavedConstruction(world: WorldState, game: GameModule): 
   if (!rules) {
     if (
       state ||
-      world.constructionArrivalNotices ||
       world.entities.some(entity => entity.kind === 'station' && entity.construction)
     )
       throw Error('Save has undeclared construction capability.');

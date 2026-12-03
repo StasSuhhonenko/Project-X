@@ -2,12 +2,12 @@
  * rollback decisions remain host-owned; this clock only chooses source ink. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { GameplayPresentationProps } from '../../../shell/presentation-contract';
-import { HudGlyphField, layoutHudText } from '../../../shell/hud/hud-glyphs';
 import { playerActorScale } from '../../../shell/artwork/player-actor-scale';
 import { playerHull, PlayerHullImage } from '../../../shell/artwork/player-hull-art';
-import { SourceControl } from '../../../shell/source-control';
+import { layoutHudText } from '../../../shell/hud/hud-glyphs';
+import type { GameplayPresentationProps } from '../../../shell/presentation-contract';
 import { viewportAsset, viewportContent } from '../../../shell/viewport/viewport-content';
+import { ArrivalReport } from './arrival-report';
 import { createArrivalStarHistory } from './arrival-star-history';
 import { travelAsset, travelContent } from './travel-content';
 import { departureTween, travelReport } from './travel-read-model';
@@ -80,7 +80,6 @@ export function TravelPresentation({ travel, routePhase, onDismissTravel, availa
       : m
         ? `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.tx} ${m.ty})`
         : '';
-  const b = travelContent.continueBounds;
   const spatial = travel.originSpatial;
   if (!spatial) throw new Error('BM1 actor overlay projection is unavailable.');
   return createPortal(
@@ -116,18 +115,7 @@ export function TravelPresentation({ travel, routePhase, onDismissTravel, availa
             })}
           </g>
           <image href={viewportAsset('viewport-arrival-panel.svg')} width="600" height="450" />
-          <HudGlyphField field={travelContent.field} text={text} font={travelContent.font} />
-          <SourceControl
-            control={{
-              scriptOffset: 24289,
-              name: '',
-              depth: 6,
-              artwork: null,
-              paths: [`M${b.left},${b.top} H${b.right} V${b.bottom} H${b.left} Z`],
-            }}
-            label="Continue after arrival"
-            onActivate={onDismissTravel}
-          />
+          <ArrivalReport key={travel.operationId} text={text} onContinue={onDismissTravel} />
         </>
       )}
       {!summary && pose && (

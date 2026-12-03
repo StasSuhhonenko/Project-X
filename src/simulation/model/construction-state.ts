@@ -70,6 +70,14 @@ export type ConstructionState = z.infer<typeof ConstructionStateSchema>;
  * Stable IDs prevent same-name stations from sharing death membership. */
 export function constructionAfterDeaths(state: ConstructionState, entityIds: ReadonlySet<string>): ConstructionState {
   const removed = new Set(state.deployments.filter(link => entityIds.has(link.entityId)).map(link => link.stationId));
+  return destroyConstructedStations(state, removed);
+}
+
+/** Retain the same durable record when a site is lost, even outside the visit. */
+export function destroyConstructedStations(
+  state: ConstructionState,
+  removed: ReadonlySet<string>
+): ConstructionState {
   if (!removed.size) return state;
   return ConstructionStateSchema.parse({
     ...state,

@@ -1,6 +1,7 @@
 /** Resource exchange is separate from pod cargo: module policy owns thresholds
  * and units; shared settlement prevents underflow, overflow and stale payment. */
 import type { GameModule } from '../../content/game-module';
+import { selectPopulation } from '../production/production';
 import { ResourceSaleIntentSchema, ResourceSaleQuoteSchema, type ResourceSaleIntent } from './trade-rules';
 import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 
@@ -17,6 +18,7 @@ export function quoteResourceSale(world: WorldState, game: GameModule, input: Re
         ...intent.data,
         resources: player.inventory.resources,
         system,
+        populationBillions: selectPopulation(world, system),
         playerPosition: player.location.position,
         cameraZoom: world.cameraZoom,
       })

@@ -885,7 +885,8 @@ and these functions:
 - `resolveSurfaceMission({missionIndex, system, population})` returns
   `{message, standingDelta}`. Index zero is consumed/fallback: delta zero and no
   progression experience. Population is the current consumed system population
-  (currently the immutable initial value; population mutation is not implemented).
+  through the production selector, falling back to the authored initial value
+  when the optional production capability has no saved entry.
 - `canReachSurface({system, population, playerPosition, playerDefinitionId, planetPosition,
   cameraZoom})` owns planet overlap without implying hail-standing permission.
 - `describeContractDelivery({system, population, payout})` supplies notice text.
@@ -949,7 +950,8 @@ inferred types. Frozen context fields are:
 
 - `system`, `systems`, `governments`: validated module definitions.
 - `randomState`: uint32 world-stream input; return its continuation.
-- `population`: module-declared `initialPopulationBillions`, in billions.
+- `population`: current population in billions through the production selector,
+  falling back to module-declared `initialPopulationBillions` before entry.
 - `stationIds`: current live authored station placement keys,
   after spatial/lifecycle presence resolution, not runtime entity IDs (count = length).
 
@@ -1141,3 +1143,42 @@ demo verifies that host property is absent. Save18 and module schema24 remain
 unchanged: existing balance, experience and standing fields persist the effects.
 Rules API32 automatically updates the save envelope's existing rules version;
 older Rules31 envelopes reject through the existing compatibility check.
+
+## Optional arrival production capability (Rules36 / save22)
+
+`GameRules.production?: ProductionRules` settles what happens across the galaxy
+during an inter-system trip. `src/features/production/production-rules.ts` owns the
+contract. `settleArrival(facts)` is a pure policy. It receives one frozen plain-data
+snapshot and returns `{effects, randomState}`. It never sees the world or callbacks.
+
+The facts give the trip's raw and whole-day duration, the world random state, the
+carried yield and player resource balances. They also give, per declared system:
+name, current population (`null` before first entry), strength (`null` without a
+declared scope), the opposing government's display name and whether the player's
+government (`playerGovernmentId`) holds it. Present stations come with a
+`destructionGroup`, which names the rows that disappear together. The facts also
+list construction sites that are ready to complete, in creation order, with their
+authored population and strength changes; roster ships with location, mission,
+upkeep and cargo capacity; and declared standing entries, where a missing entry is
+not zero. Government and standing reach the policy only as these
+decision-shaped facts.
+
+Effects form one ordered discriminated union: `completeStation`,
+`adjustPopulation`, `setStrength`, `adjustStrength`, `destroyStation`,
+`setOreYield`, `adjustResource`, `relocateShip`, `removeShip` and `notice`. The
+engine applies them in order through the existing owners. The construction owner
+handles completion and its notice, lifecycle handles strength and station
+membership, the fleet roster handles ship moves, and inventory handles resources.
+Each effect is checked against the state that earlier effects left behind. An
+invalid effect, a negative balance or an unsettled ready site fails the whole trip,
+and nothing is published. Completion is applied only inside a pending-to-complete
+transition, so a save and reload never repeat it. Sites that were already complete
+before the capability existed are never settled.
+
+Population is a sparse saved list. First entry to a system creates its entry
+from `initialPopulationBillions`. Restore never enters a system and never settles
+an arrival. Every current-population reader uses `selectPopulation`, which falls
+back to the authored value. With production enabled, restored strength may exceed
+its authored start but must stay finite. Without the capability, `production` is
+absent from the world and save, no production draws happen and arrival notices
+come from construction alone. The demo verifies this absence.

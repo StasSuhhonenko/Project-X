@@ -30,7 +30,7 @@ export interface TravelPresentationView {
   readonly fuelResourceId: string;
   readonly fuelUnits: number;
   readonly arrivalDate: CalendarDate;
-  readonly completionNotices?: readonly UnsequencedNotice[];
+  readonly arrivalNotices?: readonly UnsequencedNotice[];
 }
 
 /** Snapshot only facts consumed by departure and supported arrival reports. */
@@ -53,10 +53,7 @@ export function createTravelPresentation(
     resourceIds: gameModule.definition.resources.map(resource => resource.id),
   });
   if (quote?.status !== 'estimated') throw new Error('Travel presentation requires an estimated route.');
-  const fuelUnits =
-    player.inventory.resources[quote.fuelResourceId]! - arrivedPlayer.inventory.resources[quote.fuelResourceId]!;
-  if (!Number.isFinite(fuelUnits) || fuelUnits < 0) throw new Error('Travel presentation requires a valid fuel debit.');
-  const notices = arrival.constructionArrivalNotices;
+  const notices = arrival.arrivalNotices;
   return Object.freeze({
     operationId,
     departureStartedAtMs,
@@ -67,8 +64,9 @@ export function createTravelPresentation(
     durationDays: quote.durationDays,
     advanceDays: quote.advanceDays,
     fuelResourceId: quote.fuelResourceId,
-    fuelUnits,
+    // The departure quote records travel consumption even if arrival produces fuel.
+    fuelUnits: quote.fuelUnits,
     arrivalDate: Object.freeze({ ...arrival.date }),
-    ...(notices ? { completionNotices: Object.freeze(notices.map(notice => Object.freeze({ ...notice }))) } : {}),
+    ...(notices ? { arrivalNotices: Object.freeze(notices.map(notice => Object.freeze({ ...notice }))) } : {}),
   });
 }

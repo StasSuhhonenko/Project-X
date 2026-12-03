@@ -56,12 +56,15 @@ export function createContactReadModel(
       commname: system.name,
       commtext: system.planet.description,
       govttype: governmentName,
+      ...(contact.populationBillions !== null && contact.populationBillions !== undefined
+        ? { population: `Population: ${contact.populationBillions} bil` }
+        : {}),
       ...(contact.strength !== null && contact.strength !== undefined
         ? { strength: `Strength: ${contact.strength}` }
         : {}),
     };
-    // Strength comes from the frozen current-world projection, including signed
-    // exhaustion. Population still lacks a mutable current-world contract.
+    // Both values come from the frozen current-world projection, including
+    // signed exhaustion after evacuation or construction.
   }
   if (contact.kind === 'station') {
     const placement = system.stations.find(

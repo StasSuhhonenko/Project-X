@@ -1,5 +1,6 @@
 /** Game-neutral orchestration for quoting, paying, cancelling and progressing repairs. */
 import { z } from 'zod';
+import { selectPopulation } from '../../features/production/production';
 import type { ShipDefinition } from '../../content/schemas/game-content';
 import type { SystemDefinition } from '../../content/schemas/game-module';
 import type { GameRules, RepairStartContext } from '../contracts/game-rules';
@@ -51,7 +52,7 @@ function createStartContext(world: WorldState, environment: RepairEnvironment): 
     }),
     planet: Object.freeze({
       position: planet.location.position,
-      populationBillions: environment.system.initialPopulationBillions,
+      populationBillions: selectPopulation(world, environment.system),
     }),
     cameraZoom: world.cameraZoom,
   });

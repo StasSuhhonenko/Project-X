@@ -1,5 +1,6 @@
 /** Validate a complete visit encounter before allocating/publishing any actors. */
 import type { GameModule } from '../../content/game-module';
+import { selectPopulation } from '../../features/production/production';
 import { VisitEncounterResultSchema } from '../contracts/encounter-rules';
 import { createEncounterActor } from '../model/encounter-actor';
 import { parseWorldState, selectPlayerEntity, type NpcShipEntity, type WorldState } from '../model/world-state';
@@ -24,7 +25,7 @@ export function initializeVisitEncounters(world: WorldState, game: GameModule): 
         systems: game.definition.systems,
         governments: game.definition.governments,
         randomState: world.randomState,
-        population: system.initialPopulationBillions,
+        population: selectPopulation(world, system),
         actorSlotCount: world.entryActorSlotCount,
         playerPosition: player.location.position,
         cameraZoom: world.cameraZoom,

@@ -54,6 +54,13 @@ export function createGameModule(input: unknown, rules: GameRules): GameModule {
   )
     throw Error('Boarding requires assessment, resolution and beam notice policies.');
   if (
+    rules.production &&
+    (typeof rules.production.settleArrival !== 'function' ||
+      (rules.production.playerGovernmentId !== undefined &&
+        !definition.governments.some(government => government.id === rules.production!.playerGovernmentId)))
+  )
+    throw Error('Production requires a settlement policy and a declared player government when specified.');
+  if (
     rules.fleet &&
     (!definition.governments.some(row => row.id === rules.fleet!.ownedGovernmentId) ||
       ['evaluateAcquisition', 'createOwnedShip', 'placeOwnedShip', 'quoteRelease'].some(
@@ -130,6 +137,7 @@ export function createGameModule(input: unknown, rules: GameRules): GameModule {
     catalog: createContentCatalog(definition.content),
     rules: Object.freeze({
       ...rules,
+      ...(rules.production ? { production: Object.freeze({ ...rules.production }) } : {}),
       ...(rules.construction ? { construction: Object.freeze({ ...rules.construction }) } : {}),
       ...(rules.fleet
         ? {

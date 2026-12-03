@@ -37,8 +37,7 @@ export function canAccessHail(
   return standing?.systemId === contact.systemId && standing.value > 0;
 }
 
-/** Recovered type-13 event writer; strength is a frozen current-world fact.
- * Population/government remain authored until C14 supplies mutable ownership. */
+/** Recovered type-13 event writer; population and strength are current-world facts. */
 export function planetHailRefusal(contact: PlanetContactView, definition: GameModuleDefinition): string {
   const system = definition.systems.find(system => system.id === contact.systemId);
   if (!system) throw new Error('Missing hailed planet content.');
@@ -46,6 +45,7 @@ export function planetHailRefusal(contact: PlanetContactView, definition: GameMo
     system.governmentId === null
       ? unownedWorldContent.governmentLabel
       : definition.governments.find(g => g.id === system.governmentId)?.name;
-  if (!government || contact.strength === null) throw new Error('Missing hailed planet scan facts.');
-  return `This planet refuses to answer hails. A scan has revealed the following data...\nPlanet Name: ${system.name}\nGovernment: ${government}\nPopulation: ${system.initialPopulationBillions} billion\nStrength: ${contact.strength}`;
+  if (!government || contact.strength === null || contact.populationBillions === null)
+    throw new Error('Missing hailed planet scan facts.');
+  return `This planet refuses to answer hails. A scan has revealed the following data...\nPlanet Name: ${system.name}\nGovernment: ${government}\nPopulation: ${contact.populationBillions} billion\nStrength: ${contact.strength}`;
 }

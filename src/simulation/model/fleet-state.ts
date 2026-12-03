@@ -64,6 +64,23 @@ export const FleetStateSchema = z
   })
   .readonly();
 export type OwnedShip = z.infer<typeof OwnedShipSchema>;
+
+/** Travel has discarded visit links. Null removes a row rather than stowing it. */
+export function updateTravelFleetLocation(
+  fleet: FleetState | undefined,
+  shipId: OwnedShipId,
+  systemId: number | null
+): FleetState {
+  const ship = fleet?.ships.find(row => row.id === shipId);
+  if (!fleet || fleet.deployments.length || !ship || ship.systemId === null)
+    throw Error('Fleet travel update requires an existing located ship without a visit link.');
+  return FleetStateSchema.parse({
+    ...fleet,
+    ships: systemId === null
+      ? fleet.ships.filter(row => row !== ship)
+      : fleet.ships.map(row => row === ship ? { ...row, systemId } : row),
+  });
+}
 export type FleetState = z.infer<typeof FleetStateSchema>;
 
 /** Sole acquisition allocator, shared by purchase and capture. Links an existing

@@ -48,8 +48,8 @@ export function planVisitEncounter(context: VisitEncounterContext, draw: SourceD
   // Absent source governments are 0 (planetGovts entries default to 0).
   const local = context.system.governmentId ?? 0;
   const opposing = context.system.opposingGovernmentId ?? 0;
-  // The runtime has no mutable population yet: the spawn count (planetPops) and
-  // the pirate overwrite (authored planetArray[5]) read the same authored value.
+  // Spawn opportunities read current population; the pirate override below
+  // deliberately reads the authored planet field instead (source line 418).
   const population = context.population;
   const ships: EncounterShipSpec[] = [];
   // Source settype/setrace are globals: newtype 7–9 in a populated system assigns

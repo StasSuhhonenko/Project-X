@@ -25,7 +25,8 @@ export function validateSavedLifecycle(world: WorldState, startId: string, game:
     state.systemStrength.length !== strengthIds.length ||
     state.systemStrength.some(entry => {
       const authored = definition.systems.find(system => system.id === entry.systemId);
-      return !strengthIds.includes(entry.systemId) || !authored || entry.value > authored.initialStrength;
+      return !strengthIds.includes(entry.systemId) || !authored ||
+        (!rules.production && entry.value > authored.initialStrength);
     })
   )
     throw new Error('Saved strength does not match the selected consumed scope or exceeds its initial value.');

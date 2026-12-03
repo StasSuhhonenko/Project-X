@@ -1,6 +1,7 @@
 /** Validate a module quote against live balances, then publish payment, gain and
  * HUD feedback together. Contact descriptions remain transient UI feedback. */
 import type { GameModule } from '../../content/game-module';
+import { selectPopulation } from '../production/production';
 import {
   ResourcePurchaseIntentSchema,
   ResourcePurchaseResultSchema,
@@ -23,6 +24,7 @@ export function purchaseResource(world: WorldState, game: GameModule, input: Res
         ...intent.data,
         resources: player.inventory.resources,
         system,
+        populationBillions: selectPopulation(world, system),
         vessel,
         playerPosition: player.location.position,
         cameraZoom: world.cameraZoom,
