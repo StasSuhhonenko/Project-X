@@ -13,10 +13,11 @@ const writes = (resources = {}, experience = {}, standing: { systemId: number; v
   resources,
   experience,
   standing,
+  governments: [],
 });
 
 describe('C17a source literals and assignments', () => {
-  it('retains fourteen immutable predicates in Symbol3:3520 source order and deferred owners', () => {
+  it('retains fourteen immutable predicates in Symbol3:3520 source order', () => {
     expect(cheatRules.map(rule => rule.text)).toEqual([
       'maxlat',
       'inclat',
@@ -35,7 +36,6 @@ describe('C17a source literals and assignments', () => {
     ]);
     expect(Object.isFrozen(cheatRules)).toBe(true);
     expect(cheatRules.every(Object.isFrozen)).toBe(true);
-    expect(cheatRules.filter(rule => rule.owner).map(rule => rule.owner)).toEqual(Array(4).fill('C14/C15'));
   });
   it.each([
     ['maxlat', writes({ latinum: 999999 })],
@@ -73,17 +73,7 @@ describe('C17a source literals and assignments', () => {
       resolveTextCommand({ ...context, text: 'inclat', resources: { latinum: Number.MAX_SAFE_INTEGER - 999 } })
     ).toBeNull();
   });
-  it.each([
-    'Maxlat',
-    'MAXLAT',
-    ' maxlat',
-    'maxlat ',
-    'maxlat\n',
-    '',
-    'unknown',
-    'urmine',
-    'getinthebooth',
-    'byebyeklingons',
-    'earthownsall',
-  ])('rejects whole text %j', text => expect(run(text)).toBeNull());
+  it.each(['Maxlat', 'MAXLAT', ' maxlat', 'maxlat ', 'maxlat\n', '', 'unknown'])('rejects whole text %j', text =>
+    expect(run(text)).toBeNull()
+  );
 });

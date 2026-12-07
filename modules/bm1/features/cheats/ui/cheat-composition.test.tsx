@@ -5,8 +5,11 @@
 import { isValidElement, type ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';
+import { createVesselPurchaseLifecycle } from '@engine/app/vessel-purchase-lifecycle';
 import { createGameModule } from '@engine/content/game-module';
+import { createSaveSnapshot } from '@engine/persistence/save-snapshot';
 import { createPixiSceneDefinition } from '@engine/rendering/pixi/configuration';
+import { parseWorldState, selectPlayerEntity } from '@engine/simulation/model/world-state';
 import { selectFleetView } from '@engine/ui/fleet-view';
 import { selectGameHudView } from '@engine/ui/game-hud-selector';
 import { selectRepairView } from '@engine/ui/repair-selector';
@@ -201,6 +204,12 @@ function setup(capability = true) {
     keyboard,
     document,
     transport,
+    store,
+    game,
+    alerts: () =>
+      elements(tree)
+        .filter(node => node.props.role === 'alert')
+        .map(node => node.props.children),
     tick: () => hooks.tick(),
   };
 }
@@ -236,6 +245,94 @@ describe('HUD display-rate slide', () => {
     h.tick();
     hooks.fraction = 0;
     expect(recorded()).toEqual({ drawn: 395, animating: true });
+  });
+});
+
+describe('Transport report acknowledgement', () => {
+  it('keeps a failed provisional report closed, surfaces failures and reports a successful retry once', async () => {
+    const h = setup();
+    const play = vi.fn(async () => {});
+    vi.stubGlobal(
+      'Audio',
+      class {
+        play = play;
+        pause = vi.fn();
+      }
+    );
+    h.store.getState().submitTextCommand({ text: 'earthownsall' });
+    const initial = h.store.getState().world!;
+    const player = selectPlayerEntity(initial);
+    const planet = initial.entities.find(entity => entity.kind === 'planet')!;
+    const source = parseWorldState({
+      ...initial,
+      production: { ...initial.production!, population: [{ systemId: 1, populationBillions: 0 }] },
+      lifecycle: {
+        ...initial.lifecycle,
+        systemStrength: initial.lifecycle.systemStrength.map(row => (row.systemId === 1 ? { ...row, value: 0 } : row)),
+      },
+      progression: { ...initial.progression!, experience: { ...initial.progression!.experience, 'away-team': 100 } },
+      entities: initial.entities.map(entity =>
+        entity.id !== player.id
+          ? entity
+          : {
+              ...player,
+              location: { ...player.location, position: planet.location.position },
+              motion: { speedPerFrame: 0, flightMode: 'impulse' },
+              equipment: { ...player.equipment!, technologyWeaponIds: [] },
+            }
+      ),
+    });
+    h.store.getState().restoreSaveSnapshot(createSaveSnapshot(source, 'earth-officer', h.game));
+    const restoredSource = h.store.getState().world;
+    const load = vi.fn(async () => {});
+    const lifecycle = createVesselPurchaseLifecycle(h.store, h.game, vi.fn(), load);
+    const present = () => {
+      Object.assign(h.props, {
+        hud: selectGameHudView(h.store.getState())!,
+        vesselPurchaseBusy: lifecycle.getSnapshot().busy,
+        vesselPurchaseError: lifecycle.getSnapshot().error,
+      });
+      h.render();
+      h.render();
+    };
+    const report = () =>
+      (
+        h.panel('communication').props.panelProps as {
+          controller: { getSnapshot: () => { report: { message: string } | null } };
+        }
+      ).controller.getSnapshot().report;
+    present();
+    load.mockRejectedValueOnce(Error('offline'));
+    lifecycle.transport();
+    await vi.waitFor(() => expect(lifecycle.getSnapshot().error).toContain('offline'));
+    present();
+    expect(h.alerts()).toContain(lifecycle.getSnapshot().error);
+    expect(report()).toBeNull();
+    lifecycle.transport();
+    await vi.waitFor(() => expect(lifecycle.pausesWorld()).toBe(true));
+    present();
+    expect(report()).toBeNull();
+    expect(play).not.toHaveBeenCalled();
+    // Let another presentation pass run before the renderer rejects the refit.
+    await Promise.resolve();
+    present();
+    lifecycle.onViewError(Error('device lost'), 60);
+    present();
+    expect(h.store.getState().world).toBe(restoredSource);
+    expect(h.alerts()).toContain(lifecycle.getSnapshot().error);
+    expect(report()).toBeNull();
+    expect(play).not.toHaveBeenCalled();
+    lifecycle.transport();
+    await vi.waitFor(() => expect(lifecycle.pausesWorld()).toBe(true));
+    present();
+    expect(report()).toBeNull();
+    lifecycle.onViewReady(60);
+    present();
+    expect(report()?.message).toContain('Fleet Commander');
+    expect(play).toHaveBeenCalledOnce();
+    present();
+    expect(play).toHaveBeenCalledOnce();
+    lifecycle.dispose();
   });
 });
 

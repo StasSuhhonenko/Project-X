@@ -5,8 +5,10 @@ import { resolveProgression } from '../../simulation/features/progression';
 import { canReachSurface } from '../../simulation/features/surface-reach';
 import { NoticeMessageSchema } from '../../simulation/model/entity-components';
 import { applyStandingDelta } from '../../simulation/model/lifecycle-state';
+import { publishPlayerNotice } from '../../simulation/model/player-feedback';
 import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { totalCargoTons } from '../cargo/cargo-quantities';
+import { crownAtSurface } from '../governments/crowning';
 import { selectPopulation } from '../production/production';
 import { ContractAcceptanceResultSchema, SurfaceMissionResultSchema } from './mission-rules';
 import {
@@ -206,10 +208,13 @@ export function transportToSurface(
     result.message,
     player.inventory
   );
-  return resolveProgression(next, game.rules, game.definition.progression, {
-    kind: 'surface-mission',
-    standingDelta: result.standingDelta,
-  });
+  return crownAtSurface(
+    resolveProgression(next, game.rules, game.definition.progression, {
+      kind: 'surface-mission',
+      standingDelta: result.standingDelta,
+    }),
+    game
+  );
 }
 
 /** Update the notice and inventory in the same validated world. */
@@ -218,18 +223,12 @@ function publishSurface(
   message: string,
   inventory: ReturnType<typeof selectPlayerEntity>['inventory']
 ): WorldState {
-  const player = selectPlayerEntity(world),
-    sequence = (player.feedback.notice?.sequence ?? 0) + 1;
-  return parseWorldState({
-    ...world,
-    entities: world.entities.map(entity =>
-      entity.id !== player.id
-        ? entity
-        : {
-            ...player,
-            inventory,
-            feedback: { ...player.feedback, notice: { sequence, code: 'surface-mission', message } },
-          }
-    ),
-  });
+  const player = selectPlayerEntity(world);
+  return publishPlayerNotice(
+    parseWorldState({
+      ...world,
+      entities: world.entities.map(entity => (entity.id === player.id ? { ...player, inventory } : entity)),
+    }),
+    { code: 'surface-mission', message }
+  );
 }

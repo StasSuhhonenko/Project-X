@@ -35,6 +35,8 @@ const base = (id: string, randomState: number): LifecycleHitContext => ({
   },
   system: { id: 1, governmentId: 1, opposingGovernmentId: 2, initialStrength: 5700, strength: 5700 },
   systemStanding: standingDefaults('earth-officer'),
+  // The source start census: no government has changed hands yet.
+  systemGovernments: lifecycleMetadata.governments,
   stationMembershipOverrides: [],
   remainingConstructedStationCount: 0,
   stationSlots: [null, ...Array.from({ length: 16 }, (_, index) => 'entity-' + (index + 3))],

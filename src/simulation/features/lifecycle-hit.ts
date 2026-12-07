@@ -2,7 +2,7 @@
 import type { EntityDefinition, ShipDefinition, WeaponDefinition } from '../../content/schemas/game-content';
 import type { SystemDefinition } from '../../content/schemas/game-module';
 import type { LifecycleDefinition } from '../../content/schemas/lifecycle-content';
-import { selectSystemGovernments } from '../../features/governments/governments';
+import { selectGovernmentCensus, selectSystemGovernments } from '../../features/governments/governments';
 import type { GameRules } from '../contracts/game-rules';
 import {
   LifecycleHitAttackerSchema,
@@ -199,11 +199,7 @@ export function prepareActorHit(
             governmentId: system.governmentId,
             opposingGovernmentId: system.opposingGovernmentId,
           }),
-          systemGovernments: Object.freeze(
-            systems.map(row =>
-              Object.freeze({ systemId: row.id, governmentId: selectSystemGovernments(world, row).governmentId })
-            )
-          ),
+          systemGovernments: selectGovernmentCensus(world, { rules, definition: { systems } }),
           actor: Object.freeze({
             id: actor.id,
             kind: actor.kind,

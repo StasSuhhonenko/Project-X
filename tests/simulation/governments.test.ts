@@ -172,6 +172,7 @@ describe('survey settlement Transport policy', () => {
       expect(facts.technologyWeaponIds).toEqual([]);
       if (!facts.overlapsPlanet) return null;
       return {
+        outcome: 'claimed' as const,
         notice: 'Survey district registered.',
         randomState: facts.randomState,
         effects: [

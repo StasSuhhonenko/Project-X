@@ -171,7 +171,8 @@ describe('optional text policy transaction', () => {
     expect(submitTextCommand(empty.world, empty.game, { text: '' })).toEqual({ world: empty.world, changed: false });
     const first = TextCommandResultSchema.parse({});
     const second = TextCommandResultSchema.parse({});
-    expect(first).toEqual({ resources: {}, experience: {}, standing: [] });
+    expect(first).toEqual({ resources: {}, experience: {}, standing: [], governments: [] });
     expect(first.resources).not.toBe(second.resources);
+    expect(first.governments).not.toBe(second.governments);
   });
 });

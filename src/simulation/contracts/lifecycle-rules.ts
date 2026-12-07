@@ -82,7 +82,8 @@ export interface LifecycleHitContext {
   }>;
   /** Authored authentication stays separate from current decision facts. */
   readonly declaredSystem?: Readonly<{ governmentId: number | null; opposingGovernmentId: number | null }>;
-  readonly systemGovernments?: readonly Readonly<{ systemId: number; governmentId: number | null }>[];
+  /** Current government of every declared slot, spatial or not; death standing fans out over it. */
+  readonly systemGovernments: readonly Readonly<{ systemId: number; governmentId: number | null }>[];
   readonly actor: Readonly<{
     id: string;
     kind: 'station' | 'npc-ship';

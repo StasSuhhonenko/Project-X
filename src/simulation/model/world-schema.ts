@@ -7,7 +7,7 @@
  * only when their components are consumed by an implemented feature.
  */
 import { z } from 'zod';
-import { GovernmentsStateSchema } from '../../features/governments/governments-state';
+import { GovernmentsStateSchema, GovernmentVictorySchema } from '../../features/governments/governments-state';
 import { VisitMissionStateSchema } from '../../features/missions/mission-state';
 import { ProductionStateSchema } from '../../features/production/production-state';
 import { StationCommodityMarketSchema, TradeDemandSchema, TradeOfferSchema } from '../../features/trade/trade-state';
@@ -196,6 +196,8 @@ export const WorldStateSchema = z
     /** Last accepted travel's ordered completion report, never replayed as effects. */
     production: ProductionStateSchema.optional(),
     governments: GovernmentsStateSchema.optional(),
+    /** First campaign victory; absent until a module awards it. */
+    governmentVictory: GovernmentVictorySchema.optional(),
     arrivalNotices: z.array(UnsequencedNoticeSchema).readonly().optional(),
     missions: VisitMissionStateSchema.nullable().default(null),
     /** Captain-owned progress survives vessel replacement; null means no module declaration. */

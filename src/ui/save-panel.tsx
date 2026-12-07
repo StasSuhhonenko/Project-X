@@ -27,10 +27,13 @@ export function useSavePanel({
   store,
   gameModule,
   canSave,
+  isSaveBlocked,
 }: {
   readonly store: AppStore;
   readonly gameModule: GameModule;
   readonly canSave: boolean;
+  /** Read live lifecycle state at capture, including artwork preflight. */
+  readonly isSaveBlocked?: () => boolean;
 }) {
   const slot = useMemo(() => createIndexedDbSaveSlot(gameModule), [gameModule]);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -75,6 +78,7 @@ export function useSavePanel({
             disabled={busy}
             onClick={() =>
               void run(async () => {
+                if (isSaveBlocked?.()) throw Error('Wait for travel or vessel preparation to finish before saving.');
                 await saveCurrentGame(store, slot);
                 return 'Saved to this browser.';
               })
@@ -101,6 +105,7 @@ export function useSavePanel({
             disabled={busy}
             onClick={() =>
               void run(() => {
+                if (isSaveBlocked?.()) throw Error('Wait for travel or vessel preparation to finish before saving.');
                 downloadGameJson(exportCurrentGameJson(store), gameModule);
                 return 'Save file download started.';
               })

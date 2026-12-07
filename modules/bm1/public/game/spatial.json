@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "moduleId": "bm1",
-  "moduleVersion": "0.47.0",
+  "moduleVersion": "0.48.0",
   "viewport": {
     "width": 600,
     "height": 450,
@@ -1003,6 +1003,104 @@
           "status": "verified"
         },
         "entityDefinitionId": 58,
+        "scale": 1
+      },
+      {
+        "image": "assets/ships/dreadnaught-class.png",
+        "nativeSize": {
+          "width": 147,
+          "height": 282
+        },
+        "pivot": {
+          "x": 0.4965986394557823,
+          "y": 0.5,
+          "status": "verified"
+        },
+        "entityDefinitionId": 60,
+        "scale": 1
+      },
+      {
+        "image": "assets/ships/klingon-qonos.png",
+        "nativeSize": {
+          "width": 257,
+          "height": 289
+        },
+        "pivot": {
+          "x": 0.4980544747081712,
+          "y": 0.5,
+          "status": "verified"
+        },
+        "entityDefinitionId": 61,
+        "scale": 1
+      },
+      {
+        "image": "assets/ships/cardassian-behemoth.png",
+        "nativeSize": {
+          "width": 106,
+          "height": 205
+        },
+        "pivot": {
+          "x": 0.49636549594158463,
+          "y": 0.5001128255777475,
+          "status": "verified"
+        },
+        "entityDefinitionId": 62,
+        "scale": 1.2563018798828125
+      },
+      {
+        "image": "assets/ships/vulcan-lifeform.png",
+        "nativeSize": {
+          "width": 69,
+          "height": 120
+        },
+        "pivot": {
+          "x": 0.48927223505489853,
+          "y": 0.4998766332824832,
+          "status": "verified"
+        },
+        "entityDefinitionId": 63,
+        "scale": 0.6901702880859375
+      },
+      {
+        "image": "assets/ships/romulan-warhawk.png",
+        "nativeSize": {
+          "width": 155,
+          "height": 185
+        },
+        "pivot": {
+          "x": 0.48207212267927485,
+          "y": 0.4718639965624605,
+          "status": "verified"
+        },
+        "entityDefinitionId": 64,
+        "scale": 1.2486419677734375
+      },
+      {
+        "image": "assets/ships/dominion-battleship.png",
+        "nativeSize": {
+          "width": 278,
+          "height": 312
+        },
+        "pivot": {
+          "x": 0.48741007194244607,
+          "y": 0.5641025641025641,
+          "status": "verified"
+        },
+        "entityDefinitionId": 65,
+        "scale": 1
+      },
+      {
+        "image": "assets/ships/tholian-conquest.png",
+        "nativeSize": {
+          "width": 205,
+          "height": 257
+        },
+        "pivot": {
+          "x": 0.4975609756097561,
+          "y": 0.5,
+          "status": "verified"
+        },
+        "entityDefinitionId": 66,
         "scale": 1
       },
       {
@@ -3350,6 +3448,21 @@
         },
         {
           "entityDefinitionId": 59
+        },
+        {
+          "entityDefinitionId": 60
+        },
+        {
+          "entityDefinitionId": 61
+        },
+        {
+          "entityDefinitionId": 64
+        },
+        {
+          "entityDefinitionId": 65
+        },
+        {
+          "entityDefinitionId": 66
         }
       ]
     },

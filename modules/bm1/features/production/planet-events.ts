@@ -8,6 +8,7 @@ import type { ArrivalPass } from './arrival-pass';
 /** Attacks, evacuation, emergence, collapse and income run in source slot order. */
 export function settlePlanetEvents(facts: ArrivalFacts, pass: ArrivalPass): ArrivalPass {
   const systems = new Map(facts.systems.map(system => [system.systemId, { ...system }]));
+  const census = new Map(facts.governmentCensus.map(row => [row.systemId, { ...row }]));
   const names = withPlayerGovernmentName(
     { governments: facts.governments },
     facts.playerGovernmentName === null ? null : { governmentName: facts.playerGovernmentName }
@@ -43,6 +44,10 @@ export function settlePlanetEvents(facts: ArrivalFacts, pass: ArrivalPass): Arri
     const assignGovernments = (local: number | null, opponent: number | null) => {
       governmentId = local;
       opposingGovernmentId = opponent;
+      const government = census.get(systemId);
+      if (!government) throw Error('Arrival system lacks a government census entry.');
+      government.governmentId = local;
+      government.opposingGovernmentId = opponent;
       system.governmentId = local;
       system.opposingGovernmentId = opponent;
       effects.push({
@@ -151,15 +156,12 @@ export function settlePlanetEvents(facts: ArrivalFacts, pass: ArrivalPass): Arri
     if (system.classificationId !== 3 || population === null || population <= 0) continue;
     latinum += (draw(30) + 20) * population * days;
     for (let faction = 1; faction <= 11; faction++) {
-      const members = [...systems.values()].filter(
+      const members = [...census.values()].filter(
         row => row.systemId >= 1 && row.systemId <= 55 && row.governmentId === faction
       );
       // Flash Player 6 coerces absent standing to zero only in this arithmetic.
       // An empty group yields NaN, which fails the negative comparison without a draw.
-      const sum = members.reduce(
-        (value, row) => value + (facts.standingAt.find(entry => entry.systemId === row.systemId)?.value ?? 0),
-        0
-      );
+      const sum = members.reduce((value, row) => value + (row.standing ?? 0), 0);
       if (!(Math.floor(sum / members.length) < 0) || draw(100) !== 1) continue;
       opposingGovernmentId = faction;
       system.opposingGovernmentId = faction;

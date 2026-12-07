@@ -5,6 +5,7 @@ import { ConstructedStationIdSchema } from '../../simulation/model/construction-
 import { SystemIdSchema, UnsequencedNoticeSchema } from '../../simulation/model/entity-components';
 import { OwnedShipIdSchema } from '../../simulation/model/fleet-state';
 import { LifecycleRecordIdSchema, SystemStandingSchema } from '../../simulation/model/lifecycle-state';
+import type { GovernmentCensusEntry } from '../governments/governments';
 import { GovernmentAssignmentSchema } from '../governments/governments-state';
 import { OreYieldSchema } from './production-state';
 
@@ -84,6 +85,7 @@ export interface ArrivalFacts {
     opposingGovernmentId: number | null;
     classificationId: number | null;
   }>[];
+  readonly governmentCensus: readonly GovernmentCensusEntry[];
   readonly governments: readonly Readonly<{ id: number; name: string }>[];
   readonly playerGovernmentName: string | null;
   readonly structures: readonly Readonly<{

@@ -217,6 +217,7 @@ describe('BM1 Transport colonisation', () => {
         governments: {
           ...governments,
           colonise: () => ({
+            outcome: 'claimed' as const,
             notice: 'bad',
             randomState: world.randomState,
             effects: [

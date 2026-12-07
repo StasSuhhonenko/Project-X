@@ -2,12 +2,13 @@
  * this boundary owns offer identity, balances, capacity and world publication. */
 import { z } from 'zod';
 import type { GameModule } from '../../content/game-module';
-import { VesselPurchaseApprovalSchema, type VesselPurchaseApproval } from '../contracts/vessel-purchase';
 import { totalCargoTons } from '../../features/cargo/cargo-quantities';
+import { VesselPurchaseApprovalSchema, type VesselPurchaseApproval } from '../contracts/vessel-purchase';
 import { ResourceBalancesSchema } from '../model/entity-components';
-import { createEquipment } from '../model/equipment-state';
+import { publishPlayerNotice } from '../model/player-feedback';
 import { parseWorldState, selectPlayerEntity, type WorldState } from '../model/world-state';
 import { authenticateVesselOffer } from './vessel-offer';
+import { replacePlayerVessel } from './vessel-replacement';
 
 /** A displayed intent identifies an offer and its session, never an approval. */
 export const VesselPurchaseIntentSchema = z
@@ -114,66 +115,31 @@ export function purchaseVessel(
 ): WorldState {
   const approval = quoteVesselPurchase(world, gameModule, vesselDefinitionId, stationEntityId);
   if (!approval) return world;
-  const vessel = gameModule.catalog.getShipDefinition(vesselDefinitionId)!;
   const player = selectPlayerEntity(world);
-  const weaponId = vessel.startingWeaponIds[0];
-  const weapon = weaponId === null ? null : gameModule.catalog.getWeaponDefinition(weaponId);
-  if (weaponId !== null && !weapon) throw Error('Replacement primary weapon is unavailable.');
-  const resources = ResourceBalancesSchema.parse({
-    ...player.inventory.resources,
-    [approval.resourceId]: player.inventory.resources[approval.resourceId]! - approval.cost,
-    ...(approval.refill ? { [approval.refill.resourceId]: approval.refill.units } : {}),
-  });
-  return parseWorldState({
+  const paid = parseWorldState({
     ...world,
     entities: world.entities.map(entity =>
       entity.id !== player.id
         ? entity
         : {
             ...player,
-            definitionId: vessel.id,
-            specialStatus: {
-              ...player.specialStatus,
-              cloaked: approval.resetCloak ? false : player.specialStatus.cloaked,
-            },
-            location: { ...player.location, rotationDegrees: approval.rotationDegrees },
-            motion: approval.motion,
-            condition: {
-              hull: vessel.maximumHull,
-              shields: vessel.maximumShields,
-              energy: approval.energy,
-              repairing: false,
-            },
-            inventory: { ...player.inventory, resources },
-            feedback: {
-              ...player.feedback,
-              notice: approval.notice
-                ? {
-                    ...approval.notice,
-                    sequence: (player.feedback.notice?.sequence ?? 0) + 1,
-                  }
-                : player.feedback.notice,
-            },
-            equipment: gameModule.definition.equipment
-              ? {
-                  ...createEquipment(
-                    gameModule.definition.equipment.inventoryCapacity,
-                    vessel.startingWeaponIds,
-                    id => gameModule.catalog.getWeaponDefinition(id)!.cooldownFrames,
-                    player.equipment?.marketAdjustment ?? 0
-                  ),
-                  technologyWeaponIds: player.equipment?.technologyWeaponIds ?? [],
-                  revision: (player.equipment?.revision ?? 0) + 1,
-                }
-              : null,
-            armament: {
-              weaponDefinitionId: weaponId,
-              cooldownRemainingFrames: weapon?.cooldownFrames ?? 0,
-              shotSequence: 0,
-              resolvedShotSequence: 0,
-              lastAcceptedShot: null,
+            inventory: {
+              ...player.inventory,
+              resources: ResourceBalancesSchema.parse({
+                ...player.inventory.resources,
+                [approval.resourceId]: player.inventory.resources[approval.resourceId]! - approval.cost,
+              }),
             },
           }
     ),
   });
+  const next = replacePlayerVessel(paid, gameModule, {
+    vesselDefinitionId,
+    energy: approval.energy,
+    motion: approval.motion,
+    rotationDegrees: approval.rotationDegrees,
+    resetCloak: approval.resetCloak,
+    refill: approval.refill,
+  });
+  return approval.notice ? publishPlayerNotice(next, approval.notice) : next;
 }

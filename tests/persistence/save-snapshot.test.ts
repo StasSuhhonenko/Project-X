@@ -161,7 +161,7 @@ describe('versioned save snapshots', () => {
     const original = store.getState();
     const base = JSON.parse(JSON.stringify(store.getState().captureSaveSnapshot()));
     // The only pin of the current save format; a bump should be a deliberate edit here.
-    expect(base.saveSchemaVersion).toBe(23);
+    expect(base.saveSchemaVersion).toBe(24);
     let publications = 0;
     const unsubscribe = store.subscribe(() => {
       publications += 1;

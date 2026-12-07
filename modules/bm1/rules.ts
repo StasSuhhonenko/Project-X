@@ -39,7 +39,7 @@ import { createTravelArrival } from './features/travel/travel-arrival';
 
 /** Trusted compatibility implementation; only the BM1 build imports this. */
 export const rules: GameRules = Object.freeze({
-  apiVersion: 38,
+  apiVersion: 39,
   resolveTextCommand,
   boarding,
   decideNpcCombat,

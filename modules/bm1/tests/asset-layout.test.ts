@@ -34,6 +34,8 @@ const spatial = PixiSpatialConfigurationSchema.parse(spatialData);
 
 const { planAssetLayout } = requireLocal('modules/bm1/recovery/stage-asset-layout.cjs') ?? {};
 const root = path.resolve('modules/bm1/public/game');
+/** Victory reward hulls staged after the historical layout snapshot. */
+const REWARD_HULL_IDS = [60, 61, 62, 63, 64, 65, 66];
 const hash = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
 describe('descriptive publication layout', () => {
@@ -81,6 +83,16 @@ describe('descriptive publication layout', () => {
     // Shields: the one Symbol151 replacement frame (type50 keldon) is original Media bytes.
     provenance.shieldFlash.replacements.forEach(({ frame, sha256 }: { frame: number; sha256: string }) =>
       originals.set(`assets/shield-flash-${frame}.png`, sha256)
+    );
+    // Conquest victory adds the original Symbol 10 bitmaps of reward hulls 60-66.
+    REWARD_HULL_IDS.forEach(id =>
+      originals.set(
+        `assets/ordinary-entity-${id}.png`,
+        provenance.assetMappings.find(
+          (mapping: { role: string; entityDefinitionId?: number }) =>
+            mapping.role === 'ordinary-entity' && mapping.entityDefinitionId === id
+        ).sourceSha256
+      )
     );
     Object.entries(paths).forEach(([source, target]) =>
       expect(hash(path.join(root, target))).toBe(originals.get(source))
@@ -168,6 +180,7 @@ describe('descriptive publication layout', () => {
       schemaVersion: before.schemaVersion,
       visuals: {
         ...originalVisuals,
+        entities: originalVisuals.entities.filter(visual => !REWARD_HULL_IDS.includes(visual.entityDefinitionId)),
         weaponBeams: originalVisuals.weaponBeams
           .filter(visual => visual.weaponDefinitionId === 1)
           .map(visual => ({ ...visual, durationFrames: 4 })),

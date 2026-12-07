@@ -470,7 +470,8 @@ describe('staged BM1 base content', () => {
         .map(visual => visual.entityDefinitionId)
         .sort((left, right) => left - right)
     ).toEqual([
-      ...Array.from({ length: 59 }, (_, index) => index + 1).filter(id => ![23, 48, 49, 53].includes(id)),
+      // Ships 1-66 (60-66 are conquest reward hulls) and stations 70-90; the rest lack recovered art.
+      ...Array.from({ length: 66 }, (_, index) => index + 1).filter(id => ![23, 48, 49, 53].includes(id)),
       ...Array.from({ length: 21 }, (_, index) => index + 70).filter(id => ![82, 85].includes(id)),
     ]);
     expect(spatial.visuals.planets.every(visual => visual.pivot.status === 'verified')).toBe(true);
@@ -478,7 +479,8 @@ describe('staged BM1 base content', () => {
     const provenance = JSON.parse(
       await readFile(path.join(process.cwd(), 'modules/bm1/recovery/provenance.json'), 'utf8')
     );
-    expect(provenance.assetMappings).toHaveLength(87);
+    // Includes the seven conquest reward hulls (60-66).
+    expect(provenance.assetMappings).toHaveLength(94);
     expect(
       provenance.assetMappings.find((mapping: { role: string }) => mapping.role === 'starting-station')
     ).toMatchObject({

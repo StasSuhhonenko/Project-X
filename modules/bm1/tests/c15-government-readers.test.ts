@@ -21,7 +21,7 @@ import { selectPlanetContactView } from '@engine/ui/contact-selector';
 import { selectEquipmentView } from '@engine/ui/equipment-view';
 import { createContactReadModel } from '../features/contact/ui/contact-read-model';
 import { planetHailRefusal } from '../features/contact/ui/hail-access';
-import { lifecycleMetadata, standingFanoutSystemIds } from '../features/population/lifecycle-content';
+import { standingFanoutSystemIds } from '../features/population/lifecycle-content';
 import { validateGeneratedActor } from '../features/population/station-lifecycle';
 import pack from '../public/game/module.json';
 import { rules } from '../rules';
@@ -211,7 +211,7 @@ describe('current system government consumers', () => {
     });
   });
 
-  it('moves transferred systems between standing fan-out groups and keeps absent special defaults', () => {
+  it('moves transferred systems between standing fan-out groups within the supplied census', () => {
     const { game, transfer } = setup();
     const systems = game.definition.systems.map(system => ({
       systemId: system.id,
@@ -219,9 +219,7 @@ describe('current system government consumers', () => {
     }));
     expect(standingFanoutSystemIds(1, systems)).not.toContain(1);
     expect(standingFanoutSystemIds(2, systems)).toContain(1);
-    const absent = lifecycleMetadata.governments.find(row => row.systemId === 51)!;
-    if (absent.governmentId !== 0 && absent.governmentId !== 12 && absent.governmentId !== 16)
-      expect(standingFanoutSystemIds(absent.governmentId, systems)).toContain(51);
+    expect(standingFanoutSystemIds(1, systems)).not.toContain(51);
   });
 
   it('round-trips both pre-transfer and post-transfer defender birth identities', () => {

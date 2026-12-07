@@ -3,6 +3,7 @@ import type { GameModule } from '../../content/game-module';
 import { coloniseSystem } from '../../features/governments/colonisation';
 import { transportToSurface } from '../../features/missions/missions';
 import { selectPopulation } from '../../features/production/production';
+import { publishPlayerNotice } from '../model/player-feedback';
 import { selectPlayerEntity, type WorldState } from '../model/world-state';
 import { boardSelectedShip } from './boarding';
 import { canReachSurface } from './surface-reach';
@@ -17,5 +18,7 @@ export function transport(world: WorldState, game: GameModule): WorldState {
   const system = game.definition.systems.find(row => row.id === player.location.systemId);
   const disposition = !delivered ? 'none' : system && selectPopulation(world, system) < 0 ? 'orbital' : 'surface';
   // Wormhole surface effects run here when that capability is implemented.
-  return boardSelectedShip(coloniseSystem(surface, game, reachable, disposition), game);
+  const colony = coloniseSystem(surface, game, reachable, disposition);
+  if (colony.refusal !== null) return publishPlayerNotice(world, { code: 'surface-mission', message: colony.refusal });
+  return boardSelectedShip(colony.world, game);
 }

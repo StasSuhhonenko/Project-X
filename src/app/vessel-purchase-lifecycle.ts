@@ -3,15 +3,15 @@
  *
  * Phases (see `isBusy`/`pausesWorld`):
  * 1. Preflight: the new vessel's artwork loads against a detached preview. The
- *    world keeps running, as the source purchase is instant and never stops
- *    the system. Purchase UI, saves and canvas input stay locked.
+ *    world keeps running while the host locks commands, saves and canvas input.
  * 2. Commit: once the art is ready, the intent is revalidated against the
  *    then-current world (same session, vessel, system, planet and, for a
  *    station offer, that station still selected; for fleet, the same roster
- *    revision). The store action then rechecks price and standing itself.
+ *    revision; for Transport, the session and system). The store recomputes
+ *    the command against the live world before publishing.
  * 3. Replacement: the committed world waits, paused, until the remounted
  *    renderer acknowledges the new vessel, so a view failure can restore the
- *    exact pre-purchase world. This short pause is a host adaptation.
+ *    exact pre-command world. This short pause is a host adaptation.
  */
 import { z } from 'zod';
 import { createStore } from 'zustand/vanilla';
@@ -23,6 +23,7 @@ import {
   quoteFleetAcquisition,
   type FleetAcquisitionIntent,
 } from '../simulation/features/fleet';
+import { transport } from '../simulation/features/transport';
 import {
   isVesselPurchaseIntentCurrent,
   purchaseVessel,
@@ -75,12 +76,16 @@ export function createVesselPurchaseLifecycle(
     if (replacement) store.getState().rollbackVesselPurchase(replacement);
     replacement = null;
   };
-  /** Both purchase paths use one prepared-art/currency/rollback lifecycle.
+  /** Purchases and Transport share one prepared-art and rollback lifecycle.
    * Preview worlds are detached: no debit or world draw is published by preflight. */
   const preflight = (
     preview: WorldState,
     isCurrent: (world: WorldState, session: number) => boolean,
-    commit: () => WorldState | null
+    commit: () => WorldState | null,
+    messages = {
+      stale: 'The purchase offer has changed. Try again.',
+      unavailable: 'The purchase is no longer available.',
+    }
   ) => {
     const request = ++revision;
     publish(true);
@@ -98,12 +103,12 @@ export function createVesselPurchaseLifecycle(
           if (!active || revision !== request) return;
           const state = store.getState();
           if (!state.world || state.world.status !== 'active' || !isCurrent(state.world, state.sessionRevision)) {
-            publish(false, 'The purchase offer has changed. Try again.');
+            publish(false, messages.stale);
             return;
           }
           replacement = commit();
           if (!replacement) {
-            publish(false, 'The purchase is no longer available.');
+            publish(false, messages.unavailable);
             return;
           }
           publish(true, null, true);
@@ -126,6 +131,26 @@ export function createVesselPurchaseLifecycle(
       revision += 1;
       rollback();
       publish(false);
+    },
+    transport: (): boolean => {
+      if (!active || isBusy()) return false;
+      kind = 'self';
+      const state = store.getState();
+      const source = state.world;
+      if (!source || source.status !== 'active') return false;
+      const preview = transport(source, gameModule);
+      if (selectPlayerEntity(preview).definitionId === selectPlayerEntity(source).definitionId)
+        return store.getState().transportToSurface();
+      const sessionRevision = state.sessionRevision;
+      const systemId = selectPlayerEntity(source).location.systemId;
+      const vesselDefinitionId = selectPlayerEntity(preview).definitionId;
+      preflight(
+        preview,
+        (world, session) => session === sessionRevision && selectPlayerEntity(world).location.systemId === systemId,
+        () => store.getState().transportToSurfaceWithRefit(vesselDefinitionId),
+        { stale: 'The Transport destination has changed. Try again.', unavailable: 'Transport has changed. Try again.' }
+      );
+      return true;
     },
     purchase: (input: VesselPurchaseIntent) => {
       if (!active || isBusy()) return;

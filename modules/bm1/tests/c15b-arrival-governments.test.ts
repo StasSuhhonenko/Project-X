@@ -37,6 +37,10 @@ function facts(overrides: Partial<ArrivalFacts> = {}): ArrivalFacts {
     stations: [],
     completions: [],
     fleet: [],
+    governmentCensus: (overrides.systems ?? [system()]).map(row => ({
+      ...row,
+      standing: overrides.standingAt?.find(entry => entry.systemId === row.systemId)?.value ?? null,
+    })),
     standingAt: [],
     governments: Array.from({ length: 44 }, (_, i) => ({ id: i + 1, name: 'Government ' + (i + 1) })),
     playerGovernmentName: null,
@@ -260,6 +264,61 @@ describe('BM1 arrival government events', () => {
       { kind: 'assignGovernment', assignment: { systemId: 1, opposingGovernmentId: 2 } },
     ]);
     expect(result.effects.some(effect => effect.kind === 'adjustResource')).toBe(false);
+  });
+
+  it.each([33, 47])('includes government-only slot %s in the faction standing mean', systemId => {
+    const colony = system({ populationBillions: 1, strength: 10, governmentId: 16, classificationId: 3 });
+    const result = settle(
+      facts({
+        systems: [colony],
+        governmentCensus: [
+          { ...colony, standing: null },
+          { systemId, governmentId: 1, opposingGovernmentId: null, classificationId: null, standing: -1 },
+        ],
+        standingAt: [{ systemId, value: -1 }],
+      }),
+      [
+        [20, 0],
+        [30, 0],
+        [100, 1],
+      ]
+    );
+    expect(result.effects).toContainEqual({
+      kind: 'assignGovernment',
+      assignment: { systemId: 1, opposingGovernmentId: 1 },
+    });
+    expect(result.effects.some(effect => 'systemId' in effect && effect.systemId === systemId)).toBe(false);
+  });
+
+  it('uses additional current owners and earlier evacuation in the same faction mean', () => {
+    const emptying = system({ populationBillions: 1, governmentId: 1 });
+    const colony = system({ systemId: 2, populationBillions: 1, strength: 10, governmentId: 16, classificationId: 3 });
+    const result = settle(
+      facts({
+        systems: [emptying, colony],
+        governmentCensus: [
+          { ...emptying, standing: 100 },
+          { ...colony, standing: null },
+          { systemId: 47, governmentId: 1, opposingGovernmentId: 3, classificationId: null, standing: -1 },
+        ],
+        standingAt: [
+          { systemId: 1, value: 100 },
+          { systemId: 47, value: -1 },
+        ],
+      }),
+      [
+        [20, 0],
+        [2, 0],
+        [100, 0],
+        [20, 0],
+        [30, 0],
+        [100, 1],
+      ]
+    );
+    expect(result.effects).toContainEqual({
+      kind: 'assignGovernment',
+      assignment: { systemId: 2, opposingGovernmentId: 1 },
+    });
   });
 
   it('uses earlier-slot ownership changes when computing a later income slot mean', () => {

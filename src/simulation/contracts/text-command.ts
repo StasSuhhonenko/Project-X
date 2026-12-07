@@ -1,5 +1,7 @@
 /** Optional module-owned text interpretation; the engine owns validated writes. */
 import { z } from 'zod';
+import type { GovernmentScanFacts } from '../../features/governments/governments-rules';
+import { GovernmentAssignmentSchema } from '../../features/governments/governments-state';
 import { SystemStandingSchema } from '../model/lifecycle-state';
 
 /** Exact text, including whitespace and line breaks; 1024 UTF-16 code units at
@@ -21,6 +23,7 @@ export const TextCommandResultSchema = z
     resources: z.record(z.string(), z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)).default({}),
     experience: z.record(z.string(), z.number().finite()).default({}),
     standing: z.array(SystemStandingSchema).default([]),
+    governments: z.array(GovernmentAssignmentSchema).default([]),
   })
   .strict()
   .readonly();
@@ -36,4 +39,5 @@ export interface TextCommandContext {
   /** Player's current spatial system. */
   readonly systemId: number;
   readonly standingSystemIds: readonly number[];
+  readonly systems?: GovernmentScanFacts['systems'];
 }

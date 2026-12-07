@@ -770,6 +770,104 @@
         -44,
         -62.5
       ]
+    },
+    {
+      "definitionId": 60,
+      "image": "assets/ordinary-entity-60.png",
+      "width": 147,
+      "height": 282,
+      "matrix": [
+        1,
+        0,
+        0,
+        1,
+        -73,
+        -141
+      ]
+    },
+    {
+      "definitionId": 61,
+      "image": "assets/ordinary-entity-61.png",
+      "width": 257,
+      "height": 289,
+      "matrix": [
+        1,
+        0,
+        0,
+        1,
+        -128,
+        -144.5
+      ]
+    },
+    {
+      "definitionId": 62,
+      "image": "assets/ordinary-entity-62.png",
+      "width": 106,
+      "height": 205,
+      "matrix": [
+        1.2563018798828125,
+        0,
+        0,
+        1.2563018798828125,
+        -66.1,
+        -128.8
+      ]
+    },
+    {
+      "definitionId": 63,
+      "image": "assets/ordinary-entity-63.png",
+      "width": 69,
+      "height": 120,
+      "matrix": [
+        0.6901702880859375,
+        0,
+        0,
+        0.6901702880859375,
+        -23.3,
+        -41.4
+      ]
+    },
+    {
+      "definitionId": 64,
+      "image": "assets/ordinary-entity-64.png",
+      "width": 155,
+      "height": 185,
+      "matrix": [
+        1.2486419677734375,
+        0,
+        0,
+        1.2486419677734375,
+        -93.3,
+        -109
+      ]
+    },
+    {
+      "definitionId": 65,
+      "image": "assets/ordinary-entity-65.png",
+      "width": 278,
+      "height": 312,
+      "matrix": [
+        1,
+        0,
+        0,
+        1,
+        -135.5,
+        -176
+      ]
+    },
+    {
+      "definitionId": 66,
+      "image": "assets/ordinary-entity-66.png",
+      "width": 205,
+      "height": 257,
+      "matrix": [
+        1,
+        0,
+        0,
+        1,
+        -102,
+        -128.5
+      ]
     }
   ]
 }
