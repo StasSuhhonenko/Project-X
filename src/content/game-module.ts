@@ -1,4 +1,5 @@
 /** Validate a module atomically before exposing its immutable content or rules. */
+import { GovernmentDeclarationsSchema } from '../features/governments/governments-state';
 import { FleetManagementDeclarationsSchema, FleetOrderDeclarationsSchema } from '../simulation/contracts/fleet-rules';
 import { GAME_RULES_API_VERSION, type GameRules } from '../simulation/contracts/game-rules';
 import { SpecialWeaponDefinitionSchema } from '../simulation/contracts/special-weapon-rules';
@@ -31,6 +32,18 @@ export function createGameModule(input: unknown, rules: GameRules): GameModule {
       ].some(key => typeof rules.construction![key as keyof NonNullable<GameRules['construction']>] !== 'function'))
   )
     throw Error('Construction requires a bounded plan capacity and complete policy capability.');
+  const classifications = rules.governments
+    ? GovernmentDeclarationsSchema.parse(rules.governments.classificationIds)
+    : undefined;
+  if (rules.governments && typeof rules.governments.classifyEntry !== 'function')
+    throw Error('Governments require an entry classification policy.');
+  if (
+    (rules.missions || rules.governments?.colonise || rules.transport) &&
+    typeof rules.transport?.canReachSurface !== 'function'
+  )
+    throw Error('Surface missions and colonisation require Transport reach policy.');
+  if (rules.governments?.colonise !== undefined && typeof rules.governments.colonise !== 'function')
+    throw Error('Colonisation requires a policy function.');
   const orders = rules.fleet?.orders;
   const orderDeclarations = orders
     ? FleetOrderDeclarationsSchema.parse({
@@ -53,13 +66,8 @@ export function createGameModule(input: unknown, rules: GameRules): GameModule {
       !NoticeMessageSchema.safeParse(rules.boarding.beamOverMessage).success)
   )
     throw Error('Boarding requires assessment, resolution and beam notice policies.');
-  if (
-    rules.production &&
-    (typeof rules.production.settleArrival !== 'function' ||
-      (rules.production.playerGovernmentId !== undefined &&
-        !definition.governments.some(government => government.id === rules.production!.playerGovernmentId)))
-  )
-    throw Error('Production requires a settlement policy and a declared player government when specified.');
+  if (rules.production && typeof rules.production.settleArrival !== 'function')
+    throw Error('Production requires a settlement policy.');
   if (
     rules.fleet &&
     (!definition.governments.some(row => row.id === rules.fleet!.ownedGovernmentId) ||
@@ -77,7 +85,6 @@ export function createGameModule(input: unknown, rules: GameRules): GameModule {
         'resolveContractNegotiation',
         'quoteContractAcceptance',
         'resolveSurfaceMission',
-        'canReachSurface',
         'describeContractDelivery',
       ].some(key => typeof rules.missions![key as keyof typeof rules.missions] !== 'function'))
   )
@@ -137,6 +144,9 @@ export function createGameModule(input: unknown, rules: GameRules): GameModule {
     catalog: createContentCatalog(definition.content),
     rules: Object.freeze({
       ...rules,
+      ...(rules.governments
+        ? { governments: Object.freeze({ ...rules.governments, classificationIds: classifications! }) }
+        : {}),
       ...(rules.production ? { production: Object.freeze({ ...rules.production }) } : {}),
       ...(rules.construction ? { construction: Object.freeze({ ...rules.construction }) } : {}),
       ...(rules.fleet

@@ -3,14 +3,13 @@
  * C5 owns priceadjust draws; C6 owns greeting/offer/rows for market stations.
  * Captured commerce seeds replay those offers without advancing the live stream.
  * Cross-clip ordering is adapted to host initialization (see C8 plan Results). */
-import { nextRandomInteger } from '@engine/random/seeded-random';
-import { CommerceDefinitionSchema } from '@engine/features/trade/trade-rules';
 import type { MissionRules } from '@engine/features/missions/mission-rules';
 import type { ContractOffer } from '@engine/features/missions/mission-state';
+import { CommerceDefinitionSchema } from '@engine/features/trade/trade-rules';
+import { nextRandomInteger } from '@engine/random/seeded-random';
 import goodsData from '../trade/commodity-data.json';
-import { missionData } from './mission-data';
-import { surfaceOverlap } from '../../world/planet-overlap';
 import { drawStationContract } from '../trade/station-contract';
+import { missionData } from './mission-data';
 
 const commerce = CommerceDefinitionSchema.parse(goodsData);
 /** Null is an explicit unavailable maintained destination, never a reroll. */
@@ -99,12 +98,4 @@ export const missions: MissionRules = Object.freeze<MissionRules>({
   },
   describeContractDelivery: ({ population, payout, tons, goodsLabel }) =>
     `    You transport ${tons} tons of ${goodsLabel} to ${population < 0 ? 'a transport container in orbit of the planet' : 'the surface'}. ${payout} bars of latinum are beamed to your ship.`,
-  canReachSurface: ({
-    system,
-    playerDefinitionId,
-    playerPosition,
-    planetPosition,
-    cameraZoom,
-    playerHeadingDegrees = 0,
-  }) => surfaceOverlap(system, playerDefinitionId, playerPosition, planetPosition, cameraZoom, playerHeadingDegrees),
 });

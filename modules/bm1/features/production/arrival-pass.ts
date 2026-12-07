@@ -1,23 +1,24 @@
-import type { ArrivalEffect, ArrivalFacts } from '@engine/features/production/production-rules';
+import type { ArrivalEffect, ArrivalFacts, ArrivalStationRef } from '@engine/features/production/production-rules';
 
-/** One trip's carried ore yield and unsettled latinum, in tons and bars. */
+export type ArrivalStation = Readonly<Omit<ArrivalFacts['stations'][number], 'rowRef'> & { rowRef: ArrivalStationRef }>;
+export type ArrivalCompletion = Readonly<
+  Omit<ArrivalFacts['completions'][number], 'stationId'> & {
+    rowRef: Exclude<ArrivalStationRef, { kind: 'authored' }>;
+  }
+>;
+
+/** One trip's working station census, ready sites and carried income in tons and bars. */
 export interface ArrivalPass {
   readonly randomState: number;
   readonly latinum: number;
   readonly maintenance: number;
   readonly oreYield: number;
   readonly effects: readonly ArrivalEffect[];
+  readonly stations: readonly ArrivalStation[];
+  readonly completions: readonly ArrivalCompletion[];
 }
 
-/** Authored aliases share a destruction group. Later phases see the whole group gone. */
-export function destroyedStationGroups(facts: ArrivalFacts, effects: readonly ArrivalEffect[]): ReadonlySet<string> {
-  return new Set(
-    effects.flatMap(effect => {
-      if (effect.kind !== 'destroyStation') return [];
-      const station = facts.stations.find(
-        row => row.rowRef.kind === effect.rowRef.kind && row.rowRef.id === effect.rowRef.id
-      );
-      return station ? [station.destructionGroup] : [];
-    })
-  );
+export function sameStationRef(left: ArrivalStationRef, right: ArrivalStationRef): boolean {
+  if (left.kind === 'generated') return right.kind === 'generated' && left.ref === right.ref;
+  return right.kind === left.kind && left.id === right.id;
 }

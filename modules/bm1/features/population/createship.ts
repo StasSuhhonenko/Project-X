@@ -39,6 +39,11 @@ const data = ShipDefaultsDataSchema.parse(raw);
 const shipDefaults = data.shipDefaults;
 const spawnable = new Set(data.spawnableShipDefinitionIds);
 
+/** An absent source row behaves like the empty row, including its fallback draw. */
+function rosterForGovernment(governmentIndex: number) {
+  return shipDefaults[governmentIndex] ?? shipDefaults[0]!;
+}
+
 /** False for ship types the runtime cannot place (no recovered artwork/geometry). */
 export function isSpawnableShip(definitionId: number): boolean {
   return spawnable.has(definitionId);
@@ -52,7 +57,7 @@ export function isAlliedShipIdentity(
   raceId: number,
   name: string
 ): boolean {
-  const row = shipDefaults[governmentIndex] ?? shipDefaults[0]!;
+  const row = rosterForGovernment(governmentIndex);
   const valid = row.roster.length > 0 && row.raceId !== null;
   const race = valid ? row.raceId! : 1;
   const matches = valid ? row.roster.includes(definitionId) : definitionId >= 1 && definitionId <= 23;
@@ -84,7 +89,7 @@ export interface RosterShip {
  * still draws `random(1)`; when the pick is absent or non-positive the source
  * falls back to `random(23)+1` with race 1. */
 export function selectRosterShip(governmentIndex: number, draw: SourceDraw): RosterShip {
-  const row = shipDefaults[governmentIndex] ?? shipDefaults[0]!;
+  const row = rosterForGovernment(governmentIndex);
   const picked = row.roster[draw(Math.max(row.roster.length, 1))];
   if (picked !== undefined && picked > 0 && row.raceId !== null) return { definitionId: picked, raceId: row.raceId };
   return { definitionId: draw(23) + 1, raceId: 1 };

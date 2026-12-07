@@ -2,6 +2,7 @@
 import type { EntityDefinition, ShipDefinition, WeaponDefinition } from '../../content/schemas/game-content';
 import type { SystemDefinition } from '../../content/schemas/game-module';
 import type { LifecycleDefinition } from '../../content/schemas/lifecycle-content';
+import { selectSystemGovernments } from '../../features/governments/governments';
 import type { GameRules } from '../contracts/game-rules';
 import {
   LifecycleHitAttackerSchema,
@@ -29,8 +30,8 @@ import {
 } from '../model/world-state';
 import { validateActiveStationVisit } from './active-station-visit';
 import { NPC_DESTRUCTION_NOTICE } from './destruction';
-import { equalStationMembership, resolveStationMembershipSettlement } from './station-membership';
 import { isAttackableStation } from './station-attackability';
+import { equalStationMembership, resolveStationMembershipSettlement } from './station-membership';
 
 export interface LifecycleDefinitions {
   getEntityDefinition(id: number): EntityDefinition | undefined;
@@ -189,11 +190,20 @@ export function prepareActorHit(
           cameraZoom,
           system: Object.freeze({
             id: system.id,
-            governmentId: system.governmentId,
-            opposingGovernmentId: system.opposingGovernmentId,
+            governmentId: selectSystemGovernments(world, system).governmentId,
+            opposingGovernmentId: selectSystemGovernments(world, system).opposingGovernmentId,
             initialStrength: system.initialStrength,
             strength: world.lifecycle.systemStrength.find(entry => entry.systemId === system.id)?.value ?? null,
           }),
+          declaredSystem: Object.freeze({
+            governmentId: system.governmentId,
+            opposingGovernmentId: system.opposingGovernmentId,
+          }),
+          systemGovernments: Object.freeze(
+            systems.map(row =>
+              Object.freeze({ systemId: row.id, governmentId: selectSystemGovernments(world, row).governmentId })
+            )
+          ),
           actor: Object.freeze({
             id: actor.id,
             kind: actor.kind,
@@ -208,7 +218,8 @@ export function prepareActorHit(
                   )
                 : null,
             generation: actor.kind === 'npc-ship' ? actor.generation : null,
-            governmentId: actor.kind === 'npc-ship' ? actor.governmentId : system.governmentId,
+            governmentId:
+              actor.kind === 'npc-ship' ? actor.governmentId : selectSystemGovernments(world, system).governmentId,
             targetsPlayer: actorNavigation(actor).targetEntityId === world.playerEntityId,
             remainingStrength,
             playerAttributed: actorNavigation(actor).targetEntityId === world.playerEntityId,
@@ -286,7 +297,8 @@ export function prepareActorHit(
       !definitions.getShipDefinition(spawn.definitionId) ||
       !systems.some(
         candidate =>
-          candidate.governmentId === spawn.governmentId || candidate.opposingGovernmentId === spawn.governmentId
+          selectSystemGovernments(world, candidate).governmentId === spawn.governmentId ||
+          selectSystemGovernments(world, candidate).opposingGovernmentId === spawn.governmentId
       ) ||
       (spawn.targetEntityId !== null && !world.entities.some(entity => entity.id === spawn.targetEntityId))
     )

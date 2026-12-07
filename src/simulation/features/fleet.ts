@@ -2,8 +2,9 @@
  * publication. A caller supplies session currency; the app host checks it against
  * its session owner, while this owner authenticates roster and world currency. */
 import { z } from 'zod';
-import { selectPopulation } from '../../features/production/production';
 import type { GameModule } from '../../content/game-module';
+import { selectSystemGovernments } from '../../features/governments/governments';
+import { selectPopulation } from '../../features/production/production';
 import {
   FleetAcquisitionContextSchema,
   FleetAcquisitionDecisionSchema,
@@ -122,17 +123,19 @@ export function quoteFleetAcquisition(
         marketAdjustment: offer.player.equipment?.marketAdjustment ?? null,
         resources: offer.player.inventory.resources,
         ownedShipCount: world.fleet.ships.length,
-        empire: game.definition.systems.flatMap(system =>
-          system.governmentId === null
-            ? []
-            : [
-                {
-                  systemId: system.id,
-                  governmentId: system.governmentId,
-                  populationBillions: selectPopulation(world, system),
-                },
-              ]
-        ),
+        empire: game.definition.systems
+          .map(system => ({ ...system, ...selectSystemGovernments(world, system) }))
+          .flatMap(system =>
+            system.governmentId === null
+              ? []
+              : [
+                  {
+                    systemId: system.id,
+                    governmentId: system.governmentId,
+                    populationBillions: selectPopulation(world, system),
+                  },
+                ]
+          ),
       })
     )
   );

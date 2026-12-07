@@ -1,0 +1,16 @@
+import type { GovernmentRules } from '@engine/features/governments/governments-rules';
+import { colonise } from './colonisation-rules';
+
+export const governments: GovernmentRules = Object.freeze<GovernmentRules>({
+  colonise,
+  classificationIds: Object.freeze([1, 2, 3, 4, 5, 6, 7]),
+  classifyEntry: facts => {
+    if (facts.governmentId === 16) return 3;
+    if (facts.populationBillions <= 0 && facts.strength <= 0) return 6;
+    // Missing source standing is undefined: neither comparison succeeds.
+    if (facts.standing !== null && facts.standing < 0) return 1;
+    if (facts.standing !== null && facts.standing >= 100) return 2;
+    // The source compares colour to 5 for systems 29/32/33/34; it never assigns it.
+    return 4;
+  },
+});

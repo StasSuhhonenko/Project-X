@@ -1,12 +1,21 @@
-/** Transport branches share one detached transaction. Surface work precedes
- * boarding even when surface policy is absent or the planet is out of reach. */
+/** Surface work, the reserved wormhole step, colonisation and boarding share one transaction. */
 import type { GameModule } from '../../content/game-module';
-import type { WorldState } from '../model/world-state';
-import { boardSelectedShip } from './boarding';
+import { coloniseSystem } from '../../features/governments/colonisation';
 import { transportToSurface } from '../../features/missions/missions';
+import { selectPopulation } from '../../features/production/production';
+import { selectPlayerEntity, type WorldState } from '../model/world-state';
+import { boardSelectedShip } from './boarding';
+import { canReachSurface } from './surface-reach';
 
-/** Store callers publish the completed return value once, or retain their prior
- * world if either policy throws. Absent boarding preserves surface identity. */
+/** Store callers publish only the final return value; later notices replace earlier ones. */
 export function transport(world: WorldState, game: GameModule): WorldState {
-  return boardSelectedShip(transportToSurface(world, game), game);
+  const reachable = canReachSurface(world, game);
+  const surface = transportToSurface(world, game, reachable);
+  const player = selectPlayerEntity(world);
+  const delivered =
+    surface !== world && selectPlayerEntity(surface).inventory.cargo.length < player.inventory.cargo.length;
+  const system = game.definition.systems.find(row => row.id === player.location.systemId);
+  const disposition = !delivered ? 'none' : system && selectPopulation(world, system) < 0 ? 'orbital' : 'surface';
+  // Wormhole surface effects run here when that capability is implemented.
+  return boardSelectedShip(coloniseSystem(surface, game, reachable, disposition), game);
 }

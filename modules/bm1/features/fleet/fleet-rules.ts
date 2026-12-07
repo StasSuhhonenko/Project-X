@@ -4,10 +4,10 @@
  * Symbol-3-104666.as:22–40. No Self trade-in or player refit occurs here. */
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import type { FleetManagementRules, FleetRules } from '@engine/simulation/contracts/fleet-rules';
+import { sourceStageToWorld } from '../../world/source-geometry';
+import { NPC_DEPARTURE_TICKS } from '../combat/npc-combat-rules';
 import { selectRawShipName, type SourceDraw } from '../population/createship';
 import { fleetOrders } from './fleet-order-rules';
-import { NPC_DEPARTURE_TICKS } from '../combat/npc-combat-rules';
-import { sourceStageToWorld } from '../../world/source-geometry';
 
 /** Station definition routed to communication type 25 (Page-1-25841.as:1020–1025). */
 const SUBSPACE_COMM_STATION_DEFINITION_ID = 89;
@@ -78,8 +78,8 @@ export const fleet: FleetRules = Object.freeze<FleetRules>({
     // Source uses the same latinum refusal even for empire deuranium payment.
     if ((context.resources[resourceId] ?? 0) < amount)
       return { price, refusal: 'You do not have enough latinum to buy this ship.' };
-    // Original scans systems 1..51. Read current government/population owners;
-    // until C14/C15 can change ownership the authored empire population is zero.
+    // Original scans systems 1..51. Both ownership and population are current
+    // facts, so newly acquired systems immediately contribute to staffing.
     const population = context.empire
       .filter(system => system.systemId >= 1 && system.systemId <= 51 && system.governmentId === 16)
       .reduce((total, system) => total + system.populationBillions, 0);

@@ -3,15 +3,15 @@
 import { useState } from 'react';
 import type { ComponentProps } from 'react';
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
+import type { ResourceSalesView } from '@engine/features/trade/cargo-trade-view';
 import type { ResourceSaleIntent } from '@engine/features/trade/trade-rules';
 import type { EquipmentIntent } from '@engine/simulation/features/equipment';
 import type { FleetReleaseIntent } from '@engine/simulation/features/fleet';
-import type { ResourceSalesView } from '@engine/features/trade/cargo-trade-view';
 import type { EquipmentView } from '@engine/ui/equipment-view';
 import type { FleetView } from '@engine/ui/fleet-view';
-import { commerceAsset, commerceHitPath, commerceIcon } from '../../trade/ui/commerce-content';
 import { HudGlyphField } from '../../../shell/hud/hud-glyphs';
 import { SourceControl } from '../../../shell/source-control';
+import { commerceAsset, commerceHitPath, commerceIcon } from '../../trade/ui/commerce-content';
 import { equipmentAsset, equipmentContent, equipmentHitPath, sourceMatrix } from './equipment-content';
 import { EquipmentIcon } from './equipment-icon';
 
@@ -65,12 +65,18 @@ export function EquipmentSale({
   // searches weapon ownership only. Retain those visible, non-sellable entries.
   const technologies =
     category === 'devices'
-      ? view.technologyWeaponIds.map((id, index) => ({
-          inventoryIndex: view.owned.length + index,
-          weaponDefinitionId: id,
-          sellIntent: null,
-          sellAmount: null,
-        }))
+      ? view.technologyWeaponIds.flatMap((id, index) =>
+          id !== null && id < 46
+            ? [
+                {
+                  inventoryIndex: view.owned.length + index,
+                  weaponDefinitionId: id,
+                  sellIntent: null,
+                  sellAmount: null,
+                },
+              ]
+            : []
+        )
       : [];
   const items = [...technologies, ...owned];
   return (

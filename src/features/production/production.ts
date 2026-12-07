@@ -2,15 +2,30 @@ import { isBuildableStructure } from '../../content/construction-eligibility';
 import type { GameModule } from '../../content/game-module';
 import type { LifecycleDefinition } from '../../content/schemas/lifecycle-content';
 import type { GameRules } from '../../simulation/contracts/game-rules';
-import { completeConstructionStation, prepareConstructionAdvance } from '../../simulation/features/construction';
+import {
+  advancePendingStation,
+  appendGeneratedStation,
+  completeConstructionStation,
+  prepareConstructionAdvance,
+} from '../../simulation/features/construction';
 import { resolveStationMembershipSettlement } from '../../simulation/features/station-membership';
 import { destroyConstructedStations } from '../../simulation/model/construction-state';
 import { ResourceBalancesSchema, type UnsequencedNotice } from '../../simulation/model/entity-components';
 import { updateTravelFleetLocation } from '../../simulation/model/fleet-state';
 import { applyStrengthUpdate, isStationPresent } from '../../simulation/model/lifecycle-state';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
-import { ArrivalOutcomeSchema, type ArrivalFacts } from './production-rules';
-import { ProductionStateSchema } from './production-state';
+import {
+  assignSystemGovernments,
+  selectSystemClassification,
+  selectSystemGovernments,
+} from '../governments/governments';
+import {
+  ArrivalOutcomeSchema,
+  type ArrivalEffect,
+  type ArrivalFacts,
+  type ArrivalStationRef,
+} from './production-rules';
+import { applyPopulationUpdate, ProductionStateSchema } from './production-state';
 
 type Environment = {
   readonly rules: GameRules;
@@ -123,11 +138,24 @@ export function settleProductionArrival(
             Object.freeze({
               systemId: system.id,
               name: system.name,
+              entered: initialProduction.population.some(row => row.systemId === system.id),
               populationBillions:
                 initialProduction.population.find(row => row.systemId === system.id)?.populationBillions ?? null,
               strength: world.lifecycle.systemStrength.find(row => row.systemId === system.id)?.value ?? null,
-              attackerName: governments.find(row => row.id === system.opposingGovernmentId)?.name ?? null,
-              playerGoverned: system.governmentId === policy.playerGovernmentId,
+              ...selectSystemGovernments(world, system),
+              classificationId: selectSystemClassification(world, system.id),
+            })
+          )
+        ),
+        governments: Object.freeze(governments.map(({ id, name }) => Object.freeze({ id, name }))),
+        playerGovernmentName: player.identity?.governmentName ?? null,
+        structures: Object.freeze(
+          content.entityDefinitions.filter(isBuildableStructure).map(structure =>
+            Object.freeze({
+              id: structure.id,
+              constructionScale: structure.constructionScale,
+              populationChangeBillions: structure.populationChangeBillions,
+              planetStrengthChange: structure.planetStrengthChange,
             })
           )
         ),
@@ -152,113 +180,198 @@ export function settleProductionArrival(
     )
   );
 
-  let production = initialProduction;
-  let construction = prepared.construction;
-  let fleet = world.fleet;
-  let currentLifecycle = world.lifecycle;
-  let resources = player.inventory.resources;
+  let candidate: WorldState = { ...world, ...(prepared.construction ? { construction: prepared.construction } : {}) };
+  const generated = new Map<string, string>();
+  // Sites allocated during this arrival are reachable only through their transient ref.
+  const opening = new Set((world.construction?.stations ?? []).map(row => row.id));
+  const ready = prepared.ready.map(station => station.id);
   const notices: UnsequencedNotice[] = [];
   let lastCompletion = -1;
 
-  const adjustPopulation = (systemId: number, amount: number) => {
-    if (!production.population.some(row => row.systemId === systemId))
-      throw Error('Population adjustment requires an entered system.');
-    production = ProductionStateSchema.parse({
-      ...production,
-      population: production.population.map(row =>
-        row.systemId === systemId ? { ...row, populationBillions: row.populationBillions + amount } : row
-      ),
-    });
-  };
-  // Later or dependent effects must see the result of earlier effects.
+  // Later effects read the detached result of earlier effects. Nothing is published here.
   for (const effect of outcome.effects) {
     switch (effect.kind) {
-      case 'completeStation': {
-        const index = prepared.ready.findIndex(row => row.id === effect.stationId);
-        const station = construction?.stations.find(row => row.id === effect.stationId);
-        if (!construction || station?.phase.kind !== 'pending' || index <= lastCompletion)
-          throw Error('Production completion requires a ready site in creation order.');
-        const completed = completeConstructionStation(station, game);
-        adjustPopulation(station.systemId, effect.populationDelta);
-        currentLifecycle = applyStrengthUpdate(currentLifecycle, station.systemId, 'adjust', effect.strengthDelta);
-        construction = {
-          ...construction,
-          stations: construction.stations.map(row => row === station ? completed.station : row),
-        };
-        notices.push(completed.notice);
-        lastCompletion = index;
+      case 'assignGovernment':
+        candidate = assignSystemGovernments(candidate, game, [effect.assignment]);
         break;
-      }
+      case 'setPopulation':
+        candidate = {
+          ...candidate,
+          production: applyPopulationUpdate(candidate.production, effect.systemId, 'set', effect.value),
+        };
+        break;
       case 'adjustPopulation':
-        adjustPopulation(effect.systemId, effect.amount);
+        candidate = {
+          ...candidate,
+          production: applyPopulationUpdate(candidate.production, effect.systemId, 'adjust', effect.amount),
+        };
         break;
       case 'setStrength':
-        currentLifecycle = applyStrengthUpdate(currentLifecycle, effect.systemId, 'set', effect.value);
-        break;
-      case 'adjustStrength':
-        currentLifecycle = applyStrengthUpdate(currentLifecycle, effect.systemId, 'adjust', effect.amount);
-        break;
-      case 'destroyStation': {
-        const { id, kind } = effect.rowRef;
-        if (kind === 'constructed') {
-          if (!construction?.stations.some(row => row.id === id && row.phase.kind !== 'destroyed'))
-            throw Error('Production destruction requires a present constructed station.');
-          construction = destroyConstructedStations(construction, new Set([id]));
-          break;
-        }
-        const record = lifecycle?.stationRecords.find(row => row.id === id);
-        if (!lifecycle || !record || !isStationPresent(record, currentLifecycle))
-          throw Error('Production destruction requires a present authored station.');
-        currentLifecycle = {
-          ...currentLifecycle,
-          stationMembershipOverrides: resolveStationMembershipSettlement(
-            id,
-            currentLifecycle.stationMembershipOverrides,
-            lifecycle,
-            game.rules
-          ).overrides,
+        candidate = {
+          ...candidate,
+          lifecycle: applyStrengthUpdate(candidate.lifecycle, effect.systemId, 'set', effect.value),
         };
         break;
+      case 'adjustStrength':
+        candidate = {
+          ...candidate,
+          lifecycle: applyStrengthUpdate(candidate.lifecycle, effect.systemId, 'adjust', effect.amount),
+        };
+        break;
+      case 'generateStation': {
+        if (generated.has(effect.ref)) throw Error('Generated station references must be unique.');
+        const appended = generateArrivalStation(candidate, game, effect, prepared.increment);
+        candidate = appended.world;
+        generated.set(effect.ref, appended.id);
+        if (appended.ready) ready.push(appended.id);
+        break;
       }
+      case 'completeStation': {
+        const row = resolveStationRef(effect.rowRef, generated, opening);
+        const completed = completeArrivalStation(candidate, game, row.id, effect, ready, lastCompletion);
+        candidate = completed.world;
+        lastCompletion = completed.index;
+        notices.push(completed.notice);
+        break;
+      }
+      case 'destroyStation':
+        candidate = destroyArrivalStation(candidate, game, resolveStationRef(effect.rowRef, generated, opening));
+        break;
       case 'setOreYield':
-        production = ProductionStateSchema.parse({ ...production, oreYield: effect.tons });
+        candidate = {
+          ...candidate,
+          production: ProductionStateSchema.parse({ ...candidate.production, oreYield: effect.tons }),
+        };
         break;
       case 'adjustResource':
-        if (!Object.hasOwn(resources, effect.resourceId)) throw Error('Production resource is undeclared.');
-        resources = ResourceBalancesSchema.parse({
-          ...resources,
-          [effect.resourceId]: resources[effect.resourceId]! + effect.amount,
-        });
+        candidate = adjustArrivalResource(candidate, effect.resourceId, effect.amount);
         break;
       case 'relocateShip':
         if (!systems.some(system => system.id === effect.systemId))
           throw Error('Production destination is unavailable.');
-        fleet = updateTravelFleetLocation(fleet, effect.shipId, effect.systemId);
+        candidate = { ...candidate, fleet: updateTravelFleetLocation(candidate.fleet, effect.shipId, effect.systemId) };
         break;
       case 'removeShip':
-        fleet = updateTravelFleetLocation(fleet, effect.shipId, null);
+        candidate = { ...candidate, fleet: updateTravelFleetLocation(candidate.fleet, effect.shipId, null) };
         break;
       case 'notice':
         notices.push(effect.notice);
         break;
     }
   }
-  if (
-    prepared.ready.some(candidate =>
-      construction?.stations.some(row => row.id === candidate.id && row.phase.kind === 'pending')
-    )
-  )
+  if (candidate.construction?.stations.some(row => ready.includes(row.id) && row.phase.kind === 'pending'))
     throw Error('Production must settle every surviving ready site.');
+  return { ...candidate, randomState: outcome.randomState, arrivalNotices: Object.freeze(notices) };
+}
+
+function resolveStationRef(
+  ref: ArrivalStationRef,
+  generated: ReadonlyMap<string, string>,
+  opening: ReadonlySet<string>
+) {
+  if (ref.kind === 'authored') return ref;
+  if (ref.kind === 'constructed') {
+    if (!opening.has(ref.id)) throw Error('Constructed station references must predate the arrival.');
+    return ref;
+  }
+  const id = generated.get(ref.ref);
+  if (!id) throw Error('Generated station reference must follow its declaration.');
+  return { kind: 'constructed' as const, id };
+}
+
+function generateArrivalStation(
+  world: WorldState,
+  game: Environment,
+  effect: Extract<ArrivalEffect, { kind: 'generateStation' }>,
+  increment: number
+) {
+  const { kind: _kind, systemId, ref: _ref, ...request } = effect;
+  // A site needs the population scope that only entry creates; otherwise the
+  // arrival would commit a station that restore cannot attribute to a visit.
+  if (!world.production?.population.some(row => row.systemId === systemId))
+    throw Error('Arrival-generated stations require an entered system.');
+  const appended = appendGeneratedStation(world, game, systemId, request);
+  const station = appended.construction!.stations.at(-1)!;
+  const advanced = advancePendingStation(station, increment);
+  return {
+    id: station.id,
+    ready: advanced.ready,
+    world: {
+      ...appended,
+      construction: {
+        ...appended.construction!,
+        stations: appended.construction!.stations.map(row => (row.id === station.id ? advanced.station : row)),
+      },
+    },
+  };
+}
+
+function completeArrivalStation(
+  world: WorldState,
+  game: Environment,
+  id: string,
+  effect: Extract<ArrivalEffect, { kind: 'completeStation' }>,
+  ready: readonly string[],
+  lastCompletion: number
+) {
+  const construction = world.construction;
+  const index = ready.indexOf(id);
+  const station = construction?.stations.find(row => row.id === id);
+  if (!construction || station?.phase.kind !== 'pending' || index <= lastCompletion)
+    throw Error('Production completion requires a ready site in creation order.');
+  const completed = completeConstructionStation(station, game);
+  return {
+    index,
+    notice: completed.notice,
+    world: {
+      ...world,
+      production: applyPopulationUpdate(world.production, station.systemId, 'adjust', effect.populationDelta),
+      lifecycle: applyStrengthUpdate(world.lifecycle, station.systemId, 'adjust', effect.strengthDelta),
+      construction: {
+        ...construction,
+        stations: construction.stations.map(row => (row.id === id ? completed.station : row)),
+      },
+    },
+  };
+}
+
+function destroyArrivalStation(
+  world: WorldState,
+  game: Environment,
+  ref: Exclude<ArrivalStationRef, { kind: 'generated' }>
+): WorldState {
+  if (ref.kind === 'constructed') {
+    if (!world.construction?.stations.some(row => row.id === ref.id && row.phase.kind !== 'destroyed'))
+      throw Error('Production destruction requires a present constructed station.');
+    return { ...world, construction: destroyConstructedStations(world.construction, new Set([ref.id])) };
+  }
+  const lifecycle = game.lifecycle;
+  const record = lifecycle?.stationRecords.find(row => row.id === ref.id);
+  if (!lifecycle || !record || !isStationPresent(record, world.lifecycle))
+    throw Error('Production destruction requires a present authored station.');
   return {
     ...world,
-    ...(construction ? { construction } : {}),
-    ...(fleet ? { fleet } : {}),
-    production,
-    lifecycle: currentLifecycle,
-    randomState: outcome.randomState,
-    arrivalNotices: Object.freeze(notices),
+    lifecycle: {
+      ...world.lifecycle,
+      stationMembershipOverrides: resolveStationMembershipSettlement(
+        ref.id,
+        world.lifecycle.stationMembershipOverrides,
+        lifecycle,
+        game.rules
+      ).overrides,
+    },
+  };
+}
+
+function adjustArrivalResource(world: WorldState, resourceId: string, amount: number): WorldState {
+  const player = selectPlayerEntity(world);
+  const resources = player.inventory.resources;
+  if (!Object.hasOwn(resources, resourceId)) throw Error('Production resource is undeclared.');
+  const updated = ResourceBalancesSchema.parse({ ...resources, [resourceId]: resources[resourceId]! + amount });
+  return {
+    ...world,
     entities: world.entities.map(entity =>
-      entity === player ? { ...player, inventory: { ...player.inventory, resources } } : entity
+      entity === player ? { ...player, inventory: { ...player.inventory, resources: updated } } : entity
     ),
   };
 }

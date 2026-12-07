@@ -18,12 +18,16 @@ import { getSpecialWeapon } from './special-devices';
 import { resolveStationMembership, validateStationMembership } from './station-membership';
 
 export const rules: GameRules = Object.freeze<GameRules>({
-  apiVersion: 36,
+  apiVersion: 38,
   boarding,
   createVisitEncounter,
   decideNpcCombat,
   respondToPlayerShot,
   missions,
+  transport: {
+    canReachSurface: ({ playerPosition, planetPosition }) =>
+      Math.hypot(playerPosition.x - planetPosition.x, playerPosition.y - planetPosition.y) <= 500,
+  },
   resolveProgression: event => {
     if (event.kind !== 'travel-departure') return null;
     const step = nextRandomUnit(event.randomState);

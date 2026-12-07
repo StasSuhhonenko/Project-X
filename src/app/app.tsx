@@ -7,6 +7,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { GameModule } from '../content/game-module';
+import { createMissionIntents } from '../features/missions/mission-intent';
+import { selectMissionInputs, selectMissionView } from '../features/missions/mission-view';
+import {
+  selectCargoHoldView,
+  selectCommerceInputs,
+  selectCommodityMarketView,
+  selectResourceSalesView,
+} from '../features/trade/cargo-trade-view';
+import { selectPurchaseView } from '../features/trade/purchase-view';
+import { createCargoTradeIntent, createPurchaseIntent } from '../features/trade/trade-intent';
+import { createRouteIntents } from '../features/travel/route-intent';
+import { selectRouteView } from '../features/travel/route-view';
+import { createTravelDismissIntent } from '../features/travel/travel-intent';
+import { TravelPresentationOptionsSchema } from '../features/travel/travel-presentation-view';
 import { createBrowserAudioCue } from '../platform/browser/browser-audio-cue';
 import { createBrowserSimulationLifecycle } from '../platform/browser/browser-simulation-lifecycle';
 import { createKeyboardControls, type KeyboardControls } from '../platform/keyboard/keyboard-controls';
@@ -21,12 +35,6 @@ import type {
 import { effectivePresentationDefinition } from '../simulation/features/effective-stations';
 import { selectPlayerEntity } from '../simulation/model/world-state';
 import { createActorDeathSource } from '../ui/actor-death-source';
-import {
-  selectCargoHoldView,
-  selectCommerceInputs,
-  selectCommodityMarketView,
-  selectResourceSalesView,
-} from '../features/trade/cargo-trade-view';
 import { selectCommunicationView } from '../ui/communication-selector';
 import { selectConstructionView } from '../ui/construction-view';
 import { selectPlanetContactView, selectSelectedContactView } from '../ui/contact-selector';
@@ -37,28 +45,21 @@ import { selectFleetInputs, selectFleetView } from '../ui/fleet-view';
 import { selectGameHudView } from '../ui/game-hud-selector';
 import { GameViewport } from '../ui/game-viewport';
 import type { GameplayPresentation, PresentationReadiness } from '../ui/gameplay-presentation';
-import { selectMissionInputs, selectMissionView } from '../features/missions/mission-view';
 import type { GameplayClient } from '../ui/module-client';
 import { PlayerDeathScreen } from '../ui/player-death-screen';
 import { selectProgressionView } from '../ui/progression-view';
-import { selectPurchaseView } from '../features/trade/purchase-view';
 import { selectRepairView } from '../ui/repair-selector';
-import { selectRouteView } from '../features/travel/route-view';
 import { useSavePanel } from '../ui/save-panel';
 import { selectSelectedTargetView } from '../ui/selected-target-selector';
 import { selectSpatialOverview, WorldActivationSchema, type WorldActivation } from '../ui/spatial-overview-view';
 import { selectSystemStandingView } from '../ui/system-standing-view';
 import type { TerminalPresentation } from '../ui/terminal-presentation';
-import { TravelPresentationOptionsSchema } from '../features/travel/travel-presentation-view';
 import { selectVesselOffers } from '../ui/vessel-purchase-view';
 import type { AppStore } from './app-store';
 import { useAppStore } from './app-store-context';
 import { createCommunicationCueLifetime } from './communication-cue-intent';
 import { createEntryStartIntent } from './entry-start-intent';
 import { GameSceneErrorBoundary } from './game-scene-error-boundary';
-import { createMissionIntents } from '../features/missions/mission-intent';
-import { createCargoTradeIntent, createPurchaseIntent } from '../features/trade/trade-intent';
-import { createRouteIntents } from '../features/travel/route-intent';
 import { createScenePreparation } from './scene-preparation';
 import { createSceneRevealGate, type SceneRevealGate } from './scene-reveal';
 import {
@@ -68,7 +69,6 @@ import {
   type TerminalBackdrop,
 } from './terminal-presentation';
 import { createTravelLifecycle } from './travel-lifecycle';
-import { createTravelDismissIntent } from '../features/travel/travel-intent';
 import { createVesselPurchaseLifecycle } from './vessel-purchase-lifecycle';
 
 type AppProps = {
@@ -462,11 +462,15 @@ function GameScene({
     [store, gameModule, overviewWorld]
   );
   const constructionState = overviewWorld?.construction;
+  const governmentState = overviewWorld?.governments;
   const presentationDefinition = useMemo(
-    () => effectivePresentationDefinition(constructionState, gameModule),
-    [constructionState, gameModule]
+    () => effectivePresentationDefinition(constructionState, gameModule, governmentState),
+    [constructionState, gameModule, governmentState]
   );
-  const spatialOverview = useMemo(() => selectSpatialOverview(store.getState()), [store, overviewWorld]);
+  const spatialOverview = useMemo(
+    () => selectSpatialOverview(store.getState(), gameModule.definition),
+    [store, gameModule, overviewWorld]
+  );
   const onWorldActivate = useCallback(
     (
       contact: {

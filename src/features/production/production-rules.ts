@@ -1,31 +1,45 @@
 import { z } from 'zod';
 import { UInt32Schema } from '../../random/seeded-random';
+import { GeneratedStationSchema } from '../../simulation/contracts/construction-rules';
 import { ConstructedStationIdSchema } from '../../simulation/model/construction-state';
 import { SystemIdSchema, UnsequencedNoticeSchema } from '../../simulation/model/entity-components';
 import { OwnedShipIdSchema } from '../../simulation/model/fleet-state';
 import { LifecycleRecordIdSchema, SystemStandingSchema } from '../../simulation/model/lifecycle-state';
+import { GovernmentAssignmentSchema } from '../governments/governments-state';
 import { OreYieldSchema } from './production-state';
 
 const Finite = z.number().finite();
+const CompletionRefSchema = z.discriminatedUnion('kind', [
+  z
+    .object({ kind: z.literal('constructed'), id: ConstructedStationIdSchema })
+    .strict()
+    .readonly(),
+  z
+    .object({ kind: z.literal('generated'), ref: z.string().min(1) })
+    .strict()
+    .readonly(),
+]);
 const StationRefSchema = z.discriminatedUnion('kind', [
   z
     .object({ kind: z.literal('authored'), id: LifecycleRecordIdSchema })
     .strict()
     .readonly(),
-  z
-    .object({ kind: z.literal('constructed'), id: ConstructedStationIdSchema })
-    .strict()
-    .readonly(),
+  ...CompletionRefSchema.options,
 ]);
 export const ArrivalEffectSchema = z
   .discriminatedUnion('kind', [
     z
       .object({
         kind: z.literal('completeStation'),
-        stationId: ConstructedStationIdSchema,
+        rowRef: CompletionRefSchema,
         populationDelta: Finite,
         strengthDelta: Finite,
       })
+      .strict(),
+    z.object({ kind: z.literal('assignGovernment'), assignment: GovernmentAssignmentSchema }).strict(),
+    z.object({ kind: z.literal('setPopulation'), systemId: SystemIdSchema, value: Finite }).strict(),
+    GeneratedStationSchema.unwrap()
+      .extend({ kind: z.literal('generateStation'), systemId: SystemIdSchema, ref: z.string().min(1) })
       .strict(),
     z.object({ kind: z.literal('adjustPopulation'), systemId: SystemIdSchema, amount: Finite }).strict(),
     z.object({ kind: z.literal('setStrength'), systemId: SystemIdSchema, value: Finite }).strict(),
@@ -63,13 +77,23 @@ export interface ArrivalFacts {
   readonly systems: readonly Readonly<{
     systemId: number;
     name: string;
+    entered: boolean;
     populationBillions: number | null;
     strength: number | null;
-    attackerName: string | null;
-    playerGoverned: boolean;
+    governmentId: number | null;
+    opposingGovernmentId: number | null;
+    classificationId: number | null;
+  }>[];
+  readonly governments: readonly Readonly<{ id: number; name: string }>[];
+  readonly playerGovernmentName: string | null;
+  readonly structures: readonly Readonly<{
+    id: number;
+    constructionScale: number;
+    populationChangeBillions: number;
+    planetStrengthChange: number;
   }>[];
   readonly stations: readonly Readonly<{
-    rowRef: ArrivalStationRef;
+    rowRef: Exclude<ArrivalStationRef, { kind: 'generated' }>;
     systemId: number;
     name: string;
     destructionGroup: string;
@@ -94,6 +118,5 @@ export interface ArrivalFacts {
 }
 
 export interface ProductionRules {
-  readonly playerGovernmentId?: number;
   settleArrival(facts: ArrivalFacts): ArrivalOutcome;
 }

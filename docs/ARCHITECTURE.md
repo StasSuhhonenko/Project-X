@@ -73,8 +73,9 @@ All feature roles are independent of concrete renderers.
 Use Zod at save, content, and module input boundaries. Use plain TypeScript
 types internally. Keep one operation and one selector unless a second caller
 exists, and move code into the shared engine only when two games need it.
-Keep local-only tests in `tests/` and `modules/*/tests/` and update their imports
-when moving features.
+Keep tests in `tests/` and `modules/*/tests/` and update their imports when
+moving features. Tests that need local-only recovery evidence skip when it is
+absent, so a published clone runs every other test.
 
 ## Components and ownership
 

@@ -117,9 +117,13 @@ export const lifecycleMetadata = freezeFacts(LifecycleMetadataSchema.parse(data)
 
 /** One derivation for both C2's authenticated staged fan-out and all current
  * death victims (Symbol-12-23015.as:12–18). The caller declares standing scope. */
-function governmentStandingSystems(governmentId: number | null, standingIds: readonly number[]): readonly number[] {
+function governmentStandingSystems(
+  governmentId: number | null,
+  standingIds: readonly number[],
+  systems: readonly Readonly<{ systemId: number; governmentId: number | null }>[] = lifecycleMetadata.governments
+): readonly number[] {
   if (governmentId === null || governmentId === 12 || governmentId === 16) return [];
-  return lifecycleMetadata.governments
+  return systems
     .filter(row => row.governmentId === governmentId && standingIds.includes(row.systemId))
     .map(row => row.systemId);
 }
@@ -251,8 +255,20 @@ export const STRENGTH_SYSTEM_IDS = Object.freeze(
 /** Sole fan-out projection of planetGovts (Page-3-88826.as:25–33).
  * Systems outside declared standing (52 and absent source 53–55) cannot emit
  * updates. C2's staged profile fan-out is authenticated against this table. */
-export function standingFanoutSystemIds(governmentId: number | null): readonly number[] {
-  return governmentStandingSystems(governmentId, STANDING_SYSTEM_IDS);
+function currentGovernmentCensus(systems: readonly Readonly<{ systemId: number; governmentId: number | null }>[]) {
+  const current = new Map(systems.map(row => [row.systemId, row.governmentId]));
+  // Special systems without authored definitions cannot change ownership yet.
+  // Preserve their recovered defaults until they become declared systems.
+  return lifecycleMetadata.governments.map(row => ({
+    systemId: row.systemId,
+    governmentId: current.has(row.systemId) ? current.get(row.systemId)! : row.governmentId,
+  }));
+}
+export function standingFanoutSystemIds(
+  governmentId: number | null,
+  systems: readonly Readonly<{ systemId: number; governmentId: number | null }>[] = []
+): readonly number[] {
+  return governmentStandingSystems(governmentId, STANDING_SYSTEM_IDS, currentGovernmentCensus(systems));
 }
 export const STANDING_SYSTEM_IDS = ordinaryLifecycleMetadata.systemStandingIds;
 export const MUTABLE_STATION_RECORD_IDS = ordinaryLifecycleMetadata.mutableStationRecordIds;

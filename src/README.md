@@ -26,8 +26,7 @@ platform, rendering, UI, React, Pixi or Zustand. Modules may consume shared
 contracts/helpers through the `@engine/*` alias (mapped to `src/*`), but never
 another module or the application store. Engine files keep relative imports. Only
 `main.tsx` imports the selected-module aliases. `tools/verify-runtime-boundaries.cjs`
-checks these boundaries, for alias and relative imports alike, in a complete
-development workspace.
+checks these boundaries, for alias and relative imports alike.
 
 ## Follow execution
 

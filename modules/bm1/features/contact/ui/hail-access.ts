@@ -3,11 +3,21 @@
  * Training's planetpass is not implemented, so no bypass is supplied. */
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
 import type { PlanetContactView, SelectedContactView } from '@engine/ui/contact-view';
+import type { FleetView } from '@engine/ui/fleet-view';
 import type { PlayerSpatialView } from '@engine/ui/player-spatial-view';
 import type { SystemStandingView } from '@engine/ui/system-standing-view';
+import { governmentLabel } from '../../../world/government-names';
 import { isWormholeGenerator } from '../../construction/construction-rules';
-import { unownedWorldContent } from '../../../world/unowned-world-content';
 import { canHailPlanet } from './contact-eligibility';
+
+/** Fleet orders require a live deployment; shared allegiance alone grants no control. */
+export function fleetHailDeployment(
+  entityId: string,
+  fleet: Pick<FleetView, 'ordersAvailable' | 'deployments'> | null | undefined
+): FleetView['deployments'][number] | null {
+  if (!fleet?.ordersAvailable) return null;
+  return fleet.deployments.find(link => link.entityId === entityId) ?? null;
+}
 
 /** Shared dispatch for planet clicks, H and selected-ship repeat clicks. Identity
  * is checked by the caller; geometry precedes access and refusal feedback. */
@@ -41,11 +51,8 @@ export function canAccessHail(
 export function planetHailRefusal(contact: PlanetContactView, definition: GameModuleDefinition): string {
   const system = definition.systems.find(system => system.id === contact.systemId);
   if (!system) throw new Error('Missing hailed planet content.');
-  const government =
-    system.governmentId === null
-      ? unownedWorldContent.governmentLabel
-      : definition.governments.find(g => g.id === system.governmentId)?.name;
-  if (!government || contact.strength === null || contact.populationBillions === null)
+  const government = governmentLabel(definition.governments, system.governmentId);
+  if (government === undefined || contact.strength === null || contact.populationBillions === null)
     throw new Error('Missing hailed planet scan facts.');
   return `This planet refuses to answer hails. A scan has revealed the following data...\nPlanet Name: ${system.name}\nGovernment: ${government}\nPopulation: ${contact.populationBillions} billion\nStrength: ${contact.strength}`;
 }

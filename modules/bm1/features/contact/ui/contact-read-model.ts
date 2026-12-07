@@ -4,10 +4,10 @@
 import { z } from 'zod';
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
 import type { CommodityMarketView } from '@engine/features/trade/cargo-trade-view';
-import type { PlanetContactView, SelectedContactView } from '@engine/ui/contact-view';
 import type { PurchaseView } from '@engine/features/trade/purchase-view';
-import { unownedWorldContent } from '../../../world/unowned-world-content';
+import type { PlanetContactView, SelectedContactView } from '@engine/ui/contact-view';
 import { layoutHudText } from '../../../shell/hud/hud-glyphs';
+import { governmentLabel } from '../../../world/government-names';
 import { purchaseTexts } from '../../trade/ui/purchase-read-model';
 import { ContactAssetSchema, contactContent, ContactPlaneSchema } from './contact-content';
 import type { PurchaseHint } from './contact-controller';
@@ -46,11 +46,8 @@ export function createContactReadModel(
     const art = contactContent.planets.find(
       p => p.systemId === system.id && p.surfaceTypeId === system.planet.surfaceTypeId
     );
-    const governmentName =
-      system.governmentId === null
-        ? unownedWorldContent.governmentLabel
-        : definition.governments.find(g => g.id === system.governmentId)?.name;
-    if (!art || !governmentName) throw new Error('Contact planet artwork or government is unavailable');
+    const governmentName = governmentLabel(definition.governments, system.governmentId);
+    if (!art || governmentName === undefined) throw new Error('Contact planet artwork or government is unavailable');
     asset = art.asset;
     texts = {
       commname: system.name,
@@ -74,9 +71,10 @@ export function createContactReadModel(
     if (!placement) throw new Error('Contact station placement is unavailable');
     // The Sphere opens type 9 in the source. Its recovered frame 82 portrait
     // (Symbol 7, Media194) has no staged contact asset in this distribution.
-    const sphere = contact.definitionId === 82
-      ? definition.content.entityDefinitions.find(entity => entity.id === contact.definitionId)
-      : null;
+    const sphere =
+      contact.definitionId === 82
+        ? definition.content.entityDefinitions.find(entity => entity.id === contact.definitionId)
+        : null;
     const typeLabel = art?.typeLabel ?? sphere?.name;
     if (!typeLabel) throw new Error('Contact station artwork is unavailable');
     asset = art?.asset ?? null;

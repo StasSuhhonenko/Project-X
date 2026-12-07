@@ -2,8 +2,8 @@
  * Attachment/focus/clock ownership remains in MapPresentation.
  */
 import { useId, type RefObject } from 'react';
-import type { FleetView } from '@engine/ui/fleet-view';
 import type { RoutePhase, RouteView } from '@engine/features/travel/route-view';
+import type { FleetView } from '@engine/ui/fleet-view';
 import { HudGlyphField } from '../../../../shell/hud/hud-glyphs';
 import { SourceControl } from '../../../../shell/source-control';
 import { mapAsset, mapContent } from './map-content';
@@ -70,6 +70,22 @@ export function MapArtwork({
           </clipPath>
         </defs>
         <g clipPath={`url(#${clip})`}>
+          {model.markers.map(observation => {
+            const position = mapContent.markers.find(row => row.systemId === observation.systemId)!;
+            const frame = mapContent.markerFrames.find(row => row.code === observation.classificationId)!;
+            return (
+              <image
+                key={position.systemId}
+                href={mapAsset(frame.file)}
+                x={position.x + frame.offsetX}
+                y={position.y + frame.offsetY}
+                width={frame.width}
+                height={frame.height}
+                data-map-classification={frame.code}
+                data-map-system={position.systemId}
+              />
+            );
+          })}
           {marker && (
             <g
               transform={`translate(${marker.x} ${marker.y}) rotate(${view.rotation}) translate(${-layout.currentArtworkX} ${-layout.currentArtworkY})`}

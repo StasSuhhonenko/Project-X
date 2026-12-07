@@ -1,7 +1,7 @@
 {
   "schemaVersion": 25,
   "id": "bm1",
-  "version": "0.46.0",
+  "version": "0.47.0",
   "title": "Flash Trek: Broken Mirror",
   "subtitle": "Browser port | recovery build",
   "notice": "Early playable slice. Saves, broader trade, and travel animation are still in development.",
@@ -2172,6 +2172,118 @@
       "name": "player"
     },
     {
+      "id": 17,
+      "name": "Thaeton Empire"
+    },
+    {
+      "id": 18,
+      "name": "Koonn Alliance"
+    },
+    {
+      "id": 19,
+      "name": "Deish"
+    },
+    {
+      "id": 20,
+      "name": "Odelu Empire"
+    },
+    {
+      "id": 21,
+      "name": "Ailde Empire"
+    },
+    {
+      "id": 22,
+      "name": "Ryngh Federation"
+    },
+    {
+      "id": 23,
+      "name": "Vaunn Order"
+    },
+    {
+      "id": 24,
+      "name": "Smees Empire"
+    },
+    {
+      "id": 25,
+      "name": "Eunto Space"
+    },
+    {
+      "id": 26,
+      "name": "Lerth Empire"
+    },
+    {
+      "id": 27,
+      "name": "Iryny Order"
+    },
+    {
+      "id": 28,
+      "name": "Thot Alliance"
+    },
+    {
+      "id": 29,
+      "name": "Cheurt Alliance"
+    },
+    {
+      "id": 30,
+      "name": "Meph Empire"
+    },
+    {
+      "id": 31,
+      "name": "Seaph Alliance"
+    },
+    {
+      "id": 32,
+      "name": "Utona Syndicate"
+    },
+    {
+      "id": 33,
+      "name": "Yori Empire"
+    },
+    {
+      "id": 34,
+      "name": "Naenn Command"
+    },
+    {
+      "id": 35,
+      "name": "Vir Union"
+    },
+    {
+      "id": 36,
+      "name": "Atano Union"
+    },
+    {
+      "id": 37,
+      "name": "Zeeld Union"
+    },
+    {
+      "id": 38,
+      "name": "Truin Kingdom"
+    },
+    {
+      "id": 39,
+      "name": "Zhourr Nation"
+    },
+    {
+      "id": 40,
+      "name": "Udari Empire"
+    },
+    {
+      "id": 41,
+      "name": "Aosi Empire"
+    },
+    {
+      "id": 42,
+      "name": "Schoew Order"
+    },
+    {
+      "id": 43,
+      "name": "Olyeo Sovereignty"
+    },
+    {
+      "id": 44,
+      "name": "Keis Empire"
+    },
+    {
       "id": 8,
       "name": "Andorian"
     },
@@ -2260,7 +2372,7 @@
             null,
             null,
             null,
-            null
+            46
           ],
           "planOffers": [
             70,
@@ -2955,7 +3067,7 @@
           ],
           "equipmentOffers": [
             null,
-            null,
+            50,
             null,
             null,
             null,
@@ -3789,7 +3901,7 @@
             null
           ],
           "equipmentOffers": [
-            null,
+            52,
             null,
             null,
             null,
@@ -3984,7 +4096,7 @@
             null
           ],
           "equipmentOffers": [
-            null,
+            51,
             null,
             null,
             null,
@@ -4324,7 +4436,7 @@
           ],
           "equipmentOffers": [
             null,
-            null,
+            48,
             null,
             null,
             null,
@@ -5497,7 +5609,7 @@
             null
           ],
           "equipmentOffers": [
-            null,
+            47,
             null,
             null,
             null,
@@ -7470,7 +7582,7 @@
             null
           ],
           "equipmentOffers": [
-            null,
+            56,
             null,
             null,
             null,
@@ -14891,11 +15003,29 @@
       24,
       25,
       26,
-      27
+      27,
+      46,
+      47,
+      48,
+      50,
+      51,
+      52,
+      56,
+      58,
+      59
     ],
     "technologyWeaponIds": [
       20,
-      21
+      21,
+      46,
+      47,
+      48,
+      50,
+      51,
+      52,
+      56,
+      58,
+      59
     ]
   },
   "commerce": {

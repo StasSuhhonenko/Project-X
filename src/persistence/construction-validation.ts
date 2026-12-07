@@ -8,10 +8,7 @@ export function validateSavedConstruction(world: WorldState, game: GameModule): 
   const rules = game.rules.construction,
     state = world.construction;
   if (!rules) {
-    if (
-      state ||
-      world.entities.some(entity => entity.kind === 'station' && entity.construction)
-    )
+    if (state || world.entities.some(entity => entity.kind === 'station' && entity.construction))
       throw Error('Save has undeclared construction capability.');
     return;
   }
@@ -38,6 +35,11 @@ export function validateSavedConstruction(world: WorldState, game: GameModule): 
       throw Error('Saved construction identity or destination is unavailable.');
     const link = state.deployments.find(link => link.stationId === station.id);
     const actor = world.entities.find(entity => entity.id === link?.entityId);
+    if (station.hiddenUntilEntry) {
+      if (link || world.entities.some(entity => entity.kind === 'station' && entity.stationId === station.id))
+        throw Error('A hidden construction record cannot have a deployment.');
+      return;
+    }
     const present =
       station.phase.kind !== 'destroyed' && station.systemId === selectPlayerEntity(world).location.systemId;
     if (!present) {

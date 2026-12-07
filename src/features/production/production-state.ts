@@ -17,3 +17,22 @@ export const ProductionStateSchema = z
   })
   .readonly();
 export type ProductionState = z.infer<typeof ProductionStateSchema>;
+
+/** Population changes require an entered scope and never create implicit state. */
+export function applyPopulationUpdate(
+  state: ProductionState | undefined,
+  systemId: number,
+  operation: 'set' | 'adjust',
+  amount: number
+): ProductionState {
+  const prior = state?.population.find(row => row.systemId === systemId);
+  if (!state || !prior) throw Error('Population update requires an entered system.');
+  return ProductionStateSchema.parse({
+    ...state,
+    population: state.population.map(row =>
+      row === prior
+        ? { ...row, populationBillions: operation === 'set' ? amount : row.populationBillions + amount }
+        : row
+    ),
+  });
+}

@@ -5,6 +5,64 @@
     "map-fleeta.svg",
     "map-fleetb.svg"
   ],
+  "markerFrames": [
+    {
+      "code": 1,
+      "file": "map-marker-1.svg",
+      "offsetX": -6.2,
+      "offsetY": -6.2,
+      "width": 12.4,
+      "height": 12.4
+    },
+    {
+      "code": 2,
+      "file": "map-marker-2.svg",
+      "offsetX": -6.2,
+      "offsetY": -6.2,
+      "width": 12.4,
+      "height": 12.4
+    },
+    {
+      "code": 3,
+      "file": "map-marker-3.svg",
+      "offsetX": -6.15,
+      "offsetY": -6.15,
+      "width": 12.3,
+      "height": 12.3
+    },
+    {
+      "code": 4,
+      "file": "map-marker-4.svg",
+      "offsetX": -6.45,
+      "offsetY": -6.45,
+      "width": 12.9,
+      "height": 12.9
+    },
+    {
+      "code": 5,
+      "file": "map-marker-5.svg",
+      "offsetX": -6.300000000000001,
+      "offsetY": -6.300000000000001,
+      "width": 12.600000000000001,
+      "height": 12.600000000000001
+    },
+    {
+      "code": 6,
+      "file": "map-marker-6.svg",
+      "offsetX": -6.300000000000001,
+      "offsetY": -6.15,
+      "width": 12.600000000000001,
+      "height": 12.600000000000001
+    },
+    {
+      "code": 7,
+      "file": "map-marker-7.svg",
+      "offsetX": -6.449999999999999,
+      "offsetY": -6.550000000000001,
+      "width": 12.600000000000001,
+      "height": 12.600000000000001
+    }
+  ],
   "maskPath": "M248.05,-110.05 L248.05,312.05 L-248.1,312.05 L-248.1,-110.05 L248.05,-110.05 Z",
   "fields": [
     {

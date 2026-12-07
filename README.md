@@ -41,8 +41,10 @@ npm run module -- bm1 preview
 Replace `bm1` with `demo` to select the independent example. Build output is
 `dist/<module-id>`. Serve that directory at the web server root.
 
-Before contributing, run `npm run format:check` and `npm run lint` (`npm run format`
-and `npm run lint:fix` apply fixes).
+Before contributing, run `npm run format:check`, `npm run lint`, `npm test` and
+`npm run module -- bm1 test` (`npm run format` and `npm run lint:fix` apply
+fixes). Tests that compare content with local-only recovery evidence skip when
+it is absent.
 
 See the [BM1](modules/bm1/README.md) and [demo](modules/demo/README.md) guides for
 controls and current limitations, and [runtime navigation](src/README.md) for

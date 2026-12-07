@@ -40,7 +40,11 @@ export function selectTargetPanelView(state: AppStoreState): TargetPanelView | n
 export function TargetPanel({ game }: { readonly game: GameModule }) {
   const target = useAppStore(useShallow(selectTargetPanelView));
   const construction = useAppStore(state => state.world?.construction);
-  const definition = useMemo(() => effectivePresentationDefinition(construction, game), [construction, game]);
+  const governments = useAppStore(state => state.world?.governments);
+  const definition = useMemo(
+    () => effectivePresentationDefinition(construction, game, governments),
+    [construction, game, governments]
+  );
   return <TargetReadout definition={definition} target={target} />;
 }
 

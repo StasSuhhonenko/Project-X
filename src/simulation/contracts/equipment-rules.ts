@@ -4,6 +4,14 @@ import type { ShipDefinition, WeaponDefinition } from '../../content/schemas/gam
 import type { SystemDefinition } from '../../content/schemas/game-module';
 import type { Position } from '../model/entity-components';
 
+/** Optional technology ownership policy; absence preserves every held item. */
+export interface EquipmentTechnologyRules {
+  /** Absent means a purchase replaces no held technology. */
+  purchaseReplacesTechnology?(heldId: number, boughtId: number): boolean;
+  /** Absent means technology cannot be dropped. */
+  canDropTechnology?(technologyId: number): boolean;
+}
+
 export const EquipmentPriceSchema = z
   .object({
     resourceId: z.string().min(1),

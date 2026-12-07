@@ -1,6 +1,7 @@
 /** Immediate optional boarding host. All intermediate worlds are detached;
  * the Transport store action publishes only the fully validated composition. */
 import type { GameModule } from '../../content/game-module';
+import { selectSystemGovernments } from '../../features/governments/governments';
 import {
   BoardingAssessmentContextSchema,
   BoardingAssessmentSchema,
@@ -80,8 +81,8 @@ export function boardSelectedShip(world: WorldState, game: GameModule): WorldSta
         playerVessel,
         targetVessel,
         targetGovernmentId: target.governmentId,
-        localGovernmentId: system.governmentId,
-        opposingGovernmentId: system.opposingGovernmentId,
+        localGovernmentId: selectSystemGovernments(world, system).governmentId,
+        opposingGovernmentId: selectSystemGovernments(world, system).opposingGovernmentId,
         standing: world.lifecycle.systemStanding.find(entry => entry.systemId === system.id)?.value ?? null,
         progression: world.progression,
         ownedWeaponIds: player.equipment?.ownedWeaponIds ?? [],

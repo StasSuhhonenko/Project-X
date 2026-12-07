@@ -21,7 +21,7 @@ const iconSchema = z
   .readonly();
 export const equipmentContent = z
   .object({
-    icons: z.array(iconSchema).length(27).readonly(),
+    icons: z.array(iconSchema).length(36).readonly(),
     shipIcons: z.array(iconSchema).readonly(),
     owned: z.array(slot).length(9).readonly(),
     stationSlots: z.array(slot).length(6).readonly(),

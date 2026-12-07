@@ -12,6 +12,8 @@ import type {
 } from '@engine/simulation/contracts/lifecycle-rules';
 import { LifecycleHitResultSchema } from '@engine/simulation/contracts/lifecycle-rules';
 import type { NpcGeneration, StationMembership } from '@engine/simulation/model/lifecycle-state';
+import { PLAYER_GOVERNMENT_ID } from '../../world/government-names';
+import { sourceStageToWorld } from '../../world/source-geometry';
 import {
   drawInitialTargetSlot,
   drawStagePosition,
@@ -29,7 +31,6 @@ import {
   standingFanoutSystemIds,
   STRENGTH_SYSTEM_IDS,
 } from './lifecycle-content';
-import { sourceStageToWorld } from '../../world/source-geometry';
 
 export const BM1_LIFECYCLE_POLICY = 'bm1-station-lifecycle';
 
@@ -44,6 +45,8 @@ export const BM1_LIFECYCLE_POLICY = 'bm1-station-lifecycle';
  */
 export const ACTOR_DESTRUCTION_NOTICE_TICKS = 6;
 
+/** The player's own government and the Independent government in the source tables. */
+const INDEPENDENT_GOVERNMENT_ID = 12;
 const mutableRecords = MUTABLE_STATION_RECORD_IDS;
 const selectedRecords = lifecycleMetadata.stations.filter(row => LIFECYCLE_SYSTEM_IDS.includes(row.homeSystemId));
 const recordsById = new Map(lifecycleMetadata.stations.map(row => [row.id, row]));
@@ -118,12 +121,22 @@ export function validateGeneratedActor(
   }>
 ): boolean {
   if (!STRENGTH_SYSTEM_IDS.includes(context.systemId)) return false;
-  const government = lifecycleMetadata.governments.find(row => row.systemId === context.systemId)?.governmentId;
-  if (!government) return false;
+  // Birth identity survives transfers: authenticate its recorded government,
+  // rather than the government's authored ownership of the home system.
+  const government = context.generation.governmentId;
+  if (!Number.isInteger(government) || government < 1) return false;
+  // Defenders born in a player-governed system take Independent allegiance, so a
+  // recorded birth allegiance of the player's own government is never genuine.
+  if (government === PLAYER_GOVERNMENT_ID) return false;
+  // Independent defenders are also born in player-owned and unowned systems, which draw
+  // from their own absent roster's fallback (source governments 16 and 0) before taking
+  // Independent allegiance, so those fallback identities are valid too.
+  const rosters = government === INDEPENDENT_GOVERNMENT_ID ? [government, PLAYER_GOVERNMENT_ID, 0] : [government];
   return (
     context.generation.policyId === BM1_LIFECYCLE_POLICY &&
-    context.generation.governmentId === government &&
-    isAlliedShipIdentity(government, context.definitionId, context.generation.raceId, context.generation.name)
+    rosters.some(roster =>
+      isAlliedShipIdentity(roster, context.definitionId, context.generation.raceId, context.generation.name)
+    )
   );
 }
 
@@ -159,8 +172,9 @@ export function planLifecycleHit(
   if (
     station &&
     (!expected ||
-      system.governmentId !== expected.governmentId ||
-      system.opposingGovernmentId !== expected.opposingGovernmentId ||
+      // The recovered census writes an unowned world's government as source 0; content declares it as null.
+      (context.declaredSystem ?? system).governmentId !== (expected.governmentId || null) ||
+      (context.declaredSystem ?? system).opposingGovernmentId !== expected.opposingGovernmentId ||
       system.initialStrength !== expected.initialStrength)
   ) {
     throw new Error('Unsupported station lifecycle system.');
@@ -198,7 +212,7 @@ export function planLifecycleHit(
   ) {
     throw new Error('Missing consumed prestige scope.');
   }
-  // Symbol-12-11050.as:275–287. Player emission establishes targeting before
+  // Symbol-12-11050.as:275â€“287. Player emission establishes targeting before
   // this callback; NPC impacts do not. Every accepted hit draws, even survivors.
   const playerAttributed = actor.targetsPlayer;
   const blameDeath = (draw(5) === 1 && actor.targetsPlayer) || actor.blameDeath;
@@ -225,7 +239,7 @@ export function planLifecycleHit(
     updatedStanding.set(systemId, prior + delta);
   };
   let tallyDelta: LifecycleHitResult['tallyDelta'];
-  // Symbol-12-23015.as:3–19. Stations retain delivered C2 attribution.
+  // Symbol-12-23015.as:3â€“19. Stations retain delivered C2 attribution.
   if (actor.targetsPlayer || (blameDeath && system.governmentId !== 16)) {
     if (actor.governmentId === 12 || (system.governmentId !== null && actor.governmentId === system.governmentId))
       addStanding(system.id, -actor.sizeClass * draw(5));
@@ -234,10 +248,12 @@ export function planLifecycleHit(
       (system.opposingGovernmentId !== null && actor.governmentId === system.opposingGovernmentId) ||
       actor.governmentId === 15
     ) {
-      tallyDelta = { mercenary: 1 }; // rep[4], Page-3-88826.as:52–53.
+      tallyDelta = { mercenary: 1 }; // rep[4], Page-3-88826.as:52â€“53.
       addStanding(system.id, actor.sizeClass * draw(5));
     }
-    standingFanoutSystemIds(actor.governmentId).forEach(systemId => addStanding(systemId, -1));
+    standingFanoutSystemIds(actor.governmentId, context.systemGovernments).forEach(systemId =>
+      addStanding(systemId, -1)
+    );
   }
   if (
     station &&
@@ -257,7 +273,7 @@ export function planLifecycleHit(
         })
       : [];
 
-  // Symbol-12-23015.as:33–55: membership then full source census, including
+  // Symbol-12-23015.as:33â€“55: membership then full source census, including
   // unstaged records. Gate-independent census counts rows, never live actors.
   const remaining = lifecycleMetadata.stations
     .filter(row => row.homeSystemId === system.id)
@@ -283,7 +299,7 @@ export function planLifecycleHit(
           message: 'Sensors detect a large fleet entering this system...',
         }
       : null;
-  // Symbol-12-23015.as:57–70: exactly ten explicit allied requests for the station report, followed by the
+  // Symbol-12-23015.as:57â€“70: exactly ten explicit allied requests for the station report, followed by the
   // independent ordinary replacement predicate using the updated signed strength.
   // No capability is invented outside supported ordinary strength scope.
   // Unowned source government0 is null: traders12 are friendly but not local,
@@ -303,7 +319,10 @@ export function planLifecycleHit(
     return {
       definitionId: ship.definitionId,
       name,
-      governmentId: system.governmentId === 16 ? 12 : (system.governmentId ?? 12),
+      governmentId:
+        system.governmentId === PLAYER_GOVERNMENT_ID
+          ? INDEPENDENT_GOVERNMENT_ID
+          : (system.governmentId ?? INDEPENDENT_GOVERNMENT_ID),
       raceId: ship.raceId,
       position,
       rotationDegrees: 0,

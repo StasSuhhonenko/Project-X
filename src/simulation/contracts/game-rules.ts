@@ -4,6 +4,20 @@
  * One call advances one module-defined tick and must return a frozen snapshot.
  * This is a code extension contract, not a sandbox for untrusted downloads.
  */
+import type { GovernmentRules } from '../../features/governments/governments-rules';
+import type { MissionRules } from '../../features/missions/mission-rules';
+import type { ProductionRules } from '../../features/production/production-rules';
+import type {
+  CargoMarketContext,
+  CargoMarketResult,
+  CargoTransferContext,
+  CargoTransferPlan,
+  ResourcePurchaseContext,
+  ResourcePurchaseResult,
+  ResourceSaleContext,
+  ResourceSaleQuote,
+} from '../../features/trade/trade-rules';
+import type { TravelArrivalRule, TravelEstimate } from '../../features/travel/travel-rules';
 import type { PlayerControls } from '../commands/player-controls';
 import type { DurabilityComponent, FlightMode, PlayerNotice, Position } from '../model/entity-components';
 import type { NpcGeneration, StationMembership, WorldLifecycle } from '../model/lifecycle-state';
@@ -17,20 +31,15 @@ import type {
 import type { PlayerMovementState } from '../model/player-state';
 import type { ProgressionState } from '../model/progression-state';
 import type { BoardingRules } from './boarding-rules';
-import type {
-  CargoMarketContext,
-  CargoMarketResult,
-  CargoTransferContext,
-  CargoTransferPlan,
-  ResourcePurchaseContext,
-  ResourcePurchaseResult,
-  ResourceSaleContext,
-  ResourceSaleQuote,
-} from '../../features/trade/trade-rules';
 import type { ConstructionRules } from './construction-rules';
-import type { ProductionRules } from '../../features/production/production-rules';
 import type { VisitEncounterContext, VisitEncounterResult } from './encounter-rules';
-import type { EquipmentMarket, EquipmentMarketContext, EquipmentPrice, EquipmentPriceContext } from './equipment-rules';
+import type {
+  EquipmentMarket,
+  EquipmentMarketContext,
+  EquipmentPrice,
+  EquipmentPriceContext,
+  EquipmentTechnologyRules,
+} from './equipment-rules';
 import type { FleetRules } from './fleet-rules';
 import type {
   LifecycleHitContext,
@@ -39,18 +48,17 @@ import type {
   StationMembershipContext,
   StationMembershipPolicyRecord,
 } from './lifecycle-rules';
-import type { MissionRules } from '../../features/missions/mission-rules';
 import type { NpcDecision, NpcDecisionContext, NpcPlayerShotContext, NpcTargetResponse } from './npc-decision-rules';
 import type { ProgressionEvent, ProgressionResult } from './progression-rules';
 import type { ProjectileFlightDefinition, ProjectileMotion, ProjectileMotionContext } from './projectile-rules';
 import type { ShieldRechargeRule } from './shield-recharge-rules';
 import type { SpecialEffectSlotsContext, SpecialWeaponDefinition } from './special-weapon-rules';
 import type { TextCommandContext, TextCommandResult } from './text-command';
-import type { TravelArrivalRule, TravelEstimate } from '../../features/travel/travel-rules';
+import type { TransportRules } from './transport-rules';
 import type { VesselPurchaseApproval, VesselPurchaseContext } from './vessel-purchase';
 
 /** The reviewed rule contract version accepted by the shared engine. */
-export const GAME_RULES_API_VERSION = 36 as const;
+export const GAME_RULES_API_VERSION = 38 as const;
 
 export interface PlayerVesselCapabilities {
   /** Current owned inventory for module-derived passive capabilities. */
@@ -160,12 +168,14 @@ export interface TravelDepartureContext {
   readonly fuelEfficiency: number;
 }
 
-export interface GameRules {
+export interface GameRules extends EquipmentTechnologyRules {
+  readonly transport?: TransportRules | undefined;
   /** Optional immediate boarding; absence performs no work or random draws. */
   readonly boarding?: BoardingRules | undefined;
   readonly fleet?: FleetRules | undefined;
   readonly construction?: ConstructionRules | undefined;
   readonly production?: ProductionRules | undefined;
+  readonly governments?: GovernmentRules | undefined;
   /** One actor decision, applied before the next slot is observed. */
   /** Null explicitly declines policy for this actor; its state/stream stay unchanged. */
   readonly decideNpcCombat?: ((context: NpcDecisionContext) => NpcDecision | null) | undefined;

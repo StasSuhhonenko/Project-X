@@ -23,8 +23,13 @@ export function EquipmentStationOffers({
         const offer = view.offers[slot.index];
         const weapon = definition.content.weaponDefinitions.find(w => w.id === offer?.weaponDefinitionId);
         if (!weapon || !offer) return null;
-        const empire = definition.systems.find(system => system.id === view.systemId)!.governmentId === 16;
+        const governmentId =
+          view.governmentId === undefined
+            ? definition.systems.find(system => system.id === view.systemId)!.governmentId
+            : view.governmentId;
+        const empire = governmentId === 16;
         const displayedPrice = empire ? weapon.basePrice / 4 : weapon.basePrice + view.marketAdjustment;
+        const title = `${weapon.name} - ${displayedPrice} ${empire ? 'units of deuranium' : 'bars'}`;
         const refusal =
           offer.refusal === 'ship-too-small'
             ? 'Your ship is too small to fit this.'
@@ -39,9 +44,7 @@ export function EquipmentStationOffers({
           <g
             key={slot.index}
             transform={`translate(303 110) ${sourceMatrix(slot.matrix)}`}
-            onPointerEnter={() =>
-              onHint(`${weapon.name} - ${displayedPrice} ${empire ? 'units of deuranium' : 'bars'}`, weapon.description)
-            }
+            onPointerEnter={() => onHint(title, weapon.description)}
             onPointerLeave={() => onHint('', '')}
           >
             <EquipmentIcon weaponId={weapon.id} />
@@ -55,6 +58,10 @@ export function EquipmentStationOffers({
               }}
               label={`Buy equipment ${weapon.id}`}
               onActivate={() => {
+                if (offer.refusal === 'duplicate') {
+                  onHint(title, 'You already have this.');
+                  return;
+                }
                 if (!offer.intent) {
                   onHint(weapon.name, refusal);
                   return;

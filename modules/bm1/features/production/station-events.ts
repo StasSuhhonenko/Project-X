@@ -1,26 +1,21 @@
 import type { ArrivalFacts } from '@engine/features/production/production-rules';
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import { constructionDestinationNames } from '../construction/construction-rules';
-import { destroyedStationGroups, type ArrivalPass } from './arrival-pass';
+import { sameStationRef, type ArrivalPass } from './arrival-pass';
 
 /** Complete surviving sites in record order, then settle each site's income. */
 export function settleStationEvents(facts: ArrivalFacts, pass: ArrivalPass): ArrivalPass {
-  if (!facts.completions.length) return pass;
-  const destroyed = destroyedStationGroups(facts, pass.effects);
-  const constructedGroups = new Map(
-    facts.stations.filter(row => row.rowRef.kind === 'constructed').map(row => [row.rowRef.id, row.destructionGroup])
-  );
+  if (!pass.completions.length) return pass;
   const effects = [...pass.effects];
   let { randomState, latinum, oreYield } = pass;
 
   // Later completions overwrite ore, so record order is observable.
-  for (const { stationId, structureId, systemId, populationDelta, strengthDelta } of facts.completions) {
-    const group = constructedGroups.get(stationId);
-    if (group && destroyed.has(group)) continue;
+  for (const { rowRef, structureId, systemId, populationDelta, strengthDelta } of pass.completions) {
+    if (!pass.stations.some(station => sameStationRef(station.rowRef, rowRef))) continue;
     const system = constructionDestinationNames[systemId] ?? facts.systems.find(row => row.systemId === systemId)?.name;
     if (system === undefined) throw Error('Station completion requires a system name.');
     effects.push(
-      { kind: 'completeStation', stationId, populationDelta, strengthDelta },
+      { kind: 'completeStation', rowRef, populationDelta, strengthDelta },
       {
         kind: 'notice',
         notice: {

@@ -3,8 +3,8 @@ node_modules/
 dist/
 *.tsbuildinfo
 
-# Development documentation, tests, and local tooling are retained in this
-# workspace but are not part of the minimal source needed for the default build.
+# Development documentation and local tooling are retained in this workspace
+# but are not part of the minimal source needed for the default build.
 docs/*
 # Superseded plans, handoffs and per-slice reviews moved out of the live docs.
 archive/
@@ -17,19 +17,36 @@ archive/
 !docs/migrations/
 docs/migrations/*
 !docs/migrations/2026-12-module-layout.json
-tests/
-tools/
+# Tests are published so a fresh clone can run the suites. Tests that compare
+# against local-only recovery evidence skip themselves when it is absent.
+# The browser harness serves a local-only browser tool, so it stays local.
+tests/browser/
+# Only the tools behind the npm test, lint, module and packaging scripts are
+# published; browser measurement and recovery tooling stays local.
+/tools/*
+!/tools/run-tool-tests.cjs
+!/tools/run-lint.cjs
+!/tools/run-module.cjs
+!/tools/check-module-artifacts.cjs
+!/tools/verify-runtime-boundaries.cjs
+!/tools/engine-alias-boundaries.test.cjs
+!/tools/verify-module-build.cjs
+!/tools/verify-minimal-runtime.cjs
+!/tools/module-packaging.test.cjs
+# Scratch output belongs in tmp/; .tmp-* catches agent scratch files and logs
+# written at the root instead.
 tmp/
-vitest.config.ts
-tsconfig.development.json
+.tmp-*
 .codex
 .agents
 
-# Publish maintained runtime inputs for both modules. Recovery scripts, source
-# asset workspaces, tests and history remain local; public/ is the reviewed copy.
+# Publish maintained runtime inputs and tests for both modules. Recovery
+# scripts, module tooling, source asset workspaces and history remain local;
+# public/ is the reviewed copy.
 modules/*
 !modules/demo/
 !modules/bm1/
+modules/*/tools/
 modules/bm1/recovery/
 # Protect private workspaces that have yet to move local recovery files.
 modules/bm1/*.cjs
@@ -49,6 +66,7 @@ modules/demo/*
 !modules/demo/renderer-policy.json
 !modules/demo/public/
 !modules/demo/public/**
+!modules/demo/renderer-fixtures/
 !modules/bm1/README.md
 # Essential BM1 collaborator documentation: module plan, documentation index,
 # backlog, code map and content provenance. Other module docs remain local.
@@ -61,8 +79,6 @@ modules/bm1/docs/*
 !modules/bm1/docs/CONTENT_PROVENANCE.md
 !modules/bm1/public/
 !modules/bm1/public/**
-modules/**/*.test.*
-modules/**/*.spec.*
 
 # Preserved source material, extraction evidence, and obsolete staged output.
 analysis/

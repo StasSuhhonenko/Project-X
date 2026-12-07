@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import type { AppStoreState } from '../app/app-store';
 import type { GameModule } from '../content/game-module';
+import { selectSystemGovernments } from '../features/governments/governments';
 import { effectiveStations } from '../simulation/features/effective-stations';
 import {
   assessEquipment,
@@ -28,8 +29,10 @@ export const EquipmentViewSchema = z
     revision: z.number().int().nonnegative(),
     systemId: z.number().int().positive(),
     marketAdjustment: z.number().finite(),
+    governmentId: z.number().int().positive().nullable().optional(),
     owned: z.array(Item).readonly(),
-    technologyWeaponIds: z.array(z.number().int().positive()).readonly(),
+    technologyWeaponIds: z.array(z.number().int().positive().nullable()).readonly(),
+    technologyDropIntents: z.array(EquipmentIntentSchema.nullable()).readonly(),
     channels: z
       .array(
         z
@@ -78,7 +81,7 @@ export function selectEquipmentView(state: AppStoreState, game: GameModule): Equ
     stationEntityId: world.selectedTargetEntityId,
   };
   const intent = (
-    operation: 'load' | 'purchase' | 'sell' | 'unequip',
+    operation: z.infer<typeof EquipmentIntentSchema>['operation'],
     weaponDefinitionId: number | null,
     inventoryIndex = 0,
     channel: 0 | 1 | 2 = 0
@@ -96,7 +99,18 @@ export function selectEquipmentView(state: AppStoreState, game: GameModule): Equ
     revision: equipment.revision,
     systemId: player.location.systemId,
     marketAdjustment: equipment.marketAdjustment,
+    ...(game.rules.governments
+      ? {
+          governmentId: selectSystemGovernments(
+            world,
+            game.definition.systems.find(row => row.id === player.location.systemId)!
+          ).governmentId,
+        }
+      : {}),
     technologyWeaponIds: [...equipment.technologyWeaponIds],
+    technologyDropIntents: equipment.technologyWeaponIds.map((id, index) =>
+      id !== null && game.rules.canDropTechnology?.(id) === true ? intent('drop', id, index) : null
+    ),
     stationEntityId: station?.id ?? null,
     owned: equipment.ownedWeaponIds.map((id, inventoryIndex) => {
       const quote = id === null ? null : quoteEquipment(world, game, id, 'sell');

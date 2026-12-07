@@ -1,7 +1,7 @@
 /** Independent survey logistics: fixed linear payment and one helpful survey.
  * Generation deliberately consumes one draw even with fixed authored terms. */
-import { nextRandomUnit } from '@engine/random/seeded-random';
 import type { MissionRules } from '@engine/features/missions/mission-rules';
+import { nextRandomUnit } from '@engine/random/seeded-random';
 
 export const missions: MissionRules = Object.freeze<MissionRules>({
   paymentResourceId: 'credits',
@@ -34,7 +34,5 @@ export const missions: MissionRules = Object.freeze<MissionRules>({
     message: missionIndex === 0 ? 'The survey team takes a quiet walk.' : 'Your team repairs a local weather sensor.',
     standingDelta: missionIndex === 0 ? 0 : 1,
   }),
-  canReachSurface: ({ playerPosition, planetPosition }) =>
-    Math.hypot(playerPosition.x - planetPosition.x, playerPosition.y - planetPosition.y) <= 500,
   describeContractDelivery: ({ payout }) => `Survey shipment delivered for ${payout} credits.`,
 });

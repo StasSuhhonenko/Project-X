@@ -1,12 +1,13 @@
 /** Atomic equipment operations. Modules quote prices; this owner validates
  * session/offer/owned-copy identity and publishes payment and slot changes once. */
 import { z } from 'zod';
-import { selectPopulation } from '../../features/production/production';
 import type { GameModule } from '../../content/game-module';
+import { selectPopulation } from '../../features/production/production';
 import { EquipmentMarketSchema, EquipmentPriceSchema } from '../contracts/equipment-rules';
 import { createArmament } from '../model/armament-state';
 import { RuntimeEntityIdSchema } from '../model/entity-components';
 import {
+  canonicalTechnologySlots,
   canUseOwnedWeapon,
   createEquipment,
   equipmentArmaments,
@@ -14,7 +15,7 @@ import {
   grantOwnedWeapon,
 } from '../model/equipment-state';
 import { parseWorldState, selectPlayerEntity, type WorldState } from '../model/world-state';
-import { effectiveStations } from './effective-stations';
+import { effectiveStations, effectiveSystem } from './effective-stations';
 
 export const EquipmentIntentSchema = z
   .object({
@@ -22,7 +23,7 @@ export const EquipmentIntentSchema = z
     revision: z.number().int().nonnegative(),
     systemId: z.number().int().positive(),
     playerDefinitionId: z.number().int().positive(),
-    operation: z.enum(['purchase', 'load', 'unequip', 'sell']),
+    operation: z.enum(['purchase', 'load', 'unequip', 'sell', 'drop']),
     weaponDefinitionId: z.number().int().positive().nullable(),
     inventoryIndex: z.number().int().nonnegative().max(63),
     channel: FiringChannelSchema,
@@ -36,7 +37,8 @@ export type EquipmentIntent = z.infer<typeof EquipmentIntentSchema>;
 export function enterEquipmentMarket(world: WorldState, game: Pick<GameModule, 'definition' | 'rules'>): WorldState {
   const player = selectPlayerEntity(world);
   if (!player.equipment) return world;
-  const system = game.definition.systems.find(s => s.id === player.location.systemId)!;
+  const declaredSystem = game.definition.systems.find(s => s.id === player.location.systemId)!;
+  const system = effectiveSystem(world, game, declaredSystem);
   const market = EquipmentMarketSchema.parse(
     game.rules.createEquipmentMarket?.(Object.freeze({ system, randomState: world.randomState })) ?? {
       marketAdjustment: 0,
@@ -105,7 +107,8 @@ export function assessEquipment(
   const config = game.definition.equipment,
     weapon = game.catalog.getWeaponDefinition(weaponId);
   const vessel = game.catalog.getShipDefinition(player.definitionId);
-  const system = game.definition.systems.find(s => s.id === player.location.systemId);
+  const declaredSystem = game.definition.systems.find(s => s.id === player.location.systemId);
+  const system = declaredSystem ? effectiveSystem(world, game, declaredSystem) : undefined;
   if (
     world.status !== 'active' ||
     player.condition.repairing ||
@@ -127,12 +130,16 @@ export function assessEquipment(
     )
       return refused('unavailable');
     if (vessel.sizeClass < weapon.minimumSizeClass) return refused('ship-too-small');
-    if (config.technologyWeaponIds.includes(weaponId) && equipment.technologyWeaponIds.includes(weaponId))
-      return refused('duplicate');
     if (!config.technologyWeaponIds.includes(weaponId) && !equipment.ownedWeaponIds.includes(null))
       return refused('inventory-full');
   }
   if (operation === 'sell' && (!equipment.ownedWeaponIds.includes(weaponId) || selectPopulation(world, system) <= 0))
+    return refused('unavailable');
+  if (
+    operation === 'sell' &&
+    config.technologyWeaponIds.includes(weaponId) &&
+    game.rules.canDropTechnology?.(weaponId) === true
+  )
     return refused('unavailable');
   const price = game.rules.evaluateEquipmentPrice?.(
     Object.freeze({
@@ -149,9 +156,19 @@ export function assessEquipment(
   const parsed = EquipmentPriceSchema.parse(price),
     balance = player.inventory.resources[parsed.resourceId];
   if (balance === undefined) return refused('unavailable');
+  if (operation === 'purchase' && balance < Math.max(parsed.minimumBalance, parsed.amount)) return refused('funds');
+  if (operation === 'purchase' && config.technologyWeaponIds.includes(weaponId)) {
+    if (equipment.technologyWeaponIds.includes(weaponId)) return refused('duplicate');
+    const hasSpace =
+      equipment.technologyWeaponIds.length < config.inventoryCapacity ||
+      equipment.technologyWeaponIds.some(
+        id => id === null || game.rules.purchaseReplacesTechnology?.(id, weaponId) === true
+      );
+    if (!hasSpace) return refused('inventory-full');
+  }
   return Object.freeze({
     price: parsed,
-    refusal: operation === 'purchase' && balance < Math.max(parsed.minimumBalance, parsed.amount) ? 'funds' : null,
+    refusal: null,
   });
 }
 /** Quotes grant no mutation authority; commands assess current facts again. */
@@ -194,11 +211,20 @@ export function applyEquipmentIntent(
     if (!price) return world;
     const remainder = resources[price.resourceId]! - price.amount;
     resources = { ...resources, [price.resourceId]: price.roundBalanceDown ? Math.floor(remainder) : remainder };
-    if (config.technologyWeaponIds.includes(id)) technologies.push(id);
+    if (config.technologyWeaponIds.includes(id)) {
+      // Replacement frees its own position even when every technology slot is occupied.
+      technologies = technologies.map(held =>
+        held !== null && game.rules.purchaseReplacesTechnology?.(held, id) === true ? null : held
+      );
+      const empty = technologies.indexOf(null);
+      if (empty >= 0) technologies[empty] = id;
+      if (empty < 0) technologies.push(id);
+    }
     if (!config.technologyWeaponIds.includes(id)) owned = [...grantOwnedWeapon(equipment, id).ownedWeaponIds];
   }
   if (intent.operation === 'load' || intent.operation === 'sell') {
     if (id === null || owned[intent.inventoryIndex] !== id) return world;
+    if (config.technologyWeaponIds.includes(id) && game.rules.canDropTechnology?.(id) === true) return world;
     const weapon = game.catalog.getWeaponDefinition(id);
     if (!weapon || !config.supportedWeaponIds.includes(id)) return world;
     if (intent.operation === 'load') {
@@ -225,6 +251,16 @@ export function applyEquipmentIntent(
       });
     }
   }
+  if (intent.operation === 'drop') {
+    if (
+      id === null ||
+      technologies[intent.inventoryIndex] !== id ||
+      !config.technologyWeaponIds.includes(id) ||
+      game.rules.canDropTechnology?.(id) !== true
+    )
+      return world;
+    technologies[intent.inventoryIndex] = null;
+  }
   if (intent.operation === 'unequip') {
     if (channels[intent.channel]!.weaponDefinitionId !== intent.weaponDefinitionId) return world;
     channels[intent.channel] = createArmament(null);
@@ -241,7 +277,7 @@ export function applyEquipmentIntent(
               ...equipment,
               revision: equipment.revision + 1,
               ownedWeaponIds: owned,
-              technologyWeaponIds: technologies,
+              technologyWeaponIds: canonicalTechnologySlots(technologies),
               additionalArmaments: channels.slice(1),
             },
           }

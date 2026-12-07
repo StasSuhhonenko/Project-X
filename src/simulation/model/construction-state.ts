@@ -1,4 +1,4 @@
-/** Durable captain-owned construction records. Deployments are visit-local;
+/** Durable dynamic construction records. Deployments are visit-local;
  * identity never depends on station names and destroyed records are retained. */
 import { z } from 'zod';
 import { PositionSchema, RuntimeEntityIdSchema } from './entity-components';
@@ -13,6 +13,7 @@ export const ConstructedStationSchema = z
     positionOffset: PositionSchema,
     rotationDegrees: z.number().finite(),
     destinationSystemId: z.number().int().positive().nullable(),
+    hiddenUntilEntry: z.literal(true).optional(),
     phase: z.discriminatedUnion('kind', [
       z
         .object({ kind: z.literal('pending'), progress: z.number().finite().negative() })
@@ -74,10 +75,7 @@ export function constructionAfterDeaths(state: ConstructionState, entityIds: Rea
 }
 
 /** Retain the same durable record when a site is lost, even outside the visit. */
-export function destroyConstructedStations(
-  state: ConstructionState,
-  removed: ReadonlySet<string>
-): ConstructionState {
+export function destroyConstructedStations(state: ConstructionState, removed: ReadonlySet<string>): ConstructionState {
   if (!removed.size) return state;
   return ConstructionStateSchema.parse({
     ...state,

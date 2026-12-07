@@ -25,8 +25,11 @@ export function validateSavedLifecycle(world: WorldState, startId: string, game:
     state.systemStrength.length !== strengthIds.length ||
     state.systemStrength.some(entry => {
       const authored = definition.systems.find(system => system.id === entry.systemId);
-      return !strengthIds.includes(entry.systemId) || !authored ||
-        (!rules.production && entry.value > authored.initialStrength);
+      return (
+        !strengthIds.includes(entry.systemId) ||
+        !authored ||
+        (!rules.production && entry.value > authored.initialStrength)
+      );
     })
   )
     throw new Error('Saved strength does not match the selected consumed scope or exceeds its initial value.');
@@ -73,6 +76,7 @@ export function validateSavedLifecycle(world: WorldState, startId: string, game:
       // below still apply, including the selected module's roster validator.
       actor.tradeOffer !== null ||
       !definition.governments.some(government => government.id === actor.governmentId) ||
+      !definition.governments.some(government => government.id === generation.governmentId) ||
       (rules.validateGeneratedActor &&
         !rules.validateGeneratedActor(
           Object.freeze({

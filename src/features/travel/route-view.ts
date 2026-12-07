@@ -3,6 +3,8 @@ import type { AppStoreState } from '../../app/app-store';
 import type { GameModule } from '../../content/game-module';
 import type { SystemDefinition } from '../../content/schemas/game-module';
 import { selectPlayerEntity } from '../../simulation/model/world-state';
+import { selectSystemClassification, selectSystemGovernments } from '../governments/governments';
+import { selectPopulation } from '../production/production';
 import { assessSelectedDeparture, type DepartureStatus } from './departure-readiness';
 import { quoteSelectedTravel, type TravelQuote } from './travel-quote';
 
@@ -26,6 +28,15 @@ export interface RouteView {
   readonly fuelBalance: number | null;
   readonly fuelLabel: string | null;
   readonly departureStatus: DepartureStatus;
+  readonly governments?: readonly Readonly<{
+    systemId: number;
+    governmentId: number | null;
+    opposingGovernmentId: number | null;
+    classificationId: number | null;
+    standing: number | null;
+    populationBillions: number | null;
+    strength: number | null;
+  }>[];
 }
 
 /** Cache only route-relevant inputs; world ticks never publish new map facts. */
@@ -48,10 +59,39 @@ export function selectRouteView(state: AppStoreState, gameModule: GameModule): R
   };
   const quote = cached?.quoteKey === quoteKey ? cached.view.quote : quoteSelectedTravel(world, environment);
   const fuelBalance = quote?.status === 'estimated' ? (player.inventory.resources[quote.fuelResourceId] ?? null) : null;
-  const key = JSON.stringify([quoteKey, player.condition.repairing, fuelBalance]);
+  const key = JSON.stringify([
+    quoteKey,
+    player.condition.repairing,
+    fuelBalance,
+    world.governments,
+    world.production?.population,
+    world.lifecycle.systemStanding,
+    world.lifecycle.systemStrength,
+  ]);
   if (cached?.key === key) return cached.view;
   const departureStatus = assessSelectedDeparture(world, environment).status;
   const view: RouteView = Object.freeze({
+    ...(gameModule.rules.governments
+      ? {
+          governments: Object.freeze(
+            gameModule.definition.systems.map(system =>
+              Object.freeze({
+                systemId: system.id,
+                ...selectSystemGovernments(world, system),
+                classificationId: selectSystemClassification(world, system.id),
+                standing: world.lifecycle.systemStanding.find(row => row.systemId === system.id)?.value ?? null,
+                populationBillions:
+                  selectSystemClassification(world, system.id) === null ? null : selectPopulation(world, system),
+                strength:
+                  selectSystemClassification(world, system.id) === null
+                    ? null
+                    : (world.lifecycle.systemStrength.find(row => row.systemId === system.id)?.value ??
+                      system.initialStrength),
+              })
+            )
+          ),
+        }
+      : {}),
     systemId: current.id,
     currentSystemName: current.name,
     destinations: Object.freeze(

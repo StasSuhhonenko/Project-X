@@ -4,6 +4,7 @@ import { selectPopulation } from '../../features/production/production';
 import { VisitEncounterResultSchema } from '../contracts/encounter-rules';
 import { createEncounterActor } from '../model/encounter-actor';
 import { parseWorldState, selectPlayerEntity, type NpcShipEntity, type WorldState } from '../model/world-state';
+import { effectiveSystem } from './effective-stations';
 
 /** Entry-only operation, never called by restore or by a tick. The host commits
  * once after all subsequent entry initializers succeed. Invalid module output
@@ -21,8 +22,8 @@ export function initializeVisitEncounters(world: WorldState, game: GameModule): 
   const result = VisitEncounterResultSchema.parse(
     create(
       Object.freeze({
-        system,
-        systems: game.definition.systems,
+        system: effectiveSystem(world, game, system),
+        systems: Object.freeze(game.definition.systems.map(row => effectiveSystem(world, game, row))),
         governments: game.definition.governments,
         randomState: world.randomState,
         population: selectPopulation(world, system),

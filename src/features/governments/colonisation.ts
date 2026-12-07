@@ -1,0 +1,104 @@
+import { isBuildableStructure } from '../../content/construction-eligibility';
+import type { GameModule } from '../../content/game-module';
+import { appendGeneratedStation } from '../../simulation/features/construction';
+import { applyStandingUpdates, applyStrengthUpdate } from '../../simulation/model/lifecycle-state';
+import { applyProgressionDelta } from '../../simulation/model/progression-state';
+import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
+import { selectPopulation } from '../production/production';
+import { applyPopulationUpdate } from '../production/production-state';
+import { assignSystemGovernments, selectSystemClassification, selectSystemGovernments } from './governments';
+import { ColonisationDecisionSchema, type ColonisationFacts } from './governments-rules';
+
+/** All effects stay detached until Transport has also completed boarding. */
+export function coloniseSystem(
+  world: WorldState,
+  game: GameModule,
+  overlapsPlanet: boolean,
+  deliveryDisposition: ColonisationFacts['deliveryDisposition']
+): WorldState {
+  const policy = game.rules.governments?.colonise;
+  const player = selectPlayerEntity(world);
+  if (!policy || world.status !== 'active' || player.condition.repairing) return world;
+  const system = game.definition.systems.find(row => row.id === player.location.systemId);
+  if (!system) return world;
+  const decision = policy(
+    Object.freeze({
+      systemId: system.id,
+      randomState: world.randomState,
+      governments: Object.freeze(game.definition.governments.map(({ id, name }) => Object.freeze({ id, name }))),
+      structures: Object.freeze(
+        game.definition.content.entityDefinitions
+          .filter(isBuildableStructure)
+          .map(({ id, constructionScale }) => Object.freeze({ id, constructionScale }))
+      ),
+      overlapsPlanet,
+      deliveryDisposition,
+      ...selectSystemGovernments(world, system),
+      classificationId: selectSystemClassification(world, system.id),
+      populationBillions: selectPopulation(world, system),
+      strength: world.lifecycle.systemStrength.find(row => row.systemId === system.id)?.value ?? system.initialStrength,
+      standing: world.lifecycle.systemStanding.find(row => row.systemId === system.id)?.value ?? null,
+      experience: Object.freeze({ ...world.progression?.experience }),
+      technologyWeaponIds: Object.freeze(
+        (player.equipment?.technologyWeaponIds ?? []).filter((id): id is number => id !== null)
+      ),
+    })
+  );
+  if (decision === null) return world;
+  const result = ColonisationDecisionSchema.parse(decision);
+  let next = world;
+  // Effects are sequential: a later flag claim will observe earlier assignments.
+  for (const effect of result.effects) {
+    switch (effect.kind) {
+      case 'assignGovernment':
+        if (effect.assignment.systemId !== system.id) throw Error('Colonisation may only assign the active system.');
+        next = assignSystemGovernments(next, game, [effect.assignment]);
+        break;
+      case 'setPopulation':
+        next = { ...next, production: applyPopulationUpdate(next.production, system.id, 'set', effect.value) };
+        break;
+      case 'setStrength':
+        next = { ...next, lifecycle: applyStrengthUpdate(next.lifecycle, system.id, 'set', effect.value) };
+        break;
+      case 'setStanding':
+        next = {
+          ...next,
+          lifecycle: {
+            ...next.lifecycle,
+            systemStanding: applyStandingUpdates(next.lifecycle.systemStanding, [
+              { systemId: system.id, value: effect.value },
+            ]),
+          },
+        };
+        break;
+      case 'progression':
+        next = applyProgressionDelta(next, effect.delta, game.definition.progression);
+        break;
+      case 'generateStation': {
+        const { kind: _kind, ...request } = effect;
+        next = appendGeneratedStation(next, game, system.id, request);
+        break;
+      }
+    }
+  }
+  const current = selectPlayerEntity(next);
+  return parseWorldState({
+    ...next,
+    randomState: result.randomState,
+    entities: next.entities.map(entity =>
+      entity.id !== current.id
+        ? entity
+        : {
+            ...current,
+            feedback: {
+              ...current.feedback,
+              notice: {
+                sequence: (current.feedback.notice?.sequence ?? 0) + 1,
+                code: 'surface-mission',
+                message: result.notice,
+              },
+            },
+          }
+    ),
+  });
+}

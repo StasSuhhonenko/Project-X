@@ -11,6 +11,11 @@ import type {
 } from '@engine/simulation/contracts/equipment-rules';
 import { worldToSourceStage } from '../../world/source-geometry';
 
+const flagIds = new Set([46, 47, 48, 50, 51, 52, 56, 58, 59]);
+export const canDropTechnology = (technologyId: number): boolean => flagIds.has(technologyId);
+export const purchaseReplacesTechnology = (heldId: number, boughtId: number): boolean =>
+  flagIds.has(boughtId) && heldId >= 46 && heldId !== boughtId;
+
 export function evaluateEquipmentPrice({
   operation,
   weapon,

@@ -15,7 +15,8 @@ export function validateSavedEquipment(world: WorldState, game: GameModule): voi
     !equipment ||
     equipment.ownedWeaponIds.length !== config.inventoryCapacity ||
     equipment.ownedWeaponIds.some(id => id !== null && !config.supportedWeaponIds.includes(id)) ||
-    equipment.technologyWeaponIds.some(id => !config.technologyWeaponIds.includes(id)) ||
+    equipment.technologyWeaponIds.length > config.inventoryCapacity ||
+    equipment.technologyWeaponIds.some(id => id !== null && !config.technologyWeaponIds.includes(id)) ||
     equipmentArmaments(player).some(
       channel => channel.weaponDefinitionId !== null && !game.catalog.getWeaponDefinition(channel.weaponDefinitionId)
     )

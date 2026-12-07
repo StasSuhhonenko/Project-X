@@ -4,6 +4,7 @@
  * Departing actors (see `departure.ts`) keep their slot, so other decisions
  * still observe them, but they never decide, move or respond themselves. */
 import { WeaponDefinitionSchema, type EntityDefinition } from '../../content/schemas/game-content';
+import { selectSystemGovernments } from '../../features/governments/governments';
 import type { GameRules } from '../contracts/game-rules';
 import {
   NpcBeamEventSchema,
@@ -79,13 +80,16 @@ export function applyPlayerShotResponse(
   const actor = selectWorldEntity(world, shot.targetEntityId);
   if (!actor || !isDecisionActor(actor) || (actor.kind === 'npc-ship' && actor.condition.hull === 0)) return world;
   if (isDepartingActor(actor)) return world;
+  const system = systems?.find(row => row.id === actor.location.systemId);
   const context = NpcPlayerShotContextSchema.parse({
     actor: Object.freeze({
       id: actor.id,
       governmentId:
         actor.kind === 'npc-ship'
           ? actor.governmentId
-          : (systems?.find(system => system.id === actor.location.systemId)?.governmentId ?? null),
+          : system
+            ? selectSystemGovernments(world, system).governmentId
+            : null,
       combat: actorCombat(actor),
       targetEntityId: actorNavigation(actor).targetEntityId,
     }),
@@ -130,10 +134,18 @@ function projectDecisionSlots(
       // Reuse detached frozen projections while these observed values agree;
       // rebuilding every Zod projection for every actor made long command
       // campaigns quadratic in validation work. Later actors still see writes.
+      const system = systems?.find(row => row.id === actor.location.systemId);
+      const governmentId =
+        actor.kind === 'npc-ship'
+          ? actor.governmentId
+          : system
+            ? selectSystemGovernments(state, system).governmentId
+            : null;
       const prior = previous[index];
       if (
         prior &&
         prior.id === actor.id &&
+        prior.governmentId === governmentId &&
         prior.position.x === actor.location.position.x &&
         prior.position.y === actor.location.position.y &&
         prior.targetEntityId === (isDecisionActor(actor) ? actorNavigation(actor).targetEntityId : null) &&
@@ -143,10 +155,7 @@ function projectDecisionSlots(
       return NpcDecisionSlotSchema.parse({
         id: actor.id,
         kind: actor.kind,
-        governmentId:
-          actor.kind === 'npc-ship'
-            ? actor.governmentId
-            : (systems?.find(system => system.id === actor.location.systemId)?.governmentId ?? null),
+        governmentId,
         position: actor.location.position,
         targetEntityId: isDecisionActor(actor) ? actorNavigation(actor).targetEntityId : null,
         alert: isDecisionActor(actor) ? actorCombat(actor).alert : null,
@@ -178,7 +187,12 @@ function createDecisionContext(
         npc.kind === 'station'
           ? (npc.combat.strength / npc.combat.maximumStrength) * 100
           : combinedDurabilityPercent(npc.condition, { hull: vessel.maximumHull, shields: vessel.maximumShields }),
-      governmentId: npc.kind === 'npc-ship' ? npc.governmentId : (system?.governmentId ?? null),
+      governmentId:
+        npc.kind === 'npc-ship'
+          ? npc.governmentId
+          : system
+            ? selectSystemGovernments(state, system).governmentId
+            : null,
       sizeClass: actorSize(vessel),
       maximumHull: vessel.maximumHull,
       maximumShields: vessel.maximumShields,
@@ -209,8 +223,8 @@ function createDecisionContext(
     planetEntityId: planet.id,
     planetPosition: Object.freeze({ ...planet.location.position }),
     entryActorSlotCount: state.entryActorSlotCount,
-    localGovernmentId: system?.governmentId ?? null,
-    opposingGovernmentId: system?.opposingGovernmentId ?? null,
+    localGovernmentId: system ? selectSystemGovernments(state, system).governmentId : null,
+    opposingGovernmentId: system ? selectSystemGovernments(state, system).opposingGovernmentId : null,
     localStanding:
       state.lifecycle.systemStanding.find(entry => entry.systemId === player.location.systemId)?.value ?? null,
     cameraZoom: state.cameraZoom,

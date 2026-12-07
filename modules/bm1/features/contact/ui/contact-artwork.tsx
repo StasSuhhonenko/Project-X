@@ -3,30 +3,30 @@
 import { useState } from 'react';
 import type { Ref } from 'react';
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
+import type { CommodityMarketView } from '@engine/features/trade/cargo-trade-view';
+import type { CargoTradeIntent, CargoTradeRefusal } from '@engine/features/trade/cargo-transactions';
+import type { PurchaseView } from '@engine/features/trade/purchase-view';
 import type { ResourcePurchaseIntent, ResourcePurchaseResult } from '@engine/features/trade/trade-rules';
 import type { EquipmentIntent } from '@engine/simulation/features/equipment';
-import type { CargoTradeIntent, CargoTradeRefusal } from '@engine/features/trade/cargo-transactions';
-import type { CommodityMarketView } from '@engine/features/trade/cargo-trade-view';
 import type { EquipmentView } from '@engine/ui/equipment-view';
-import type { PurchaseView } from '@engine/features/trade/purchase-view';
 import type { RepairView } from '@engine/ui/repair-view';
 import type { VesselOfferView } from '@engine/ui/vessel-purchase-view';
-import { missionData } from '../../missions/mission-data';
-import { commerceAsset, commerceHitPath, commerceIcon } from '../../trade/ui/commerce-content';
-import { cargoTradeRefusalMessage } from '../../trade/ui/trade-feedback';
+import { HudGlyphField } from '../../../shell/hud/hud-glyphs';
+import { SourceControl } from '../../../shell/source-control';
 import { PlanOffers, type ContactConstructionProps } from '../../construction/ui/plan-offers';
 import { equipmentContent, sourceMatrix } from '../../equipment/ui/equipment-content';
 import { EquipmentStationOffers } from '../../equipment/ui/equipment-station-offers';
-import { HudGlyphField } from '../../../shell/hud/hud-glyphs';
+import { missionData } from '../../missions/mission-data';
+import { missionPanelContent } from '../../missions/ui/mission-panel';
+import { acceptanceText, contractTexts, podRefusal, type DisplayedContract } from '../../missions/ui/mission-text';
 import { shipyardAsset, shipyardContent } from '../../shipyard/ui/shipyard-content';
-import { SourceControl } from '../../../shell/source-control';
+import { StationShipOffers } from '../../shipyard/ui/station-ship-offers';
+import { commerceAsset, commerceHitPath, commerceIcon } from '../../trade/ui/commerce-content';
+import { cargoTradeRefusalMessage } from '../../trade/ui/trade-feedback';
 import { CONTACT_BUY_OFFSET, CONTACT_EXIT_OFFSETS, contactAsset } from './contact-content';
 import type { PurchaseHint } from './contact-controller';
 import { CONTACT_LAYOUT as layout } from './contact-layout';
 import type { ContactReadModel } from './contact-read-model';
-import { missionPanelContent } from '../../missions/ui/mission-panel';
-import { acceptanceText, contractTexts, podRefusal, type DisplayedContract } from '../../missions/ui/mission-text';
-import { StationShipOffers } from '../../shipyard/ui/station-ship-offers';
 
 /**
  * Planet listing rollover text from source `rolloveritem(buytype)` (Symbol3:93518):
@@ -300,7 +300,10 @@ export function ContactArtwork({
           <EquipmentStationOffers
             view={equipment}
             definition={definition}
-            onHint={(name, description) => setEquipmentHint({ name, description })}
+            onHint={(name, description) => {
+              setEquipmentHint({ name, description });
+              if (description === 'You already have this.') onTradeHint?.(description);
+            }}
             onCommand={onEquipmentCommand}
           />
         )}

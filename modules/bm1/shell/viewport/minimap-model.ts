@@ -2,6 +2,7 @@
  * 100 around the authored center, independently of simulation world units. */
 import { z } from 'zod';
 import type { SpatialOverview } from '@engine/ui/spatial-overview-view';
+import { PLAYER_GOVERNMENT_ID } from '../../world/government-names';
 import raw from './minimap-data.json';
 
 const ink = z.union([z.literal('none'), z.string().regex(/^#[0-9a-f]{6}$/)]);
@@ -44,16 +45,16 @@ export function minimapPoint(x: number, y: number) {
  * fleet ship: visit presence (:383), launch (Symbol2:6202:227) and purchase
  * (Symbol3:83473:49). A captured ship keeps its blip until it is re-created.
  * The mydist7 write sits in the brain's player-target branch, which a
- * government-16 (player fleet) ship takes to the "Captain, what are you
- * doing?!?!?" arm instead (Symbol12:11050:76-81). Fleet ships, created or
- * captured, therefore never turn red, although Escort and other peaceful fleet
- * navigation does target the player. For any other actor the red check runs
+ * government-16 actor takes to the "Captain, what are you doing?!?!?" arm
+ * instead (Symbol12:11050:76-81). This allegiance rule also covers unrostered
+ * encounter ships and stations. Created fleet ships retain their green marker;
+ * captured ships retain their ordinary marker. For any other actor the red check runs
  * first. Wormhole frame10 is recovered but has no C16 producer yet. */
 export function minimapMarker(entity: SpatialOverview[number], x: number, y: number) {
   const point = minimapPoint(x, y);
   if (entity.kind !== 'planet') {
     if (point.x < 494 || point.y < 372 || point.x > 590 || point.y > 440) return null;
-    if (entity.targetsPlayer && !entity.fleet) return { ...point, frame: 7 };
+    if (entity.targetsPlayer && entity.governmentId !== PLAYER_GOVERNMENT_ID) return { ...point, frame: 7 };
     if (entity.fleet === 'created') return { ...point, frame: 8 };
     return { ...point, frame: entity.kind === 'station' ? 9 : 6 };
   }

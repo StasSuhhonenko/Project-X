@@ -269,6 +269,96 @@
         "bottom": 24.15
       },
       "file": "equipment-weapon-27.svg"
+    },
+    {
+      "id": 46,
+      "hitBounds": {
+        "left": -21.05,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.15
+      },
+      "file": "equipment-weapon-46.svg"
+    },
+    {
+      "id": 47,
+      "hitBounds": {
+        "left": -21.05,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.15
+      },
+      "file": "equipment-weapon-47.svg"
+    },
+    {
+      "id": 48,
+      "hitBounds": {
+        "left": -21.05,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.15
+      },
+      "file": "equipment-weapon-48.svg"
+    },
+    {
+      "id": 50,
+      "hitBounds": {
+        "left": -21.05,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.15
+      },
+      "file": "equipment-weapon-50.svg"
+    },
+    {
+      "id": 51,
+      "hitBounds": {
+        "left": -21.15,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.15
+      },
+      "file": "equipment-weapon-51.svg"
+    },
+    {
+      "id": 52,
+      "hitBounds": {
+        "left": -21.05,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.15
+      },
+      "file": "equipment-weapon-52.svg"
+    },
+    {
+      "id": 56,
+      "hitBounds": {
+        "left": -21.05,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.15
+      },
+      "file": "equipment-weapon-56.svg"
+    },
+    {
+      "id": 58,
+      "hitBounds": {
+        "left": -21.15,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.15
+      },
+      "file": "equipment-weapon-58.svg"
+    },
+    {
+      "id": 59,
+      "hitBounds": {
+        "left": -21.05,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.15
+      },
+      "file": "equipment-weapon-59.svg"
     }
   ],
   "shipIcons": [

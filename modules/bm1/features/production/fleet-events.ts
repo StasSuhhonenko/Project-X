@@ -2,7 +2,7 @@ import type { ArrivalEffect, ArrivalFacts } from '@engine/features/production/pr
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import { constructionDestinationNames } from '../construction/construction-rules';
 import { FLEET_PATROL_MISSION_ID, FLEET_TRADE_MISSION_ID } from '../fleet/fleet-order-rules';
-import { destroyedStationGroups, type ArrivalPass } from './arrival-pass';
+import type { ArrivalPass } from './arrival-pass';
 
 /** The original keeps a ship only while its latinum balance is above this many bars. */
 const MAINTENANCE_THRESHOLD_BARS = 20;
@@ -25,7 +25,6 @@ export function settleFleetEvents(facts: ArrivalFacts, pass: ArrivalPass): Arriv
   const deployed = facts.fleet.filter(ship => ship.systemId !== null);
   if (!deployed.length) return pass;
   const effects: ArrivalEffect[] = [...pass.effects];
-  const destroyed = destroyedStationGroups(facts, effects);
   const supported = new Set(facts.systems.map(system => system.systemId));
   let { randomState, maintenance } = pass;
   // Live balance: the opening balance plus credits already made in this pass.
@@ -71,9 +70,7 @@ export function settleFleetEvents(facts: ArrivalFacts, pass: ArrivalPass): Arriv
           'fleet-victory',
           `The ${ship.name} in the ${system} system engaged and destroyed an enemy vessel there.`
         );
-        const census = facts.stations.filter(
-          station => station.systemId === location && !destroyed.has(station.destructionGroup)
-        ).length;
+        const census = pass.stations.filter(station => station.systemId === location).length;
         if (census === 0) {
           const loss = draw(20);
           // The original subtracts from an unset strength too; the port has no

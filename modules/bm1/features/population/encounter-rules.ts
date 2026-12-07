@@ -93,7 +93,10 @@ export function planVisitEncounter(context: VisitEncounterContext, draw: SourceD
     previous = ship;
     // Name (race prefix), position and target are drawn whether or not an actor results.
     const name = selectShipName(ship?.raceId ?? 1, draw);
-    const stage = drawStagePosition(draw);
+    let stage = drawStagePosition(draw);
+    // Owned allegiance also occurs in an opposing fleet without a roster link.
+    // The source replaces its ordinary position with a second, nearer draw.
+    if (government === PLAYER) stage = { x: draw(200) - draw(200), y: draw(200) - draw(200) };
     const slot = drawInitialTargetSlot(draw, context.actorSlotCount);
     // C10a adaptations: no previous type in this visit (source: an undefined clip)
     // or a type without recovered artwork (ship 23) creates no actor.

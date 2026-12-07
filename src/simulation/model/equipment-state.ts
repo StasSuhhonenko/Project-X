@@ -8,7 +8,11 @@ export const EquipmentStateSchema = z
   .object({
     revision: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
     ownedWeaponIds: z.array(WeaponId.nullable()).min(1).max(64).readonly(),
-    technologyWeaponIds: z.array(WeaponId).max(64).readonly(),
+    technologyWeaponIds: z
+      .array(WeaponId.nullable())
+      .max(64)
+      .refine(ids => ids.at(-1) !== null, 'Trailing empty technology positions are not canonical.')
+      .readonly(),
     additionalArmaments: z.tuple([PrimaryWeaponStateSchema, PrimaryWeaponStateSchema]).readonly(),
     /** Sampled once on system entry, retained through save/reload and refits. */
     marketAdjustment: z.number().finite(),
@@ -16,6 +20,12 @@ export const EquipmentStateSchema = z
   .strict()
   .readonly();
 export type EquipmentState = z.infer<typeof EquipmentStateSchema>;
+
+/** Preserve interior holes for the HUD; trailing empty positions carry no state. */
+export function canonicalTechnologySlots(ids: readonly (number | null)[]): readonly (number | null)[] {
+  const end = ids.reduce<number>((last, id, index) => (id === null ? last : index + 1), 0);
+  return ids.slice(0, end);
+}
 
 /** Grant one ordinary owned copy into the first empty position. A full array
  * silently retains its identity, so salvage never evicts or auto-loads a copy. */
@@ -66,7 +76,8 @@ export function hasOwnedEquipment(player: {
 }): boolean {
   const equipment = player.equipment;
   if (!equipment) return true;
-  if (new Set(equipment.technologyWeaponIds).size !== equipment.technologyWeaponIds.length) return false;
+  const technologies = equipment.technologyWeaponIds.filter(id => id !== null);
+  if (new Set(technologies).size !== technologies.length) return false;
   const ids = equipmentArmaments(player)
     .map(a => a.weaponDefinitionId)
     .filter(id => id !== null);

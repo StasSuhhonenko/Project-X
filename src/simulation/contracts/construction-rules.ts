@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { StructureDefinitionSchema } from '../../content/schemas/game-content';
 import { SystemDefinitionSchema } from '../../content/schemas/game-module';
 import { UInt32Schema } from '../../random/seeded-random';
+import { ConstructedStationSchema } from '../model/construction-state';
 import { PositionSchema, ResourceBalancesSchema, UnsequencedNoticeSchema } from '../model/entity-components';
 
 const PositiveId = z.number().int().positive();
@@ -83,3 +84,15 @@ export interface ConstructionRules {
   completionNotice(context: CompletionNoticeContext): z.infer<typeof UnsequencedNoticeSchema>;
   stationServices(structureId: number): ConstructedStationServices;
 }
+
+export const GeneratedStationSchema = ConstructedStationSchema.unwrap()
+  .pick({
+    structureDefinitionId: true,
+    name: true,
+    positionOffset: true,
+    rotationDegrees: true,
+  })
+  .extend({ initialProgress: z.number().finite().negative() })
+  .strict()
+  .readonly();
+export type GeneratedStation = z.infer<typeof GeneratedStationSchema>;

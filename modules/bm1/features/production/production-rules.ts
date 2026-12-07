@@ -50,7 +50,6 @@ function settlePayments(facts: ArrivalFacts, pass: ArrivalPass): ArrivalPass {
 }
 
 export const production: ProductionRules = Object.freeze<ProductionRules>({
-  playerGovernmentId: 16,
   settleArrival(facts) {
     const initial: ArrivalPass = {
       randomState: facts.randomState,
@@ -58,6 +57,11 @@ export const production: ProductionRules = Object.freeze<ProductionRules>({
       latinum: 0,
       maintenance: 0,
       effects: [],
+      stations: facts.stations,
+      completions: facts.completions.map(({ stationId, ...row }) => ({
+        ...row,
+        rowRef: { kind: 'constructed', id: stationId },
+      })),
     };
     const planets = settlePlanetEvents(facts, initial);
     const stations = settleStationEvents(facts, planets);

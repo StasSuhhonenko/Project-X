@@ -83,8 +83,10 @@ export const NpcNavigationIntentSchema = z
   .readonly();
 export type NpcNavigationIntent = z.infer<typeof NpcNavigationIntentSchema>;
 
-/** Last module-authored player notice; sequence distinguishes repeated events. */
-export const NoticeMessageSchema = z.string().min(1).max(4096);
+/** Last module-authored player notice; sequence distinguishes repeated events.
+ * Messages may quote player-entered names, which have no length limit, so the
+ * message itself is unbounded. */
+export const NoticeMessageSchema = z.string().min(1);
 export const PlayerNoticeSchema = z
   .object({
     sequence: z.number().int().positive(),

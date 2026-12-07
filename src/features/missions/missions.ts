@@ -2,6 +2,7 @@
  * the store can publish a candidate world. */
 import type { GameModule } from '../../content/game-module';
 import { resolveProgression } from '../../simulation/features/progression';
+import { canReachSurface } from '../../simulation/features/surface-reach';
 import { NoticeMessageSchema } from '../../simulation/model/entity-components';
 import { applyStandingDelta } from '../../simulation/model/lifecycle-state';
 import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
@@ -144,7 +145,11 @@ export function negotiateContract(world: WorldState, game: GameModule, ref: Cont
 /** One transport delivers the lowest matching slot, including the last slot,
  * regardless of population. Otherwise a populated surface consumes its pending
  * index before policy evaluation. Repeated transports use index zero. */
-export function transportToSurface(world: WorldState, game: GameModule): WorldState {
+export function transportToSurface(
+  world: WorldState,
+  game: GameModule,
+  reachable = canReachSurface(world, game)
+): WorldState {
   const player = selectPlayerEntity(world),
     policy = game.rules.missions;
   if (!policy || !world.missions || world.status !== 'active' || player.condition.repairing) return world;
@@ -153,19 +158,7 @@ export function transportToSurface(world: WorldState, game: GameModule): WorldSt
     planet = world.entities.find(entity => entity.kind === 'planet');
   if (!system || !planet) return world;
   const context = Object.freeze({ system, population: selectPopulation(world, system) });
-  if (
-    policy.canReachSurface(
-      Object.freeze({
-        ...context,
-        playerPosition: player.location.position,
-        playerDefinitionId: player.definitionId,
-        playerHeadingDegrees: player.location.rotationDegrees,
-        planetPosition: planet.location.position,
-        cameraZoom: world.cameraZoom,
-      })
-    ) !== true
-  )
-    return world;
+  if (!reachable) return world;
   const pod = player.inventory.cargo.find(pod => pod.contract?.destinationSystemId === system.id);
   const balance = player.inventory.resources[policy.paymentResourceId];
   if (balance === undefined) return world;

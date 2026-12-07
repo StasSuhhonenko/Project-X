@@ -2,6 +2,17 @@
 
 ## Boundary and ownership
 
+The seven interstellar system-marker selections are prepared from Symbol 4's
+complete source timeline, preserving radial gradients and registrations. The
+[map artwork note](ui/UI_TARGET_MAP_ARTWORK_RECOVERY.md#prepared-system-marker-selections)
+records frame codes, placement and visual review. `recovery/ui/map-provenance.json`
+authenticates the tight `map-marker-1.svg` through `map-marker-7.svg` tiles,
+published as `assets/ui/map/system-marker-N.svg`; generated `map-data.json`
+owns their natural sizes and offsets. Preparation removes the 50 baked red
+marker copies from the static frame. That marker-free frame must ship with the
+live marker renderer. Original evidence, existing positions/hit paths, saves
+and versions are unchanged by this artwork preparation.
+
 C9 boarding (2026-11-11) consumes existing hull/weapon definitions and C8 numeric
 geometry without a second balance table. [Recovery](features/c9-boarding/C9_BOARDING_RECOVERY.md)
 records every source site, verbatim text and draw owner. The original `beam`

@@ -5,6 +5,7 @@ public/
 analysis/
 flashtrek_sourcecode original/
 tmp/
+.tmp-*
 docs/local-backups/
 docs/evidence/
 # Archived records and path/hash ledgers retain their recorded byte representation.

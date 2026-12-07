@@ -1,12 +1,13 @@
 /** Original map attachment, focus and marker intents. Payment stays host-owned. */
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
+import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
+import type { RouteErrorKind, RoutePhase, RouteView } from '@engine/features/travel/route-view';
 import { eventHasUiInputOwner } from '@engine/platform/keyboard/ui-input-ownership';
 import type { FleetView } from '@engine/ui/fleet-view';
-import type { RouteErrorKind, RoutePhase, RouteView } from '@engine/features/travel/route-view';
-import { getTravelRestriction } from '../../travel-restrictions';
 import { displayedStep } from '../../../../shell/frame-step';
 import { usePresentationClock } from '../../../../shell/use-presentation-clock';
+import { getTravelRestriction } from '../../travel-restrictions';
 import { MapArtwork } from './map-artwork';
 import { createMapController } from './map-controller';
 import { MAP_LAYOUT as layout } from './map-layout';
@@ -16,6 +17,8 @@ export type MapController = ReturnType<typeof createMapController>;
 interface MapPresentationProps {
   readonly fleet?: FleetView | null | undefined;
   readonly navigationExperience?: number;
+  /** Presented government names; the player's entry carries the typed name. */
+  readonly governments: GameModuleDefinition['governments'];
   readonly controller: MapController;
   readonly route: RouteView | null;
   readonly phase: RoutePhase;
@@ -33,6 +36,7 @@ interface MapPresentationProps {
 export function MapPresentation({
   fleet,
   navigationExperience = 0,
+  governments,
   controller,
   route,
   phase,
@@ -53,13 +57,13 @@ export function MapPresentation({
   const displayed = useMemo(() => {
     try {
       return {
-        model: route ? createMapReadModel(route, view.hover, view.message, navigationExperience) : null,
+        model: route ? createMapReadModel(route, view.hover, view.message, navigationExperience, governments) : null,
         error: null,
       };
     } catch (failure) {
       return { model: null, error: failure instanceof Error ? failure.message : 'Map unavailable' };
     }
-  }, [route, view.hover, view.message, navigationExperience]);
+  }, [route, view.hover, view.message, navigationExperience, governments]);
   const open = view.open && route !== null;
 
   // Repeated identical refusals must write again after a newer hover writer.

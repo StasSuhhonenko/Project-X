@@ -80,6 +80,9 @@ export interface LifecycleHitContext {
     initialStrength: number;
     strength: number | null;
   }>;
+  /** Authored authentication stays separate from current decision facts. */
+  readonly declaredSystem?: Readonly<{ governmentId: number | null; opposingGovernmentId: number | null }>;
+  readonly systemGovernments?: readonly Readonly<{ systemId: number; governmentId: number | null }>[];
   readonly actor: Readonly<{
     id: string;
     kind: 'station' | 'npc-ship';

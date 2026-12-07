@@ -1,8 +1,8 @@
 /** Maintained UI-21 source registration; no navigation policy lives here. */
 import { z } from 'zod';
+import { runtimeAssetUrl } from '../../../../shell/artwork/runtime-assets';
 import { HudFieldSchema } from '../../../../shell/hud/hud-content';
 import raw from './map-data.json';
-import { runtimeAssetUrl } from '../../../../shell/artwork/runtime-assets';
 import { MAP_LAYOUT as layout } from './map-layout';
 
 const n = z.number().finite();
@@ -12,6 +12,22 @@ export const MapContentSchema = z
     frame: asset,
     selected: asset,
     fleetBlips: z.tuple([asset, asset]).readonly(),
+    /** One tight artwork frame per map colour code; offsets are from the system's marker point. */
+    markerFrames: z
+      .array(
+        z
+          .object({
+            code: z.number().int().min(1).max(7),
+            file: z.string().regex(/^map-marker-[1-7]\.svg$/),
+            offsetX: n,
+            offsetY: n,
+            width: n.positive(),
+            height: n.positive(),
+          })
+          .strict()
+          .readonly()
+      )
+      .readonly(),
     maskPath: z.string().min(1),
     fields: z
       .array(
@@ -70,6 +86,14 @@ export const MapContentSchema = z
     if (v.controls.length !== 2 || v.controls.some(c => c.right <= c.left || c.bottom <= c.top)) {
       c.addIssue({ code: 'custom', message: 'Positive source control geometry required' });
     }
+    const codes = v.markerFrames.map(frame => frame.code);
+    if (
+      v.markerFrames.length !== 7 ||
+      new Set(codes).size !== 7 ||
+      v.markerFrames.some(frame => frame.file !== `map-marker-${frame.code}.svg`)
+    ) {
+      c.addIssue({ code: 'custom', message: 'One marker frame for each colour code 1 through 7 required' });
+    }
     if (v.frame !== 'map-frame.svg' || v.selected !== 'map-current.svg') {
       c.addIssue({ code: 'custom', message: 'Distinct source asset owners required' });
     }
@@ -84,4 +108,9 @@ export const MapContentSchema = z
   .readonly();
 export const mapContent = MapContentSchema.parse(raw);
 export const mapAsset = (file: string) => runtimeAssetUrl(`assets/map/${file}`);
-export const mapAssets = Object.freeze([mapContent.frame, mapContent.selected, ...mapContent.fleetBlips]);
+export const mapAssets = Object.freeze([
+  mapContent.frame,
+  mapContent.selected,
+  ...mapContent.fleetBlips,
+  ...mapContent.markerFrames.map(frame => frame.file),
+]);

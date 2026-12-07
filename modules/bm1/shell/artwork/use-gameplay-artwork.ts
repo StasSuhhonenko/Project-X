@@ -13,13 +13,13 @@ import { useEffect, useRef, useState } from 'react';
 import type { EquipmentView } from '@engine/ui/equipment-view';
 import { equipmentAsset, equipmentContent } from '../../features/equipment/ui/equipment-content';
 import { hudAsset, hudContent } from '../hud/hud-content';
-import type { LocalPreparationInput } from './local-preparation';
 import { localPanels, localPreparation } from '../panel-loaders';
 import { actorExplosionAsset, actorExplosionAssets } from '../tactical/actor-explosion';
 import { tacticalPanelAssets } from '../tactical/tactical-content';
 import type { TacticalReadModel } from '../tactical/tactical-read-model';
-import { useArtwork, type ArtworkReadiness } from './use-artwork';
 import { viewportAsset, viewportContent } from '../viewport/viewport-content';
+import type { LocalPreparationInput } from './local-preparation';
+import { useArtwork, type ArtworkReadiness } from './use-artwork';
 
 interface HudArtworkRequest {
   readonly equipment: EquipmentView | null;
@@ -30,6 +30,7 @@ export function hudArtworkAssets(request: HudArtworkRequest = { equipment: null,
   const ids = [
     ...(request.equipment?.channels.map(channel => channel.weaponDefinitionId) ?? []),
     ...(request.equipment?.owned.map(item => item.weaponDefinitionId) ?? []),
+    ...(request.equipment?.technologyWeaponIds ?? []),
   ];
   const weapon = viewportContent.weapons.find(weapon => weapon.id === request.weaponDefinitionId);
   return [

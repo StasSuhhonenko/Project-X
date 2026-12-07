@@ -11,7 +11,7 @@ import {
   PlanPurchaseIntentSchema,
   StartConstructionIntentSchema,
 } from '../simulation/features/construction';
-import { effectiveStations } from '../simulation/features/effective-stations';
+import { effectiveStations, effectiveSystem } from '../simulation/features/effective-stations';
 import { selectPlayerEntity } from '../simulation/model/world-state';
 
 const PlanSchema = z
@@ -70,7 +70,8 @@ export function selectConstructionView(state: AppStoreState, game: GameModule): 
   if (!world || world.status !== 'active' || !world.construction || !rules) return null;
   const construction = world.construction,
     player = selectPlayerEntity(world);
-  const system = game.definition.systems.find(system => system.id === player.location.systemId)!;
+  const declaredSystem = game.definition.systems.find(system => system.id === player.location.systemId)!;
+  const system = effectiveSystem(world, game, declaredSystem);
   const binding = { sessionRevision: state.sessionRevision, revision: construction.revision };
   const getStructure = (id: number) => {
     const definition = game.catalog.getStructureDefinition(id);
@@ -95,7 +96,9 @@ export function selectConstructionView(state: AppStoreState, game: GameModule): 
     governmentId: system.governmentId,
     stationEntityId: station?.id ?? null,
     plans: construction.plans.map((id, planIndex) =>
-      id === null ? null : { ...plan(getStructure(id)), deleteIntent: { ...binding, planIndex, structureDefinitionId: id } }
+      id === null
+        ? null
+        : { ...plan(getStructure(id)), deleteIntent: { ...binding, planIndex, structureDefinitionId: id } }
     ),
     offers: offers.map((id, offerIndex) => {
       if (id === null) return null;

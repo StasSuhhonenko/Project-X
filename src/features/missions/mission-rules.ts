@@ -1,11 +1,10 @@
-/** Optional coherent mission capability. Policy owns generation, prices,
- * geometry and text; shared operations own allocation and reward ordering. */
+/** Optional coherent mission capability. Policy owns generation, prices
+ * and text; shared operations own allocation and reward ordering. Transport owns reach. */
 import { z } from 'zod';
 import type { SystemDefinition } from '../../content/schemas/game-module';
-import { CargoQuantitySchema } from '../cargo/cargo-state';
-import type { Position } from '../../simulation/model/entity-components';
 import { NoticeMessageSchema } from '../../simulation/model/entity-components';
 import type { SystemStanding } from '../../simulation/model/lifecycle-state';
+import { CargoQuantitySchema } from '../cargo/cargo-state';
 import type {
   ContractNegotiationContext,
   ContractNegotiationResult,
@@ -56,12 +55,6 @@ export interface MissionRules {
     context: Readonly<{ offer: ContractOffer; kind: 'planet' | 'station'; freeCapacity: number }>
   ): ContractAcceptanceResult;
   resolveSurfaceMission(context: SurfaceContext & Readonly<{ missionIndex: number }>): SurfaceMissionResult;
-  canReachSurface(
-    /** Definition identity lets policy resolve vessel overlap bounds without renderer state. */
-    context: SurfaceContext &
-      Readonly<{ playerPosition: Position; playerDefinitionId: number; planetPosition: Position; cameraZoom: number }> &
-      Readonly<{ playerHeadingDegrees?: number }>
-  ): boolean;
   describeContractDelivery(
     context: SurfaceContext & Readonly<{ payout: number; tons?: number; goodsLabel?: string | undefined }>
   ): string;

@@ -1,13 +1,14 @@
 /** Source-qualified formatting observes host facts; it never prices or commits. */
 import type { GameplayPresentationProps } from '../../../shell/presentation-contract';
+import { sourceNumberText } from '../../../shell/source-number-text';
 import { viewportContent } from '../../../shell/viewport/viewport-content';
 import { TRAVEL_DEPARTURE_DURATION_MS } from './travel-content';
 
 export type TravelFacts = NonNullable<GameplayPresentationProps['travel']>;
 
-/** The report displays raw route days and the notices in settlement order. */
+/** The report prints raw route days as Flash would (`Page-1-81455.as:5`) and the notices in settlement order. */
 export function travelReport(travel: TravelFacts): string {
-  const summary = `${travel.durationDays} days have passed. The current stardate is now ${travel.arrivalDate.major}.${travel.arrivalDate.minor}.\n\nYour ship has consumed ${travel.fuelUnits} tons of antimatter`;
+  const summary = `${sourceNumberText(travel.durationDays)} days have passed. The current stardate is now ${travel.arrivalDate.major}.${travel.arrivalDate.minor}.\n\nYour ship has consumed ${travel.fuelUnits} tons of antimatter`;
   const notices = travel.arrivalNotices?.map(notice => notice.message) ?? [];
   return [summary, ...notices].join('\n');
 }

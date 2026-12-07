@@ -9,17 +9,24 @@ import {
   ConstructedStationPlacementSchema,
   ConstructionStartContextSchema,
   ConstructionStartDecisionSchema,
+  GeneratedStationSchema,
   PlanPurchaseContextSchema,
   PlanPurchaseDecisionSchema,
   TravelProgressContextSchema,
+  type GeneratedStation,
 } from '../contracts/construction-rules';
 import type { GameRules } from '../contracts/game-rules';
-import { ConstructionStateSchema, type ConstructedStation, type ConstructionState } from '../model/construction-state';
+import {
+  ConstructedStationSchema,
+  ConstructionStateSchema,
+  type ConstructedStation,
+  type ConstructionState,
+} from '../model/construction-state';
 import { RuntimeEntityIdSchema, UnsequencedNoticeSchema, type UnsequencedNotice } from '../model/entity-components';
 import { applyStandingDelta } from '../model/lifecycle-state';
 import { debitResource } from '../model/resource-balances';
 import { parseWorldState, selectPlayerEntity, type StationEntity, type WorldState } from '../model/world-state';
-import { effectiveStations } from './effective-stations';
+import { effectiveStations, effectiveSystem } from './effective-stations';
 
 const Binding = { sessionRevision: z.number().int().nonnegative(), revision: z.number().int().nonnegative() };
 const Plan = { planIndex: z.number().int().nonnegative(), structureDefinitionId: z.number().int().positive() };
@@ -49,6 +56,40 @@ export type PlanPurchaseIntent = z.infer<typeof PlanPurchaseIntentSchema>;
 export type DeletePlanIntent = z.infer<typeof DeletePlanIntentSchema>;
 export type StartConstructionIntent = z.infer<typeof StartConstructionIntentSchema>;
 
+/** Append data only: the original generator did not rebuild the current visit.
+ * Generated sites share progress, services and identity with paid construction. */
+export function appendGeneratedStation(
+  world: WorldState,
+  game: ConstructionEnvironment,
+  systemId: number,
+  input: GeneratedStation
+): WorldState {
+  const request = GeneratedStationSchema.parse(input);
+  const state = world.construction;
+  const system = game.definition.systems.find(row => row.id === systemId);
+  const structure = game.definition.content.entityDefinitions.find(row => row.id === request.structureDefinitionId);
+  if (!state || !game.rules.construction || !system || !isBuildableStructure(structure))
+    throw Error('Generated station requires a declared system and construction content.');
+  const { initialProgress, ...placement } = request;
+  const station = ConstructedStationSchema.parse({
+    ...placement,
+    id: 'constructed-' + state.nextStationSequence,
+    systemId: system.id,
+    destinationSystemId: null,
+    hiddenUntilEntry: true,
+    phase: { kind: 'pending', progress: initialProgress },
+  });
+  return {
+    ...world,
+    construction: ConstructionStateSchema.parse({
+      ...state,
+      revision: state.revision + 1,
+      nextStationSequence: state.nextStationSequence + 1,
+      stations: [...state.stations, station],
+    }),
+  };
+}
+
 /** No optional-state key is introduced for modules without this capability. */
 export function initializeConstruction(world: WorldState, rules: GameRules): WorldState {
   if (!rules.construction || world.construction) return world;
@@ -69,7 +110,7 @@ function context(world: WorldState, game: GameModule, structureId: number) {
   const structure = game.catalog.getEntityDefinition(structureId);
   const system = game.definition.systems.find(system => system.id === selectPlayerEntity(world).location.systemId);
   if (!isBuildableStructure(structure) || !system) return null;
-  return { structure, system };
+  return { structure, system: effectiveSystem(world, game, system) };
 }
 function current(
   world: WorldState,
@@ -312,6 +353,17 @@ export function composeConstructionPresence(world: WorldState): WorldState {
     nextEntitySequence: world.nextEntitySequence + actors.length,
     construction: {
       ...world.construction,
+      // The original only appends station data; new sites appear on the next entry.
+      stations: world.construction.stations.map(station => {
+        if (
+          station.systemId !== player.location.systemId ||
+          station.phase.kind === 'destroyed' ||
+          !station.hiddenUntilEntry
+        )
+          return station;
+        const { hiddenUntilEntry: _hidden, ...visible } = station;
+        return visible;
+      }),
       deployments: [...world.entities, ...actors].flatMap(entity =>
         entity.kind === 'station' && world.construction!.stations.some(station => station.id === entity.stationId)
           ? [{ stationId: entity.stationId, entityId: entity.id }]
@@ -323,20 +375,24 @@ export function composeConstructionPresence(world: WorldState): WorldState {
 }
 
 type ConstructionEnvironment = {
-  readonly rules: GameRules;
+  readonly rules: Pick<GameRules, 'construction'>;
   readonly definition: Pick<GameModule['definition'], 'systems' | 'content'>;
 };
 
+/** Ready sites retain their negative progress until the arrival completes them. */
+export function advancePendingStation(station: ConstructedStation, increment: number) {
+  if (station.phase.kind !== 'pending') return { station, ready: false };
+  const progress = station.phase.progress + increment;
+  if (progress >= 0) return { station, ready: true };
+  return { station: { ...station, phase: { kind: 'pending' as const, progress } }, ready: false };
+}
+
 /** Advance unfinished work and identify ready sites without completing them.
  * The arrival transaction can destroy a ready site before it finishes. */
-export function prepareConstructionAdvance(
-  world: WorldState,
-  game: ConstructionEnvironment,
-  durationDays: number
-) {
+export function prepareConstructionAdvance(world: WorldState, game: ConstructionEnvironment, durationDays: number) {
   const state = world.construction,
     rules = game.rules.construction;
-  if (!state || !rules) return { construction: state, ready: [] };
+  if (!state || !rules) return { construction: state, ready: [], increment: 0 };
   const increment = z
     .number()
     .finite()
@@ -344,15 +400,14 @@ export function prepareConstructionAdvance(
     .parse(rules.travelProgress(TravelProgressContextSchema.parse({ durationDays })));
   const ready: ConstructedStation[] = [];
   const stations = state.stations.map(station => {
-    if (station.phase.kind !== 'pending') return station;
-    const progress = station.phase.progress + increment;
-    if (progress < 0) return { ...station, phase: { kind: 'pending' as const, progress } };
-    ready.push(station);
-    return station;
+    const advanced = advancePendingStation(station, increment);
+    if (advanced.ready) ready.push(advanced.station);
+    return advanced.station;
   });
   return {
     construction: ConstructionStateSchema.parse({ ...state, revision: state.revision + 1, stations, deployments: [] }),
     ready: Object.freeze(ready),
+    increment,
   };
 }
 
@@ -362,8 +417,7 @@ export function completeConstructionStation(
   game: ConstructionEnvironment
 ): { station: ConstructedStation; notice: UnsequencedNotice } {
   const rules = game.rules.construction;
-  if (!rules || station.phase.kind !== 'pending')
-    throw Error('Construction completion requires a ready pending site.');
+  if (!rules || station.phase.kind !== 'pending') throw Error('Construction completion requires a ready pending site.');
   const structure = game.definition.content.entityDefinitions.find(row => row.id === station.structureDefinitionId);
   const system = game.definition.systems.find(row => row.id === station.systemId);
   return {

@@ -2,15 +2,16 @@
  * ownership stay together; scene attachment commands remain with composition. */
 import type { ReactNode } from 'react';
 import { useRef } from 'react';
-import type { GameplayPresentationProps } from '../presentation-contract';
+import type { EquipmentIntent } from '@engine/simulation/features/equipment';
 import { SourceIdentityText } from '../entry/editable-source-input';
+import type { GameplayPresentationProps } from '../presentation-contract';
 import { SourceControl } from '../source-control';
 import { hudAsset, type HudAction, type hudContent } from './hud-content';
 import type { createHudController } from './hud-controller';
 import { HudGlyphField } from './hud-glyphs';
 import { HUD_LAYOUT } from './hud-layout';
 import type { createHudReadModel } from './hud-read-model';
-import { TechnologySlots } from './technology-slots';
+import { TECHNOLOGY_SLOT_DEPTH, TechnologySlots } from './technology-slots';
 
 export function HudArtwork({
   plane,
@@ -27,9 +28,15 @@ export function HudArtwork({
   constructionAvailable = false,
   fleetHealthCover = 100,
   technologyWeaponIds = [],
+  technologyDropIntents = [],
+  technologyNames = [],
+  onTechnologyCommand,
 }: {
   /** Owned technologies in acquisition order; painted only by UI-12's slots. */
-  readonly technologyWeaponIds?: readonly number[];
+  readonly technologyWeaponIds?: readonly (number | null)[];
+  readonly technologyDropIntents?: readonly (EquipmentIntent | null)[];
+  readonly technologyNames?: readonly string[];
+  readonly onTechnologyCommand?: ((intent: EquipmentIntent) => void) | undefined;
   readonly cargoHints?: readonly string[];
   readonly plane: (typeof hudContent.planes)[number];
   /** Display-rate parent Y (stage pixels) between the last two authored
@@ -56,6 +63,60 @@ export function HudArtwork({
     // sees, which trails the authored parent by up to one frame mid-slide.
     controller.rollOut(point.x - HUD_LAYOUT.parentX, point.y - drawnParentY);
   };
+  type PlaneControl = (typeof plane.controls)[number];
+  const renderControl = (control: PlaneControl) => {
+    const hint = control.cargoSlot === undefined ? control.hint : (cargoHints[control.cargoSlot] ?? '');
+    const actualTop = control.top + drawnParentY - HUD_LAYOUT.artworkParentY;
+    const actualBottom = control.bottom + drawnParentY - HUD_LAYOUT.artworkParentY;
+    const unavailable =
+      control.action === 'unavailable' ||
+      (control.action === 'build' && !constructionAvailable) ||
+      ((control.action === 'fleet' || control.action.startsWith('fleet-')) && !fleetAvailable) ||
+      (control.action === 'map' && (hud.repairing || hud.systemId > 50));
+    if (actualTop >= HUD_LAYOUT.stageHeight || actualBottom <= 0) return null;
+    const paths = [
+      `M ${control.left} ${control.top} L ${control.right} ${control.top} L ${control.right} ${control.bottom} L ${control.left} ${control.bottom} Z`,
+    ];
+    if (control.action === 'rollover')
+      return (
+        <g
+          key={control.offset}
+          onPointerEnter={() => controller.activate('rollover')}
+          onPointerLeave={event => rollOut(event.clientX, event.clientY)}
+        >
+          <SourceControl
+            control={{ scriptOffset: control.offset + 88, name: '', depth: control.layer, paths, artwork: null }}
+            label="Open player panel"
+            onActivate={() => {
+              controller.activate('rollover');
+            }}
+          />
+        </g>
+      );
+    return (
+      <g
+        key={control.offset}
+        onPointerEnter={() => controller.hint(hint)}
+        onPointerLeave={() => controller.hint('')}
+        onFocus={() => controller.hint(hint)}
+        onBlur={() => controller.hint('')}
+      >
+        <SourceControl
+          control={{ scriptOffset: control.offset + 88, name: '', depth: control.layer, paths, artwork: null }}
+          label={control.label}
+          disabled={unavailable}
+          onActivate={() => {
+            if (unavailable) return;
+            onActivate(control.action);
+          }}
+        />
+      </g>
+    );
+  };
+  // Source depth order decides which button takes the pointer: the panel's
+  // rollover button (depth 1) lies under the item1..9 selectors.
+  const controlsBelowSlots = plane.controls.filter(control => control.layer < TECHNOLOGY_SLOT_DEPTH);
+  const controlsAboveSlots = plane.controls.filter(control => control.layer >= TECHNOLOGY_SLOT_DEPTH);
   return (
     <svg
       ref={stage}
@@ -73,8 +134,18 @@ export function HudArtwork({
           height={HUD_LAYOUT.stageHeight}
           className="bm1-hud-ink"
         />
+        {controlsBelowSlots.map(renderControl)}
         {/* Source item1..9 sit above the depth-4 backing, below text and controls. */}
-        {plane.itemSlots && <TechnologySlots slots={plane.itemSlots} technologyWeaponIds={technologyWeaponIds} />}
+        {plane.itemSlots && (
+          <TechnologySlots
+            slots={plane.itemSlots}
+            technologyWeaponIds={technologyWeaponIds}
+            dropIntents={technologyDropIntents}
+            names={technologyNames}
+            onHint={controller.hint}
+            onCommand={onTechnologyCommand}
+          />
+        )}
         {plane.fields.map(field =>
           ['playername', 'playership'].includes(field.variable) ? (
             <SourceIdentityText key={field.offset} field={field} text={texts[field.variable] ?? ''} />
@@ -112,55 +183,7 @@ export function HudArtwork({
             />
           );
         })}
-        {plane.controls.map(control => {
-          const hint = control.cargoSlot === undefined ? control.hint : (cargoHints[control.cargoSlot] ?? '');
-          const actualTop = control.top + drawnParentY - HUD_LAYOUT.artworkParentY;
-          const actualBottom = control.bottom + drawnParentY - HUD_LAYOUT.artworkParentY;
-          const unavailable =
-            control.action === 'unavailable' ||
-            (control.action === 'build' && !constructionAvailable) ||
-            ((control.action === 'fleet' || control.action.startsWith('fleet-')) && !fleetAvailable) ||
-            (control.action === 'map' && (hud.repairing || hud.systemId > 50));
-          if (actualTop >= HUD_LAYOUT.stageHeight || actualBottom <= 0) return null;
-          const paths = [
-            `M ${control.left} ${control.top} L ${control.right} ${control.top} L ${control.right} ${control.bottom} L ${control.left} ${control.bottom} Z`,
-          ];
-          if (control.action === 'rollover')
-            return (
-              <g
-                key={control.offset}
-                onPointerEnter={() => controller.activate('rollover')}
-                onPointerLeave={event => rollOut(event.clientX, event.clientY)}
-              >
-                <SourceControl
-                  control={{ scriptOffset: control.offset + 88, name: '', depth: control.layer, paths, artwork: null }}
-                  label="Open player panel"
-                  onActivate={() => {
-                    controller.activate('rollover');
-                  }}
-                />
-              </g>
-            );
-          return (
-            <g
-              key={control.offset}
-              onPointerEnter={() => controller.hint(hint)}
-              onPointerLeave={() => controller.hint('')}
-              onFocus={() => controller.hint(hint)}
-              onBlur={() => controller.hint('')}
-            >
-              <SourceControl
-                control={{ scriptOffset: control.offset + 88, name: '', depth: control.layer, paths, artwork: null }}
-                label={control.label}
-                disabled={unavailable}
-                onActivate={() => {
-                  if (unavailable) return;
-                  onActivate(control.action);
-                }}
-              />
-            </g>
-          );
-        })}
+        {controlsAboveSlots.map(renderControl)}
         {equipmentSlot}
       </g>
     </svg>

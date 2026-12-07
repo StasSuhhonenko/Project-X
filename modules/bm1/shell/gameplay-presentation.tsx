@@ -5,16 +5,14 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { createBrowserAudioCue } from '@engine/platform/browser/browser-audio-cue';
 import { eventHasUiInputOwner } from '@engine/platform/keyboard/ui-input-ownership';
 import { inBoardingBeamRange } from '../features/boarding/boarding-rules';
+import { createCheatController } from '../features/cheats/ui/cheat-controller';
+import { createCommunicationController } from '../features/communication/ui/communication-controller';
 import {
   constructionDestinationNames,
   initialConstructionDestination,
   isConstructionDestinationHidden,
   proposeStationName,
 } from '../features/construction/construction-rules';
-import type { FleetCommand } from '../features/fleet/fleet-order-rules';
-import type { GameplayPresentationProps } from './presentation-contract';
-import { createCheatController } from '../features/cheats/ui/cheat-controller';
-import { createCommunicationController } from '../features/communication/ui/communication-controller';
 import {
   createConstructionController,
   incompleteStationReport,
@@ -22,14 +20,26 @@ import {
 } from '../features/construction/ui/construction-controller';
 import { ConstructionHud } from '../features/construction/ui/construction-hud';
 import { canHailPlanet } from '../features/contact/ui/contact-eligibility';
-import { DeferredPanel, type PanelBusyChange } from './deferred-panel';
-import { hasUnsupportedSourceGlyph } from './entry/editable-source-input';
 import { EquipmentHud } from '../features/equipment/ui/equipment-hud';
-import { createFleetManagementController } from '../features/fleet/ui/management/fleet-management-controller';
+import type { FleetCommand } from '../features/fleet/fleet-order-rules';
 import { FleetArtwork } from '../features/fleet/ui/fleet-artwork';
 import { dispatchFleetCommand, dispatchFleetControl } from '../features/fleet/ui/fleet-commands';
 import { fleetReadModel } from '../features/fleet/ui/fleet-read-model';
 import { createFleetSelection } from '../features/fleet/ui/fleet-selection';
+import { createFleetManagementController } from '../features/fleet/ui/management/fleet-management-controller';
+import { TRAVEL_DEPARTURE_DURATION_MS } from '../features/travel/ui/departure-policy';
+import { createMapController } from '../features/travel/ui/map/map-controller';
+import { withPlayerGovernmentName } from '../world/government-names';
+import { runtimeAssetUrl } from './artwork/runtime-assets';
+import { useArtwork } from './artwork/use-artwork';
+import {
+  combinedReadiness,
+  tacticalModelAssets,
+  useHudArtwork,
+  useLocalPreparation,
+} from './artwork/use-gameplay-artwork';
+import { DeferredPanel, type PanelBusyChange } from './deferred-panel';
+import { hasUnsupportedSourceGlyph } from './entry/editable-source-input';
 import { HudArtwork } from './hud/hud-artwork';
 import { hudContent } from './hud/hud-content';
 import { createHudController, visibleHudInventory } from './hud/hud-controller';
@@ -37,7 +47,8 @@ import { HudFrameClock } from './hud/hud-frame-clock';
 import { layoutHudText } from './hud/hud-glyphs';
 import { createHudReadModel } from './hud/hud-read-model';
 import { createIdentityReadModel } from './hud/identity-read-model';
-import { createMapController } from '../features/travel/ui/map/map-controller';
+import { localPrestigeText } from './hud/standing-read-model';
+import { createStatusReadModel, fleetStatisticsCount } from './hud/status-read-model';
 import {
   cheatPanel,
   communicationPanel,
@@ -47,17 +58,12 @@ import {
   navigationPanels,
   repairPanel,
 } from './panel-loaders';
-import { runtimeAssetUrl } from './artwork/runtime-assets';
-import { localPrestigeText } from './hud/standing-read-model';
-import { createStatusReadModel, fleetStatisticsCount } from './hud/status-read-model';
+import type { GameplayPresentationProps } from './presentation-contract';
 import { ActorExplosion } from './tactical/actor-explosion';
 import { isTacticalDeselectKey } from './tactical/tactical-controller';
 import { TacticalPresentation } from './tactical/tactical-presentation';
 import { createTacticalReadModel } from './tactical/tactical-read-model';
 import { createTransportInput, fleetInputCode } from './transport-input';
-import { TRAVEL_DEPARTURE_DURATION_MS } from '../features/travel/ui/departure-policy';
-import { useArtwork } from './artwork/use-artwork';
-import { combinedReadiness, tacticalModelAssets, useHudArtwork, useLocalPreparation } from './artwork/use-gameplay-artwork';
 import { useFullscreen } from './viewport/use-fullscreen';
 import { ViewportPresentation } from './viewport/viewport-presentation';
 import './hud/hud.css';
@@ -82,7 +88,7 @@ const planeIds = {
  * the destination's set is prepared during the departure hold. While the host
  * keeps the scene hidden (revealed=false) no listener, clock or report runs. */
 export function GameplayPresentation({
-  definition,
+  definition: contentDefinition,
   identity,
   hud,
   standing,
@@ -152,6 +158,11 @@ export function GameplayPresentation({
   onPurchaseResource,
 }: GameplayPresentationProps) {
   if (!playerSpatial) throw new Error('BM1 requires the selected actor projection.');
+  // Every panel below reads government names from this one presented table.
+  const definition = useMemo(
+    () => withPlayerGovernmentName(contentDefinition, identity),
+    [contentDefinition, identity]
+  );
   const controller = useMemo(createHudController, []);
   const cheatController = useMemo(createCheatController, []);
   const cheatView = useSyncExternalStore(cheatController.subscribe, cheatController.getSnapshot);
@@ -653,6 +664,13 @@ export function GameplayPresentation({
                 fleetAvailable={fleet?.ordersAvailable ?? false}
                 fleetHealthCover={fleetDisplay.healthCoverPercent}
                 technologyWeaponIds={equipment?.technologyWeaponIds ?? []}
+                technologyDropIntents={equipment?.technologyDropIntents ?? []}
+                technologyNames={
+                  equipment?.technologyWeaponIds.map(
+                    id => definition.content.weaponDefinitions.find(w => w.id === id)?.name ?? ''
+                  ) ?? []
+                }
+                onTechnologyCommand={onEquipmentCommand}
                 fleetSlot={
                   view.section === 'fleet' && fleet?.ordersAvailable ? (
                     <FleetArtwork
@@ -864,6 +882,7 @@ export function GameplayPresentation({
           map: {
             fleet,
             navigationExperience: progression?.captain?.experience.navigation ?? 0,
+            governments: definition.governments,
             controller: mapController,
             route,
             phase: routePhase,

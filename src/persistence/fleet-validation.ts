@@ -23,19 +23,9 @@ export function validateSavedFleet(world: WorldState, game: GameModule): void {
   }
   const fleet = world.fleet;
   if (!present || !fleet) throw Error('Fleet capability requires saved fleet state.');
-  // Current allegiance, rather than birth provenance, is authoritative after
-  // capture/release. A validated silent departure is the only owned-government
-  // actor allowed to remain after its deployment has ended.
-  if (
-    world.entities.some(
-      actor =>
-        actor.kind === 'npc-ship' &&
-        actor.governmentId === rules.ownedGovernmentId &&
-        actor.departure?.notice !== null &&
-        !fleet.deployments.some(link => link.entityId === actor.id)
-    )
-  )
-    throw Error('Owned-government actor requires a fleet deployment.');
+  // Allegiance alone does not grant roster ownership: an encounter can share
+  // the fleet's government without being deployed from it. Validate each actual
+  // deployment below; silent departures retain their separate contract above.
   fleet.ships.forEach(ship => {
     if (
       !game.catalog.getShipDefinition(ship.definitionId) ||

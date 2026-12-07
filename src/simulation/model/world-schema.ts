@@ -7,6 +7,8 @@
  * only when their components are consumed by an implemented feature.
  */
 import { z } from 'zod';
+import { GovernmentsStateSchema } from '../../features/governments/governments-state';
+import { VisitMissionStateSchema } from '../../features/missions/mission-state';
 import { ProductionStateSchema } from '../../features/production/production-state';
 import { StationCommodityMarketSchema, TradeDemandSchema, TradeOfferSchema } from '../../features/trade/trade-state';
 import { UInt32Schema } from '../../random/seeded-random';
@@ -36,7 +38,6 @@ import {
 import { equipmentArmaments, EquipmentStateSchema, hasOwnedEquipment } from './equipment-state';
 import { FleetStateSchema } from './fleet-state';
 import { NpcGenerationSchema, StationCombatSchema, WorldLifecycleSchema } from './lifecycle-state';
-import { VisitMissionStateSchema } from '../../features/missions/mission-state';
 import { NpcCombatStateSchema, NpcDepartureStateSchema } from './npc-state';
 import { PlayerIdentitySchema } from './player-identity';
 import { ProgressionStateSchema } from './progression-schema';
@@ -194,6 +195,7 @@ export const WorldStateSchema = z
     construction: ConstructionStateSchema.optional(),
     /** Last accepted travel's ordered completion report, never replayed as effects. */
     production: ProductionStateSchema.optional(),
+    governments: GovernmentsStateSchema.optional(),
     arrivalNotices: z.array(UnsequencedNoticeSchema).readonly().optional(),
     missions: VisitMissionStateSchema.nullable().default(null),
     /** Captain-owned progress survives vessel replacement; null means no module declaration. */
@@ -442,8 +444,20 @@ export const WorldStateSchema = z
       )
         context.addIssue({ code: 'custom', message: 'Pending markers require their own construction record.' });
       const live = construction.stations.filter(
-        station => station.systemId === players[0]?.location.systemId && station.phase.kind !== 'destroyed'
+        station =>
+          station.systemId === players[0]?.location.systemId &&
+          station.phase.kind !== 'destroyed' &&
+          !station.hiddenUntilEntry
       );
+      if (
+        construction.stations.some(
+          record =>
+            record.hiddenUntilEntry &&
+            (construction.deployments.some(link => link.stationId === record.id) ||
+              stations.some(actor => actor.stationId === record.id))
+        )
+      )
+        context.addIssue({ code: 'custom', message: 'Hidden construction records cannot have deployed actors.' });
       if (
         construction.deployments.filter(
           link => construction.stations.find(record => record.id === link.stationId)?.phase.kind !== 'destroyed'
@@ -606,6 +620,10 @@ function freezeEntity(entity: WorldState['entities'][number]): WorldState['entit
  * External construction/restore must use parseWorldState instead.
  */
 export function freezeWorld(world: WorldState): WorldState {
+  if (world.governments) {
+    world.governments.forEach(Object.freeze);
+    Object.freeze(world.governments);
+  }
   if (world.fleet) {
     world.fleet.ships.forEach(Object.freeze);
     world.fleet.deployments.forEach(Object.freeze);

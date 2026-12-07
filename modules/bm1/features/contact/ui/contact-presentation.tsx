@@ -37,7 +37,7 @@ import { contactAsset, contactContent } from './contact-content';
 import { createContactController } from './contact-controller';
 import { CONTACT_LAYOUT as layout } from './contact-layout';
 import { createContactReadModel } from './contact-read-model';
-import { requestContactHail } from './hail-access';
+import { fleetHailDeployment, requestContactHail } from './hail-access';
 import { MissionPanel, missionPanelAssets } from '../../missions/ui/mission-panel';
 import { requestStationShipPreview } from '../../shipyard/ui/station-ship-offers';
 
@@ -174,11 +174,7 @@ export function ContactPresentation({
     (contact: PlanetContactView | SelectedContactView) => {
       // Page1:1015–1017 removes the provisional comm instead of opening it.
       // Ownership comes from the host's deployment join, never a display name.
-      if (
-        contact.kind === 'npc-ship' &&
-        fleet?.ordersAvailable &&
-        fleet.deployments.some(link => link.entityId === contact.id)
-      ) {
+      if (contact.kind === 'npc-ship' && fleetHailDeployment(contact.id, fleet)) {
         controller.close();
         onHailOwnedShip?.(contact.id);
         return;

@@ -701,7 +701,9 @@ Current [runtime-packaging acceptance](../archive/docs-2026-11-26/docs/reviews/R
 both modules from the publish-selected runtime inputs with fresh dependencies
 and no optional development directories. Production type checking, default and
 selected builds, dev servers and static previews are independent of recovery.
-Full tests and recovery/packaging audits still need the development workspace.
+Tests run from a published clone; those that compare maintained content with
+local-only recovery evidence skip there. Recovery and packaging audits still
+need the development workspace.
 
 The module schema rejects unsupported versions, unknown fields, duplicate IDs,
 dangling weapon/entity/government/system references, stations backed by ships,
@@ -887,8 +889,6 @@ and these functions:
   progression experience. Population is the current consumed system population
   through the production selector, falling back to the authored initial value
   when the optional production capability has no saved entry.
-- `canReachSurface({system, population, playerPosition, playerDefinitionId, planetPosition,
-  cameraZoom})` owns planet overlap without implying hail-standing permission.
 - `describeContractDelivery({system, population, payout})` supplies notice text.
   Optional `tons`/`goodsLabel` describe the delivered cargo; overlap contexts
   additionally supply `playerHeadingDegrees` for rotation-aware geometry.
@@ -908,6 +908,12 @@ the declared mission resource. Earlier saves reject before session replacement.
 Views/intents are `MissionView`, `selectMissionView`, `createMissionIntents` and
 presentation props `missions`, `onAcceptContract`, `onNegotiateContract`,
 `onTransportToSurface`. Modules without the capability keep null mission state.
+
+Surface reach is owned once by optional `GameRules.transport.canReachSurface`,
+with `{system, population, playerPosition, playerDefinitionId, planetPosition,
+cameraZoom, playerHeadingDegrees?}`. Missions and government colonisation require
+this policy at activation. Transport evaluates it once and shares the boolean
+with both branches. Without Transport policy no surface is reachable.
 
 ## Optional progression capability (module22 / Rules22 / save12)
 
@@ -1144,7 +1150,7 @@ unchanged: existing balance, experience and standing fields persist the effects.
 Rules API32 automatically updates the save envelope's existing rules version;
 older Rules31 envelopes reject through the existing compatibility check.
 
-## Optional arrival production capability (Rules36 / save22)
+## Optional arrival production capability (Rules38 / save23)
 
 `GameRules.production?: ProductionRules` settles what happens across the galaxy
 during an inter-system trip. `src/features/production/production-rules.ts` owns the
@@ -1152,28 +1158,43 @@ contract. `settleArrival(facts)` is a pure policy. It receives one frozen plain-
 snapshot and returns `{effects, randomState}`. It never sees the world or callbacks.
 
 The facts give the trip's raw and whole-day duration, the world random state, the
-carried yield and player resource balances. They also give, per declared system:
-name, current population (`null` before first entry), strength (`null` without a
-declared scope), the opposing government's display name and whether the player's
-government (`playerGovernmentId`) holds it. Present stations come with a
-`destructionGroup`, which names the rows that disappear together. The facts also
-list construction sites that are ready to complete, in creation order, with their
-authored population and strength changes; roster ships with location, mission,
-upkeep and cargo capacity; and declared standing entries, where a missing entry is
-not zero. Government and standing reach the policy only as these
-decision-shaped facts.
+carried yield and player resource balances. Per declared system they give the
+name, whether it has been entered, current population (`null` before first entry),
+strength (`null` without a declared scope), the current government pair and the
+saved classification (`null` without the governments capability). They also carry
+the declared government name table, the saved player government name (`null`
+without an identity), and population, strength and construction-scale facts for
+every buildable structure. Present stations come with a `destructionGroup`, which
+names the rows that disappear together. The facts also list construction sites
+that are ready to complete, in creation order, with their authored population and
+strength changes; roster ships with location, mission, upkeep and cargo capacity;
+and declared standing entries, where a missing entry is not zero. The policy
+derives ownership, attacker names and income eligibility from these facts itself;
+the engine holds no player-government number.
 
 Effects form one ordered discriminated union: `completeStation`,
-`adjustPopulation`, `setStrength`, `adjustStrength`, `destroyStation`,
-`setOreYield`, `adjustResource`, `relocateShip`, `removeShip` and `notice`. The
-engine applies them in order through the existing owners. The construction owner
-handles completion and its notice, lifecycle handles strength and station
-membership, the fleet roster handles ship moves, and inventory handles resources.
-Each effect is checked against the state that earlier effects left behind. An
-invalid effect, a negative balance or an unsettled ready site fails the whole trip,
-and nothing is published. Completion is applied only inside a pending-to-complete
-transition, so a save and reload never repeat it. Sites that were already complete
-before the capability existed are never settled.
+`assignGovernment`, `setPopulation`, `generateStation`, `adjustPopulation`,
+`setStrength`, `adjustStrength`, `destroyStation`, `setOreYield`,
+`adjustResource`, `relocateShip`, `removeShip` and `notice`. The engine applies
+them in order to one detached candidate world through the existing owners:
+governments through `assignSystemGovernments` (absent capability rejects),
+construction completion, generation and destruction through the construction
+owner, strength and station membership through lifecycle, ship moves through the
+fleet roster and resources through inventory. Each effect is checked against the
+state that earlier effects left behind.
+
+Station references are one union: `authored {id}`, `constructed {id}` or
+`generated {ref}`. A `generateStation` effect names a policy-chosen `ref`, unique
+within the outcome, and an explicit declared `systemId`; later `destroyStation` and
+`completeStation` effects in the same outcome may use that ref. Refs are
+transient and never saved. A site generated during an arrival advances by the
+same travel increment as existing pending sites; if that makes it ready, it joins
+the ready list after the prepared sites and must be completed or destroyed in the
+same outcome. An invalid effect, an unknown or forward ref, a negative balance or
+an unsettled ready site fails the whole trip, and nothing is published.
+Completion is applied only inside a pending-to-complete transition, so a save and
+reload never repeat it. Sites that were already complete before the capability
+existed are never settled.
 
 Population is a sparse saved list. First entry to a system creates its entry
 from `initialPopulationBillions`. Restore never enters a system and never settles
@@ -1182,3 +1203,71 @@ back to the authored value. With production enabled, restored strength may excee
 its authored start but must stay finite. Without the capability, `production` is
 absent from the world and save, no production draws happen and arrival notices
 come from construction alone. The demo verifies this absence.
+
+## Optional system government capability (Rules37 / save23)
+
+`GameRules.governments?: GovernmentRules` owns current local and opposing
+system governments and saved classification observations. Authored system
+fields remain immutable defaults. `src/features/governments/` owns the Zod
+state boundary, two selectors, atomic batch assignment and entry composition.
+
+Saved `governments` is a sparse readonly array of
+`{systemId, governmentId?, opposingGovernmentId?, classificationId?}`.
+Missing government fields fall back to the authored system; explicit null clears
+them. A partial assignment retains omitted fields, removes redundant defaults,
+and drops empty records. The whole batch validates before returning a world;
+unknown systems, governments, classifications and duplicate systems throw without
+publishing any change. Save restore checks the same identities. Rules declare a
+unique positive-integer classification list and a pure `classifyEntry` policy.
+
+The single system-entry composition runs production entry first, then government
+classification, so the classifier observes current population and strength,
+as well as the current government pair and standing (null when undeclared).
+Classification is saved memory: neither map reads nor restore recompute it.
+Missing classification means no observation; modules choose its presentation.
+Entry consumes no engine random draws and adds no tick work.
+
+Existing policy boundaries receive current system projections through
+`effectiveSystem`; presentation joins receive the same facts without changing
+authored definitions. Stations follow current system ownership, while ships keep
+their own allegiance and immutable birth provenance. The optional route
+`governments` projection includes the current pair and classification for each
+declared system; it is absent without the capability. Equipment likewise adds
+its optional local-government view fact only when enabled.
+
+Without this capability, world and save omit the government key (logical null),
+and entry returns the same world. The shipped demo keeps this absence. Its
+local independent fixture transfers a survey jurisdiction and observes inspection
+classifications 101/202, independent of any concrete game's colour policy.
+
+### Transport colonisation within government capability
+
+Optional `governments.colonise(facts)` returns null or `{notice, effects, randomState}`.
+The frozen facts contain current governments, classification, population in
+billions, strength, standing (null if absent), experience by declared skill ID,
+held nonempty technology IDs in position order, the shared overlap result and
+transient delivery disposition (none, surface, orbital). Facts also carry the
+world random state, declared government names and buildable structure scales.
+The policy owns draws and returns the continued state; the host never draws.
+Surface delivery/missions precede the reserved wormhole slot, colonisation
+and boarding; the last notice wins. A negative-population orbital delivery is
+represented only for that command, never saved.
+
+Effects are ordered government assignments, population/strength/standing absolute
+assignments, progression deltas and `generateStation` requests. Requests carry
+structure ID, planet-relative world offset, rotation, name and negative initial
+progress in travel days. They use their existing validated owners;
+only the active system may be assigned. Failure aborts the whole Transport
+transaction. `appendGeneratedStation(world, game, systemId, request)` validates an
+explicit declared system and appends to the construction
+roster without plans, payment, standing or player-build feedback. Generated sites
+use the shared allocator, completion, services and destruction paths.
+
+Generated records alone may start with `hiddenUntilEntry: true`; absence means
+visible and false is invalid. Hidden records have no deployment, including when
+saved in their home system. Entry clears the flag for that system in the same
+transaction that composes roster actors. Hidden records still progress and count
+in arrival production. Names need not be unique. Null decisions and absent
+policies preserve identity and add
+no saved fields. The shipped demo leaves colonisation absent; its independent
+government fixture exercises survey settlement through this same policy.

@@ -1,23 +1,25 @@
 import type { GameRules } from '@engine/simulation/contracts/game-rules';
 import { boarding } from './features/boarding/boarding-rules';
-import { createCargoMarket, planCargoTransfer, quoteResourceSale } from './features/trade/cargo-rules';
 import { resolveTextCommand } from './features/cheats/cheat-rules';
-import { construction } from './features/construction/construction-rules';
-import { createVisitEncounter } from './features/population/encounter-rules';
-import { createEquipmentMarket, evaluateEquipmentPrice, validateEquipmentMarket } from './features/equipment/equipment-rules';
-import { fleet } from './features/fleet/fleet-rules';
-import { createStartingNpc, updateNpcMovement, updatePlayerMovement } from './features/flight/navigation';
-import { missions } from './features/missions/mission-rules';
 import { decideNpcCombat, respondToPlayerShot } from './features/combat/npc-combat-rules';
 import { resolvePrimaryHit } from './features/combat/primary-hit';
 import { evaluatePrimaryFire } from './features/combat/primary-weapon';
-import { resolveProgression } from './features/progression/progression-rules';
-import { production } from './features/production/production-rules';
 import { advanceProjectileMotion, getProjectileFlight } from './features/combat/projectile-rules';
-import { evaluateRepairStart, updateRepair } from './features/repair/repair';
-import { quoteResourcePurchase } from './features/trade/resource-purchase';
 import { rechargePlayerShields } from './features/combat/shield-recharge';
 import { getSpecialWeapon, selectSpecialEffectSlots } from './features/combat/special-weapon-rules';
+import { construction } from './features/construction/construction-rules';
+import {
+  canDropTechnology,
+  createEquipmentMarket,
+  evaluateEquipmentPrice,
+  purchaseReplacesTechnology,
+  validateEquipmentMarket,
+} from './features/equipment/equipment-rules';
+import { fleet } from './features/fleet/fleet-rules';
+import { createStartingNpc, updateNpcMovement, updatePlayerMovement } from './features/flight/navigation';
+import { governments } from './features/governments/government-rules';
+import { missions } from './features/missions/mission-rules';
+import { createVisitEncounter } from './features/population/encounter-rules';
 import {
   resolveLifecycleHit,
   resolveStationHit,
@@ -25,21 +27,29 @@ import {
   validateGeneratedActor,
   validateStationMembership,
 } from './features/population/station-lifecycle';
+import { production } from './features/production/production-rules';
+import { resolveProgression } from './features/progression/progression-rules';
+import { evaluateRepairStart, updateRepair } from './features/repair/repair';
+import { evaluateVesselPurchase } from './features/shipyard/vessel-purchase';
+import { createCargoMarket, planCargoTransfer, quoteResourceSale } from './features/trade/cargo-rules';
+import { quoteResourcePurchase } from './features/trade/resource-purchase';
+import { transport } from './features/travel/transport-rules';
 import { canDepart, estimateTravel } from './features/travel/travel';
 import { createTravelArrival } from './features/travel/travel-arrival';
-import { evaluateVesselPurchase } from './features/shipyard/vessel-purchase';
 
 /** Trusted compatibility implementation; only the BM1 build imports this. */
 export const rules: GameRules = Object.freeze({
-  apiVersion: 36,
+  apiVersion: 38,
   resolveTextCommand,
   boarding,
   decideNpcCombat,
   respondToPlayerShot,
   missions,
+  transport,
   fleet,
   construction,
   production,
+  governments,
   createVisitEncounter,
   resolveProgression,
   createCargoMarket,
@@ -48,6 +58,8 @@ export const rules: GameRules = Object.freeze({
   quoteResourcePurchase,
   evaluateEquipmentPrice,
   createEquipmentMarket,
+  canDropTechnology,
+  purchaseReplacesTechnology,
   validateEquipmentMarket,
   getProjectileFlight,
   advanceProjectileMotion,

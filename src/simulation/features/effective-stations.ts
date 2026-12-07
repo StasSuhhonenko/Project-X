@@ -2,8 +2,10 @@
  * services; destroyed records never participate. Array order is creation order. */
 import type { GameModule } from '../../content/game-module';
 import type { GameModuleDefinition, SystemDefinition } from '../../content/schemas/game-module';
+import { selectSystemGovernments } from '../../features/governments/governments';
 import { ConstructedStationServicesSchema } from '../contracts/construction-rules';
 import type { ConstructionState } from '../model/construction-state';
+import type { WorldState } from '../model/world-state';
 
 export function effectiveStations(
   system: SystemDefinition,
@@ -42,13 +44,14 @@ export function effectiveStations(
 
 /** Policy contexts receive the same effective placements as engine consumers. */
 export function effectiveSystem(
-  world: { readonly construction?: ConstructionState | undefined },
+  world: Pick<WorldState, 'construction' | 'governments'>,
   game: Pick<GameModule, 'rules'>,
   system: SystemDefinition,
   historicalStationIds: readonly string[] = []
 ): SystemDefinition {
   return Object.freeze({
     ...system,
+    ...selectSystemGovernments(world, system),
     stations: effectiveStations(system, world.construction, game.rules.construction, historicalStationIds),
   });
 }
@@ -57,11 +60,15 @@ export function effectiveSystem(
  * The authored definition remains the authority for the renderer and saves. */
 export function effectivePresentationDefinition(
   construction: ConstructionState | undefined,
-  game: Pick<GameModule, 'definition' | 'rules'>
+  game: Pick<GameModule, 'definition' | 'rules'>,
+  governments?: WorldState['governments']
 ): GameModuleDefinition {
-  if (!construction?.stations.some(station => station.phase.kind === 'complete')) return game.definition;
+  if (!governments?.length && !construction?.stations.some(station => station.phase.kind === 'complete'))
+    return game.definition;
   return Object.freeze({
     ...game.definition,
-    systems: Object.freeze(game.definition.systems.map(system => effectiveSystem({ construction }, game, system))),
+    systems: Object.freeze(
+      game.definition.systems.map(system => effectiveSystem({ construction, governments }, game, system))
+    ),
   });
 }

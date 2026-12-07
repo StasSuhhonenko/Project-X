@@ -3,7 +3,7 @@
  * is called here. Session currency is checked separately by the command host. */
 import type { GameModule } from '../../content/game-module';
 import { selectPlayerEntity, type WorldState } from '../model/world-state';
-import { effectiveStations } from './effective-stations';
+import { effectiveStations, effectiveSystem } from './effective-stations';
 
 export function authenticateVesselOffer(
   world: WorldState,
@@ -41,7 +41,7 @@ export function authenticateVesselOffer(
   return Object.freeze({
     player,
     nextVessel,
-    system,
+    system: effectiveSystem(world, gameModule, system),
     planet,
     station,
     sourceKind: station ? ('station' as const) : ('planet' as const),
