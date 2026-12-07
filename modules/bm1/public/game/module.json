@@ -1,7 +1,7 @@
 {
   "schemaVersion": 25,
   "id": "bm1",
-  "version": "0.47.0",
+  "version": "0.48.0",
   "title": "Flash Trek: Broken Mirror",
   "subtitle": "Browser port | recovery build",
   "notice": "Early playable slice. Saves, broader trade, and travel animation are still in development.",
@@ -16052,6 +16052,83 @@
         },
         "pivot": {
           "x": 0.49193548387096775,
+          "y": 0.5
+        }
+      },
+      {
+        "entityDefinitionId": 60,
+        "size": {
+          "width": 147,
+          "height": 282
+        },
+        "pivot": {
+          "x": 0.4965986394557823,
+          "y": 0.5
+        }
+      },
+      {
+        "entityDefinitionId": 61,
+        "size": {
+          "width": 257,
+          "height": 289
+        },
+        "pivot": {
+          "x": 0.4980544747081712,
+          "y": 0.5
+        }
+      },
+      {
+        "entityDefinitionId": 62,
+        "size": {
+          "width": 133.16799926757812,
+          "height": 257.54188537597656
+        },
+        "pivot": {
+          "x": 0.49636549594158463,
+          "y": 0.5001128255777475
+        }
+      },
+      {
+        "entityDefinitionId": 63,
+        "size": {
+          "width": 47.62174987792969,
+          "height": 82.8204345703125
+        },
+        "pivot": {
+          "x": 0.48927223505489853,
+          "y": 0.4998766332824832
+        }
+      },
+      {
+        "entityDefinitionId": 64,
+        "size": {
+          "width": 193.5395050048828,
+          "height": 230.99876403808594
+        },
+        "pivot": {
+          "x": 0.48207212267927485,
+          "y": 0.4718639965624605
+        }
+      },
+      {
+        "entityDefinitionId": 65,
+        "size": {
+          "width": 278,
+          "height": 312
+        },
+        "pivot": {
+          "x": 0.48741007194244607,
+          "y": 0.5641025641025641
+        }
+      },
+      {
+        "entityDefinitionId": 66,
+        "size": {
+          "width": 205,
+          "height": 257
+        },
+        "pivot": {
+          "x": 0.4975609756097561,
           "y": 0.5
         }
       },

@@ -5,10 +5,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import demo from '../../modules/demo/public/game/module.json';
 import { rules } from '../../modules/demo/rules';
 import { createAppStore } from '../../src/app/app-store';
+import { createVesselPurchaseLifecycle } from '../../src/app/vessel-purchase-lifecycle';
 import { createGameModule } from '../../src/content/game-module';
 // This harness evaluates the hook with mocked React primitives and an explicit
 // cell cursor; it is not a component render or a second production hook.
 import { useSavePanel as evaluateSavePanelHarness } from '../../src/ui/save-panel';
+import { selectVesselOffers } from '../../src/ui/vessel-purchase-view';
+import { createGovernmentFixture, surveyGovernments } from '../fixtures/governments-module';
 
 const harness = vi.hoisted(() => ({
   cursor: 0,
@@ -65,6 +68,79 @@ beforeEach(() => {
 });
 
 describe('application-owned browser save controls', () => {
+  it.each([
+    ['Save in browser', 'purchase'],
+    ['Export file', 'purchase'],
+    ['Save in browser', 'Transport'],
+    ['Export file', 'Transport'],
+  ])('refuses %s during unresolved %s artwork preflight', async (label, operation) => {
+    const base = createGovernmentFixture({
+      ...surveyGovernments,
+      colonise: facts => ({ outcome: 'claimed', randomState: facts.randomState, notice: 'Settled.', effects: [] }),
+      victory: facts => ({
+        kind: 'award',
+        governmentId: 71,
+        notice: 'Awarded.',
+        refit: {
+          vesselDefinitionId: 3,
+          energy: 7,
+          motion: facts.player.motion,
+          rotationDegrees: 0,
+          resetCloak: true,
+          refill: null,
+        },
+      }),
+    });
+    const gameModule =
+      operation === 'purchase'
+        ? createGameModule(demo, rules)
+        : createGameModule(base.definition, {
+            ...base.rules,
+            missions: undefined,
+            boarding: undefined,
+            transport: { canReachSurface: () => true },
+          });
+    const store = createAppStore(gameModule);
+    store.getState().startGame('surveyor');
+    let resolve!: () => void;
+    const lifecycle = createVesselPurchaseLifecycle(
+      store,
+      gameModule,
+      vi.fn(),
+      () =>
+        new Promise<void>(ready => {
+          resolve = ready;
+        })
+    );
+    const render = () => {
+      harness.cursor = 0;
+      return evaluateSavePanelHarness({ store, gameModule, canSave: true, isSaveBlocked: lifecycle.isBusy });
+    };
+    // A control rendered before preflight must check the live lock when clicked.
+    const tools = render();
+    const source = store.getState().world;
+    if (operation === 'purchase')
+      lifecycle.purchase(
+        selectVesselOffers(store.getState(), gameModule).find(offer => offer.intent.vesselDefinitionId === 3)!.intent
+      );
+    if (operation === 'Transport') expect(lifecycle.transport()).toBe(true);
+    expect(lifecycle.isBusy()).toBe(true);
+    expect(lifecycle.pausesWorld()).toBe(false);
+    button(tools, label)!.props.onClick!();
+    await Promise.resolve();
+    expect(harness.save).not.toHaveBeenCalled();
+    expect(renderToStaticMarkup(render())).toContain('Wait for travel or vessel preparation');
+    expect(store.getState().world).toBe(source);
+    resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    lifecycle.onViewReady(3);
+    harness.save.mockResolvedValueOnce(undefined);
+    button(render(), 'Save in browser')!.props.onClick!();
+    await Promise.resolve();
+    expect(harness.save).toHaveBeenCalledOnce();
+    lifecycle.dispose();
+  });
   it('retains the in-flight lock and completion feedback when controls move into gameplay', async () => {
     const gameModule = createGameModule(demo, rules);
     const store = createAppStore(gameModule);

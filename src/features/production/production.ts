@@ -14,11 +14,7 @@ import { ResourceBalancesSchema, type UnsequencedNotice } from '../../simulation
 import { updateTravelFleetLocation } from '../../simulation/model/fleet-state';
 import { applyStrengthUpdate, isStationPresent } from '../../simulation/model/lifecycle-state';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
-import {
-  assignSystemGovernments,
-  selectSystemClassification,
-  selectSystemGovernments,
-} from '../governments/governments';
+import { assignSystemGovernments, selectGovernmentCensus } from '../governments/governments';
 import {
   ArrivalOutcomeSchema,
   type ArrivalEffect,
@@ -126,6 +122,7 @@ export function settleProductionArrival(
       ),
   ]);
   const player = selectPlayerEntity(world);
+  const governmentCensus = selectGovernmentCensus(world, game);
   const outcome = ArrivalOutcomeSchema.parse(
     policy.settleArrival(
       Object.freeze({
@@ -136,17 +133,16 @@ export function settleProductionArrival(
         systems: Object.freeze(
           systems.map(system =>
             Object.freeze({
-              systemId: system.id,
               name: system.name,
               entered: initialProduction.population.some(row => row.systemId === system.id),
               populationBillions:
                 initialProduction.population.find(row => row.systemId === system.id)?.populationBillions ?? null,
               strength: world.lifecycle.systemStrength.find(row => row.systemId === system.id)?.value ?? null,
-              ...selectSystemGovernments(world, system),
-              classificationId: selectSystemClassification(world, system.id),
+              ...governmentCensus.find(row => row.systemId === system.id)!,
             })
           )
         ),
+        governmentCensus,
         governments: Object.freeze(governments.map(({ id, name }) => Object.freeze({ id, name }))),
         playerGovernmentName: player.identity?.governmentName ?? null,
         structures: Object.freeze(

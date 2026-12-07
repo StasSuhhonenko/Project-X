@@ -306,6 +306,7 @@ export function GameplayPresentation({
   useEffect(() => {
     if (
       !revealed ||
+      vesselPurchaseBusy ||
       !['surface-mission', 'ship-boarded'].includes(hud.noticeCode ?? '') ||
       !hud.noticeMessage ||
       observedSurfaceNotice.current === hud.noticeSequence
@@ -317,7 +318,7 @@ export function GameplayPresentation({
       transportCue.play();
     pendingBoardingCue.current = false;
     pendingSurfaceCue.current = false;
-  }, [revealed, hud.noticeCode, hud.noticeMessage, hud.noticeSequence, showScan, transportCue]);
+  }, [revealed, vesselPurchaseBusy, hud.noticeCode, hud.noticeMessage, hud.noticeSequence, showScan, transportCue]);
   const contactOpenChange = useCallback(
     (open: boolean) => {
       setContactOpen(open);
@@ -779,6 +780,7 @@ export function GameplayPresentation({
           </div>
         )}
       </div>
+      {vesselPurchaseError && <p role="alert">{vesselPurchaseError}</p>}
       {hud.noticeMessage && (
         <p role="alert" className="bm1-hud-accessible-notice">
           {hud.noticeMessage}

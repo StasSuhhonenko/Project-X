@@ -23,8 +23,8 @@ import { validateSavedLifecycle } from './lifecycle-validation';
 import { validateSavedProgression } from './progression-validation';
 import { validateSavedSpecialEffects } from './special-effect-validation';
 
-/** Version 23 adds optional current governments and classification observations. */
-export const SAVE_SCHEMA_VERSION = 23 as const;
+/** Version 24 adds the optional once-only government victory marker. */
+export const SAVE_SCHEMA_VERSION = 24 as const;
 
 export const SaveSnapshotSchema = z
   .object({
@@ -110,6 +110,13 @@ export function parseSaveSnapshot(input: unknown, gameModule: GameModule): SaveS
   if (Object.hasOwn(world, 'governments') !== Boolean(rules.governments) || (rules.governments && !world.governments))
     throw Error('Saved government state differs from the selected capability.');
   if (world.governments) validateGovernmentsState(world.governments, gameModule);
+  if (
+    Object.hasOwn(world, 'governmentVictory') &&
+    (!world.governmentVictory ||
+      !rules.governments?.victory ||
+      !definition.governments.some(row => row.id === world.governmentVictory!.governmentId))
+  )
+    throw Error('Saved government victory requires a victory policy and declared government.');
   validateSavedFleet(world, gameModule);
   validateSavedProgression(world, gameModule);
   validateSavedEquipment(world, gameModule);

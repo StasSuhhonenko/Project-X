@@ -2,12 +2,14 @@ import { isBuildableStructure } from '../../content/construction-eligibility';
 import type { GameModule } from '../../content/game-module';
 import { appendGeneratedStation } from '../../simulation/features/construction';
 import { applyStandingUpdates, applyStrengthUpdate } from '../../simulation/model/lifecycle-state';
+import { publishPlayerNotice } from '../../simulation/model/player-feedback';
 import { applyProgressionDelta } from '../../simulation/model/progression-state';
 import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { selectPopulation } from '../production/production';
 import { applyPopulationUpdate } from '../production/production-state';
 import { assignSystemGovernments, selectSystemClassification, selectSystemGovernments } from './governments';
 import { ColonisationDecisionSchema, type ColonisationFacts } from './governments-rules';
+import { settleVictory, type VictorySettlement } from './victory';
 
 /** All effects stay detached until Transport has also completed boarding. */
 export function coloniseSystem(
@@ -15,12 +17,12 @@ export function coloniseSystem(
   game: GameModule,
   overlapsPlanet: boolean,
   deliveryDisposition: ColonisationFacts['deliveryDisposition']
-): WorldState {
+): VictorySettlement {
   const policy = game.rules.governments?.colonise;
   const player = selectPlayerEntity(world);
-  if (!policy || world.status !== 'active' || player.condition.repairing) return world;
+  if (!policy || world.status !== 'active' || player.condition.repairing) return { world, refusal: null };
   const system = game.definition.systems.find(row => row.id === player.location.systemId);
-  if (!system) return world;
+  if (!system) return { world, refusal: null };
   const decision = policy(
     Object.freeze({
       systemId: system.id,
@@ -44,7 +46,7 @@ export function coloniseSystem(
       ),
     })
   );
-  if (decision === null) return world;
+  if (decision === null) return { world, refusal: null };
   const result = ColonisationDecisionSchema.parse(decision);
   let next = world;
   // Effects are sequential: a later flag claim will observe earlier assignments.
@@ -81,24 +83,10 @@ export function coloniseSystem(
       }
     }
   }
-  const current = selectPlayerEntity(next);
-  return parseWorldState({
-    ...next,
-    randomState: result.randomState,
-    entities: next.entities.map(entity =>
-      entity.id !== current.id
-        ? entity
-        : {
-            ...current,
-            feedback: {
-              ...current.feedback,
-              notice: {
-                sequence: (current.feedback.notice?.sequence ?? 0) + 1,
-                code: 'surface-mission',
-                message: result.notice,
-              },
-            },
-          }
-    ),
+  const candidate = publishPlayerNotice(parseWorldState({ ...next, randomState: result.randomState }), {
+    code: 'surface-mission',
+    message: result.notice,
   });
+  if (result.outcome === 'claimed') return settleVictory(candidate, game);
+  return { world: candidate, refusal: null };
 }

@@ -10,6 +10,7 @@ import {
   PositionSchema,
   ResourceBalancesSchema,
 } from '../model/entity-components';
+import { VesselReplacementSchema } from './vessel-replacement';
 
 export const VesselPurchaseContextSchema = z
   .object({
@@ -29,29 +30,20 @@ export const VesselPurchaseContextSchema = z
   .readonly();
 export type VesselPurchaseContext = z.infer<typeof VesselPurchaseContextSchema>;
 
-export const VesselPurchaseApprovalSchema = z
-  .object({
-    /** Module launch policy may explicitly clear an active cloak. */
-    resetCloak: z.boolean().optional(),
+/** A trade-in is a vessel replacement plus its price; the replacement fields
+ * keep one definition shared with other replacement policies. */
+export const VesselPurchaseApprovalSchema = VesselReplacementSchema.unwrap()
+  .omit({ vesselDefinitionId: true })
+  .extend({
     resourceId: z.string().min(1),
     cost: z.number().finite().nonnegative(),
     /** Some source policies have a separate affordability threshold. The engine
      * requires both this threshold and actual debit coverage. */
     minimumBalance: z.number().finite().nonnegative(),
-    energy: z.number().finite().nonnegative(),
-    rotationDegrees: z.number().finite(),
-    motion: PlayerMotionComponentSchema,
-    /** Optional launch refill; all other resource balances survive the trade-in. */
-    refill: z
-      .object({
-        resourceId: z.string().min(1),
-        units: z.number().finite().nonnegative(),
-      })
-      .strict()
-      .readonly()
-      .nullable(),
     notice: CommunicationIntentSchema.nullable(),
   })
   .strict()
   .readonly();
 export type VesselPurchaseApproval = z.infer<typeof VesselPurchaseApprovalSchema>;
+/** What a module policy returns; omitted defaults are filled when parsed. */
+export type VesselPurchaseApprovalInput = z.input<typeof VesselPurchaseApprovalSchema>;

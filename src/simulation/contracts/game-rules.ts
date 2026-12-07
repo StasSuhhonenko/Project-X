@@ -55,10 +55,10 @@ import type { ShieldRechargeRule } from './shield-recharge-rules';
 import type { SpecialEffectSlotsContext, SpecialWeaponDefinition } from './special-weapon-rules';
 import type { TextCommandContext, TextCommandResult } from './text-command';
 import type { TransportRules } from './transport-rules';
-import type { VesselPurchaseApproval, VesselPurchaseContext } from './vessel-purchase';
+import type { VesselPurchaseApprovalInput, VesselPurchaseContext } from './vessel-purchase';
 
 /** The reviewed rule contract version accepted by the shared engine. */
-export const GAME_RULES_API_VERSION = 38 as const;
+export const GAME_RULES_API_VERSION = 39 as const;
 
 export interface PlayerVesselCapabilities {
   /** Current owned inventory for module-derived passive capabilities. */
@@ -206,7 +206,7 @@ export interface GameRules extends EquipmentTechnologyRules {
   advanceProjectileMotion?(context: ProjectileMotionContext): ProjectileMotion;
   /** Optional planet self-purchase policy; shared code revalidates offer,
    * resources and capacity and commits the replacement atomically. */
-  evaluateVesselPurchase?(context: VesselPurchaseContext): VesselPurchaseApproval | null;
+  evaluateVesselPurchase?(context: VesselPurchaseContext): VesselPurchaseApprovalInput | null;
   /**
    * Lifecycle modules validate semantic relationships in canonical overrides.
    * Receives a copied, deeply frozen collection at module activation (empty

@@ -264,8 +264,18 @@ describe('flag colony generation', () => {
 
   it('rejects undeclared flag governments and does not draw for an unflagged claim or failed team', () => {
     expect(() => colonise({ ...facts(), governments: [] })).toThrow('government must be declared');
-    expect(colonise(facts(77, []))!.randomState).toBe(77);
-    expect(colonise({ ...facts(77), experience: { 'away-team': 99 } })!.randomState).toBe(77);
+    expect(colonise(facts(77, []))).toMatchObject({ outcome: 'claimed', randomState: 77 });
+    expect(colonise(facts(77, [47, 46]))!.outcome).toBe('claimed');
+    expect(colonise({ ...facts(77), experience: { 'away-team': 99 } })).toMatchObject({
+      outcome: 'notice',
+      randomState: 77,
+      effects: [],
+    });
+    expect(colonise({ ...facts(77), classificationId: 5 })).toMatchObject({
+      outcome: 'notice',
+      randomState: 77,
+      effects: [],
+    });
   });
 
   it('saves hidden during the claim visit, counts and advances it while hidden, then enters visibly', () => {

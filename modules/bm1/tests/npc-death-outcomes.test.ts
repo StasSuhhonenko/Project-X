@@ -47,6 +47,8 @@ function context(systemId = 8): LifecycleHitContext {
       remainingStrength: 0,
     },
     systemStanding: standingDefaults('earth-officer'),
+    // The source start census: no government has changed hands yet.
+    systemGovernments: lifecycleMetadata.governments,
     stationMembershipOverrides: [],
     remainingConstructedStationCount: 0,
     stationSlots: [null, 'entity-5'],

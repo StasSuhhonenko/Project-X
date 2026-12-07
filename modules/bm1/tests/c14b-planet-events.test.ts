@@ -29,6 +29,10 @@ function facts(overrides: Partial<ArrivalFacts> = {}): ArrivalFacts {
     stations: [],
     completions: [],
     fleet: [],
+    governmentCensus: (overrides.systems ?? []).map(row => ({
+      ...row,
+      standing: overrides.standingAt?.find(entry => entry.systemId === row.systemId)?.value ?? null,
+    })),
     standingAt: [],
     ...overrides,
   };

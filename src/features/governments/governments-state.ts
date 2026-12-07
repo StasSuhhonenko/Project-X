@@ -12,6 +12,26 @@ export const GovernmentAssignmentSchema = z
   .readonly();
 export type GovernmentAssignment = z.infer<typeof GovernmentAssignmentSchema>;
 
+/** These identities own government facts without granting spatial access. */
+export const AdditionalGovernmentSystemsSchema = z
+  .array(
+    z
+      .object({
+        id: SystemIdSchema,
+        governmentId: z.number().int().positive().nullable(),
+        opposingGovernmentId: z.number().int().positive().nullable(),
+      })
+      .strict()
+      .readonly()
+  )
+  .superRefine((systems, context) => {
+    if (new Set(systems.map(row => row.id)).size !== systems.length)
+      context.addIssue({ code: 'custom', message: 'Additional government system identities must be unique.' });
+  })
+  .readonly();
+
+export const GovernmentVictorySchema = z.object({ governmentId: z.number().int().positive() }).strict().readonly();
+
 export const GovernmentsStateSchema = z
   .array(GovernmentAssignmentSchema)
   .superRefine((records, context) => {

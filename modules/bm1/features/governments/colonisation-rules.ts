@@ -13,6 +13,7 @@ export const colonise: NonNullable<GovernmentRules['colonise']> = facts => {
     return null;
   if (facts.classificationId === 5)
     return {
+      outcome: 'notice',
       notice:
         'You beam your colonization team to this barren, uninhabitable world and they die seconds later due to the lack of atmosphere. Your crew thinks you have lost your mind.',
       effects: [],
@@ -20,12 +21,12 @@ export const colonise: NonNullable<GovernmentRules['colonise']> = facts => {
     };
   if ((facts.experience['away-team'] ?? 0) < 100)
     return {
+      outcome: 'notice',
       notice:
         'You beam a colonization team to the surface of this unpopulated world and claim it. Unfortunately because of your lack of away team experience they die within days and the planet remains unpopulated.',
       effects: [],
       randomState: facts.randomState,
     };
-  // Victory evaluation is deliberately deferred until its complete policy is implemented.
   const result: { notice: string; effects: ColonisationDecision['effects'][number][]; randomState: number } = {
     randomState: facts.randomState,
     notice:
@@ -64,5 +65,5 @@ export const colonise: NonNullable<GovernmentRules['colonise']> = facts => {
       if (request) result.effects.push({ kind: 'generateStation', ...request });
     });
   });
-  return result;
+  return { ...result, outcome: 'claimed' };
 };

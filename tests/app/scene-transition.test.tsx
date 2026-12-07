@@ -1,5 +1,6 @@
 /** A scene mounted for a new session stays hidden and inert until revealed:
  * it renders frames for the reveal gate but never advances the world. */
+import { Children, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EntryPresentation } from '../../modules/demo/entry-presentation';
@@ -9,14 +10,16 @@ import { App } from '../../src/app/app';
 import { createAppStore, type AppStore } from '../../src/app/app-store';
 import { AppStoreProvider } from '../../src/app/app-store-context';
 import { createGameModule } from '../../src/content/game-module';
+import type { PreparedSpatialScene, SpatialView } from '../../src/rendering/contracts/spatial-presentation';
 import type { GameplayPresentationProps } from '../../src/ui/gameplay-presentation';
+import { selectVesselOffers } from '../../src/ui/vessel-purchase-view';
 import { createTestSpatial } from '../fixtures/spatial-presentation';
 
 const harness = vi.hoisted(() => ({
   effects: [] as Array<() => void | (() => void)>,
   options: null as null | { update: () => void; render?: (alpha: number, timeMs: number) => void },
   gate: {
-    getSnapshot: vi.fn(() => ({ phase: 'preparing' as const, error: null })),
+    getSnapshot: vi.fn(() => ({ phase: 'preparing' as 'preparing' | 'revealed', error: null })),
     subscribe: vi.fn(() => () => undefined),
     reportPresentation: vi.fn(),
     reportFirstFrame: vi.fn(),
@@ -44,9 +47,71 @@ afterEach(() => {
   harness.effects.length = 0;
   harness.options = null;
   vi.clearAllMocks();
+  harness.gate.getSnapshot.mockReturnValue({ phase: 'preparing', error: null });
 });
 
 describe('hidden scene preparation', () => {
+  it('binds persistent save capture to the scene lifecycle throughout artwork preflight', async () => {
+    harness.gate.getSnapshot.mockReturnValue({ phase: 'revealed', error: null });
+    const gameModule = createGameModule(demo, rules);
+    const live = createAppStore(gameModule);
+    live.getState().startGame('surveyor');
+    const store: AppStore = { ...live, getInitialState: live.getState };
+    const capture = vi.spyOn(store.getState(), 'captureSaveSnapshot');
+    let prepared!: (scene: PreparedSpatialScene) => void;
+    const spatial = {
+      ...createTestSpatial(gameModule.definition),
+      prepareScene: vi.fn(
+        () =>
+          new Promise<PreparedSpatialScene>(resolve => {
+            prepared = resolve;
+          })
+      ),
+    };
+    let props!: GameplayPresentationProps;
+    function Selected(received: GameplayPresentationProps) {
+      props = received;
+      return null;
+    }
+    renderToStaticMarkup(
+      <AppStoreProvider store={store}>
+        <App
+          store={store}
+          gameModule={gameModule}
+          spatial={spatial}
+          entryPresentation={EntryPresentation}
+          gameplayPresentation={Selected}
+        />
+      </AppStoreProvider>
+    );
+    const cleanups = harness.effects.map(effect => effect());
+    props.onInputAvailabilityChange(true);
+    const viewport = props.viewport as ReactElement<{ onViewReady: (view: SpatialView) => void }>;
+    viewport.props.onViewReady({ render() {}, reset() {}, dispose() {} });
+    const intent = selectVesselOffers(store.getState(), gameModule).find(
+      offer => offer.intent.vesselDefinitionId === 3
+    )!.intent;
+    props.onPurchaseVessel(intent);
+    await Promise.resolve();
+    expect(spatial.prepareScene).toHaveBeenCalledOnce();
+    type Control = { children?: ReactNode; onClick?: () => void };
+    const findExport = (node: ReactNode): ReactElement<Control> | undefined =>
+      Children.toArray(node)
+        .flatMap(child => {
+          if (!isValidElement<Control>(child)) return [];
+          if (child.type === 'button' && child.props.children === 'Export file') return [child];
+          const nested = findExport(child.props.children);
+          return nested ? [nested] : [];
+        })
+        .at(0);
+    findExport(props.saveTools)!.props.onClick!();
+    expect(capture).not.toHaveBeenCalled();
+    prepared({ attach: async () => ({ render() {}, reset() {}, dispose() {} }), dispose() {} });
+    cleanups.reverse().forEach(cleanup => {
+      if (typeof cleanup === 'function') cleanup();
+    });
+    await Promise.resolve();
+  });
   it('withholds ticks, reports a first frame and forwards presentation readiness', () => {
     const gameModule = createGameModule(demo, rules);
     const live = createAppStore(gameModule);

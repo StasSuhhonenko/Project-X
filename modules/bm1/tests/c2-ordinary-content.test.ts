@@ -103,7 +103,8 @@ describe('C2 ordinary composition source boundary', () => {
   it.skipIf(!hasRecoveryEvidence)(
     'stages all required original bitmap bytes and exact scale/pivot registrations',
     () => {
-      expect(evidence.frames).toHaveLength(34);
+      // 34 ordinary-world frames plus the seven conquest reward hulls (60-66).
+      expect(evidence.frames).toHaveLength(41);
       evidence.frames.forEach(
         (frame: {
           frame: number;

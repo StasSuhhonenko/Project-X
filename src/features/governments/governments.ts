@@ -25,13 +25,46 @@ export function selectSystemClassification(world: GovernmentWorld, systemId: num
   return world.governments?.find(row => row.systemId === systemId)?.classificationId ?? null;
 }
 
+export interface GovernmentCensusEntry {
+  readonly systemId: number;
+  readonly governmentId: number | null;
+  readonly opposingGovernmentId: number | null;
+  readonly classificationId: number | null;
+  readonly standing: number | null;
+}
+
+/** Every declared government slot participates, including slots without spatial rights. */
+export function selectGovernmentCensus(
+  world: GovernmentWorld & Pick<WorldState, 'lifecycle'>,
+  game: {
+    readonly rules: Pick<GameModule['rules'], 'governments'>;
+    readonly definition: Pick<GameModule['definition'], 'systems'>;
+  }
+): readonly GovernmentCensusEntry[] {
+  return Object.freeze(
+    [...game.definition.systems, ...(game.rules.governments?.additionalSystems ?? [])]
+      .sort((a, b) => a.id - b.id)
+      .map(system =>
+        Object.freeze({
+          systemId: system.id,
+          ...selectSystemGovernments(world, system),
+          classificationId: selectSystemClassification(world, system.id),
+          standing: world.lifecycle.systemStanding.find(row => row.systemId === system.id)?.value ?? null,
+        })
+      )
+  );
+}
+
 /** Shape validation alone cannot authenticate module identities. */
 export function validateGovernmentAssignments(input: unknown, game: Environment) {
   const records = GovernmentsStateSchema.parse(input);
   const policy = game.rules.governments;
   if (!policy) throw Error('Government assignments require the capability.');
   records.forEach(record => {
-    if (!game.definition.systems.some(system => system.id === record.systemId))
+    if (
+      !game.definition.systems.some(system => system.id === record.systemId) &&
+      !policy.additionalSystems?.some(system => system.id === record.systemId)
+    )
       throw Error('Government assignment references an unknown system.');
     [record.governmentId, record.opposingGovernmentId].forEach(id => {
       if (id !== undefined && id !== null && !game.definition.governments.some(government => government.id === id))
@@ -48,7 +81,9 @@ export function validateGovernmentAssignments(input: unknown, game: Environment)
 export function validateGovernmentsState(input: unknown, game: Environment) {
   const records = validateGovernmentAssignments(input, game);
   records.forEach(record => {
-    const system = game.definition.systems.find(row => row.id === record.systemId)!;
+    const system =
+      game.definition.systems.find(row => row.id === record.systemId) ??
+      game.rules.governments?.additionalSystems?.find(row => row.id === record.systemId)!;
     if (record.governmentId === system.governmentId || record.opposingGovernmentId === system.opposingGovernmentId)
       throw Error('Saved government records must not repeat declared defaults.');
     if (Object.keys(record).length === 1) throw Error('Saved government records must not be empty.');
@@ -65,7 +100,9 @@ export function assignSystemGovernments(
   const assignments = validateGovernmentAssignments(changes, game);
   const records = new Map((world.governments ?? []).map(row => [row.systemId, row]));
   assignments.forEach(change => {
-    const system = game.definition.systems.find(row => row.id === change.systemId)!;
+    const system =
+      game.definition.systems.find(row => row.id === change.systemId) ??
+      game.rules.governments?.additionalSystems?.find(row => row.id === change.systemId)!;
     const prior = records.get(change.systemId);
     const merged = {
       governmentId: change.governmentId === undefined ? prior?.governmentId : change.governmentId,

@@ -6,10 +6,23 @@
 import { z } from 'zod';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { GameModule } from '../content/game-module';
+import type { ContractOfferRef } from '../features/missions/mission-state';
+import { acceptContract, negotiateContract } from '../features/missions/missions';
+import {
+  CargoTradeIntentSchema,
+  resolveCargoTransferEnvironment,
+  settleCargoTrade,
+  type CargoTradeIntent,
+  type CargoTradeRefusal,
+} from '../features/trade/cargo-transactions';
+import { purchaseResource } from '../features/trade/resource-purchase';
+import { sellResource } from '../features/trade/resource-sale';
+import { purchaseCargo } from '../features/trade/trade';
+import type { ResourcePurchaseIntent, ResourcePurchaseResult, ResourceSaleIntent } from '../features/trade/trade-rules';
+import { travelToSelectedDestination } from '../features/travel/travel';
 import { assertSaveable, createSaveSnapshot, parseSaveSnapshot, type SaveSnapshot } from '../persistence/save-snapshot';
 import type { DestinationSelectionIntent } from '../simulation/commands/destination-selection';
 import type { PlayerControls } from '../simulation/commands/player-controls';
-import type { ResourcePurchaseIntent, ResourcePurchaseResult, ResourceSaleIntent } from '../features/trade/trade-rules';
 import type { TextCommandIntent } from '../simulation/contracts/text-command';
 import { advanceWorld as advanceWorldState } from '../simulation/features/advance-world';
 import {
@@ -42,29 +55,16 @@ import {
   type FleetOrderIntent,
   type FleetRecallIntent,
 } from '../simulation/features/fleet-orders';
-import { acceptContract, negotiateContract } from '../features/missions/missions';
 import { beginPlayerRepair, cancelPlayerRepair } from '../simulation/features/repair';
-import { purchaseResource } from '../features/trade/resource-purchase';
-import { sellResource } from '../features/trade/resource-sale';
 import { initializeSystemVisit } from '../simulation/features/system-visit';
 import { submitTextCommand } from '../simulation/features/text-command';
-import { purchaseCargo } from '../features/trade/trade';
 import { transport } from '../simulation/features/transport';
-import { travelToSelectedDestination } from '../features/travel/travel';
 import {
   isVesselPurchaseIntentCurrent,
   purchaseVessel,
   VesselPurchaseIntentSchema,
   type VesselPurchaseIntent,
 } from '../simulation/features/vessel-purchase';
-import {
-  CargoTradeIntentSchema,
-  resolveCargoTransferEnvironment,
-  settleCargoTrade,
-  type CargoTradeIntent,
-  type CargoTradeRefusal,
-} from '../features/trade/cargo-transactions';
-import type { ContractOfferRef } from '../features/missions/mission-state';
 import { PlayerIdentitySchema, type PlayerIdentity } from '../simulation/model/player-identity';
 import { createStartingWorld } from '../simulation/model/world-construction';
 import {
@@ -103,6 +103,8 @@ export interface AppActions {
   negotiateContract(ref: ContractOfferRef): boolean;
   /** Combined Transport. Historical callback name retained for module clients. */
   transportToSurface(): boolean;
+  /** Recompute Transport against the live world and lock an accepted preloaded refit. */
+  transportToSurfaceWithRefit(expectedVesselDefinitionId: number): WorldState | null;
   startGame(startId: string, identity?: PlayerIdentity): void;
   restartGame(): void;
   returnToMenu(): void;
@@ -227,6 +229,19 @@ export function createAppStore(gameModule: GameModule, options: AppStoreOptions 
     assertSaveable(next, get().activeStartId!, gameModule);
     set({ world: next });
     return true;
+  };
+  const computeTransport = (get: () => AppStoreState, expectedVesselDefinitionId?: number) => {
+    const before = activeWorld(get);
+    if (!before || !get().activeStartId) return null;
+    const after = transport(before, gameModule);
+    if (after === before) return null;
+    if (
+      expectedVesselDefinitionId !== undefined &&
+      selectPlayerEntity(after).definitionId !== expectedVesselDefinitionId
+    )
+      return null;
+    assertSaveable(after, get().activeStartId!, gameModule);
+    return { before, after };
   };
   const internalStore = createStore<AppStoreState>()((set, get) => ({
     screen: 'main-menu',
@@ -428,13 +443,16 @@ export function createAppStore(gameModule: GameModule, options: AppStoreOptions 
       return true;
     },
     transportToSurface: () => {
-      const world = activeWorld(get);
-      if (!world) return false;
-      const next = transport(world, gameModule);
-      if (next === world) return false;
-      assertSaveable(next, get().activeStartId!, gameModule);
-      set({ world: next });
+      const candidate = computeTransport(get);
+      if (!candidate) return false;
+      set({ world: candidate.after });
       return true;
+    },
+    transportToSurfaceWithRefit: expectedVesselDefinitionId => {
+      const candidate = computeTransport(get, expectedVesselDefinitionId);
+      if (!candidate) return null;
+      publishTransition({ kind: 'vessel', ...candidate }, get, set);
+      return candidate.after;
     },
     tradeCargo: input => {
       const world = activeWorld(get);

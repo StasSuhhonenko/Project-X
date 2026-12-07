@@ -4,7 +4,16 @@
  * immediate, but the new scene mounts invisibly beneath the previous screen and
  * is revealed in one step once its presentation and first spatial frame are
  * ready (see scene-reveal.ts). The previous screen stays complete meanwhile. */
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { GameModule } from '../content/game-module';
 import { createMissionIntents } from '../features/missions/mission-intent';
@@ -175,7 +184,13 @@ export function App(props: AppProps) {
     }
     setSceneAttempt(value => value + 1);
   }, [clientError]);
-  const saveTools = useSavePanel({ store, gameModule, canSave: screen === 'game' && worldStatus === 'active' });
+  const saveBlocked = useRef<() => boolean>(() => false);
+  const saveTools = useSavePanel({
+    store,
+    gameModule,
+    canSave: screen === 'game' && worldStatus === 'active',
+    isSaveBlocked: () => saveBlocked.current(),
+  });
   const showEntry = screen === 'main-menu' || (transitioning && origin.current === 'menu');
   const coverImage = transitionCover ?? terminalCover.current;
   return (
@@ -235,6 +250,7 @@ export function App(props: AppProps) {
               gameplayPresentation={client.GameplayPresentation}
               spatial={client.spatial}
               saveTools={saveTools}
+              saveBlocked={saveBlocked}
               onTerminalBackdrop={setTerminalBackdrop}
               onTransitionCover={setTransitionCover}
               revealed={revealed}
@@ -361,6 +377,7 @@ function GameScene({
   gameplayPresentation: Presentation,
   saveTools,
   onTerminalBackdrop,
+  saveBlocked,
   onTransitionCover,
   spatial,
   revealed,
@@ -371,6 +388,7 @@ function GameScene({
   readonly gameModule: GameModule;
   readonly gameplayPresentation: GameplayPresentation;
   readonly saveTools: ReactNode;
+  readonly saveBlocked: RefObject<() => boolean>;
   readonly onTerminalBackdrop: (backdrop: TerminalBackdrop) => void;
   /** Receives a still of this scene when another session replaces it in-game. */
   readonly onTransitionCover: (cover: TransitionCover) => void;
@@ -415,6 +433,12 @@ function GameScene({
     () => createVesselPurchaseLifecycle(store, gameModule, resetInput, scenes.prepare),
     [store, gameModule, resetInput, scenes]
   );
+  useEffect(() => {
+    saveBlocked.current = () => vesselPurchase.isBusy() || travelLifecycle.isBusy();
+    return () => {
+      saveBlocked.current = () => false;
+    };
+  }, [saveBlocked, vesselPurchase, travelLifecycle]);
   const fleetInputs = useAppStore(useShallow(selectFleetInputs));
   const fleetView = useMemo(
     () => (fleetInputs ? selectFleetView(store.getState(), gameModule) : null),
@@ -791,7 +815,7 @@ function GameScene({
         inputAvailableRef.current &&
         !vesselPurchase.isBusy() &&
         !travelLifecycle.isBusy() &&
-        missionIntents.transportToSurface()
+        missionIntents.transportToSurface(vesselPurchase.transport)
       }
       onCargoTrade={intent => {
         if (!inputAvailableRef.current || vesselPurchase.isBusy() || travelLifecycle.isBusy()) return 'unavailable';

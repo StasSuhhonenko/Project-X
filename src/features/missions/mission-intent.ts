@@ -36,6 +36,12 @@ export function createMissionIntents(store: AppStore, view: MissionView | null, 
       const state = currentVisitState();
       return state !== null && hasOffer(ref) === true && state.negotiateContract(ref);
     },
-    transportToSurface: () => currentVisitState()?.transportToSurface() ?? false,
+    /** The host passes its replacement lifecycle so a reward refit can preload art;
+     * the visit guard still applies to every route. */
+    transportToSurface: (run?: () => boolean) => {
+      const state = currentVisitState();
+      if (!state) return false;
+      return run ? run() : state.transportToSurface();
+    },
   });
 }

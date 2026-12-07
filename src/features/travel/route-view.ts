@@ -3,8 +3,7 @@ import type { AppStoreState } from '../../app/app-store';
 import type { GameModule } from '../../content/game-module';
 import type { SystemDefinition } from '../../content/schemas/game-module';
 import { selectPlayerEntity } from '../../simulation/model/world-state';
-import { selectSystemClassification, selectSystemGovernments } from '../governments/governments';
-import { selectPopulation } from '../production/production';
+import { selectGovernmentCensus } from '../governments/governments';
 import { assessSelectedDeparture, type DepartureStatus } from './departure-readiness';
 import { quoteSelectedTravel, type TravelQuote } from './travel-quote';
 
@@ -74,21 +73,17 @@ export function selectRouteView(state: AppStoreState, gameModule: GameModule): R
     ...(gameModule.rules.governments
       ? {
           governments: Object.freeze(
-            gameModule.definition.systems.map(system =>
-              Object.freeze({
-                systemId: system.id,
-                ...selectSystemGovernments(world, system),
-                classificationId: selectSystemClassification(world, system.id),
-                standing: world.lifecycle.systemStanding.find(row => row.systemId === system.id)?.value ?? null,
-                populationBillions:
-                  selectSystemClassification(world, system.id) === null ? null : selectPopulation(world, system),
-                strength:
-                  selectSystemClassification(world, system.id) === null
-                    ? null
-                    : (world.lifecycle.systemStrength.find(row => row.systemId === system.id)?.value ??
-                      system.initialStrength),
-              })
-            )
+            selectGovernmentCensus(world, gameModule).map(row => {
+              // Entry creates the population record. Colour can be written independently.
+              const population = world.production?.population.find(entry => entry.systemId === row.systemId);
+              return Object.freeze({
+                ...row,
+                populationBillions: population?.populationBillions ?? null,
+                strength: population
+                  ? (world.lifecycle.systemStrength.find(entry => entry.systemId === row.systemId)?.value ?? null)
+                  : null,
+              });
+            })
           ),
         }
       : {}),

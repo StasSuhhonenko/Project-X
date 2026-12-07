@@ -55,6 +55,7 @@ const definition = GameModuleSchema.parse(pack);
 const selfOffer: VesselOfferView = {
   intent: { sessionRevision: 1, playerDefinitionId: 1, systemId: 1, planetEntityId: 'entity-2', vesselDefinitionId: 7 },
   approval: {
+    resetCloak: false,
     resourceId: 'latinum',
     cost: 1100,
     minimumBalance: 1100,

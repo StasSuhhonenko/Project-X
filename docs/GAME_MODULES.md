@@ -138,8 +138,18 @@ Unimplemented progression must not be inferred from an absent save field.
 system/standing, geometry, motion and balances. It returns a validated price,
 separate minimum-balance guard and launch state, or refuses. Shared orchestration
 verifies an actual six-slot planet offer, authoritative geometry support, cargo
-capacity and all debits before publishing one replacement. Rendering coverage
-and asset readiness belong to selected-client validation and scene preflight.
+capacity and all debits before publishing one replacement. The approval is a
+`VesselReplacement` (`simulation/contracts/vessel-replacement.ts`: vessel, launch
+energy, motion, heading, `resetCloak` defaulting to false, optional refill) plus
+price fields. `replacePlayerVessel` in `simulation/features/vessel-replacement.ts`
+is the single writer for purchases and earned replacements. It keeps identity,
+cargo, position, technology slots and market adjustment, and resets durability,
+primary equipment and history. It rejects a hold too small for the current cargo.
+Rendering coverage and asset readiness belong to selected-client validation and
+scene preflight. A Transport whose result changes the hull uses the same
+preflight: the host computes a detached preview, loads the new vessel art, then
+recomputes Transport on the live world. It publishes only if the recomputed hull
+matches the preloaded one.
 Fleet ownership requires its own
 implemented contract. A module may omit this policy.
 `getProjectileFlight` and `advanceProjectileMotion` are paired optional policies.
@@ -1128,9 +1138,13 @@ quirk. The renderer displays saved opacity; policy owns fade timing and floors.
 `GameRules.resolveTextCommand?(context): TextCommandResult | null` is a pure
 optional capability. `simulation/contracts/text-command.ts` owns Zod-derived
 `TextCommandIntent` (`{text}`, at most 1024 UTF-16 code units) and
-`TextCommandResult` (`{resources, experience, standing}`, each defaulting empty).
-The frozen context supplies exact untrimmed text, live player resource balances,
-the current system ID and declared standing scope IDs. Modules own interpretation
+`TextCommandResult` (`{resources, experience, standing, governments}`, each
+defaulting empty). The frozen context supplies exact untrimmed text, live player
+resource balances, the current system ID and declared standing scope IDs. With
+the government capability it also supplies current system government rows,
+including `additionalSystems`. Government results are ordinary
+`GovernmentAssignment` records and apply in the same atomic candidate. A
+nonempty government result without the capability refuses the whole command. Modules own interpretation
 and matching. No random stream is exposed.
 
 Results are sparse absolute assignments: resource values are safe nonnegative
@@ -1165,7 +1179,12 @@ saved classification (`null` without the governments capability). They also carr
 the declared government name table, the saved player government name (`null`
 without an identity), and population, strength and construction-scale facts for
 every buildable structure. Present stations come with a `destructionGroup`, which
-names the rows that disappear together. The facts also list construction sites
+names the rows that disappear together. The separate `governmentCensus` contains
+all spatial and additional government slots,
+including current owner, opponent, classification and standing, sorted by system ID.
+Population and station facts remain spatial-only. Arrival policies must update their
+working census when earlier effects change ownership before later faction checks.
+The facts also list construction sites
 that are ready to complete, in creation order, with their authored population and
 strength changes; roster ships with location, mission, upkeep and cargo capacity;
 and declared standing entries, where a missing entry is not zero. The policy
@@ -1204,12 +1223,12 @@ its authored start but must stay finite. Without the capability, `production` is
 absent from the world and save, no production draws happen and arrival notices
 come from construction alone. The demo verifies this absence.
 
-## Optional system government capability (Rules37 / save23)
+## Optional system government capability (Rules39 / save24)
 
 `GameRules.governments?: GovernmentRules` owns current local and opposing
 system governments and saved classification observations. Authored system
 fields remain immutable defaults. `src/features/governments/` owns the Zod
-state boundary, two selectors, atomic batch assignment and entry composition.
+state boundary, current-slot selectors, atomic batch assignment and entry composition.
 
 Saved `governments` is a sparse readonly array of
 `{systemId, governmentId?, opposingGovernmentId?, classificationId?}`.
@@ -1219,6 +1238,11 @@ and drops empty records. The whole batch validates before returning a world;
 unknown systems, governments, classifications and duplicate systems throw without
 publishing any change. Save restore checks the same identities. Rules declare a
 unique positive-integer classification list and a pure `classifyEntry` policy.
+Optional `additionalSystems` declares government-only slots `{id, governmentId,
+opposingGovernmentId}` that are not spatial systems. Their IDs are unique and
+disjoint from spatial systems, and their governments are declared. They carry
+government and classification facts only, with no travel, population, station,
+actor or entry rights. A module removes an entry when that system becomes spatial.
 
 The single system-entry composition runs production entry first, then government
 classification, so the classifier observes current population and strength,
@@ -1232,7 +1256,10 @@ Existing policy boundaries receive current system projections through
 authored definitions. Stations follow current system ownership, while ships keep
 their own allegiance and immutable birth provenance. The optional route
 `governments` projection includes the current pair and classification for each
-declared system; it is absent without the capability. Equipment likewise adds
+declared government slot, including `additionalSystems`; destinations remain
+spatial-only. Survey population and strength require an entry-created production
+population record, independently of saved classification. It is absent without
+the capability. Equipment likewise adds
 its optional local-government view fact only when enabled.
 
 Without this capability, world and save omit the government key (logical null),
@@ -1271,3 +1298,46 @@ in arrival production. Names need not be unique. Null decisions and absent
 policies preserve identity and add
 no saved fields. The shipped demo leaves colonisation absent; its independent
 government fixture exercises survey settlement through this same policy.
+
+The colonisation decision also carries `outcome: 'notice' | 'claimed'`. Only a
+claim runs the victory policy, after every colony effect.
+
+### Surface crowning and victory within government capability
+
+The authoritative `selectGovernmentCensus` projects every spatial and additional
+slot, sorted by ID, with its current owner, opponent, classification and standing.
+Crowning, console, map, death settlement and arrival faction checks share it.
+
+Both policies receive `GovernmentScanFacts`, built using that census:
+- the active system;
+- current government rows for spatial and additional systems, in ascending ID order;
+- declared standing;
+- the declared government names;
+- the saved player government name (`null` without identity).
+
+Modules apply their own name substitution.
+
+Optional `governments.crown(facts)` runs inside the surface-mission branch of
+Transport, after the mission's standing and progression. It returns null or
+`{assignment, standing, progression, notice}`. Both the assignment and the
+standing must target the active system. They apply through the government,
+standing and progression owners. It consumes no draws and never checks victory.
+
+Optional `governments.victory(facts)` runs only after a claimed colony, and only
+while the world has no `governmentVictory` marker. Its facts add the player's
+hull, position, heading, motion and cargo tons, the planet position, the camera
+zoom and the declared ships. It returns null or one of two decisions:
+- `{kind: 'award', governmentId, notice, refit}`: writes the once-only marker
+  `governmentVictory: {governmentId}`, publishes the notice and, when `refit` is
+  non-null, replaces the vessel through `replacePlayerVessel`.
+- `{kind: 'refuse', notice}`: discards the whole Transport candidate, including
+  delivery, colony and draws. Transport then publishes only that notice on the
+  original world.
+
+The marker saves from format 24. It is legal only with a `victory` policy and a
+declared government. Restore never re-evaluates victory. Notice order is mission,
+crown, colony, victory, boarding; each later writer replaces only the notice.
+`publishPlayerNotice` (`simulation/model/player-feedback.ts`) is the validated
+notice writer these paths share. The shipped demo declares neither policy; the
+independent fixture exercises crowning, an award with and without a refit, and
+refusal.

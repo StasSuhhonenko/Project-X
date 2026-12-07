@@ -2,15 +2,14 @@
  * simulation acknowledgment: close changes only this transient attachment. */
 import { z } from 'zod';
 import { createStore } from 'zustand/vanilla';
+import { NoticeMessageSchema } from '@engine/simulation/model/entity-components';
 import { CommunicationViewSchema, type CommunicationView } from '@engine/ui/communication-view';
-import { CONTACT_LAYOUT as layout } from '../../contact/ui/contact-layout';
 import { stepToward } from '../../../shell/frame-step';
+import { CONTACT_LAYOUT as layout } from '../../contact/ui/contact-layout';
 
 export type CommunicationOutcome = CommunicationView;
 // Type13 receives full planet scans, C8 surface and C9 boarding notices.
-const OutcomeSchema = CommunicationViewSchema.unwrap()
-  .extend({ message: z.string().min(1).max(4096) })
-  .readonly();
+const OutcomeSchema = CommunicationViewSchema.unwrap().extend({ message: NoticeMessageSchema }).readonly();
 const ViewSchema = z
   .object({
     observed: z.number().int().nonnegative(),

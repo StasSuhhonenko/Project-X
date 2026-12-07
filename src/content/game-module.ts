@@ -1,5 +1,8 @@
 /** Validate a module atomically before exposing its immutable content or rules. */
-import { GovernmentDeclarationsSchema } from '../features/governments/governments-state';
+import {
+  AdditionalGovernmentSystemsSchema,
+  GovernmentDeclarationsSchema,
+} from '../features/governments/governments-state';
 import { FleetManagementDeclarationsSchema, FleetOrderDeclarationsSchema } from '../simulation/contracts/fleet-rules';
 import { GAME_RULES_API_VERSION, type GameRules } from '../simulation/contracts/game-rules';
 import { SpecialWeaponDefinitionSchema } from '../simulation/contracts/special-weapon-rules';
@@ -35,6 +38,26 @@ export function createGameModule(input: unknown, rules: GameRules): GameModule {
   const classifications = rules.governments
     ? GovernmentDeclarationsSchema.parse(rules.governments.classificationIds)
     : undefined;
+  const additionalSystems =
+    rules.governments?.additionalSystems === undefined
+      ? undefined
+      : AdditionalGovernmentSystemsSchema.parse(rules.governments.additionalSystems);
+  additionalSystems?.forEach(system => {
+    if (definition.systems.some(row => row.id === system.id))
+      throw Error('Additional government systems must not overlap spatial systems.');
+    if (
+      [system.governmentId, system.opposingGovernmentId].some(
+        id => id !== null && !definition.governments.some(row => row.id === id)
+      )
+    )
+      throw Error('Additional government systems require declared governments.');
+  });
+  if (
+    [rules.governments?.crown, rules.governments?.victory].some(
+      hook => hook !== undefined && typeof hook !== 'function'
+    )
+  )
+    throw Error('Government crowning and victory require policy functions.');
   if (rules.governments && typeof rules.governments.classifyEntry !== 'function')
     throw Error('Governments require an entry classification policy.');
   if (
@@ -145,7 +168,13 @@ export function createGameModule(input: unknown, rules: GameRules): GameModule {
     rules: Object.freeze({
       ...rules,
       ...(rules.governments
-        ? { governments: Object.freeze({ ...rules.governments, classificationIds: classifications! }) }
+        ? {
+            governments: Object.freeze({
+              ...rules.governments,
+              classificationIds: classifications!,
+              ...(additionalSystems === undefined ? {} : { additionalSystems }),
+            }),
+          }
         : {}),
       ...(rules.production ? { production: Object.freeze({ ...rules.production }) } : {}),
       ...(rules.construction ? { construction: Object.freeze({ ...rules.construction }) } : {}),

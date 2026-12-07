@@ -252,23 +252,12 @@ export const STRENGTH_SYSTEM_IDS = Object.freeze(
     .map(row => row.systemId)
 );
 
-/** Sole fan-out projection of planetGovts (Page-3-88826.as:25–33).
- * Systems outside declared standing (52 and absent source 53–55) cannot emit
- * updates. C2's staged profile fan-out is authenticated against this table. */
-function currentGovernmentCensus(systems: readonly Readonly<{ systemId: number; governmentId: number | null }>[]) {
-  const current = new Map(systems.map(row => [row.systemId, row.governmentId]));
-  // Special systems without authored definitions cannot change ownership yet.
-  // Preserve their recovered defaults until they become declared systems.
-  return lifecycleMetadata.governments.map(row => ({
-    systemId: row.systemId,
-    governmentId: current.has(row.systemId) ? current.get(row.systemId)! : row.governmentId,
-  }));
-}
+/** Only declared current slots can emit standing updates. */
 export function standingFanoutSystemIds(
   governmentId: number | null,
-  systems: readonly Readonly<{ systemId: number; governmentId: number | null }>[] = []
+  systems: readonly Readonly<{ systemId: number; governmentId: number | null }>[]
 ): readonly number[] {
-  return governmentStandingSystems(governmentId, STANDING_SYSTEM_IDS, currentGovernmentCensus(systems));
+  return governmentStandingSystems(governmentId, STANDING_SYSTEM_IDS, systems);
 }
 export const STANDING_SYSTEM_IDS = ordinaryLifecycleMetadata.systemStandingIds;
 export const MUTABLE_STATION_RECORD_IDS = ordinaryLifecycleMetadata.mutableStationRecordIds;

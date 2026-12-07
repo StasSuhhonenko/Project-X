@@ -1,5 +1,6 @@
 /** Atomic, draw-free application of optional module-owned text effects. */
 import type { GameModule } from '../../content/game-module';
+import { assignSystemGovernments, selectGovernmentCensus } from '../../features/governments/governments';
 import { TextCommandIntentSchema, TextCommandResultSchema, type TextCommandIntent } from '../contracts/text-command';
 import { applyStandingUpdates, hasExactStandingScope } from '../model/lifecycle-state';
 import { applyProgressionAssignment } from '../model/progression-state';
@@ -25,6 +26,11 @@ export function submitTextCommand(
         resources: player.inventory.resources,
         systemId: player.location.systemId,
         standingSystemIds,
+        ...(game.rules.governments
+          ? {
+              systems: selectGovernmentCensus(world, game),
+            }
+          : {}),
       })
     )
   );
@@ -37,6 +43,8 @@ export function submitTextCommand(
     // The standing owner rejects duplicate/foreign scopes. The progression owner
     // rejects foreign skills and validates exact content scope. Neither mutates.
     const standing = applyStandingUpdates(world.lifecycle.systemStanding, result.standing);
+    const assigned = result.governments.length > 0 ? assignSystemGovernments(world, game, result.governments) : world;
+    const governmentsChanged = JSON.stringify(assigned.governments) !== JSON.stringify(world.governments);
     const resourcesChanged = Object.entries(result.resources).some(
       ([id, value]) => player.inventory.resources[id] !== value
     );
@@ -46,9 +54,9 @@ export function submitTextCommand(
     const standingChanged = standing.some(
       (entry, index) => entry.value !== world.lifecycle.systemStanding[index]!.value
     );
-    if (!resourcesChanged && !experienceChanged && !standingChanged) return unchanged;
+    if (!resourcesChanged && !experienceChanged && !standingChanged && !governmentsChanged) return unchanged;
     const candidate = {
-      ...world,
+      ...assigned,
       lifecycle: { ...world.lifecycle, systemStanding: standing },
       entities: world.entities.map(entity =>
         entity.id !== player.id

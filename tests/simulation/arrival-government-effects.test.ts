@@ -30,6 +30,9 @@ const assign: ArrivalEffect = {
   assignment: { systemId: 2, governmentId: 2, opposingGovernmentId: null, classificationId: 202 },
 };
 
+// This content declares neither the survey council nor its government-only district.
+const { additionalSystems: _surveyDistrict, ...arrivalGovernments } = surveyGovernments;
+
 function setup(
   effects: readonly ArrivalEffect[],
   options: { governments?: boolean; construction?: boolean; badEntry?: boolean } = {}
@@ -42,7 +45,7 @@ function setup(
   const game = createGameModule(base.definition, {
     ...base.rules,
     construction: options.construction === false ? undefined : base.rules.construction,
-    governments: options.governments === false ? undefined : surveyGovernments,
+    governments: options.governments === false ? undefined : arrivalGovernments,
     production: { settleArrival: settle },
     estimateTravel: () => ({ durationDays: 2.5, advanceDays: 2, fuelResourceId: 'fuel', fuelUnits: 1 }),
     createTravelArrival: options.badEntry

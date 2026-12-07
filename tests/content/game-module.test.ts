@@ -250,7 +250,7 @@ describe('replaceable game modules', () => {
   it('rejects outdated executable and JSON contracts', () => {
     const outdatedRules = { ...rules, apiVersion: 5 } as unknown as typeof rules;
     expect(demo.schemaVersion).toBe(25);
-    expect(rules.apiVersion).toBe(38);
+    expect(rules.apiVersion).toBe(39);
     expect(() => createGameModule(demo, outdatedRules)).toThrow('do not match');
     expect(GameModuleSchema.safeParse({ ...demo, schemaVersion: 5 }).success).toBe(false);
   });

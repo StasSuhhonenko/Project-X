@@ -29,6 +29,7 @@ const context = (changes: Partial<LifecycleHitContext> = {}): LifecycleHitContex
     playerAttributed: false,
     blameDeath: false,
   },
+  systemGovernments: lifecycleMetadata.governments,
   systemStanding: standingDefaults('vulcan-explorer'),
   stationMembershipOverrides: [],
   remainingConstructedStationCount: 0,
