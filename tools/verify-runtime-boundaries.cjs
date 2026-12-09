@@ -87,8 +87,8 @@ function auditRuntime(projectRoot) {
       if (!engine && /^src\/app\/app-store(?:-context)?(?:\.tsx?)?$/.test(projectRelative)) {
         reasons.push('game module cannot access the raw application store; use injected capabilities');
       }
-      if (/(?:-view|-controller|-intent)\.ts$/.test(relativeFile) && /^zod(?:\/|$)/.test(specifier)) {
-        reasons.push('views, controllers and intents cannot import Zod');
+      if (/(?:-view|-controller|-intent|-read-model)\.ts$/.test(relativeFile) && /^zod(?:\/|$)/.test(specifier)) {
+        reasons.push('views, controllers, intents and read models cannot import Zod');
       }
       if (
         [

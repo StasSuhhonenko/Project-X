@@ -1,23 +1,18 @@
 /** UI-only selectedfleet[0..10]. Holes preserve authored icon positions; this
- * store never enters saves. Only named operations can publish validated data. */
-import { z } from 'zod';
+ * store never enters saves. Selection IDs come from live fleet projections. */
 import { createStore } from 'zustand/vanilla';
-import { RuntimeEntityIdSchema } from '@engine/simulation/model/entity-components';
 
-const IdSchema = RuntimeEntityIdSchema;
-const SelectionSchema = z
-  .object({
-    slots: z.array(IdSchema.nullable()).length(11).readonly(),
-    hoveredSlot: z.number().int().min(0).max(8).nullable(),
-  })
-  .strict()
-  .readonly();
+interface FleetSelection {
+  readonly slots: readonly (string | null)[];
+  readonly hoveredSlot: number | null;
+}
+
 const empty = () => Array.from({ length: 11 }, () => null);
 
 export function createFleetSelection() {
-  const store = createStore(() => SelectionSchema.parse({ slots: empty(), hoveredSlot: null }));
+  const store = createStore<FleetSelection>(() => Object.freeze({ slots: Object.freeze(empty()), hoveredSlot: null }));
   const commit = (slots: readonly (string | null)[], hoveredSlot = store.getState().hoveredSlot) =>
-    store.setState(SelectionSchema.parse({ slots, hoveredSlot }), true);
+    store.setState(Object.freeze({ slots: Object.freeze(slots), hoveredSlot }), true);
   return Object.freeze({
     getSnapshot: store.getState,
     subscribe: (listener: () => void) => store.subscribe(listener),
@@ -29,8 +24,7 @@ export function createFleetSelection() {
         null
       );
     },
-    add: (input: string) => {
-      const id = IdSchema.parse(input);
+    add: (id: string) => {
       const { slots } = store.getState();
       if (slots.includes(id)) return;
       const first = slots.indexOf(null);
@@ -42,7 +36,11 @@ export function createFleetSelection() {
       if (slots.every(id => id === null || liveIds.includes(id))) return;
       commit(slots.map(id => (id !== null && liveIds.includes(id) ? id : null)));
     },
-    hover: (slot: number | null) => commit(store.getState().slots, slot),
+    hover: (slot: number | null) => {
+      if (slot !== null && (!Number.isInteger(slot) || slot < 0 || slot > 8))
+        throw new Error('Invalid fleet hover slot.');
+      commit(store.getState().slots, slot);
+    },
     select: (slot: number) => {
       // Nine hover receivers exist; only item1 and item2 release selects.
       if (slot !== 0 && slot !== 1) return null;

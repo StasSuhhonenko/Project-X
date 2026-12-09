@@ -1,7 +1,6 @@
 /** Read-only contact receiver projection. Mission offers/feedback are supplied
  * separately by MissionView and the mission presentation; gallery inputs never
  * stand in for authoritative world facts. */
-import { z } from 'zod';
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
 import type { CommodityMarketView } from '@engine/features/trade/cargo-trade-view';
 import type { PurchaseView } from '@engine/features/trade/purchase-view';
@@ -9,21 +8,17 @@ import type { PlanetContactView, SelectedContactView } from '@engine/ui/contact-
 import { layoutHudText } from '../../../shell/hud/hud-glyphs';
 import { governmentLabel } from '../../../world/government-names';
 import { purchaseTexts } from '../../trade/ui/purchase-read-model';
-import { ContactAssetSchema, contactContent, ContactPlaneSchema } from './contact-content';
+import { contactContent } from './contact-content';
 import type { PurchaseHint } from './contact-controller';
 
 /** A frozen, glyph-preflighted contact presentation without simulation handles. */
-export const ContactReadModelSchema = z
-  .object({
-    kind: z.enum(['planet', 'station', 'npc-ship']),
-    id: z.string().min(1),
-    plane: ContactPlaneSchema,
-    asset: ContactAssetSchema.nullable(),
-    texts: z.record(z.string(), z.string()).readonly(),
-  })
-  .strict()
-  .readonly();
-export type ContactReadModel = z.infer<typeof ContactReadModelSchema>;
+export interface ContactReadModel {
+  readonly kind: (PlanetContactView | SelectedContactView)['kind'];
+  readonly id: string;
+  readonly plane: (typeof contactContent.planes)[number];
+  readonly asset: string | null;
+  readonly texts: Readonly<Record<string, string>>;
+}
 
 /** Resolves immutable content into source receivers. Missing content or glyphs
  * throw before publication; unavailable simulation values stay absent. The
@@ -35,7 +30,7 @@ export function createContactReadModel(
   purchase: PurchaseView | null = null,
   purchaseHint: PurchaseHint = 'none',
   market: CommodityMarketView | null = null
-) {
+): ContactReadModel {
   const system = definition.systems.find(s => s.id === contact.systemId);
   if (!system) throw new Error('Contact system is unavailable');
   const id = contact.kind === 'planet' ? 'UI-17' : contact.kind === 'station' ? 'UI-19' : 'UI-18';
@@ -107,5 +102,5 @@ export function createContactReadModel(
       };
   }
   plane.fields.forEach(({ field }) => layoutHudText(field, texts[field.variable] ?? ''));
-  return ContactReadModelSchema.parse({ kind: contact.kind, id: contact.id, plane, asset, texts });
+  return Object.freeze({ kind: contact.kind, id: contact.id, plane, asset, texts: Object.freeze(texts) });
 }
