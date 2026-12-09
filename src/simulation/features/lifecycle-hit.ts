@@ -20,8 +20,8 @@ import { applyStandingUpdates, hasExactStandingScope, isValidStationSpawnSlots }
 import type { StationMembership } from '../model/lifecycle-state';
 import { createNpcCombatState, deriveNpcRandomState } from '../model/npc-state';
 import { applyProgressionDelta, type ProgressionDefinition } from '../model/progression-state';
+import { commitWorld } from '../model/world-schema';
 import {
-  parseWorldState,
   selectPlayerEntity,
   selectWorldEntity,
   type NpcShipEntity,
@@ -465,7 +465,7 @@ export function applyLifecycleHit(
   if (prepared.settledStationRecordId !== null && !activeStationVisit)
     throw new Error('Station settlement requires an active visit witness.');
   const standing = applyStandingUpdates(world.lifecycle.systemStanding, result.standingUpdates);
-  const settled = parseWorldState({
+  const settled = commitWorld({
     ...world,
     ...(world.construction
       ? { construction: constructionAfterDeaths(world.construction, dead ? new Set([targetId]) : new Set<string>()) }

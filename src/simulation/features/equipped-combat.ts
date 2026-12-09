@@ -5,13 +5,8 @@ import type { ShipDefinition } from '../../content/schemas/game-content';
 import type { ProgressionEvent } from '../contracts/progression-rules';
 import { equipmentArmaments } from '../model/equipment-state';
 import type { PlayerMovementState } from '../model/player-state';
-import {
-  commitWorldTick,
-  parseWorldState,
-  selectNpcMovementState,
-  selectPlayerEntity,
-  type WorldState,
-} from '../model/world-state';
+import { commitWorld } from '../model/world-schema';
+import { commitWorldTick, selectNpcMovementState, selectPlayerEntity, type WorldState } from '../model/world-state';
 import type { AdvanceWorldInput } from './advance-world';
 import { advanceCombatEffects } from './combat-effects';
 import { applyLifecycleHit, createLifecycleDefinitions, prepareLifecycleHit } from './lifecycle-hit';
@@ -165,7 +160,7 @@ function dateDraftDeaths(world: WorldState, draft: WorldState, committed: WorldS
   const deaths = draft.actorDeathEvents.slice(world.actorDeathEvents.length);
   const scheduled = committed.scheduledNotices.length - world.scheduledNotices.length;
   if (deaths.length === 0 && scheduled === 0) return committed;
-  return parseWorldState({
+  return commitWorld({
     ...committed,
     actorDeathEvents: deaths.map(event => ({ ...event, tick: committed.tick })),
     scheduledNotices: committed.scheduledNotices.map((entry, index) =>
