@@ -1,0 +1,1593 @@
+{
+  "actorDeathEvents": [],
+  "arrivalNotices": [
+    {
+      "code": "planet-attacked",
+      "message": "Reports coming in of an attack on Earth by the Klingon Empire."
+    },
+    {
+      "code": "arrival-end",
+      "message": "No other events have occured."
+    }
+  ],
+  "cameraZoom": 1,
+  "construction": {
+    "deployments": [],
+    "nextStationSequence": 1,
+    "plans": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "revision": 1,
+    "stations": []
+  },
+  "date": {
+    "major": 2903,
+    "minor": 34
+  },
+  "entities": [
+    {
+      "armament": {
+        "cooldownRemainingFrames": 0,
+        "lastAcceptedShot": {
+          "sequence": 1,
+          "targetEntityId": "entity-19",
+          "tick": 9,
+          "weaponDefinitionId": 1
+        },
+        "resolvedShotSequence": 1,
+        "shotSequence": 1,
+        "weaponDefinitionId": 1
+      },
+      "condition": {
+        "energy": 101,
+        "hull": 30,
+        "repairing": false,
+        "shields": 50
+      },
+      "definitionId": 6,
+      "equipment": {
+        "additionalArmaments": [
+          {
+            "cooldownRemainingFrames": 0,
+            "lastAcceptedShot": null,
+            "resolvedShotSequence": 0,
+            "shotSequence": 0,
+            "weaponDefinitionId": null
+          },
+          {
+            "cooldownRemainingFrames": 0,
+            "lastAcceptedShot": null,
+            "resolvedShotSequence": 0,
+            "shotSequence": 0,
+            "weaponDefinitionId": null
+          }
+        ],
+        "marketAdjustment": 121,
+        "ownedWeaponIds": [
+          1,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "revision": 0,
+        "technologyWeaponIds": []
+      },
+      "feedback": {
+        "communication": null,
+        "notice": {
+          "code": "npc-departed",
+          "message": "Sensors indicate a ship has left this system...",
+          "sequence": 2
+        }
+      },
+      "id": "entity-1",
+      "identity": {
+        "captainName": "",
+        "governmentName": "",
+        "shipName": ""
+      },
+      "inventory": {
+        "cargo": [
+          {
+            "goodsId": "medical-supplies",
+            "slot": 0,
+            "tons": 1
+          }
+        ],
+        "resources": {
+          "antimatter": 7,
+          "deuranium": 0,
+          "latinum": 1497
+        }
+      },
+      "kind": "player-ship",
+      "location": {
+        "position": {
+          "x": 4297.315975109555,
+          "y": -2256.189762064224
+        },
+        "rotationDegrees": 69,
+        "systemId": 12
+      },
+      "motion": {
+        "flightMode": "impulse",
+        "speedPerFrame": -8
+      },
+      "specialStatus": {
+        "cloaked": false,
+        "engineDisabledFrames": 0,
+        "hitFlag": 0
+      }
+    },
+    {
+      "id": "entity-28",
+      "kind": "planet",
+      "location": {
+        "position": {
+          "x": -6.800000000000011,
+          "y": 14.349999999999994
+        },
+        "rotationDegrees": 0,
+        "systemId": 12
+      }
+    },
+    {
+      "combat": {
+        "maximumStrength": 400,
+        "navigation": {
+          "targetEntityId": "entity-28",
+          "targetOffset": {
+            "x": -371,
+            "y": 73
+          }
+        },
+        "randomState": 3893647465,
+        "recordId": "bm1-station-record-055",
+        "state": {
+          "alert": "peaceful",
+          "blameDeath": false,
+          "cloaked": false,
+          "fallbackPrimaryWeaponId": null,
+          "hail": "none",
+          "opacity": 100,
+          "primaryWeaponTimer": null,
+          "rescueCursor": 0,
+          "scanCursor": 1,
+          "secondaryWeaponTimer": null,
+          "strafing": false
+        },
+        "strength": 400
+      },
+      "commodityMarket": null,
+      "definitionId": 72,
+      "id": "entity-29",
+      "kind": "station",
+      "location": {
+        "position": {
+          "x": 79.19999999999999,
+          "y": -142.65
+        },
+        "rotationDegrees": 0,
+        "systemId": 12
+      },
+      "stationId": "vulcan-university"
+    },
+    {
+      "combat": {
+        "maximumStrength": 500,
+        "navigation": {
+          "targetEntityId": "entity-28",
+          "targetOffset": {
+            "x": 103,
+            "y": 455
+          }
+        },
+        "randomState": 858624248,
+        "recordId": "bm1-station-record-056",
+        "state": {
+          "alert": "peaceful",
+          "blameDeath": false,
+          "cloaked": false,
+          "fallbackPrimaryWeaponId": null,
+          "hail": "none",
+          "opacity": 100,
+          "primaryWeaponTimer": null,
+          "rescueCursor": 0,
+          "scanCursor": 1,
+          "secondaryWeaponTimer": null,
+          "strafing": false
+        },
+        "strength": 500
+      },
+      "commodityMarket": null,
+      "definitionId": 74,
+      "id": "entity-30",
+      "kind": "station",
+      "location": {
+        "position": {
+          "x": -351.8,
+          "y": 8.349999999999994
+        },
+        "rotationDegrees": 50,
+        "systemId": 12
+      },
+      "stationId": "vulcan-56"
+    },
+    {
+      "combat": {
+        "maximumStrength": 400,
+        "navigation": {
+          "targetEntityId": "entity-28",
+          "targetOffset": {
+            "x": -323,
+            "y": 288
+          }
+        },
+        "randomState": 1611819987,
+        "recordId": "bm1-station-record-057",
+        "state": {
+          "alert": "peaceful",
+          "blameDeath": false,
+          "cloaked": false,
+          "fallbackPrimaryWeaponId": null,
+          "hail": "none",
+          "opacity": 100,
+          "primaryWeaponTimer": null,
+          "rescueCursor": 0,
+          "scanCursor": 1,
+          "secondaryWeaponTimer": null,
+          "strafing": false
+        },
+        "strength": 400
+      },
+      "commodityMarket": null,
+      "definitionId": 72,
+      "id": "entity-31",
+      "kind": "station",
+      "location": {
+        "position": {
+          "x": 150.2,
+          "y": 735.35
+        },
+        "rotationDegrees": 0,
+        "systemId": 12
+      },
+      "stationId": "vulcan-57"
+    },
+    {
+      "combat": {
+        "maximumStrength": 300,
+        "navigation": {
+          "targetEntityId": "entity-28",
+          "targetOffset": {
+            "x": 53,
+            "y": -159
+          }
+        },
+        "randomState": 312119810,
+        "recordId": "bm1-station-record-058",
+        "state": {
+          "alert": "peaceful",
+          "blameDeath": false,
+          "cloaked": false,
+          "fallbackPrimaryWeaponId": null,
+          "hail": "none",
+          "opacity": 100,
+          "primaryWeaponTimer": null,
+          "rescueCursor": 0,
+          "scanCursor": 1,
+          "secondaryWeaponTimer": null,
+          "strafing": false
+        },
+        "strength": 300
+      },
+      "commodityMarket": null,
+      "definitionId": 84,
+      "id": "entity-32",
+      "kind": "station",
+      "location": {
+        "position": {
+          "x": 346.2,
+          "y": 605.35
+        },
+        "rotationDegrees": -15,
+        "systemId": 12
+      },
+      "stationId": "vulcan-58"
+    },
+    {
+      "combat": {
+        "maximumStrength": 700,
+        "navigation": {
+          "targetEntityId": "entity-28",
+          "targetOffset": {
+            "x": 33,
+            "y": -75
+          }
+        },
+        "randomState": 395012133,
+        "recordId": "bm1-station-record-059",
+        "state": {
+          "alert": "peaceful",
+          "blameDeath": false,
+          "cloaked": false,
+          "fallbackPrimaryWeaponId": null,
+          "hail": "none",
+          "opacity": 100,
+          "primaryWeaponTimer": null,
+          "rescueCursor": 0,
+          "scanCursor": 1,
+          "secondaryWeaponTimer": null,
+          "strafing": false
+        },
+        "strength": 700
+      },
+      "commodityMarket": null,
+      "definitionId": 83,
+      "id": "entity-33",
+      "kind": "station",
+      "location": {
+        "position": {
+          "x": 118.19999999999999,
+          "y": 149.35
+        },
+        "rotationDegrees": 0,
+        "systemId": 12
+      },
+      "stationId": "vulcan-59"
+    },
+    {
+      "combat": {
+        "alert": "peaceful",
+        "blameDeath": false,
+        "cloaked": false,
+        "fallbackPrimaryWeaponId": null,
+        "hail": "none",
+        "opacity": 100,
+        "primaryWeaponTimer": null,
+        "rescueCursor": 0,
+        "scanCursor": 1,
+        "secondaryWeaponTimer": null,
+        "strafing": false
+      },
+      "condition": {
+        "hull": 300,
+        "shields": 300
+      },
+      "definitionId": 59,
+      "departure": null,
+      "encounter": {
+        "name": "Ruth",
+        "raceId": 6
+      },
+      "generation": null,
+      "governmentId": 5,
+      "id": "entity-34",
+      "kind": "npc-ship",
+      "location": {
+        "position": {
+          "x": 29.841023163629696,
+          "y": -549.6137886160188
+        },
+        "rotationDegrees": 150,
+        "systemId": 12
+      },
+      "motion": {
+        "desiredSpeedPerFrame": 9.871474420909257,
+        "speedPerFrame": 9
+      },
+      "navigation": {
+        "targetEntityId": "entity-28",
+        "targetOffset": {
+          "x": 427,
+          "y": -67
+        }
+      },
+      "randomState": 1953495292,
+      "specialStatus": {
+        "engineDisabledFrames": 0,
+        "hitFlag": 0
+      },
+      "tradeDemand": {
+        "advertisedTons": 32,
+        "currencyId": "latinum",
+        "goodsId": "pencils",
+        "label": "Pencils",
+        "pricePerTon": 5
+      },
+      "tradeOffer": {
+        "currencyId": "latinum",
+        "goodsId": "computers",
+        "label": "Computers",
+        "pricePerTon": 3,
+        "stockTons": 49
+      },
+      "tradeSeed": 2469197565
+    },
+    {
+      "combat": {
+        "alert": "peaceful",
+        "blameDeath": false,
+        "cloaked": false,
+        "fallbackPrimaryWeaponId": null,
+        "hail": "none",
+        "opacity": 100,
+        "primaryWeaponTimer": null,
+        "rescueCursor": 0,
+        "scanCursor": 1,
+        "secondaryWeaponTimer": null,
+        "strafing": false
+      },
+      "condition": {
+        "hull": 300,
+        "shields": 350
+      },
+      "definitionId": 26,
+      "departure": null,
+      "encounter": {
+        "name": "Ruth",
+        "raceId": 6
+      },
+      "generation": null,
+      "governmentId": 5,
+      "id": "entity-35",
+      "kind": "npc-ship",
+      "location": {
+        "position": {
+          "x": -174.85171271661378,
+          "y": -1093.1402394956558
+        },
+        "rotationDegrees": 165,
+        "systemId": 12
+      },
+      "motion": {
+        "desiredSpeedPerFrame": 5,
+        "speedPerFrame": 3
+      },
+      "navigation": {
+        "targetEntityId": "entity-28",
+        "targetOffset": {
+          "x": 270,
+          "y": -22
+        }
+      },
+      "randomState": 3853891367,
+      "specialStatus": {
+        "engineDisabledFrames": 0,
+        "hitFlag": 0
+      },
+      "tradeDemand": {
+        "advertisedTons": 50,
+        "currencyId": "latinum",
+        "goodsId": "computers",
+        "label": "Computers",
+        "pricePerTon": 18
+      },
+      "tradeOffer": {
+        "currencyId": "latinum",
+        "goodsId": "deuranium",
+        "label": "Deuranium",
+        "pricePerTon": 1,
+        "stockTons": 16
+      },
+      "tradeSeed": 3736701694
+    },
+    {
+      "combat": {
+        "alert": "peaceful",
+        "blameDeath": false,
+        "cloaked": false,
+        "fallbackPrimaryWeaponId": null,
+        "hail": "none",
+        "opacity": 100,
+        "primaryWeaponTimer": null,
+        "rescueCursor": 0,
+        "scanCursor": 1,
+        "secondaryWeaponTimer": null,
+        "strafing": false
+      },
+      "condition": {
+        "hull": 50,
+        "shields": 75
+      },
+      "definitionId": 25,
+      "departure": null,
+      "encounter": {
+        "name": "Quicksilver",
+        "raceId": 6
+      },
+      "generation": null,
+      "governmentId": 5,
+      "id": "entity-36",
+      "kind": "npc-ship",
+      "location": {
+        "position": {
+          "x": -300.50220022045613,
+          "y": 52.21574314869642
+        },
+        "rotationDegrees": 10,
+        "systemId": 12
+      },
+      "motion": {
+        "desiredSpeedPerFrame": 1.467555005511403,
+        "speedPerFrame": 0
+      },
+      "navigation": {
+        "targetEntityId": "entity-30",
+        "targetOffset": {
+          "x": 110,
+          "y": -185
+        }
+      },
+      "randomState": 796116850,
+      "specialStatus": {
+        "engineDisabledFrames": 0,
+        "hitFlag": 0
+      },
+      "tradeDemand": {
+        "advertisedTons": 39,
+        "currencyId": "latinum",
+        "goodsId": "xiangs-brand-vodka",
+        "label": "Xiang's Brand Vodka",
+        "pricePerTon": 12
+      },
+      "tradeOffer": {
+        "currencyId": "latinum",
+        "goodsId": "clocks",
+        "label": "Clocks",
+        "pricePerTon": 3,
+        "stockTons": 33
+      },
+      "tradeSeed": 148660323
+    },
+    {
+      "combat": {
+        "alert": "peaceful",
+        "blameDeath": false,
+        "cloaked": false,
+        "fallbackPrimaryWeaponId": null,
+        "hail": "none",
+        "opacity": 100,
+        "primaryWeaponTimer": null,
+        "rescueCursor": 0,
+        "scanCursor": 1,
+        "secondaryWeaponTimer": null,
+        "strafing": false
+      },
+      "condition": {
+        "hull": 50,
+        "shields": 75
+      },
+      "definitionId": 25,
+      "departure": null,
+      "encounter": {
+        "name": "Pulsar",
+        "raceId": 6
+      },
+      "generation": null,
+      "governmentId": 5,
+      "id": "entity-37",
+      "kind": "npc-ship",
+      "location": {
+        "position": {
+          "x": 227.75361310011456,
+          "y": 143.54236176252908
+        },
+        "rotationDegrees": 130,
+        "systemId": 12
+      },
+      "motion": {
+        "desiredSpeedPerFrame": 10.741480327801094,
+        "speedPerFrame": 9
+      },
+      "navigation": {
+        "targetEntityId": "entity-28",
+        "targetOffset": {
+          "x": -202,
+          "y": -245
+        }
+      },
+      "randomState": 3985666245,
+      "specialStatus": {
+        "engineDisabledFrames": 0,
+        "hitFlag": 0
+      },
+      "tradeDemand": {
+        "advertisedTons": 11,
+        "currencyId": "latinum",
+        "goodsId": "fertilizer",
+        "label": "Fertilizer",
+        "pricePerTon": 5
+      },
+      "tradeOffer": {
+        "currencyId": "latinum",
+        "goodsId": "food-stuffs",
+        "label": "Food Stuffs",
+        "pricePerTon": 1,
+        "stockTons": 39
+      },
+      "tradeSeed": 3380880956
+    },
+    {
+      "combat": {
+        "alert": "peaceful",
+        "blameDeath": false,
+        "cloaked": false,
+        "fallbackPrimaryWeaponId": null,
+        "hail": "none",
+        "opacity": 100,
+        "primaryWeaponTimer": null,
+        "rescueCursor": 0,
+        "scanCursor": 1,
+        "secondaryWeaponTimer": null,
+        "strafing": false
+      },
+      "condition": {
+        "hull": 300,
+        "shields": 350
+      },
+      "definitionId": 26,
+      "departure": null,
+      "encounter": {
+        "name": "Midnight",
+        "raceId": 6
+      },
+      "generation": null,
+      "governmentId": 5,
+      "id": "entity-38",
+      "kind": "npc-ship",
+      "location": {
+        "position": {
+          "x": 1272.0813848736004,
+          "y": 126.15041672415641
+        },
+        "rotationDegrees": -80,
+        "systemId": 12
+      },
+      "motion": {
+        "desiredSpeedPerFrame": 50,
+        "speedPerFrame": 39
+      },
+      "navigation": {
+        "targetEntityId": "entity-32",
+        "targetOffset": {
+          "x": -315,
+          "y": 139
+        }
+      },
+      "randomState": 1712981052,
+      "specialStatus": {
+        "engineDisabledFrames": 0,
+        "hitFlag": 0
+      },
+      "tradeDemand": {
+        "advertisedTons": 20,
+        "currencyId": "latinum",
+        "goodsId": "hyposprays",
+        "label": "Hyposprays",
+        "pricePerTon": 11
+      },
+      "tradeOffer": {
+        "currencyId": "latinum",
+        "goodsId": "isolinear-chips",
+        "label": "Isolinear Chips",
+        "pricePerTon": 3,
+        "stockTons": 6
+      },
+      "tradeSeed": 446823897
+    },
+    {
+      "combat": {
+        "alert": "peaceful",
+        "blameDeath": false,
+        "cloaked": false,
+        "fallbackPrimaryWeaponId": null,
+        "hail": "none",
+        "opacity": 100,
+        "primaryWeaponTimer": null,
+        "rescueCursor": 0,
+        "scanCursor": 1,
+        "secondaryWeaponTimer": null,
+        "strafing": false
+      },
+      "condition": {
+        "hull": 300,
+        "shields": 350
+      },
+      "definitionId": 26,
+      "departure": null,
+      "encounter": {
+        "name": "Hiroshima",
+        "raceId": 6
+      },
+      "generation": null,
+      "governmentId": 12,
+      "id": "entity-39",
+      "kind": "npc-ship",
+      "location": {
+        "position": {
+          "x": 10.862338553462333,
+          "y": -79.48091620630004
+        },
+        "rotationDegrees": -170,
+        "systemId": 12
+      },
+      "motion": {
+        "desiredSpeedPerFrame": 0.033441536163441386,
+        "speedPerFrame": 0
+      },
+      "navigation": {
+        "targetEntityId": "entity-28",
+        "targetOffset": {
+          "x": 19,
+          "y": 179
+        }
+      },
+      "randomState": 841108411,
+      "specialStatus": {
+        "engineDisabledFrames": 0,
+        "hitFlag": 0
+      },
+      "tradeDemand": {
+        "advertisedTons": 19,
+        "currencyId": "latinum",
+        "goodsId": "isolinear-chips",
+        "label": "Isolinear Chips",
+        "pricePerTon": 4
+      },
+      "tradeOffer": {
+        "currencyId": "latinum",
+        "goodsId": "tricorders",
+        "label": "Tricorders",
+        "pricePerTon": 1,
+        "stockTons": 37
+      },
+      "tradeSeed": 3683408842
+    },
+    {
+      "combat": {
+        "alert": "peaceful",
+        "blameDeath": false,
+        "cloaked": false,
+        "fallbackPrimaryWeaponId": null,
+        "hail": "none",
+        "opacity": 100,
+        "primaryWeaponTimer": null,
+        "rescueCursor": 0,
+        "scanCursor": 1,
+        "secondaryWeaponTimer": null,
+        "strafing": false
+      },
+      "condition": {
+        "hull": 50,
+        "shields": 75
+      },
+      "definitionId": 25,
+      "departure": null,
+      "encounter": {
+        "name": "Newgrounds",
+        "raceId": 6
+      },
+      "generation": null,
+      "governmentId": 5,
+      "id": "entity-41",
+      "kind": "npc-ship",
+      "location": {
+        "position": {
+          "x": 182.29850749790378,
+          "y": 505.394211455113
+        },
+        "rotationDegrees": -210,
+        "systemId": 12
+      },
+      "motion": {
+        "desiredSpeedPerFrame": 1.8225373125524051,
+        "speedPerFrame": 0
+      },
+      "navigation": {
+        "targetEntityId": "entity-31",
+        "targetOffset": {
+          "x": 105,
+          "y": -104
+        }
+      },
+      "randomState": 232386677,
+      "specialStatus": {
+        "engineDisabledFrames": 0,
+        "hitFlag": 0
+      },
+      "tradeDemand": {
+        "advertisedTons": 23,
+        "currencyId": "latinum",
+        "goodsId": "dilithium",
+        "label": "Dilithium",
+        "pricePerTon": 6
+      },
+      "tradeOffer": {
+        "currencyId": "latinum",
+        "goodsId": "rare-birds",
+        "label": "Rare Birds",
+        "pricePerTon": 3,
+        "stockTons": 35
+      },
+      "tradeSeed": 398438184
+    }
+  ],
+  "entryActorSlotCount": 6,
+  "fleet": {
+    "deployments": [],
+    "nextOwnedShipSequence": 1,
+    "ships": []
+  },
+  "governments": [
+    {
+      "classificationId": 2,
+      "systemId": 1
+    },
+    {
+      "classificationId": 4,
+      "systemId": 12
+    }
+  ],
+  "lifecycle": {
+    "activeStationVisit": {
+      "entryMembershipOverrides": [],
+      "settledStationRecordIds": []
+    },
+    "standingStartId": "earth-officer",
+    "stationMembershipOverrides": [],
+    "stationSpawnSlots": [
+      null,
+      "entity-29",
+      "entity-30",
+      "entity-31",
+      "entity-32",
+      "entity-33"
+    ],
+    "systemStanding": [
+      {
+        "systemId": 1,
+        "value": 99
+      },
+      {
+        "systemId": 2,
+        "value": 75
+      },
+      {
+        "systemId": 3,
+        "value": 75
+      },
+      {
+        "systemId": 4,
+        "value": 75
+      },
+      {
+        "systemId": 5,
+        "value": 75
+      },
+      {
+        "systemId": 6,
+        "value": 25
+      },
+      {
+        "systemId": 7,
+        "value": 75
+      },
+      {
+        "systemId": 8,
+        "value": 75
+      },
+      {
+        "systemId": 9,
+        "value": 75
+      },
+      {
+        "systemId": 10,
+        "value": 0
+      },
+      {
+        "systemId": 11,
+        "value": 25
+      },
+      {
+        "systemId": 12,
+        "value": 10
+      },
+      {
+        "systemId": 13,
+        "value": 25
+      },
+      {
+        "systemId": 14,
+        "value": 25
+      },
+      {
+        "systemId": 15,
+        "value": -50
+      },
+      {
+        "systemId": 16,
+        "value": 25
+      },
+      {
+        "systemId": 17,
+        "value": 50
+      },
+      {
+        "systemId": 18,
+        "value": 50
+      },
+      {
+        "systemId": 19,
+        "value": 45
+      },
+      {
+        "systemId": 20,
+        "value": -50
+      },
+      {
+        "systemId": 21,
+        "value": -50
+      },
+      {
+        "systemId": 22,
+        "value": 10
+      },
+      {
+        "systemId": 23,
+        "value": 15
+      },
+      {
+        "systemId": 24,
+        "value": 0
+      },
+      {
+        "systemId": 25,
+        "value": 50
+      },
+      {
+        "systemId": 26,
+        "value": 25
+      },
+      {
+        "systemId": 27,
+        "value": 25
+      },
+      {
+        "systemId": 28,
+        "value": 50
+      },
+      {
+        "systemId": 29,
+        "value": -100
+      },
+      {
+        "systemId": 30,
+        "value": 25
+      },
+      {
+        "systemId": 31,
+        "value": 25
+      },
+      {
+        "systemId": 32,
+        "value": -50
+      },
+      {
+        "systemId": 33,
+        "value": -50
+      },
+      {
+        "systemId": 34,
+        "value": -100
+      },
+      {
+        "systemId": 35,
+        "value": -50
+      },
+      {
+        "systemId": 36,
+        "value": -50
+      },
+      {
+        "systemId": 37,
+        "value": -50
+      },
+      {
+        "systemId": 38,
+        "value": -100
+      },
+      {
+        "systemId": 39,
+        "value": -50
+      },
+      {
+        "systemId": 40,
+        "value": -45
+      },
+      {
+        "systemId": 41,
+        "value": 25
+      },
+      {
+        "systemId": 42,
+        "value": 100
+      },
+      {
+        "systemId": 43,
+        "value": -50
+      },
+      {
+        "systemId": 44,
+        "value": -50
+      },
+      {
+        "systemId": 45,
+        "value": -50
+      },
+      {
+        "systemId": 46,
+        "value": -100
+      },
+      {
+        "systemId": 47,
+        "value": 75
+      },
+      {
+        "systemId": 48,
+        "value": 50
+      },
+      {
+        "systemId": 49,
+        "value": 50
+      },
+      {
+        "systemId": 50,
+        "value": 50
+      },
+      {
+        "systemId": 51,
+        "value": 25
+      }
+    ],
+    "systemStrength": [
+      {
+        "systemId": 1,
+        "value": 5700
+      },
+      {
+        "systemId": 2,
+        "value": 2200
+      },
+      {
+        "systemId": 3,
+        "value": 4900
+      },
+      {
+        "systemId": 4,
+        "value": 7000
+      },
+      {
+        "systemId": 5,
+        "value": 2300
+      },
+      {
+        "systemId": 6,
+        "value": 2300
+      },
+      {
+        "systemId": 7,
+        "value": 4300
+      },
+      {
+        "systemId": 8,
+        "value": 4200
+      },
+      {
+        "systemId": 9,
+        "value": 5000
+      },
+      {
+        "systemId": 10,
+        "value": 0
+      },
+      {
+        "systemId": 11,
+        "value": 3000
+      },
+      {
+        "systemId": 12,
+        "value": 6000
+      },
+      {
+        "systemId": 13,
+        "value": 4300
+      },
+      {
+        "systemId": 14,
+        "value": 7000
+      },
+      {
+        "systemId": 15,
+        "value": 800
+      },
+      {
+        "systemId": 16,
+        "value": 3500
+      },
+      {
+        "systemId": 17,
+        "value": 0
+      },
+      {
+        "systemId": 18,
+        "value": 4800
+      },
+      {
+        "systemId": 19,
+        "value": 3200
+      },
+      {
+        "systemId": 20,
+        "value": 3500
+      },
+      {
+        "systemId": 21,
+        "value": 4700
+      },
+      {
+        "systemId": 22,
+        "value": 500
+      },
+      {
+        "systemId": 23,
+        "value": 3500
+      },
+      {
+        "systemId": 24,
+        "value": 0
+      },
+      {
+        "systemId": 25,
+        "value": 7000
+      },
+      {
+        "systemId": 26,
+        "value": 0
+      },
+      {
+        "systemId": 27,
+        "value": 3000
+      },
+      {
+        "systemId": 28,
+        "value": 8000
+      },
+      {
+        "systemId": 29,
+        "value": 9000
+      },
+      {
+        "systemId": 30,
+        "value": 8000
+      },
+      {
+        "systemId": 31,
+        "value": 9000
+      },
+      {
+        "systemId": 32,
+        "value": 0
+      },
+      {
+        "systemId": 34,
+        "value": 50000
+      },
+      {
+        "systemId": 35,
+        "value": 3600
+      },
+      {
+        "systemId": 36,
+        "value": 4000
+      },
+      {
+        "systemId": 37,
+        "value": 6000
+      },
+      {
+        "systemId": 38,
+        "value": 9500
+      },
+      {
+        "systemId": 39,
+        "value": 1000
+      },
+      {
+        "systemId": 40,
+        "value": 7000
+      },
+      {
+        "systemId": 41,
+        "value": 3000
+      },
+      {
+        "systemId": 42,
+        "value": 5000
+      },
+      {
+        "systemId": 43,
+        "value": 6000
+      },
+      {
+        "systemId": 44,
+        "value": 5500
+      },
+      {
+        "systemId": 45,
+        "value": 6000
+      },
+      {
+        "systemId": 46,
+        "value": 8000
+      },
+      {
+        "systemId": 48,
+        "value": 2000
+      },
+      {
+        "systemId": 49,
+        "value": 2000
+      },
+      {
+        "systemId": 50,
+        "value": 6000
+      }
+    ]
+  },
+  "missions": {
+    "entryStanding": [
+      {
+        "systemId": 1,
+        "value": 99
+      },
+      {
+        "systemId": 2,
+        "value": 75
+      },
+      {
+        "systemId": 3,
+        "value": 75
+      },
+      {
+        "systemId": 4,
+        "value": 75
+      },
+      {
+        "systemId": 5,
+        "value": 75
+      },
+      {
+        "systemId": 6,
+        "value": 25
+      },
+      {
+        "systemId": 7,
+        "value": 75
+      },
+      {
+        "systemId": 8,
+        "value": 75
+      },
+      {
+        "systemId": 9,
+        "value": 75
+      },
+      {
+        "systemId": 10,
+        "value": 0
+      },
+      {
+        "systemId": 11,
+        "value": 25
+      },
+      {
+        "systemId": 12,
+        "value": 10
+      },
+      {
+        "systemId": 13,
+        "value": 25
+      },
+      {
+        "systemId": 14,
+        "value": 25
+      },
+      {
+        "systemId": 15,
+        "value": -50
+      },
+      {
+        "systemId": 16,
+        "value": 25
+      },
+      {
+        "systemId": 17,
+        "value": 50
+      },
+      {
+        "systemId": 18,
+        "value": 50
+      },
+      {
+        "systemId": 19,
+        "value": 45
+      },
+      {
+        "systemId": 20,
+        "value": -50
+      },
+      {
+        "systemId": 21,
+        "value": -50
+      },
+      {
+        "systemId": 22,
+        "value": 10
+      },
+      {
+        "systemId": 23,
+        "value": 15
+      },
+      {
+        "systemId": 24,
+        "value": 0
+      },
+      {
+        "systemId": 25,
+        "value": 50
+      },
+      {
+        "systemId": 26,
+        "value": 25
+      },
+      {
+        "systemId": 27,
+        "value": 25
+      },
+      {
+        "systemId": 28,
+        "value": 50
+      },
+      {
+        "systemId": 29,
+        "value": -100
+      },
+      {
+        "systemId": 30,
+        "value": 25
+      },
+      {
+        "systemId": 31,
+        "value": 25
+      },
+      {
+        "systemId": 32,
+        "value": -50
+      },
+      {
+        "systemId": 33,
+        "value": -50
+      },
+      {
+        "systemId": 34,
+        "value": -100
+      },
+      {
+        "systemId": 35,
+        "value": -50
+      },
+      {
+        "systemId": 36,
+        "value": -50
+      },
+      {
+        "systemId": 37,
+        "value": -50
+      },
+      {
+        "systemId": 38,
+        "value": -100
+      },
+      {
+        "systemId": 39,
+        "value": -50
+      },
+      {
+        "systemId": 40,
+        "value": -45
+      },
+      {
+        "systemId": 41,
+        "value": 25
+      },
+      {
+        "systemId": 42,
+        "value": 100
+      },
+      {
+        "systemId": 43,
+        "value": -50
+      },
+      {
+        "systemId": 44,
+        "value": -50
+      },
+      {
+        "systemId": 45,
+        "value": -50
+      },
+      {
+        "systemId": 46,
+        "value": -100
+      },
+      {
+        "systemId": 47,
+        "value": 75
+      },
+      {
+        "systemId": 48,
+        "value": 50
+      },
+      {
+        "systemId": 49,
+        "value": 50
+      },
+      {
+        "systemId": 50,
+        "value": 50
+      },
+      {
+        "systemId": 51,
+        "value": 25
+      }
+    ],
+    "negotiations": {},
+    "planetOffer": {
+      "basePayPerTon": 7,
+      "destinationSystemId": 2,
+      "goodsId": "feminine-products",
+      "hazardPayPerTon": 0,
+      "negotiated": false,
+      "tons": 519
+    },
+    "randomState": 3545935867,
+    "seed": 3098488565,
+    "stationIds": [
+      "vulcan-university",
+      "vulcan-56",
+      "vulcan-57",
+      "vulcan-58",
+      "vulcan-59"
+    ],
+    "stationMarketSeeds": {},
+    "stationOffers": {
+      "vulcan-56": {
+        "basePayPerTon": 26.6,
+        "destinationSystemId": 48,
+        "goodsId": "pillows",
+        "hazardPayPerTon": 0,
+        "negotiated": false,
+        "tons": 83
+      },
+      "vulcan-57": {
+        "basePayPerTon": 4,
+        "destinationSystemId": 29,
+        "goodsId": "hyposprays",
+        "hazardPayPerTon": 0,
+        "negotiated": false,
+        "tons": 62
+      },
+      "vulcan-58": {
+        "basePayPerTon": 34.2,
+        "destinationSystemId": 23,
+        "goodsId": "historic-books",
+        "hazardPayPerTon": 0,
+        "negotiated": false,
+        "tons": 92
+      },
+      "vulcan-59": {
+        "basePayPerTon": 8.6,
+        "destinationSystemId": 37,
+        "goodsId": "warp-cores",
+        "hazardPayPerTon": 0,
+        "negotiated": false,
+        "tons": 32
+      },
+      "vulcan-university": {
+        "basePayPerTon": 40.800000000000004,
+        "destinationSystemId": 12,
+        "goodsId": "magazines",
+        "hazardPayPerTon": 0,
+        "negotiated": false,
+        "tons": 114
+      }
+    },
+    "surfaceMissionIndex": 2,
+    "systemId": 12,
+    "visitEntityId": "entity-28"
+  },
+  "nextEntitySequence": 42,
+  "npcBeamEvents": [],
+  "playerEntityId": "entity-1",
+  "production": {
+    "oreYield": 0,
+    "population": [
+      {
+        "populationBillions": 9,
+        "systemId": 1
+      },
+      {
+        "populationBillions": 12,
+        "systemId": 12
+      }
+    ]
+  },
+  "progression": {
+    "experience": {
+      "away-team": 0,
+      "construction": 0,
+      "engineering": 0,
+      "navigation": 0.2,
+      "negotiation": 0,
+      "tactical": 0.01,
+      "trade": 0
+    },
+    "randomState": 2878680238,
+    "tallies": {
+      "explorer": 0.5,
+      "mercenary": 0,
+      "merchant": 0,
+      "pioneer": 0,
+      "pirate": 0,
+      "trader": 0
+    }
+  },
+  "projectiles": [],
+  "randomState": 3545935867,
+  "scheduledNotices": [],
+  "selectedDestinationSystemId": null,
+  "selectedTargetEntityId": null,
+  "specialActorSlots": [
+    null,
+    "entity-29",
+    "entity-30",
+    "entity-31",
+    "entity-32",
+    "entity-33",
+    "entity-34",
+    "entity-35",
+    "entity-36",
+    "entity-37",
+    "entity-38",
+    "entity-39",
+    null,
+    "entity-41"
+  ],
+  "specialEffects": [],
+  "status": "active",
+  "tick": 400
+}

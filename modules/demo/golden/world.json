@@ -1,0 +1,385 @@
+{
+  "actorDeathEvents": [],
+  "cameraZoom": 1,
+  "date": {
+    "major": 1,
+    "minor": 9
+  },
+  "entities": [
+    {
+      "armament": {
+        "cooldownRemainingFrames": 0,
+        "lastAcceptedShot": {
+          "sequence": 3,
+          "targetEntityId": "entity-3",
+          "tick": 13,
+          "weaponDefinitionId": 101
+        },
+        "resolvedShotSequence": 3,
+        "shotSequence": 3,
+        "weaponDefinitionId": 101
+      },
+      "condition": {
+        "energy": 97,
+        "hull": 80,
+        "repairing": false,
+        "shields": 25
+      },
+      "definitionId": 3,
+      "equipment": {
+        "additionalArmaments": [
+          {
+            "cooldownRemainingFrames": 0,
+            "lastAcceptedShot": null,
+            "resolvedShotSequence": 0,
+            "shotSequence": 0,
+            "weaponDefinitionId": null
+          },
+          {
+            "cooldownRemainingFrames": 0,
+            "lastAcceptedShot": null,
+            "resolvedShotSequence": 0,
+            "shotSequence": 0,
+            "weaponDefinitionId": null
+          }
+        ],
+        "marketAdjustment": 0,
+        "ownedWeaponIds": [
+          101,
+          null,
+          null,
+          null
+        ],
+        "revision": 0,
+        "technologyWeaponIds": []
+      },
+      "feedback": {
+        "communication": {
+          "code": "survey-archive",
+          "message": "Archive collection is ready. Two survey drones will preserve the completed platform records.",
+          "sequence": 1
+        },
+        "notice": {
+          "code": "actor-destroyed",
+          "message": "The research platform has been retired from this survey.",
+          "sequence": 2
+        }
+      },
+      "id": "entity-1",
+      "identity": {
+        "captainName": "Ada Vale",
+        "governmentName": "Survey Cooperative",
+        "shipName": "Open Horizon"
+      },
+      "inventory": {
+        "cargo": [
+          {
+            "goodsId": "survey-crystals",
+            "slot": 0,
+            "tons": 1
+          }
+        ],
+        "resources": {
+          "credits": 240,
+          "fuel": 995
+        }
+      },
+      "kind": "player-ship",
+      "location": {
+        "position": {
+          "x": 57.44595169825546,
+          "y": -99.4993070305261
+        },
+        "rotationDegrees": 60,
+        "systemId": 1
+      },
+      "motion": {
+        "flightMode": "impulse",
+        "speedPerFrame": 0
+      },
+      "specialStatus": {
+        "cloaked": false,
+        "engineDisabledFrames": 0,
+        "hitFlag": 0
+      }
+    },
+    {
+      "id": "entity-8",
+      "kind": "planet",
+      "location": {
+        "position": {
+          "x": 160,
+          "y": -90
+        },
+        "rotationDegrees": 0,
+        "systemId": 1
+      }
+    },
+    {
+      "combat": null,
+      "commodityMarket": {
+        "rows": [
+          {
+            "currencyId": "credits",
+            "goodsId": "survey-crystals",
+            "label": "Survey Crystals",
+            "pricePerTon": 13
+          },
+          {
+            "currencyId": "credits",
+            "goodsId": "copper-filament",
+            "label": "Copper Filament",
+            "pricePerTon": 4
+          }
+        ],
+        "seed": 3130404053
+      },
+      "definitionId": 2,
+      "id": "entity-9",
+      "kind": "station",
+      "location": {
+        "position": {
+          "x": 400,
+          "y": -210
+        },
+        "rotationDegrees": 15,
+        "systemId": 1
+      },
+      "stationId": "quiet-observatory"
+    },
+    {
+      "combat": {
+        "alert": "peaceful",
+        "blameDeath": false,
+        "cloaked": false,
+        "fallbackPrimaryWeaponId": null,
+        "hail": "none",
+        "opacity": 100,
+        "primaryWeaponTimer": 0,
+        "rescueCursor": 0,
+        "scanCursor": 0,
+        "secondaryWeaponTimer": null,
+        "strafing": false
+      },
+      "condition": {
+        "hull": 80,
+        "shields": 25
+      },
+      "definitionId": 1,
+      "departure": null,
+      "encounter": {
+        "name": "Survey Kite",
+        "raceId": null
+      },
+      "generation": null,
+      "governmentId": 1,
+      "id": "entity-10",
+      "kind": "npc-ship",
+      "location": {
+        "position": {
+          "x": 218,
+          "y": -320
+        },
+        "rotationDegrees": 0,
+        "systemId": 1
+      },
+      "motion": {
+        "desiredSpeedPerFrame": 0,
+        "speedPerFrame": 1
+      },
+      "navigation": {
+        "targetEntityId": "entity-9",
+        "targetOffset": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "randomState": 3229122190,
+      "specialStatus": {
+        "engineDisabledFrames": 0,
+        "hitFlag": 0
+      },
+      "tradeDemand": {
+        "advertisedTons": 3,
+        "currencyId": "credits",
+        "goodsId": "survey-crystals",
+        "label": "Survey Crystals",
+        "pricePerTon": 7
+      },
+      "tradeOffer": {
+        "currencyId": "credits",
+        "goodsId": "survey-crystals",
+        "label": "Survey Crystals",
+        "pricePerTon": 12,
+        "stockTons": 5
+      },
+      "tradeSeed": 3971553328
+    },
+    {
+      "combat": {
+        "alert": "peaceful",
+        "blameDeath": false,
+        "cloaked": false,
+        "fallbackPrimaryWeaponId": null,
+        "hail": "none",
+        "opacity": 100,
+        "primaryWeaponTimer": 0,
+        "rescueCursor": 0,
+        "scanCursor": 0,
+        "secondaryWeaponTimer": null,
+        "strafing": false
+      },
+      "condition": {
+        "hull": 80,
+        "shields": 25
+      },
+      "definitionId": 1,
+      "departure": null,
+      "encounter": {
+        "name": "Settlement Finch",
+        "raceId": null
+      },
+      "generation": null,
+      "governmentId": 2,
+      "id": "entity-11",
+      "kind": "npc-ship",
+      "location": {
+        "position": {
+          "x": 328,
+          "y": -338
+        },
+        "rotationDegrees": 0,
+        "systemId": 1
+      },
+      "motion": {
+        "desiredSpeedPerFrame": 0,
+        "speedPerFrame": 1
+      },
+      "navigation": {
+        "targetEntityId": "entity-8",
+        "targetOffset": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "randomState": 3227457665,
+      "specialStatus": {
+        "engineDisabledFrames": 0,
+        "hitFlag": 0
+      },
+      "tradeDemand": {
+        "advertisedTons": 3,
+        "currencyId": "credits",
+        "goodsId": "survey-crystals",
+        "label": "Survey Crystals",
+        "pricePerTon": 7
+      },
+      "tradeOffer": {
+        "currencyId": "credits",
+        "goodsId": "survey-crystals",
+        "label": "Survey Crystals",
+        "pricePerTon": 12,
+        "stockTons": 5
+      },
+      "tradeSeed": 1579699663
+    }
+  ],
+  "entryActorSlotCount": 2,
+  "lifecycle": {
+    "activeStationVisit": null,
+    "standingStartId": "lifecycle-survey",
+    "stationMembershipOverrides": [
+      {
+        "present": false,
+        "stationRecordId": "array-record"
+      }
+    ],
+    "stationSpawnSlots": null,
+    "systemStanding": [
+      {
+        "systemId": 3,
+        "value": 7
+      },
+      {
+        "systemId": 41,
+        "value": 17
+      },
+      {
+        "systemId": 82,
+        "value": -7
+      }
+    ],
+    "systemStrength": [
+      {
+        "systemId": 3,
+        "value": 66
+      }
+    ]
+  },
+  "missions": {
+    "entryStanding": [
+      {
+        "systemId": 3,
+        "value": 7
+      },
+      {
+        "systemId": 41,
+        "value": 17
+      },
+      {
+        "systemId": 82,
+        "value": -7
+      }
+    ],
+    "negotiations": {},
+    "planetOffer": {
+      "basePayPerTon": 3,
+      "destinationSystemId": 3,
+      "goodsId": "survey-crystals",
+      "hazardPayPerTon": 0,
+      "negotiated": false,
+      "tons": 6
+    },
+    "randomState": 2318002905,
+    "seed": 2897371362,
+    "stationIds": [
+      "quiet-observatory"
+    ],
+    "stationMarketSeeds": {
+      "quiet-observatory": 3130404053
+    },
+    "stationOffers": {
+      "quiet-observatory": null
+    },
+    "surfaceMissionIndex": 0,
+    "systemId": 1,
+    "visitEntityId": "entity-8"
+  },
+  "nextEntitySequence": 12,
+  "npcBeamEvents": [],
+  "playerEntityId": "entity-1",
+  "progression": {
+    "experience": {
+      "fieldcraft": 0.2823145722504705,
+      "pathfinding": 2
+    },
+    "randomState": 1212531855,
+    "tallies": {
+      "journeys": 1
+    }
+  },
+  "projectiles": [],
+  "randomState": 2318002905,
+  "scheduledNotices": [],
+  "selectedDestinationSystemId": null,
+  "selectedTargetEntityId": null,
+  "specialActorSlots": [
+    null,
+    "entity-9",
+    "entity-10",
+    "entity-11"
+  ],
+  "specialEffects": [],
+  "status": "active",
+  "tick": 400
+}

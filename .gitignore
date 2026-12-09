@@ -67,6 +67,7 @@ modules/demo/*
 !modules/demo/public/
 !modules/demo/public/**
 !modules/demo/renderer-fixtures/
+!modules/demo/golden/
 !modules/bm1/README.md
 # Essential BM1 collaborator documentation: module plan, documentation index,
 # backlog, code map and content provenance. Other module docs remain local.
