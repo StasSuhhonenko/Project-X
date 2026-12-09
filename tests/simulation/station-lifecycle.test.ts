@@ -148,12 +148,6 @@ describe('independent station lifecycle', () => {
         save.saveSchemaVersion = 2;
       },
       (save: typeof valid) => {
-        save.module.schemaVersion = 9;
-      },
-      (save: typeof valid) => {
-        save.module.rulesApiVersion = 10;
-      },
-      (save: typeof valid) => {
         delete save.world.lifecycle;
       },
       (save: typeof valid) => {

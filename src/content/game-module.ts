@@ -4,7 +4,7 @@ import {
   GovernmentDeclarationsSchema,
 } from '../features/governments/governments-state';
 import { FleetManagementDeclarationsSchema, FleetOrderDeclarationsSchema } from '../simulation/contracts/fleet-rules';
-import { GAME_RULES_API_VERSION, type GameRules } from '../simulation/contracts/game-rules';
+import type { GameRules } from '../simulation/contracts/game-rules';
 import { SpecialWeaponDefinitionSchema } from '../simulation/contracts/special-weapon-rules';
 import { validateStationMembershipState } from '../simulation/features/station-membership';
 import { NoticeMessageSchema } from '../simulation/model/entity-components';
@@ -119,7 +119,6 @@ export function createGameModule(input: unknown, rules: GameRules): GameModule {
   if (definition.equipment && typeof rules.evaluateEquipmentPrice !== 'function')
     throw Error('Equipment content requires a pricing policy.');
   if (
-    rules.apiVersion !== GAME_RULES_API_VERSION ||
     rules.moduleId !== definition.id ||
     typeof rules.updatePlayerMovement !== 'function' ||
     typeof rules.createStartingNpc !== 'function' ||

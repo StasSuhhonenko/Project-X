@@ -77,10 +77,8 @@ describe('single browser save slot service', () => {
     const initial = live.getState();
     expect(await loadCurrentGame(live, { read: async () => null, write: async () => {} })).toBe(false);
     await expect(loadCurrentGame(live, { read: async () => '{', write: async () => {} })).rejects.toThrow('valid JSON');
-    const incompatible = JSON.stringify({
-      ...live.getState().captureSaveSnapshot(),
-      module: { id: 'other', version: '1', schemaVersion: 8, rulesApiVersion: 9 },
-    });
+    const snapshot = live.getState().captureSaveSnapshot();
+    const incompatible = JSON.stringify({ ...snapshot, module: { ...snapshot.module, id: 'other' } });
     await expect(loadCurrentGame(live, { read: async () => incompatible, write: async () => {} })).rejects.toThrow();
     await expect(createIndexedDbSaveSlot(module, null).read()).rejects.toThrow('unavailable');
     expect(live.getState()).toBe(initial);

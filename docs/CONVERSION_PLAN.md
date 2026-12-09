@@ -20,7 +20,7 @@ The playable slice and C1–C13c were implemented by 2026-11-26, and C14 on 2026
 | C15c | Surface crowning, victory with a once-only reward refit, and the four government cheats implemented and browser-accepted 2026-12-07 | [C15c design and results](../modules/bm1/docs/features/c15-conquest/C15_CONQUEST_PLAN.md#c15c-design-proposed-2026-12-07) |
 | C17a and presentation | F8 cheat console, shields, hull-damage mask, local-warp guard, and loading improvements implemented | [BM1 documentation](../modules/bm1/docs/README.md), [client loading](architecture/CLIENT_LOADING_2026-11-06.md) |
 
-Contract versions are module schema 25, Rules API 39, save format 24, BM1 package 0.48.0, Pixi spatial publication 4, and demo package 0.35.0.
+Save format 25, BM1 package 0.48.0, demo package 0.35.0, and Pixi spatial format 4.
 
 ## Active next task
 
@@ -38,7 +38,7 @@ Still open from 2026-11-27: user browser check of [2026-11-27 display-rate prese
 
 - C11–C15 fleets, orders, construction, production, and conquest are optional capabilities. The demo proves absence means null state, zero draws or tick work, and no UI or save fields. Keep these out of the required `GameRules` contract.
 - C9, C14, and C15 read standing and governments through existing owners. Keep system-specific shapes out of new contracts so the existing owner can later generalize to per-faction reputation.
-- Saves currently require exact module identity/version, module schema, Rules API, and save format. Incompatible saves reject before state replacement. Plan per-capability versions and chained raw-JSON migrations before Zod validation, with each owner migrating its own data and frozen old fixtures verifying each step. Start when external users hold saves, a second module needs durable saves, or fixture rebuilds become costly. Otherwise schedule with V4.
+- Saves require the current save format and an exact match for the selected module ID and version. Incompatible saves reject before state replacement. Plan per-capability versions and chained raw-JSON migrations before Zod validation, with each owner migrating its own data and frozen old fixtures verifying each step. Start when external users hold saves, a second module needs durable saves, or fixture rebuilds become costly. Otherwise schedule with V4.
 
 ### Verification policy
 

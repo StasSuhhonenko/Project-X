@@ -18,7 +18,6 @@ import { getSpecialWeapon } from './special-devices';
 import { resolveStationMembership, validateStationMembership } from './station-membership';
 
 export const rules: GameRules = Object.freeze<GameRules>({
-  apiVersion: 39,
   boarding,
   createVisitEncounter,
   decideNpcCombat,

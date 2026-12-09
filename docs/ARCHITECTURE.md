@@ -127,7 +127,7 @@ the shared LCG permutation of (runtime sequence XOR 0x4e504321), with uint32
 exhaustion rejected and no world draws consumed. All NPC decisions and navigation
 consume their actor stream, including authored and lifecycle ships. Hit/death
 settlement inside an NPC decision uses the independent world stream.
-Save15 validates realized entities, required combat history and references, never replays
+Save validation checks realized entities, required combat history and references and never replays
 encounter generation. Re-entry generates new actors after spatial construction.
 
 NPC ships own the same Zod durability fragment used inside player condition.
@@ -197,7 +197,7 @@ identity for module-owned minimaps, without entity aliases or inactive caches.
 They also carry live `targetsPlayer` intent and `fleet` membership: `created`
 for a ship created into the player's fleet (purchase, launch or visit presence)
 and `captured` for one captured during the visit, whose fleet link is marked
-`captured` (save 19) until a later visit re-creates it. Presentations decide
+`captured` until a later visit re-creates it. Presentations decide
 what membership means for their markers.
 
 An optional selected-presentation callback chooses a trusted background image
@@ -279,7 +279,7 @@ Use **Zustand** for state management. Construct store instances in the applicati
 One fixed tick is owned by the pure `advanceWorld` simulation feature. It receives
 the prior immutable world, command input, validated module configuration, narrow
 definition lookups and rule capabilities, then returns one validated next world.
-Rules API24 adds optional per-NPC decisions and player-emission responses through
+Modules supply optional per-NPC decisions and player-emission responses through
 `contracts/npc-decision-rules.ts`. Required NPC combat state owns alert, scan/rescue
 cursors, persistent strafing, signed tick timers (or null/inert) and hail; one fresh factory serves all spawns.
 Each complete decision is validated before application. Slot order (including
@@ -344,7 +344,7 @@ system. Content defaults, lifecycle policy entry and restore share one exact-sco
 validator: require every declared standing key exactly once, reject
 missing/foreign/duplicate keys, and never fill or silently filter. The authoritative
 standing schema requires finite signed values.
-Rules API13 supplies `systemStanding` as a copied frozen array with frozen entries;
+The rules contract supplies `systemStanding` as a copied frozen array with frozen entries;
 policy returns validated updates without receiving a world or mutation handle.
 Shared code rejects duplicate, foreign and missing-prior updates before one atomic
 publication. No second current-value cache or arbitrary module-state bag is needed.
@@ -356,8 +356,7 @@ scalar and false sticky blame, rejecting impossible damage before
 changing live state or stored bytes. Legitimately changed standings retain their
 signed values rather than being reset to defaults.
 
-Module schema13, Rules API14 and save format5 introduced the bounded
-[active-station visit contract](architecture/ACTIVE_STATION_VISITS.md). Durable membership
+Under the bounded [active-station visit contract](architecture/ACTIVE_STATION_VISITS.md), durable membership
 decides fresh reconstruction; entered actors retain their independent current
 condition and lifetime. An immutable entry-membership snapshot plus ordered
 distinct settlements lets restore prove exact live identities/slot holes and
@@ -365,11 +364,7 @@ replay only module-owned membership effects. The same pure membership policy
 serves live settlement and restore. Its validity hook receives copied frozen
 authored defaults/mutable scope at module activation, settlement and restore,
 preventing a module policy and loaded content from silently disagreeing.
-Exact pack/module/rules/save checks reject prior envelopes. There is no implicit
-migration, default merge or inactive-world cache.
-
-Current module schema20 retains that visit contract. The common capture/restore
-parser separately validates ordinary starting encounters in every system,
+The common capture/restore parser separately validates ordinary starting encounters in every system,
 including unowned/stationless worlds and modules without station lifecycle.
 Zero actors remains legal after death or travel; one requires the authored
 start's home system and ship definition. Authored offer identity is immutable,
@@ -385,7 +380,7 @@ cleared old-system references in one validated world. It retains the input world
 reference on a rejected departure. S17 owns the browser scene lifecycle around
 this simulation transition.
 
-Rules API10 adds the validated destination system ID to the frozen departure
+The validated destination system ID is part of the frozen departure
 policy context. The shared simulation supplies identity from immutable content;
 the module owns access requirements and refusal semantics. This does not add
 progression state or let presentation bypass eligibility. A module may explicitly
@@ -453,9 +448,8 @@ validates the complete identity before constructing or publishing a world and
 copies it into the player's frozen component. The entry callback binds the
 current menu session; a retained callback cannot replace another live session.
 Restart reconstructs the authored start defaults, while restore keeps the saved
-committed identity. The nullable identity component introduced in save format2
-remains required in current format4, which rejects earlier formats without
-migration. See [save ownership](architecture/SAVE_SNAPSHOT.md).
+committed identity. Saves require the nullable identity component.
+See [save ownership](architecture/SAVE_SNAPSHOT.md).
 
 The selected gameplay frame follows the same composition-only import boundary
 through the deferred module client. Its contract supplies a read-only HUD view,
@@ -531,8 +525,7 @@ host preflight. The host retains asynchronous preload cancellation, atomic commi
 audio, view readiness and exact-arrival rollback. `routePhase` and `routeError`
 are transient host presentation facts, separate from typed simulation refusal.
 Map controls leave `sliceTools`; modules place them once. Demo/default use the
-pure generic `MapReadout`, exercising the independent demo route policy. No save
-or rules API change accompanies this presentation seam.
+pure generic `MapReadout`, exercising the independent demo route policy.
 
 The bounded journey presentation adds a frozen `travel` snapshot,
 owned above the system-keyed module frame. It contains origin/destination and
@@ -616,7 +609,11 @@ balances do not count toward hold tonnage. Restore rejects unsafe aggregate
 quantities or cargo beyond the selected vessel's capacity before publishing a
 world; individually valid commodity fields do not establish a valid inventory.
 
-Version save schemas and content packs. Keep persisted game state independent of runtime objects, listeners and textures. Failed loads must leave the current game intact. Test round trips and migrations as those capabilities are added.
+Save restore requires the current save format and the exact selected module ID
+and version. Bump the module version when changes to its content or rules can
+affect an existing world. Keep persisted game state independent of runtime
+objects, listeners and textures. Failed loads must leave the current game intact.
+Test round trips and any future migrations.
 
 Each scene/component that subscribes to input, events, tickers or asynchronous work must have an explicit disposal path. Document resource ownership. Handle failures at the responsible boundary and provide useful context; do not swallow exceptions or leave partially initialized scenes active. Establish cleanup as resources are acquired, use the same idempotent disposal boundary for rollback and normal teardown, and attempt every owned cleanup even if one fails. Preserve the initiating setup error during rollback. Shared cached assets are not scene-owned and must not be destroyed with display objects. For Pixi specifically, do not call `Application.destroy()` before a renderer exists; release the constructor-owned stage in that phase, then use full application destruction after renderer assignment.
 
@@ -647,16 +644,14 @@ reuses the existing damage/lifecycle boundaries without replacing current
 equipment or primary history. Failure publishes none of the candidate tick.
 
 Collision latches a pending impact; its module-declared delay owns exactly one
-damage application. Flight and impact ages are authoritative save6 state, while
+damage application. Flight and impact ages are authoritative saved state, while
 Pixi sprites/interpolation remain disposable projections. The renderer preloads
 both equipped and saved projectile artwork, including former launch weapons
 after a refit. Arrival clears local shots atomically and exact rollback restores
-them. Historical target references never retarget a replacement actor. Rules16
-and module17 require explicit old-envelope rejection; remaining reciprocal NPC
-combat and equipment effects retain their own implemented contracts.
+them. Historical target references never retarget a replacement actor.
 
 Beam presentation remains view-owned and derives its transient lifetime from
-accepted armament events. Module17 optionally supplies ordered bitmap keyposes
+accepted armament events. Modules may supply ordered bitmap keyposes
 and a committed-tick cycle; omitting both retains the single-image path. Content
 validation requires a zero-age pose and strictly increasing ages inside the
 cycle. The renderer preloads every layer image, allocates the peak layer count
@@ -666,11 +661,10 @@ owns disposal. This changes no damage timing, gameplay RNG or save fields.
 
 ## Special fields and actor status
 
-Rules17 supplies optional bounded special-device definitions and a focused
-module scan-roster projection. Module18 carries special bitmap layers, exact
+Modules may supply bounded special-device definitions and a focused
+scan-roster projection. Spatial content carries special bitmap layers, exact
 fractional crops, registered rotations, nested animation and optional cloak
-presentation. Save7 persists fields, status and canonical sparse actor slots.
-The current contracts reject older exact envelopes rather than migrating them.
+presentation. Saves persist fields, status and canonical sparse actor slots.
 
 `special-weapons.ts` owns command validation/payment and ordered settlement;
 `special-effect-state.ts` owns Zod state. A field uses the same allocator as
@@ -699,7 +693,7 @@ rollback restores the exact previous field/status world; terminal worlds freeze.
 
 ## Active vessel replacement
 
-Rules API15 introduces optional module-owned trade-in/launch policy through
+Modules can supply trade-in and launch policy through
 `simulation/contracts/vessel-purchase.ts`. Zod owns the focused context/result
 types. `simulation/features/vessel-purchase.ts` authenticates a current planet
 offer, validates policy results and capacity/balances, and returns a new frozen
@@ -840,7 +834,7 @@ uses the shared notice message schema (up to 4096 characters).
 `src/features/missions/mission-view.ts` exposes copied frozen facts and refusal text. Guarded
 `src/features/missions/mission-intent.ts` callbacks reject stale sessions, systems and allocated
 planet identities, even if a seed repeats. Encapsulated store actions retain
-travel/refit locks and validate a save before one publication. Save12 includes
+travel/refit locks and validate a save before one publication. Saves include
 offers, captured seeds/context, negotiation evidence, pending index and cargo
 contract metadata. Invalid policy or restore data never replaces the session.
 Absent module capability means null mission state and no mission stream draws.
@@ -867,9 +861,9 @@ invalid policy output discards the entire candidate. Vessel replacement retains
 this captain-owned state. The progression seed is the construction-time world
 seed XOR 0x9e3779b9, converted to uint32, before subsequent market initialization.
 No world/NPC random draw is taken or changed. Save capture/restore use the same
-exact-key assertion. Current contracts are module23 / Rules23 / save13.
+exact-key assertion.
 
-## Shared decision actors and projectile continuation (Rules26 / save16)
+## Shared decision actors and projectile continuation
 
 Ships and combat-enabled stations reuse NpcCombatStateSchema. Ship navigation
 and actor streams retain their existing owners; stations compose that same
@@ -888,9 +882,9 @@ commit; NPC/station impacts call the universal lifecycle owner. Planet targets
 are supplied to flight but never collide. Lost targets never retarget.
 
 Departure applies the complete decision and its emissions first. The intent's
-`durationTicks` (Rules API33) is the module's warp-out length. Zero removes the
+`durationTicks` is the module's warp-out length. Zero removes the
 mobile actor before movement. Otherwise `features/departure.ts` saves
-`npc-ship.departure` (`elapsedTicks`, `durationTicks`, notice; save19): the
+`npc-ship.departure` (`elapsedTicks`, `durationTicks`, notice). The
 actor keeps its slot and position but is inert. It no longer decides or moves,
 hits on it are consumed without damage, it is not a selectable contact
 (`isSelectableWorldEntity`, so a selection on it clears at once), and damage
@@ -910,9 +904,7 @@ its separate cloak. Opacity is an integer percentage in steps of five. Decisions
 own fades; the sprite adapter interpolates the saved percentage without advancing
 simulation. Selection and the hail contact projection share one refusal guard,
 including the source clicked-target quirk. This does not alter damage targeting.
-Earlier exact-version saves reject before replacing active state; no migration.
-
-## Optional text command transaction (Rules API32 / save18 unchanged)
+## Optional text command transaction
 
 `simulation/contracts/text-command.ts` defines the strict Zod intent and result
 schemas and read-only `TextCommandContext`. Modules optionally implement
@@ -928,5 +920,5 @@ deltas retain their monotone semantics and share declared-key validation with th
 assignment operation. One world parse commits the complete candidate, with no
 random draws or tick work. The store publishes only actual differences. The host
 provides `onSubmitTextCommand` only when the optional policy exists, guarding
-session/system identity and pending transitions. No new state or saved fields are
-introduced; existing persistence validation and save18 cover all assigned values.
+session/system identity and pending transitions. Existing persistence validation
+covers all assigned values.

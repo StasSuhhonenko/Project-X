@@ -126,10 +126,6 @@ describe('unowned ordinary systems', () => {
       const live = store.getState().world;
       expect(() => store.getState().restoreSaveSnapshot(forgedOwner)).toThrow();
       expect(store.getState().world).toBe(live);
-      const invalid = { ...snapshot, module: { ...snapshot.module, schemaVersion: 14 } };
-      const before = store.getState().world;
-      expect(() => store.getState().restoreSaveSnapshot(invalid)).toThrow();
-      expect(store.getState().world).toBe(before);
       travel(store, 1);
       travel(store, systemId);
       expect(withoutEncounterShips(store.getState().world!)).toHaveLength(2);

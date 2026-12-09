@@ -117,7 +117,6 @@ describe('descriptive publication layout', () => {
     };
     const {
       version: currentVersion,
-      schemaVersion: currentSchema,
       equipment,
       commerce,
       progression,
@@ -186,7 +185,6 @@ describe('descriptive publication layout', () => {
           .map(visual => ({ ...visual, durationFrames: 4 })),
       },
     }).toEqual(old);
-    expect(currentSchema).toBe(25);
     expect(constructionSite).toMatchObject({
       image: 'assets/stations/construction-site.png',
       nativeSize: { width: 79, height: 84 },

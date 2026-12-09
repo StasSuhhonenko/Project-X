@@ -1,12 +1,10 @@
 /** Versioned, host-neutral save boundary for one completed simulation world. */
 import { z } from 'zod';
 import type { GameModule } from '../content/game-module';
-import { GAME_MODULE_SCHEMA_VERSION } from '../content/schemas/game-module';
 import { totalCargoTons } from '../features/cargo/cargo-quantities';
 import { validateGovernmentsState } from '../features/governments/governments';
 import { validateSavedMissions } from '../features/missions/visit-missions';
 import { validateSavedCommerce } from '../features/trade/commerce';
-import { GAME_RULES_API_VERSION } from '../simulation/contracts/game-rules';
 import { ProjectileFlightDefinitionSchema } from '../simulation/contracts/projectile-rules';
 import { isEarlierRuntimeEntityId } from '../simulation/model/entity-components';
 import { validateProgressionState } from '../simulation/model/progression-state';
@@ -23,8 +21,7 @@ import { validateSavedFleet } from './fleet-validation';
 import { validateSavedLifecycle } from './lifecycle-validation';
 import { validateSavedSpecialEffects } from './special-effect-validation';
 
-/** Version 24 adds the optional once-only government victory marker. */
-export const SAVE_SCHEMA_VERSION = 24 as const;
+export const SAVE_SCHEMA_VERSION = 25 as const;
 
 export const SaveSnapshotSchema = z
   .object({
@@ -33,8 +30,6 @@ export const SaveSnapshotSchema = z
       .object({
         id: z.string().regex(/^[a-z][a-z0-9-]*$/),
         version: z.string().min(1),
-        schemaVersion: z.literal(GAME_MODULE_SCHEMA_VERSION),
-        rulesApiVersion: z.literal(GAME_RULES_API_VERSION),
       })
       .strict()
       .readonly(),
@@ -55,8 +50,6 @@ export function createSaveSnapshot(world: WorldState, startId: string, gameModul
       module: {
         id: gameModule.definition.id,
         version: gameModule.definition.version,
-        schemaVersion: gameModule.definition.schemaVersion,
-        rulesApiVersion: gameModule.rules.apiVersion,
       },
       startId,
       world: { ...world, actorDeathEvents: [] },
@@ -73,18 +66,12 @@ export function assertSaveable(world: WorldState, startId: string, gameModule: G
 
 /**
  * Parse untrusted JSON and check module-owned references before publication.
- * Exact module version is the content compatibility policy for v16. Authors
- * must bump that version whenever content or rules affect existing worlds.
+ * Authors must bump the module version whenever content or rules affect existing worlds.
  */
 export function parseSaveSnapshot(input: unknown, gameModule: GameModule): SaveSnapshot {
   const parsed = SaveSnapshotSchema.parse(input);
   const { definition, catalog, rules } = gameModule;
-  if (
-    parsed.module.id !== definition.id ||
-    parsed.module.version !== definition.version ||
-    parsed.module.schemaVersion !== definition.schemaVersion ||
-    parsed.module.rulesApiVersion !== rules.apiVersion
-  ) {
+  if (parsed.module.id !== definition.id || parsed.module.version !== definition.version) {
     throw new Error('Save belongs to an incompatible game module or version.');
   }
   const start = definition.starts.find(start => start.id === parsed.startId);

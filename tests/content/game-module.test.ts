@@ -39,7 +39,6 @@ describe('replaceable game modules', () => {
       };
       expect(GameModuleSchema.safeParse(candidate).success).toBe(false);
     });
-    expect(GameModuleSchema.safeParse({ ...demo, schemaVersion: 14 }).success).toBe(false);
     const zeroGovernment = { ...demo, governments: [...demo.governments, { id: 0, name: 'Synthetic owner' }] };
     expect(GameModuleSchema.safeParse(zeroGovernment).success).toBe(false);
   });
@@ -81,7 +80,6 @@ describe('replaceable game modules', () => {
     expect(GameModuleSchema.safeParse(withSlots([1, null, 999, 1, null, 1])).success).toBe(false);
     expect(GameModuleSchema.safeParse(withSlots([1, null, 0, 1, null, 1])).success).toBe(false);
     expect(GameModuleSchema.safeParse(withSlots([1, null, 1])).success).toBe(false);
-    expect(GameModuleSchema.safeParse({ ...authored, schemaVersion: 6 }).success).toBe(false);
   });
 
   it('accepts only local selected audio paths', () => {
@@ -247,12 +245,8 @@ describe('replaceable game modules', () => {
     expect(() => createGameModule(demo, { ...rules, moduleId: 'different' })).toThrow('do not match');
   });
 
-  it('rejects outdated executable and JSON contracts', () => {
-    const outdatedRules = { ...rules, apiVersion: 5 } as unknown as typeof rules;
-    expect(demo.schemaVersion).toBe(25);
-    expect(rules.apiVersion).toBe(39);
-    expect(() => createGameModule(demo, outdatedRules)).toThrow('do not match');
-    expect(GameModuleSchema.safeParse({ ...demo, schemaVersion: 5 }).success).toBe(false);
+  it('rejects the obsolete gameplay manifest schema version field', () => {
+    expect(GameModuleSchema.safeParse({ ...demo, schemaVersion: 25 }).success).toBe(false);
   });
 
   it('requires a valid travel calendar before activation', () => {
@@ -334,12 +328,6 @@ describe('replaceable game modules', () => {
       'invalid tick rate',
       (value: typeof demo) => {
         value.framesPerSecond = 0;
-      },
-    ],
-    [
-      'unsupported schema',
-      (value: typeof demo) => {
-        value.schemaVersion = 99;
       },
     ],
   ])('rejects %s', (_name, mutate) => {

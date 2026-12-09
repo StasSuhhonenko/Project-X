@@ -196,7 +196,6 @@ describe('New-government paid death and continuation', () => {
       }
       store.getState().restoreSaveSnapshot(after);
       expect(store.getState().captureSaveSnapshot()).toEqual(after);
-      rejectWithoutPublication(store, { ...after, module: { ...after.module, schemaVersion: 13 } });
       rejectWithoutPublication(store, { ...after, module: { ...after.module, version: '0.19.0' } });
       travel(store, 1);
       const returned = travel(store, scenario.systemId);

@@ -362,5 +362,5 @@ export function createPixiSceneDefinition(game: GameModuleDefinition, input: unk
     )
       throw new Error('Special effect artwork coverage is incomplete.');
   });
-  return Object.freeze({ ...game, ...config, id: game.id, version: game.version, schemaVersion: game.schemaVersion });
+  return Object.freeze({ ...game, ...config, id: game.id, version: game.version });
 }

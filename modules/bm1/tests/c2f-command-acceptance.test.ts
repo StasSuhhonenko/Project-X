@@ -157,12 +157,6 @@ describe('C2f real Earth command continuation', () => {
         save.module.version = '0.16.0';
       },
       (save: any) => {
-        save.module.schemaVersion = 11;
-      },
-      (save: any) => {
-        save.module.rulesApiVersion = 12;
-      },
-      (save: any) => {
         save.world.lifecycle.systemStanding.pop();
       },
       (save: any) => {

@@ -100,12 +100,6 @@ describe('C2d all-five actual command acceptance', () => {
         save.module.version = '0.16.1';
       },
       (save: any) => {
-        save.module.schemaVersion = 10;
-      },
-      (save: any) => {
-        save.module.rulesApiVersion = 11;
-      },
-      (save: any) => {
         delete save.world.lifecycle.systemStrength;
       },
       (save: any) => {
