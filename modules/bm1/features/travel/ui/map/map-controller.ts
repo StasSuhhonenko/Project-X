@@ -1,5 +1,6 @@
 /** UI-only attachment and source 20 percent/frame growth; world routes remain host-owned. */
 import { createStore } from 'zustand/vanilla';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { stepToward } from '../../../../shell/frame-step';
 import { MAP_LAYOUT as layout } from './map-layout';
 
@@ -32,8 +33,8 @@ export function createMapController() {
     fleetFade: true,
     revision: 0,
   };
-  const store = createStore<MapView>(() => Object.freeze(initial));
-  const commit = (view: MapView) => store.setState(Object.freeze(view), true);
+  const store = createStore<MapView>(() => devFreeze(initial));
+  const commit = (view: MapView) => store.setState(devFreeze(view), true);
   return Object.freeze({
     getSnapshot: store.getState,
     subscribe: (listener: () => void) => store.subscribe(listener),

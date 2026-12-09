@@ -1,6 +1,7 @@
 /** Refused mission actions return the same world. Policy errors throw before
  * the store can publish a candidate world. */
 import type { GameModule } from '../../content/game-module';
+import { devFreeze } from '../../simulation/dev-checks';
 import { resolveProgression } from '../../simulation/features/progression';
 import { canReachSurface } from '../../simulation/features/surface-reach';
 import { NoticeMessageSchema } from '../../simulation/model/entity-components';
@@ -49,7 +50,7 @@ export function quoteContractAcceptance(world: WorldState, game: GameModule, ref
   if (!offer || !policy || !vessel || !game.definition.commerce) return null;
   const freeCapacity = Math.max(0, Math.floor(vessel.cargoCapacity - totalCargoTons(player.inventory.cargo)));
   const result = ContractAcceptanceResultSchema.parse(
-    policy.quoteContractAcceptance(Object.freeze({ offer, kind: ref.kind, freeCapacity }))
+    policy.quoteContractAcceptance(devFreeze({ offer, kind: ref.kind, freeCapacity }))
   );
   if ('refusal' in result) return result;
   // Load exactly the whole tons that fit, up to the amount offered.
@@ -160,7 +161,7 @@ export function transportToSurface(
   const system = game.definition.systems.find(system => system.id === player.location.systemId),
     planet = world.entities.find(entity => entity.kind === 'planet');
   if (!system || !planet) return world;
-  const context = Object.freeze({ system, population: selectPopulation(world, system) });
+  const context = devFreeze({ system, population: selectPopulation(world, system) });
   if (!reachable) return world;
   const pod = player.inventory.cargo.find(pod => pod.contract?.destinationSystemId === system.id);
   const balance = player.inventory.resources[policy.paymentResourceId];
@@ -170,7 +171,7 @@ export function transportToSurface(
     if (!Number.isFinite(nextBalance) || nextBalance > Number.MAX_SAFE_INTEGER) return world;
     const message = NoticeMessageSchema.parse(
       policy.describeContractDelivery(
-        Object.freeze({
+        devFreeze({
           ...context,
           payout: pod.contract.payout,
           tons: pod.tons,
@@ -192,7 +193,7 @@ export function transportToSurface(
   const missionIndex = world.missions.surfaceMissionIndex;
   const consumed = commitWorld({ ...world, missions: { ...world.missions, surfaceMissionIndex: 0 } });
   const result = SurfaceMissionResultSchema.parse(
-    policy.resolveSurfaceMission(Object.freeze({ ...context, missionIndex }))
+    policy.resolveSurfaceMission(devFreeze({ ...context, missionIndex }))
   );
   if (missionIndex === 0 && result.standingDelta !== 0) throw Error('Surface fallback cannot change standing.');
   const next = publishSurface(

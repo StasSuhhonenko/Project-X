@@ -1,6 +1,7 @@
 /** Source marker frames and projection. Screen coordinates are compressed by
  * 100 around the authored center, independently of simulation world units. */
 import { z } from 'zod';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { SpatialOverview } from '@engine/ui/spatial-overview-view';
 import { PLAYER_GOVERNMENT_ID } from '../../world/government-names';
 import raw from './minimap-data.json';
@@ -33,7 +34,7 @@ export const MinimapContentSchema = z
 export const minimapContent = MinimapContentSchema.parse(raw);
 
 export function minimapPoint(x: number, y: number) {
-  return Object.freeze({ x: 544 + (x - 544) / 100, y: 403 + (y - 403) / 100 });
+  return devFreeze({ x: 544 + (x - 544) / 100, y: 403 + (y - 403) / 100 });
 }
 
 /** The source latches frame7 forever. Adaptation: current navigation intent

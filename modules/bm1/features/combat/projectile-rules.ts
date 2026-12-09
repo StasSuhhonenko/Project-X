@@ -6,6 +6,7 @@ import {
   type ProjectileMotion,
   type ProjectileMotionContext,
 } from '@engine/simulation/contracts/projectile-rules';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import raw from './weapon-flight-data.json';
 
 const ContentSchema = z
@@ -44,7 +45,7 @@ export function advanceProjectileMotion({
   targetPosition,
 }: ProjectileMotionContext): ProjectileMotion {
   if ((projectile.ageTicks - 1) % definition.moveEveryTicks !== 0)
-    return Object.freeze({ position: projectile.position, rotationDegrees: projectile.rotationDegrees });
+    return devFreeze({ position: projectile.position, rotationDegrees: projectile.rotationDegrees });
   let rotationDegrees = projectile.rotationDegrees;
   if (definition.turnDegreesPerMove > 0 && targetPosition) {
     const wanted = Math.round(
@@ -61,8 +62,8 @@ export function advanceProjectileMotion({
   }
   const radians = (rotationDegrees * Math.PI) / 180;
   const speed = definition.speedPerFrame + projectile.launchSpeedPerFrame;
-  return Object.freeze({
-    position: Object.freeze({
+  return devFreeze({
+    position: devFreeze({
       x: projectile.position.x + Math.sin(radians) * speed,
       y: projectile.position.y - Math.cos(radians) * speed,
     }),

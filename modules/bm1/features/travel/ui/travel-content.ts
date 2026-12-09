@@ -1,8 +1,9 @@
 /** Maintained departure/arrival ink and Font2 boundary, in logical source pixels. */
 import { z } from 'zod';
-import { GlyphFontSchema, HudFieldSchema } from '../../../shell/hud/hud-content';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { SourceMatrixSchema } from '../../../shell/artwork/player-hull-art';
 import { runtimeAssetUrl } from '../../../shell/artwork/runtime-assets';
+import { GlyphFontSchema, HudFieldSchema } from '../../../shell/hud/hud-content';
 import raw from './travel-data.json';
 
 const finite = z.number().finite();
@@ -65,7 +66,7 @@ export const TravelContentSchema = z
   .readonly();
 export const travelContent = TravelContentSchema.parse(raw);
 export const travelAsset = (file: string) => runtimeAssetUrl(`assets/travel/${file}`);
-export const travelAssets = Object.freeze([travelContent.arrival, ...travelContent.poses.map(p => p.file)]);
+export const travelAssets = devFreeze([travelContent.arrival, ...travelContent.poses.map(p => p.file)]);
 /** Source success enters frame3, reaches frame20 after17 intervals, then removes
  * the actor. An18-interval host hold includes the terminal authored pose. */
 export { TRAVEL_DEPARTURE_DURATION_MS } from './departure-policy';

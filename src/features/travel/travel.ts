@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import type { GameModuleDefinition, SystemDefinition } from '../../content/schemas/game-module';
 import type { LifecycleDefinition } from '../../content/schemas/lifecycle-content';
+import { devFreeze } from '../../simulation/dev-checks';
 import { advanceConstruction, composeConstructionPresence } from '../../simulation/features/construction';
 import { effectiveStations } from '../../simulation/features/effective-stations';
 import { resolveProgression } from '../../simulation/features/progression';
@@ -33,7 +34,7 @@ export function advanceCalendarDate(date: CalendarDate, days: number, daysPerMaj
   const dayOffset = date.minor - 1 + days;
   const major = date.major + Math.floor(dayOffset / daysPerMajor);
   const minor = (dayOffset % daysPerMajor) + 1;
-  return Object.freeze(CalendarDateSchema.parse({ major, minor }));
+  return devFreeze(CalendarDateSchema.parse({ major, minor }));
 }
 
 /**

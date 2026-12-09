@@ -1,6 +1,7 @@
 /** Local attachment and cursor. The host owns all roster writes and the facts
  * used to reconcile a pending decommission. */
 import { createStore } from 'zustand/vanilla';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { FleetManagementIntent } from '@engine/simulation/features/fleet-management';
 import type { FleetManagementView } from '@engine/ui/fleet-management-view';
 import { stepToward } from '../../../../shell/frame-step';
@@ -44,13 +45,13 @@ const rowState = (row: FleetManagementRow | undefined, cursor: number) => ({
 });
 
 export function createFleetManagementController() {
-  const store = createStore<FleetManagementControllerView>(() => Object.freeze({ revision: 0, attachment: null }));
+  const store = createStore<FleetManagementControllerView>(() => devFreeze({ revision: 0, attachment: null }));
   // The previous immutable publication is a comparison witness only. Renderers
   // and intent validation always read the current view supplied by the host.
   let previousRows: FleetManagementView['rows'] = [];
   let requestedRemoval: string | null = null;
   const update = (attachment: Attachment | null, revision = store.getState().revision) =>
-    store.setState(Object.freeze({ revision, attachment: attachment && Object.freeze(attachment) }), true);
+    store.setState(devFreeze({ revision, attachment: attachment && devFreeze(attachment) }), true);
 
   const close = () => {
     previousRows = [];

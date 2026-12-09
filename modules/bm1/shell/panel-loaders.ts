@@ -5,6 +5,7 @@
  * `current()` returns the module synchronously once it has resolved, so a panel
  * prepared ahead of time mounts in the same render as its first activation.
  * A failed import is forgotten, so the next `load()` is a fresh attempt. */
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { PanelModule } from './deferred-panel';
 
 export interface PanelLoader<T> {
@@ -15,7 +16,7 @@ export interface PanelLoader<T> {
 export function createPanelLoader<T>(importer: () => Promise<T>): PanelLoader<T> {
   let pending: Promise<T> | null = null;
   let loaded: T | null = null;
-  return Object.freeze({
+  return devFreeze({
     load: () => {
       if (pending) return pending;
       pending = importer().then(

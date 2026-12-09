@@ -7,6 +7,7 @@ import {
   type SpecialEffectSlotsContext,
   type SpecialWeaponDefinition,
 } from '@engine/simulation/contracts/special-weapon-rules';
+import { devFreeze } from '@engine/simulation/dev-checks';
 
 const pulse = (
   effectDefinitionId: string,
@@ -98,5 +99,5 @@ export function getSpecialWeapon(weaponDefinitionId: number): SpecialWeaponDefin
  * query is deliberate. Canonical lifetime slots preserve dead actors as holes;
  * generation appends new identities without redirecting a tractor target. */
 export function selectSpecialEffectSlots(context: SpecialEffectSlotsContext): readonly (string | null)[] {
-  return Object.freeze([...context.actorSpawnSlots, null]);
+  return devFreeze([...context.actorSpawnSlots, null]);
 }

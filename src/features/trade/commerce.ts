@@ -1,6 +1,7 @@
 /** Active-visit market ownership. Generate once at entry, persist realized
  * offers, discard with actors on departure, and never reroll quotes/restores. */
 import type { GameModule } from '../../content/game-module';
+import { devFreeze } from '../../simulation/dev-checks';
 import { effectiveStations, effectiveSystem } from '../../simulation/features/effective-stations';
 import { commitWorld } from '../../simulation/model/world-schema';
 import { selectPlayerEntity, type WorldEntity, type WorldState } from '../../simulation/model/world-state';
@@ -28,7 +29,7 @@ function marketContext(
   if (actor.kind !== 'npc-ship' && actor.kind !== 'station') throw Error('A market requires a merchant actor.');
   const system = game.definition.systems.find(system => system.id === actor.location.systemId);
   if (!system) throw Error('Merchant system is unavailable.');
-  return Object.freeze({
+  return devFreeze({
     kind: actor.kind,
     definitionId: actor.definitionId,
     system: effectiveSystem(world, game, system),

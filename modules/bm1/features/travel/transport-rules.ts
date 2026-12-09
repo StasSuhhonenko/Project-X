@@ -1,7 +1,8 @@
 import type { TransportRules } from '@engine/simulation/contracts/transport-rules';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { surfaceOverlap } from '../../world/planet-overlap';
 
-export const transport: TransportRules = Object.freeze<TransportRules>({
+export const transport: TransportRules = devFreeze<TransportRules>({
   canReachSurface: ({
     system,
     playerDefinitionId,

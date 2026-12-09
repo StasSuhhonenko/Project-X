@@ -1,6 +1,7 @@
 /** Private presentation selectors and source-frame progression. World state,
  * storage and gameplay rules cannot be reached from these named operations. */
 import { createStore } from 'zustand/vanilla';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { HudAction } from './hud-content';
 import { HUD_LAYOUT } from './hud-layout';
 
@@ -30,7 +31,7 @@ export function visibleHudInventory(view: HudControllerView): 'plans' | 'equipme
  * Positions use stage pixels. */
 export function createHudController() {
   const store = createStore<HudControllerView>(() =>
-    Object.freeze({
+    devFreeze({
       section: 'default',
       firingChannel: 0,
       inventory: 'equipment',
@@ -43,7 +44,7 @@ export function createHudController() {
   );
   let heldP = false;
   let heldQ = false;
-  const commit = (view: HudControllerView) => store.setState(Object.freeze(view), true);
+  const commit = (view: HudControllerView) => store.setState(devFreeze(view), true);
   return Object.freeze({
     getSnapshot: store.getState,
     subscribe: (listener: () => void) => store.subscribe(listener),

@@ -10,7 +10,9 @@
  * fixed defaults from this module.
  * Units: percent of the slider range, 0..100.
  */
-export const INITIAL_POWER_ALLOCATION_PERCENT = Object.freeze({
+import { devFreeze } from '@engine/simulation/dev-checks';
+
+export const INITIAL_POWER_ALLOCATION_PERCENT = devFreeze({
   reserves: 50,
   engines: 50,
   weapons: 50,

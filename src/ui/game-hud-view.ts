@@ -1,6 +1,7 @@
 /** Project trusted authoritative state without broad entity/world subscriptions. */
 import type { AppStoreState } from '../app/app-store';
 import { totalCargoTons } from '../features/cargo/cargo-quantities';
+import { devFreeze } from '../simulation/dev-checks';
 import type { PlayerMotionComponent } from '../simulation/model/entity-components';
 import { selectPlayerEntity } from '../simulation/model/world-state';
 
@@ -33,7 +34,7 @@ export interface GameHudView {
 export function selectGameHudView(state: AppStoreState): GameHudView | null {
   if (!state.world) return null;
   const player = selectPlayerEntity(state.world);
-  return Object.freeze({
+  return devFreeze({
     playerDefinitionId: player.definitionId,
     systemId: player.location.systemId,
     hull: player.condition.hull,

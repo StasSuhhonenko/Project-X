@@ -1,10 +1,11 @@
 /** Literal UI-14 writers. The source description table disagrees with the
  * writers; display it unchanged. Health intentionally comes from myselect. */
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { FleetView } from '@engine/ui/fleet-view';
 import type { SelectedTargetView } from '@engine/ui/selected-target-view';
 
-const orderDescriptions: Readonly<Record<string, string>> = Object.freeze({
+const orderDescriptions: Readonly<Record<string, string>> = devFreeze({
   '1': 'escort your starship at Alert Green',
   '2': 'explore on its own at Alert Yellow',
   '3': 'gather at the planet at Alert Yellow',
@@ -39,7 +40,7 @@ export function fleetReadModel(
       : target?.kind === 'station'
         ? target.combat?.maximumStrength
         : undefined;
-  return Object.freeze({
+  return devFreeze({
     selectedname: ship?.name ?? '',
     selecteddesc: ship
       ? `This ship has orders to ${orderDescriptions[ship.orderId ?? ''] ?? 'undefined'}`

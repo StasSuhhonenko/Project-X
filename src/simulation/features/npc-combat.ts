@@ -19,6 +19,7 @@ import {
   type NpcDecisionContext,
   type NpcDecisionSlot,
 } from '../contracts/npc-decision-rules';
+import { devFreeze } from '../dev-checks';
 import {
   actorCombat,
   actorNavigation,
@@ -82,7 +83,7 @@ export function applyPlayerShotResponse(
   if (isDepartingActor(actor)) return world;
   const system = systems?.find(row => row.id === actor.location.systemId);
   const context = NpcPlayerShotContextSchema.parse({
-    actor: Object.freeze({
+    actor: devFreeze({
       id: actor.id,
       governmentId:
         actor.kind === 'npc-ship'
@@ -126,7 +127,7 @@ function projectDecisionSlots(
   systems: NpcPhaseInput['systems'],
   previous: readonly (NpcDecisionSlot | null)[] = []
 ): readonly (NpcDecisionSlot | null)[] {
-  return Object.freeze(
+  return devFreeze(
     state.specialActorSlots.map((actorId, index) => {
       const actor = actorId === null ? null : selectWorldEntity(state, actorId);
       if (!actor || (actor.kind !== 'npc-ship' && actor.kind !== 'station')) return null;
@@ -177,7 +178,7 @@ function createDecisionContext(
   const system = systems.find(candidate => candidate.id === player.location.systemId);
   const planet = state.entities.find(entity => entity.kind === 'planet');
   if (!planet) throw new Error('NPC decisions require the active planet.');
-  return Object.freeze({
+  return devFreeze({
     self: NpcDecisionSelfSchema.parse({
       id: npc.id,
       orderId: state.fleet?.deployments.find(link => link.entityId === npc.id)?.orderId ?? null,
@@ -221,7 +222,7 @@ function createDecisionContext(
       condition: { hull: player.condition.hull, shields: player.condition.shields },
     }),
     planetEntityId: planet.id,
-    planetPosition: Object.freeze({ ...planet.location.position }),
+    planetPosition: devFreeze({ ...planet.location.position }),
     entryActorSlotCount: state.entryActorSlotCount,
     localGovernmentId: system ? selectSystemGovernments(state, system).governmentId : null,
     opposingGovernmentId: system ? selectSystemGovernments(state, system).opposingGovernmentId : null,
@@ -354,11 +355,11 @@ function settleBeam(
   return commitPlayerDurability(
     emitted,
     rules.resolvePrimaryHit(
-      Object.freeze({
-        attacker: Object.freeze({ sizeClass: actorSize(vessel) }),
-        weapon: Object.freeze({ id: weapon.id, baseDamage: weapon.baseDamage }),
-        target: Object.freeze({
-          condition: Object.freeze({ hull: victim.condition.hull, shields: victim.condition.shields }),
+      devFreeze({
+        attacker: devFreeze({ sizeClass: actorSize(vessel) }),
+        weapon: devFreeze({ id: weapon.id, baseDamage: weapon.baseDamage }),
+        target: devFreeze({
+          condition: devFreeze({ hull: victim.condition.hull, shields: victim.condition.shields }),
         }),
       })
     )

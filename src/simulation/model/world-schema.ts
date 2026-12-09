@@ -14,7 +14,7 @@ import { StationCommodityMarketSchema, TradeDemandSchema, TradeOfferSchema } fro
 import { UInt32Schema } from '../../random/seeded-random';
 import { EncounterNameSchema } from '../contracts/encounter-rules';
 import { NpcBeamEventsSchema } from '../contracts/npc-decision-rules';
-import { isDevelopmentChecks } from '../dev-checks';
+import { devFreeze, isDevelopmentChecks } from '../dev-checks';
 import { ActorDeathEventsSchema } from './actor-death-event';
 import { PrimaryWeaponStateSchema, type PrimaryWeaponState } from './armament-state';
 import { ConstructionStateSchema } from './construction-state';
@@ -582,7 +582,7 @@ function sameWorldValue(input: unknown, parsed: unknown): boolean {
 function freezeWorldValue(value: unknown): void {
   if (!value || typeof value !== 'object') return;
   Object.values(value).forEach(freezeWorldValue);
-  Object.freeze(value);
+  devFreeze(value);
 }
 
 /** Freeze an internal draft without asserting invariants that require the completed transition. */

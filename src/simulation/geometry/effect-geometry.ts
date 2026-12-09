@@ -1,6 +1,7 @@
 /** Source-symbol geometry shared by simulation collision and presentation.
  * Matrices map image pixels through authored registration into world units;
  * camera zoom and display interpolation are renderer-only operations. */
+import { devFreeze } from '../dev-checks';
 import type { SpecialEffectState } from '../model/special-effect-state';
 import type { SpecialEffectGeometry } from './combat-geometry';
 
@@ -31,7 +32,7 @@ export function specialEffectAppearance(effect: SpecialEffectState, visual: Spec
     const debit = quantum === 0 ? inner.fadePerTick : Math.ceil(inner.fadePerTick / quantum) * quantum;
     innerAlpha = firstAlpha - (steps - 1) * debit;
   }
-  return Object.freeze({
+  return devFreeze({
     scale: effect.kind === 'pulse' ? effect.scalePercent / 100 : 1,
     innerScale: inner ? (inner.initialScalePercent + inner.growthPerTick * steps) / 100 : 1,
     alpha: ((effect.kind === 'pulse' ? effect.alphaPercent / 100 : 1) * Math.max(0, innerAlpha)) / 100,

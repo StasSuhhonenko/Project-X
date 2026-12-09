@@ -1,8 +1,9 @@
 /** Maintained viewport ink and compiled tween boundary. Recovery files are
  * never imported by runtime; these validated module assets are authoritative. */
 import { z } from 'zod';
-import { GlyphFontSchema, HudFieldSchema } from '../hud/hud-content';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { runtimeAssetUrl } from '../artwork/runtime-assets';
+import { GlyphFontSchema, HudFieldSchema } from '../hud/hud-content';
 import raw from './viewport-data.json';
 
 const finite = z.number().finite();
@@ -91,7 +92,7 @@ export const ViewportContentSchema = z
   .readonly();
 export const viewportContent = ViewportContentSchema.parse(raw);
 export const viewportAsset = (file: string) => runtimeAssetUrl(`assets/viewport/${file}`);
-export const viewportAssets = Object.freeze([
+export const viewportAssets = devFreeze([
   'viewport-top.svg',
   'viewport-minimap.svg',
   'viewport-arrival-panel.svg',

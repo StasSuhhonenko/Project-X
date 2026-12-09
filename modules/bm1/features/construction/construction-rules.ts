@@ -7,6 +7,7 @@ import {
   ConstructedStationServicesSchema,
   type ConstructionRules,
 } from '@engine/simulation/contracts/construction-rules';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import raw from './construction-data.json';
 
 /** Validate the maintained recovery projection once at the module boundary.
@@ -82,7 +83,7 @@ export function isConstructionDestinationHidden(structureId: number): boolean {
   return isWormholeGenerator(structureId);
 }
 
-export const construction: ConstructionRules = Object.freeze<ConstructionRules>({
+export const construction: ConstructionRules = devFreeze<ConstructionRules>({
   planCapacity: 9,
   evaluatePlanPurchase(context) {
     // Symbol-3-99010.as:42-45 adds the equipment market's full price adjustment.

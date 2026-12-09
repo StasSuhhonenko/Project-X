@@ -1,5 +1,6 @@
 /** Read-only departure validation shared by UI projection and atomic travel. */
 import { z } from 'zod';
+import { devFreeze } from '../../simulation/dev-checks';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { quoteSelectedTravel, type TravelQuote, type TravelQuoteEnvironment } from './travel-quote';
 
@@ -21,12 +22,12 @@ export function assessSelectedDeparture(
   quote: TravelQuote | null;
   fuelBalance: number | null;
 }> {
-  if (world.status !== 'active') return Object.freeze({ status: 'no-destination', quote: null, fuelBalance: null });
+  if (world.status !== 'active') return devFreeze({ status: 'no-destination', quote: null, fuelBalance: null });
   const player = selectPlayerEntity(world);
-  if (player.condition.repairing) return Object.freeze({ status: 'repairing', quote: null, fuelBalance: null });
+  if (player.condition.repairing) return devFreeze({ status: 'repairing', quote: null, fuelBalance: null });
   const quote = quoteSelectedTravel(world, environment);
   const result = (status: DepartureStatus, fuelBalance: number | null = null) =>
-    Object.freeze({ status, quote, fuelBalance });
+    devFreeze({ status, quote, fuelBalance });
   if (!quote) return result('no-destination');
   if (quote.status === 'unavailable') return result(quote.reason);
   const balance = player.inventory.resources[quote.fuelResourceId] ?? null;
@@ -37,12 +38,12 @@ export function assessSelectedDeparture(
   if (!origin?.mapPosition || !destination?.mapPosition) throw new Error('Quoted route geometry disappeared.');
   const approved = z.boolean().parse(
     environment.rules.canDepart(
-      Object.freeze({
+      devFreeze({
         progression: world.progression,
         destinationSystemId: destination.id,
         origin: origin.mapPosition,
         destination: destination.mapPosition,
-        estimate: Object.freeze({
+        estimate: devFreeze({
           durationDays: quote.durationDays,
           advanceDays: quote.advanceDays,
           fuelResourceId: quote.fuelResourceId,

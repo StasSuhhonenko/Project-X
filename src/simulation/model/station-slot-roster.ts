@@ -2,6 +2,7 @@
  * Authored visit holes retain their source order; constructed entry actors
  * follow in creation order. Pending markers never consume a slot. A destroyed
  * constructed deployment remains a historical hole until the next departure. */
+import { devFreeze } from '../dev-checks';
 import type { WorldState } from './world-state';
 
 export function stationActorSlots(world: WorldState): readonly (string | null)[] {
@@ -19,5 +20,5 @@ export function stationActorSlots(world: WorldState): readonly (string | null)[]
       if (!link || station.phase.kind === 'pending') return [];
       return [station.phase.kind === 'destroyed' ? null : link.entityId];
     }) ?? [];
-  return Object.freeze([...authored, ...constructed]);
+  return devFreeze([...authored, ...constructed]);
 }

@@ -3,6 +3,7 @@
  * position, stock, capacity, safe arithmetic and resource invariants. */
 import { z } from 'zod';
 import type { GameModule } from '../../content/game-module';
+import { devFreeze } from '../../simulation/dev-checks';
 import { RuntimeEntityIdSchema, SystemIdSchema } from '../../simulation/model/entity-components';
 import { commitWorld, type WorldState } from '../../simulation/model/world-schema';
 import { selectPlayerEntity, selectSelectedWorldTarget } from '../../simulation/model/world-selectors';
@@ -70,7 +71,7 @@ export function assessCargoTrade(
   environment: CargoTradeEnvironment,
   input: CargoTradeIntent
 ): CargoTradeAssessment {
-  const refuse = (refusal: CargoTradeRefusal): CargoTradeAssessment => Object.freeze({ quote: null, refusal });
+  const refuse = (refusal: CargoTradeRefusal): CargoTradeAssessment => devFreeze({ quote: null, refusal });
   const parsed = CargoTradeIntentSchema.safeParse(input);
   if (!parsed.success) return refuse('quantity');
   const intent = parsed.data,
@@ -109,7 +110,7 @@ export function assessCargoTrade(
   )
     return refuse('unavailable');
   if (target.kind === 'station' && intent.quantityTons !== 1) return refuse('quantity');
-  const context = Object.freeze({
+  const context = devFreeze({
     side: intent.side,
     kind: target.kind,
     terms,
@@ -146,7 +147,7 @@ export function assessCargoTrade(
   const nextBalance = balance + (intent.side === 'sell' ? 1 : -1) * plan.data.amount;
   if (!Number.isFinite(nextBalance) || nextBalance < 0 || nextBalance > Number.MAX_SAFE_INTEGER)
     return refuse('overflow');
-  return Object.freeze({
+  return devFreeze({
     quote: QuoteSchema.parse({
       terms,
       positions,

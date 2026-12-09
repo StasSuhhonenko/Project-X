@@ -13,6 +13,7 @@
  * before reveal is also terminal for this attempt; the host retries by mounting
  * a fresh scene with a fresh gate.
  */
+import { devFreeze } from '../simulation/dev-checks';
 import type { PresentationReadiness } from '../ui/gameplay-presentation';
 
 export type SceneRevealPhase = 'preparing' | 'revealed' | 'failed';
@@ -33,8 +34,8 @@ export interface SceneRevealGate {
   reportFailure(error: unknown): void;
 }
 
-const preparing: SceneRevealSnapshot = Object.freeze({ phase: 'preparing', error: null });
-const revealed: SceneRevealSnapshot = Object.freeze({ phase: 'revealed', error: null });
+const preparing: SceneRevealSnapshot = devFreeze({ phase: 'preparing', error: null });
+const revealed: SceneRevealSnapshot = devFreeze({ phase: 'revealed', error: null });
 
 export function createSceneRevealGate(): SceneRevealGate {
   let snapshot = preparing;
@@ -48,7 +49,7 @@ export function createSceneRevealGate(): SceneRevealGate {
   const settle = () => {
     if (snapshot.phase !== 'preparing') return;
     if (presentation === 'failed') {
-      publish(Object.freeze({ phase: 'failed', error: 'The game presentation could not be prepared.' }));
+      publish(devFreeze({ phase: 'failed', error: 'The game presentation could not be prepared.' }));
       return;
     }
     if (presentation === 'ready' && firstFrame) publish(revealed);
@@ -74,8 +75,8 @@ export function createSceneRevealGate(): SceneRevealGate {
     reportFailure: error => {
       if (snapshot.phase !== 'preparing') return;
       const message = error instanceof Error && error.message ? error.message : String(error);
-      publish(Object.freeze({ phase: 'failed', error: message }));
+      publish(devFreeze({ phase: 'failed', error: message }));
     },
   };
-  return Object.freeze(gate);
+  return devFreeze(gate);
 }

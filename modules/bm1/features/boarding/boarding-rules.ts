@@ -3,10 +3,11 @@
 import { WeaponDefinitionSchema } from '@engine/content/schemas/game-content';
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import type { BoardingContext, BoardingResult, BoardingRules } from '@engine/simulation/contracts/boarding-rules';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { Position } from '@engine/simulation/model/entity-components';
-import { missionData } from '../missions/mission-data';
 import moduleData from '../../public/game/module.json';
 import { rotatedHullBounds, worldOffsetToSourceStage, worldToSourceStage } from '../../world/source-geometry';
+import { missionData } from '../missions/mission-data';
 
 // The boarding contract supplies hulls. Use the equipment catalogue for weapon
 // names and minimum sizes so salvage follows the same rules as other equipment.
@@ -18,7 +19,7 @@ export function inBoardingBeamRange(targetPosition: Position, playerPosition: Po
   return Math.abs(stage.x - 298) < 20 && Math.abs(stage.y - 195) < 20;
 }
 
-export const boardingMessages = Object.freeze({
+export const boardingMessages = devFreeze({
   beam: 'Your team beams over to the disabled ship. Burned corpses litter the decks and they pilage what valuables they can find.',
   pillage: (amount: number) =>
     `    Your away team transports to the ship and takes what latinum they can find. They narrowly return as the ship self-destructs. You happily count the ${amount} bars of latinum you have stolen from this vessel.`,
@@ -71,7 +72,7 @@ export function resolveBoardingWithDraw(
   return finish({ kind: 'capture' }, boardingMessages.capture);
 }
 
-export const boarding: BoardingRules = Object.freeze<BoardingRules>({
+export const boarding: BoardingRules = devFreeze<BoardingRules>({
   beamOverMessage: boardingMessages.beam,
   assessBoarding(context) {
     const inBeamRange = inBoardingBeamRange(context.targetPosition, context.playerPosition, context.cameraZoom);

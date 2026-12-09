@@ -1,6 +1,7 @@
 /** Maintained UI-10 assets. Geometry is in original 600x450 stage pixels at
  * settled parent (90,410). Inputs are validated before mounting any artwork. */
 import { z } from 'zod';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { runtimeAssetUrl } from '../artwork/runtime-assets';
 import raw from './tactical-data.json';
 
@@ -43,7 +44,7 @@ export const tacticalPanelAssets = (previewAsset: string | null) =>
 /** Tactical panel ink for a target definition; undefined previews add none. */
 export const tacticalDefinitionAssets = (definitionId: number) =>
   tacticalPanelAssets(tacticalContent.previews.find(preview => preview.definitionId === definitionId)?.asset ?? null);
-export const tacticalAssets = Object.freeze([
+export const tacticalAssets = devFreeze([
   tacticalContent.background,
   tacticalContent.disabled,
   tacticalContent.arrow,

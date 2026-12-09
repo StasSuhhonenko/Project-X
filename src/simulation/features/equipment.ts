@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { GameModule } from '../../content/game-module';
 import { selectPopulation } from '../../features/production/production';
 import { EquipmentMarketSchema, EquipmentPriceSchema } from '../contracts/equipment-rules';
+import { devFreeze } from '../dev-checks';
 import { createArmament, type PrimaryWeaponState } from '../model/armament-state';
 import { RuntimeEntityIdSchema } from '../model/entity-components';
 import {
@@ -41,7 +42,7 @@ export function enterEquipmentMarket(world: WorldState, game: Pick<GameModule, '
   const declaredSystem = game.definition.systems.find(s => s.id === player.location.systemId)!;
   const system = effectiveSystem(world, game, declaredSystem);
   const market = EquipmentMarketSchema.parse(
-    game.rules.createEquipmentMarket?.(Object.freeze({ system, randomState: world.randomState })) ?? {
+    game.rules.createEquipmentMarket?.(devFreeze({ system, randomState: world.randomState })) ?? {
       marketAdjustment: 0,
       randomState: world.randomState,
     }
@@ -100,7 +101,7 @@ export function assessEquipment(
   operation: 'purchase' | 'sell'
 ): EquipmentAssessment {
   const refused = (refusal: NonNullable<EquipmentAssessment['refusal']>): EquipmentAssessment =>
-    Object.freeze({ price: null, refusal });
+    devFreeze({ price: null, refusal });
   const player = selectPlayerEntity(world),
     equipment = player.equipment;
   const config = game.definition.equipment,
@@ -141,7 +142,7 @@ export function assessEquipment(
   )
     return refused('unavailable');
   const price = game.rules.evaluateEquipmentPrice?.(
-    Object.freeze({
+    devFreeze({
       operation,
       vessel,
       weapon,
@@ -165,7 +166,7 @@ export function assessEquipment(
       );
     if (!hasSpace) return refused('inventory-full');
   }
-  return Object.freeze({
+  return devFreeze({
     price: parsed,
     refusal: null,
   });

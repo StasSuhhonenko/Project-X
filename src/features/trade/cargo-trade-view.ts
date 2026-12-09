@@ -2,6 +2,7 @@
  * actions without holding references to merchant actors or cargo pods. */
 import type { AppStoreState } from '../../app/app-store';
 import type { GameModule } from '../../content/game-module';
+import { devFreeze } from '../../simulation/dev-checks';
 import { selectPlayerEntity, selectSelectedWorldTarget } from '../../simulation/model/world-selectors';
 import { totalCargoTons } from '../cargo/cargo-quantities';
 import { assessCargoTrade, type CargoTradeIntent, type CargoTradeRefusal } from './cargo-transactions';
@@ -61,9 +62,9 @@ export function selectResourceSalesView(state: AppStoreState, game: GameModule):
   if (!state.world || !game.rules.quoteResourceSale) return null;
   const world = state.world,
     player = selectPlayerEntity(world);
-  return Object.freeze(
+  return devFreeze(
     game.definition.resources.map(resource =>
-      Object.freeze({
+      devFreeze({
         resourceId: resource.id,
         label: resource.label,
         balance: player.inventory.resources[resource.id] ?? 0,
@@ -103,17 +104,17 @@ export function selectCargoHoldView(state: AppStoreState, game: GameModule): Car
   if (!vessel) return null;
   const positions = Array.from({ length: config.slotCapacity }, (_, slot) => {
     const pod = player.inventory.cargo.find(pod => pod.slot === slot);
-    return Object.freeze({
+    return devFreeze({
       slot,
       goodsId: pod?.goodsId ?? null,
       tons: pod?.tons ?? 0,
       label: config.goods.find(goods => goods.id === pod?.goodsId)?.label ?? '',
     });
   });
-  return Object.freeze({
+  return devFreeze({
     capacityTons: vessel.cargoCapacity,
     usedTons: totalCargoTons(player.inventory.cargo),
-    positions: Object.freeze(positions),
+    positions: devFreeze(positions),
   });
 }
 
@@ -127,7 +128,7 @@ export function selectCommodityMarketView(state: AppStoreState, game: GameModule
   const vessel = game.catalog.getShipDefinition(player.definitionId);
   if (!vessel) return null;
   const action = (side: 'buy' | 'sell', row: number, quantityTons: number): CommodityMarketAction => {
-    const intent: CargoTradeIntent = Object.freeze({
+    const intent: CargoTradeIntent = devFreeze({
       merchantEntityId: merchant.id,
       systemId: merchant.location.systemId,
       side,
@@ -143,7 +144,7 @@ export function selectCommodityMarketView(state: AppStoreState, game: GameModule
       },
       intent
     );
-    return Object.freeze({
+    return devFreeze({
       intent,
       refusal: assessment.refusal,
       quantityTons: assessment.quote?.quantityTons ?? 0,
@@ -188,12 +189,12 @@ export function selectCommodityMarketView(state: AppStoreState, game: GameModule
             : []),
         ];
   if (rows.length === 0) return null;
-  return Object.freeze({
+  return devFreeze({
     merchantEntityId: merchant.id,
     merchantDefinitionId: merchant.definitionId,
     stationId: merchant.kind === 'station' ? merchant.stationId : null,
     kind: merchant.kind,
     systemId: merchant.location.systemId,
-    rows: Object.freeze(rows.map(row => Object.freeze(row))),
+    rows: devFreeze(rows.map(row => devFreeze(row))),
   });
 }

@@ -4,6 +4,7 @@ import type { GameModule } from '../../content/game-module';
 import type { GameModuleDefinition, SystemDefinition } from '../../content/schemas/game-module';
 import { selectSystemGovernments } from '../../features/governments/governments';
 import { ConstructedStationServicesSchema } from '../contracts/construction-rules';
+import { devFreeze } from '../dev-checks';
 import type { ConstructionState } from '../model/construction-state';
 import type { WorldState } from '../model/world-state';
 
@@ -14,7 +15,7 @@ export function effectiveStations(
   historicalStationIds: readonly string[] = []
 ): SystemDefinition['stations'] {
   if (!construction || !rules) return system.stations;
-  return Object.freeze([
+  return devFreeze([
     ...system.stations,
     ...construction.stations.flatMap(station => {
       if (
@@ -28,7 +29,7 @@ export function effectiveStations(
       )
         return [];
       return [
-        Object.freeze({
+        devFreeze({
           id: station.id,
           name: station.name,
           structureDefinitionId: station.structureDefinitionId,
@@ -49,7 +50,7 @@ export function effectiveSystem(
   system: SystemDefinition,
   historicalStationIds: readonly string[] = []
 ): SystemDefinition {
-  return Object.freeze({
+  return devFreeze({
     ...system,
     ...selectSystemGovernments(world, system),
     stations: effectiveStations(system, world.construction, game.rules.construction, historicalStationIds),
@@ -65,9 +66,9 @@ export function effectivePresentationDefinition(
 ): GameModuleDefinition {
   if (!governments?.length && !construction?.stations.some(station => station.phase.kind === 'complete'))
     return game.definition;
-  return Object.freeze({
+  return devFreeze({
     ...game.definition,
-    systems: Object.freeze(
+    systems: devFreeze(
       game.definition.systems.map(system => effectiveSystem({ construction, governments }, game, system))
     ),
   });

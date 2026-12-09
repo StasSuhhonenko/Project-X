@@ -1,4 +1,5 @@
 import type { GameModule } from '../../content/game-module';
+import { devFreeze } from '../../simulation/dev-checks';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { selectPopulation } from '../production/production';
 import { assignSystemGovernments, selectSystemGovernments } from './governments';
@@ -11,7 +12,7 @@ export function enterGovernmentSystem(world: WorldState, game: GameModule): Worl
   const system = game.definition.systems.find(row => row.id === systemId);
   if (!system) throw Error('Government entry requires a declared system.');
   const classificationId = policy.classifyEntry(
-    Object.freeze({
+    devFreeze({
       systemId,
       ...selectSystemGovernments(world, system),
       standing: world.lifecycle.systemStanding.find(row => row.systemId === systemId)?.value ?? null,

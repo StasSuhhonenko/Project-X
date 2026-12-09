@@ -1,6 +1,7 @@
 /** Source display arithmetic only. No target command or simulation state can
  * be mutated here; NPC strength is hull; station strength uses its supplied scalar. */
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { SelectedTargetView } from '@engine/ui/selected-target-view';
 import { tacticalContent } from './tactical-content';
 
@@ -34,7 +35,7 @@ export function createTacticalReadModel(
       : target.combat
         ? target.combat.strength / target.combat.maximumStrength
         : null;
-  return Object.freeze({
+  return devFreeze({
     id: target.id,
     asset: preview.asset,
     label: target.kind === 'npc-ship' ? (target.displayName ?? entity.name) : entity.name,

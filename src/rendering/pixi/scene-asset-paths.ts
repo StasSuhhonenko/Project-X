@@ -1,4 +1,5 @@
 /** One asset inventory for scene creation and precommit travel readiness. */
+import { devFreeze } from '../../simulation/dev-checks';
 import { equipmentArmaments } from '../../simulation/model/equipment-state';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import type { PixiSceneDefinition as GameModuleDefinition } from './configuration';
@@ -86,5 +87,5 @@ export function sceneAssetPaths(world: WorldState, definition: GameModuleDefinit
     const visual = definition.visuals.entities.find(candidate => candidate.entityDefinitionId === definitionId);
     if (visual) paths.push(visual.image);
   });
-  return Object.freeze([...new Set(paths)]);
+  return devFreeze([...new Set(paths)]);
 }

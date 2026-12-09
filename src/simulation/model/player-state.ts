@@ -1,5 +1,6 @@
 /** Validated player-start DTO and the narrow state consumed by movement rules. */
 import { z } from 'zod';
+import { devFreeze } from '../dev-checks';
 import {
   FlightModeSchema,
   NonNegativeNumberSchema,
@@ -65,7 +66,7 @@ export function parsePlayerMovementState(input: unknown): PlayerMovementState {
 
 /** Seal trusted rule output before another feature consumes it. */
 export function freezePlayerMovementState(player: PlayerMovementState): PlayerMovementState {
-  Object.freeze(player.position);
-  if (player.notice) Object.freeze(player.notice);
-  return Object.freeze(player);
+  devFreeze(player.position);
+  if (player.notice) devFreeze(player.notice);
+  return devFreeze(player);
 }

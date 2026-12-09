@@ -2,6 +2,7 @@
  * including unknown input. */
 import { createStore } from 'zustand/vanilla';
 import type { TextCommandIntent } from '@engine/simulation/contracts/text-command';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { stepToward } from '../../../shell/frame-step';
 import { CHEAT_GROWTH as growth } from './cheat-growth';
 
@@ -14,9 +15,9 @@ interface CheatView {
 
 export function createCheatController() {
   const store = createStore<CheatView>(() =>
-    Object.freeze({ open: false, scale: growth.initialScale, text: '', revision: 0 })
+    devFreeze({ open: false, scale: growth.initialScale, text: '', revision: 0 })
   );
-  const commit = (next: CheatView) => store.setState(Object.freeze(next), true);
+  const commit = (next: CheatView) => store.setState(devFreeze(next), true);
   const close = () => commit({ ...store.getState(), open: false, text: '', scale: growth.initialScale });
   return Object.freeze({
     getSnapshot: store.getState,

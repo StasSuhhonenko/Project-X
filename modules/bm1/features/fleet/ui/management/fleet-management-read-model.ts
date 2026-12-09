@@ -1,6 +1,7 @@
 /** Type 25's two dynamic receivers. All ship and standing facts come from the
  * host publication. Source map labels also cover stops without spatial content. */
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { FleetManagementView } from '@engine/ui/fleet-management-view';
 import { constructionDestinationNames } from '../../../construction/construction-rules';
 import { FLEET_PATROL_MISSION_ID, FLEET_TRADE_MISSION_ID } from '../../fleet-order-rules';
@@ -24,7 +25,7 @@ export function createFleetManagementReadModel(
   destinationSystemId: number | null,
   definition: Pick<GameModuleDefinition, 'content'>
 ) {
-  if (!row) return Object.freeze({ loctext: '', itemdesc: 'No ship to display...', portraitDefinitionId: null });
+  if (!row) return devFreeze({ loctext: '', itemdesc: 'No ship to display...', portraitDefinitionId: null });
   const hull = definition.content.entityDefinitions.find(entity => entity.id === row.definitionId);
   if (hull?.category !== 'ship') throw new Error(`Missing managed hull definition ${row.definitionId}.`);
   // SWF 6 takes the friendly branch for missing or zero standing. The raw
@@ -33,7 +34,7 @@ export function createFleetManagementReadModel(
     row.systemId !== null && (row.standing ?? 0) < 0
       ? 'In Enemy Territory (Red Alert)'
       : 'In Friendly Territory (Green Alert)';
-  return Object.freeze({
+  return devFreeze({
     loctext: mapLabel(destinationSystemId),
     itemdesc: [
       `Name: ${row.name}`,

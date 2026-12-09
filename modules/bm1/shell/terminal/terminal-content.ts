@@ -2,6 +2,7 @@
  * pixels. Each nested object/array is frozen at validation; callers cannot
  * alter the selected source frame or replace a staged asset reference. */
 import { z } from 'zod';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { SourceMatrixSchema } from '../artwork/player-hull-art';
 import { runtimeAssetUrl } from '../artwork/runtime-assets';
 import raw from './terminal-data.json';
@@ -63,7 +64,7 @@ export const TerminalContentSchema = z
   .readonly();
 export const terminalContent = TerminalContentSchema.parse(raw);
 export const terminalAsset = (file: string) => runtimeAssetUrl(`assets/terminal/${file}`);
-export const terminalAssets = Object.freeze([
+export const terminalAssets = devFreeze([
   terminalContent.control.file,
   ...terminalContent.page.map(p => p.file),
   ...terminalContent.death.map(p => p.file),

@@ -35,6 +35,7 @@ import { createKeyboardControls, type KeyboardControls } from '../platform/keybo
 import { createPresentedFrameSource } from '../rendering/contracts/presented-frame';
 import type { SpatialPresentation, SpatialStill, SpatialView } from '../rendering/contracts/spatial-presentation';
 import { IDLE_PLAYER_CONTROLS } from '../simulation/commands/player-controls';
+import { devFreeze } from '../simulation/dev-checks';
 import type {
   DeletePlanIntent,
   PlanPurchaseIntent,
@@ -524,7 +525,7 @@ function GameScene({
         !world.entities.some(entity => entity.id === contact.id && entity.kind === contact.kind)
       )
         return;
-      setWorldActivation(Object.freeze({ ...contact, sequence: ++activationSequence.current }));
+      setWorldActivation(devFreeze({ ...contact, sequence: ++activationSequence.current }));
     },
     [store, vesselPurchase, travelLifecycle]
   );

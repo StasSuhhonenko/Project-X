@@ -2,10 +2,11 @@
  * The player registration and world zoom pivot are deliberately distinct.
  * Inputs/outputs use logical source pixels (world units before camera zoom).
  */
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { Position } from '@engine/simulation/model/entity-components';
 
-export const PLAYER_STAGE_ANCHOR = Object.freeze({ x: 298.6, y: 195.5 });
-const WORLD_ZOOM_PIVOT = Object.freeze({ x: 298, y: 195 });
+export const PLAYER_STAGE_ANCHOR = devFreeze({ x: 298.6, y: 195.5 });
+const WORLD_ZOOM_PIVOT = devFreeze({ x: 298, y: 195 });
 
 /** Displayed AABB extents of a centred hull after rotation and camera zoom.
  * Surface contact and ship boarding share this source hitTest approximation. */

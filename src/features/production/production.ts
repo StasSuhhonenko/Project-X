@@ -2,6 +2,7 @@ import { isBuildableStructure } from '../../content/construction-eligibility';
 import type { GameModule } from '../../content/game-module';
 import type { LifecycleDefinition } from '../../content/schemas/lifecycle-content';
 import type { GameRules } from '../../simulation/contracts/game-rules';
+import { devFreeze } from '../../simulation/dev-checks';
 import {
   advancePendingStation,
   appendGeneratedStation,
@@ -74,7 +75,7 @@ export function settleProductionArrival(
   const completionFacts = prepared.ready.map(station => {
     const structure = content.entityDefinitions.find(row => row.id === station.structureDefinitionId);
     if (!isBuildableStructure(structure)) throw Error('Production completion lacks a buildable structure.');
-    return Object.freeze({
+    return devFreeze({
       stationId: station.id,
       structureId: structure.id,
       systemId: station.systemId,
@@ -83,7 +84,7 @@ export function settleProductionArrival(
       strengthDelta: structure.planetStrengthChange,
     });
   });
-  const stations: ArrivalFacts['stations'] = Object.freeze([
+  const stations: ArrivalFacts['stations'] = devFreeze([
     ...(lifecycle?.stationRecords ?? []).flatMap(record => {
       if (!isStationPresent(record, world.lifecycle)) return [];
       const placement = systems
@@ -102,8 +103,8 @@ export function settleProductionArrival(
             .sort()
         : [record.id];
       return [
-        Object.freeze({
-          rowRef: Object.freeze({ kind: 'authored' as const, id: record.id }),
+        devFreeze({
+          rowRef: devFreeze({ kind: 'authored' as const, id: record.id }),
           systemId: record.homeSystemId,
           name: placement.name,
           destructionGroup: 'authored:' + group.join(','),
@@ -113,8 +114,8 @@ export function settleProductionArrival(
     ...(world.construction?.stations ?? [])
       .filter(row => row.phase.kind !== 'destroyed')
       .map(record =>
-        Object.freeze({
-          rowRef: Object.freeze({ kind: 'constructed' as const, id: record.id }),
+        devFreeze({
+          rowRef: devFreeze({ kind: 'constructed' as const, id: record.id }),
           systemId: record.systemId,
           name: record.name,
           destructionGroup: 'constructed:' + record.id,
@@ -125,14 +126,14 @@ export function settleProductionArrival(
   const governmentCensus = selectGovernmentCensus(world, game);
   const outcome = ArrivalOutcomeSchema.parse(
     policy.settleArrival(
-      Object.freeze({
+      devFreeze({
         ...trip,
         randomState: world.randomState,
         oreYield: initialProduction.oreYield,
-        resources: Object.freeze({ ...player.inventory.resources }),
-        systems: Object.freeze(
+        resources: devFreeze({ ...player.inventory.resources }),
+        systems: devFreeze(
           systems.map(system =>
-            Object.freeze({
+            devFreeze({
               name: system.name,
               entered: initialProduction.population.some(row => row.systemId === system.id),
               populationBillions:
@@ -143,11 +144,11 @@ export function settleProductionArrival(
           )
         ),
         governmentCensus,
-        governments: Object.freeze(governments.map(({ id, name }) => Object.freeze({ id, name }))),
+        governments: devFreeze(governments.map(({ id, name }) => devFreeze({ id, name }))),
         playerGovernmentName: player.identity?.governmentName ?? null,
-        structures: Object.freeze(
+        structures: devFreeze(
           content.entityDefinitions.filter(isBuildableStructure).map(structure =>
-            Object.freeze({
+            devFreeze({
               id: structure.id,
               constructionScale: structure.constructionScale,
               populationChangeBillions: structure.populationChangeBillions,
@@ -156,12 +157,12 @@ export function settleProductionArrival(
           )
         ),
         stations,
-        completions: Object.freeze(completionFacts),
-        fleet: Object.freeze(
+        completions: devFreeze(completionFacts),
+        fleet: devFreeze(
           (world.fleet?.ships ?? []).map(ship => {
             const hull = content.entityDefinitions.find(row => row.id === ship.definitionId);
             if (hull?.category !== 'ship') throw Error('Production fleet ship lacks a hull.');
-            return Object.freeze({
+            return devFreeze({
               shipId: ship.id,
               name: ship.name,
               systemId: ship.systemId,
@@ -171,7 +172,7 @@ export function settleProductionArrival(
             });
           })
         ),
-        standingAt: Object.freeze(world.lifecycle.systemStanding.map(entry => Object.freeze({ ...entry }))),
+        standingAt: devFreeze(world.lifecycle.systemStanding.map(entry => devFreeze({ ...entry }))),
       })
     )
   );
@@ -257,7 +258,7 @@ export function settleProductionArrival(
   }
   if (candidate.construction?.stations.some(row => ready.includes(row.id) && row.phase.kind === 'pending'))
     throw Error('Production must settle every surviving ready site.');
-  return { ...candidate, randomState: outcome.randomState, arrivalNotices: Object.freeze(notices) };
+  return { ...candidate, randomState: outcome.randomState, arrivalNotices: devFreeze(notices) };
 }
 
 function resolveStationRef(

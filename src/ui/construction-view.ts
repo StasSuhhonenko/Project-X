@@ -9,6 +9,7 @@ import {
   PlanPurchaseDecisionSchema,
   type PlanPurchaseDecision,
 } from '../simulation/contracts/construction-rules';
+import { devFreeze } from '../simulation/dev-checks';
 import {
   StartConstructionIntentSchema,
   type DeletePlanIntent,
@@ -78,26 +79,26 @@ export function selectConstructionView(state: AppStoreState, game: GameModule): 
     ? (effectiveStations(system, construction, rules).find(placement => placement.id === station.stationId)
         ?.planOffers ?? [])
     : [];
-  return Object.freeze({
+  return devFreeze({
     ...binding,
     systemId: system.id,
     governmentId: system.governmentId,
     stationEntityId: station?.id ?? null,
-    plans: Object.freeze(
+    plans: devFreeze(
       construction.plans.map((id, planIndex) =>
         id === null
           ? null
-          : Object.freeze({
+          : devFreeze({
               ...plan(getStructure(id)),
-              deleteIntent: Object.freeze({ ...binding, planIndex, structureDefinitionId: id }),
+              deleteIntent: devFreeze({ ...binding, planIndex, structureDefinitionId: id }),
             })
       )
     ),
-    offers: Object.freeze(
+    offers: devFreeze(
       offers.map((id, offerIndex) => {
         if (id === null) return null;
         const structure = getStructure(id);
-        return Object.freeze({
+        return devFreeze({
           ...plan(structure),
           offerIndex,
           description: structure.description,
@@ -111,7 +112,7 @@ export function selectConstructionView(state: AppStoreState, game: GameModule): 
               })
             )
           ).price,
-          purchaseIntent: Object.freeze({
+          purchaseIntent: devFreeze({
             ...binding,
             stationEntityId: station!.id,
             offerIndex,
@@ -120,12 +121,12 @@ export function selectConstructionView(state: AppStoreState, game: GameModule): 
         });
       })
     ),
-    sites: Object.freeze(
+    sites: devFreeze(
       construction.deployments.flatMap(link => {
         const site = construction.stations.find(station => station.id === link.stationId);
         if (!site || site.phase.kind !== 'pending') return [];
         return [
-          Object.freeze({
+          devFreeze({
             entityId: link.entityId,
             stationId: site.id,
             structureDefinitionId: site.structureDefinitionId,

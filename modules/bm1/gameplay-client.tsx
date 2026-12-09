@@ -2,6 +2,7 @@
 import { useMemo } from 'react';
 import type { GameModule } from '@engine/content/game-module';
 import { loadPixiSceneDefinition } from '@engine/rendering/pixi/configuration';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { GameplayPresentation as HostGameplay } from '@engine/ui/gameplay-presentation';
 import type { GameplayClient } from '@engine/ui/module-client';
 import { GameplayPresentation, TerminalPresentation } from './shell/gameplay-presentation';
@@ -14,7 +15,7 @@ export async function createGameplayClient(game: GameModule): Promise<GameplayCl
       // Keep the host's effective placements for contacts, offers and local
       // preparation. The spatial adapter retains the validated startup binding.
       const systems = props.definition.systems;
-      const presentationDefinition = useMemo(() => Object.freeze({ ...definition, systems }), [systems]);
+      const presentationDefinition = useMemo(() => devFreeze({ ...definition, systems }), [systems]);
       return <GameplayPresentation {...props} definition={presentationDefinition} />;
     },
     { travelPresentation: GameplayPresentation.travelPresentation }

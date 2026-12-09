@@ -18,6 +18,7 @@
  * does not flash.
  */
 import { z } from 'zod';
+import { devFreeze } from '../../simulation/dev-checks';
 import type { DurabilityComponent } from '../../simulation/model/entity-components';
 import { combinedDurabilityPercent } from '../../simulation/model/npc-state';
 import type { WorldState } from '../../simulation/model/world-state';
@@ -163,7 +164,7 @@ export function createShieldFlashTracker(
   };
 
   reset(initialWorld);
-  return Object.freeze({
+  return devFreeze({
     advance,
     reset,
     /** Overlay alpha for an actor at the latest observed tick; 0 means hidden. */

@@ -1,6 +1,7 @@
 /** Source Symbol3:93518/85811 and Page1:25841 loadplayer(). Self
  * trade-ins from planets or station offers. Fleet purchases use their own rules. */
 import type { VesselPurchaseApproval, VesselPurchaseContext } from '@engine/simulation/contracts/vessel-purchase';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { worldToSourceStage } from '../../world/source-geometry';
 import { createVesselReplacement } from './vessel-replacement';
 
@@ -22,11 +23,11 @@ export function evaluateVesselPurchase(context: VesselPurchaseContext): VesselPu
   // not refund. The empire source guard uses OLD price/4, independently of debit.
   const cost = Math.max(0, (nextVessel.basePrice - currentVessel.basePrice) / (empire ? 4 : 1));
   const { vesselDefinitionId: _vesselDefinitionId, ...replacement } = createVesselReplacement(context);
-  return Object.freeze({
+  return devFreeze({
     ...replacement,
     resourceId,
     cost,
     minimumBalance: empire ? currentVessel.basePrice / 4 : cost,
-    notice: Object.freeze({ code: 'vessel-purchased', message: 'You have just made a purchase...' }),
+    notice: devFreeze({ code: 'vessel-purchased', message: 'You have just made a purchase...' }),
   });
 }

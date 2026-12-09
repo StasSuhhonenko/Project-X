@@ -1,5 +1,6 @@
 /** Narrow publication source for transient death ink. Unlike React props, this
  * subscription observes every completed tick even when React batches renders. */
+import { devFreeze } from '../simulation/dev-checks';
 import type { ActorDeathEvent } from '../simulation/model/actor-death-event';
 import type { WorldState } from '../simulation/model/world-state';
 
@@ -22,10 +23,10 @@ export function createActorDeathSource(source: {
   ): () => void;
 }): ActorDeathSource {
   const project = (state: ReturnType<typeof source.getState>): ActorDeathPublication =>
-    Object.freeze({
+    devFreeze({
       tick: state.world?.tick ?? 0,
       sessionRevision: state.sessionRevision,
-      events: state.world?.actorDeathEvents ?? Object.freeze([]),
+      events: state.world?.actorDeathEvents ?? devFreeze([]),
     });
   return {
     getSnapshot: () => project(source.getState()),

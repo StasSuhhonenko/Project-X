@@ -2,6 +2,7 @@
 import type { GameModule } from '../../content/game-module';
 import { assignSystemGovernments, selectGovernmentCensus } from '../../features/governments/governments';
 import { TextCommandIntentSchema, TextCommandResultSchema, type TextCommandIntent } from '../contracts/text-command';
+import { devFreeze } from '../dev-checks';
 import { applyStandingUpdates, hasExactStandingScope } from '../model/lifecycle-state';
 import { applyProgressionAssignment } from '../model/progression-state';
 import { commitWorld } from '../model/world-schema';
@@ -19,10 +20,10 @@ export function submitTextCommand(
   const intent = TextCommandIntentSchema.safeParse(input);
   if (!intent.success || world.status !== 'active' || !game.rules.resolveTextCommand) return unchanged;
   const player = selectPlayerEntity(world);
-  const standingSystemIds = game.definition.lifecycle?.standingSystemIds ?? Object.freeze([]);
+  const standingSystemIds = game.definition.lifecycle?.standingSystemIds ?? devFreeze([]);
   const parsed = TextCommandResultSchema.safeParse(
     game.rules.resolveTextCommand(
-      Object.freeze({
+      devFreeze({
         text: intent.data.text,
         resources: player.inventory.resources,
         systemId: player.location.systemId,

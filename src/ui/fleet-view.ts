@@ -2,6 +2,7 @@
 import type { AppStoreState } from '../app/app-store';
 import type { GameModule } from '../content/game-module';
 import type { FleetAcquisitionDecision, FleetReleaseQuote } from '../simulation/contracts/fleet-rules';
+import { devFreeze } from '../simulation/dev-checks';
 import {
   quoteFleetAcquisition,
   quoteFleetRelease,
@@ -52,16 +53,16 @@ export function selectFleetView(state: AppStoreState, game: GameModule): FleetVi
   const player = selectPlayerEntity(world);
   const planet = world.entities.find(actor => actor.kind === 'planet');
   const currency = { sessionRevision: state.sessionRevision, rosterRevision: fleet.nextOwnedShipSequence };
-  return Object.freeze({
+  return devFreeze({
     ordersAvailable: Boolean(game.rules.fleet.orders),
     entrySlotCount: world.entryActorSlotCount,
     slotCursor: world.specialActorSlots.length,
-    deployments: Object.freeze(
+    deployments: devFreeze(
       world.specialActorSlots.flatMap((entityId, slot) => {
         const link = fleet.deployments.find(link => link.entityId === entityId);
         return link
           ? [
-              Object.freeze({
+              devFreeze({
                 ownedShipId: link.ownedShipId,
                 entityId: link.entityId,
                 orderId: link.orderId ?? null,
@@ -71,9 +72,9 @@ export function selectFleetView(state: AppStoreState, game: GameModule): FleetVi
           : [];
       })
     ),
-    ships: Object.freeze(
+    ships: devFreeze(
       fleet.ships.map(ship =>
-        Object.freeze({
+        devFreeze({
           ownedShipId: ship.id,
           definitionId: ship.definitionId,
           name: ship.name,
@@ -84,15 +85,15 @@ export function selectFleetView(state: AppStoreState, game: GameModule): FleetVi
         })
       )
     ),
-    acquisitionOffers: Object.freeze(
+    acquisitionOffers: devFreeze(
       !planet || world.status !== 'active'
         ? []
         : selectVesselOfferSources(world, game).flatMap(source =>
             [...new Set(source.ids)].flatMap(id => {
               if (id === null || !game.catalog.getShipDefinition(id)) return [];
               return [
-                Object.freeze({
-                  intent: Object.freeze({
+                devFreeze({
+                  intent: devFreeze({
                     ...currency,
                     systemId: player.location.systemId,
                     planetEntityId: planet.id,
@@ -105,7 +106,7 @@ export function selectFleetView(state: AppStoreState, game: GameModule): FleetVi
             })
           )
     ),
-    releaseOffers: Object.freeze(
+    releaseOffers: devFreeze(
       world.specialActorSlots.flatMap(entityId => {
         const link = fleet.deployments.find(link => link.entityId === entityId);
         if (!link) return [];
@@ -113,8 +114,8 @@ export function selectFleetView(state: AppStoreState, game: GameModule): FleetVi
         const quote = quoteFleetRelease(world, game, ship.id, link.entityId);
         return quote
           ? [
-              Object.freeze({
-                intent: Object.freeze({ ...currency, ownedShipId: ship.id, entityId: link.entityId }),
+              devFreeze({
+                intent: devFreeze({ ...currency, ownedShipId: ship.id, entityId: link.entityId }),
                 definitionId: ship.definitionId,
                 name: ship.name,
                 quote,

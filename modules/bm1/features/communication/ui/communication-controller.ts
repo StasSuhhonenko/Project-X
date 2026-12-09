@@ -1,6 +1,7 @@
 /** Per-mounted-scene observation of the latest authoritative report. It owns no
  * simulation acknowledgment: close changes only this transient attachment. */
 import { createStore } from 'zustand/vanilla';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { NoticeMessageSchema, type PlayerFeedbackComponent } from '@engine/simulation/model/entity-components';
 import { stepToward } from '../../../shell/frame-step';
 import { CONTACT_LAYOUT as layout } from '../../contact/ui/contact-layout';
@@ -21,14 +22,14 @@ interface CommunicationView {
 export function createCommunicationController(initial: CommunicationOutcome | null) {
   const baseline = initial?.sequence ?? 0;
   const store = createStore<CommunicationView>(() =>
-    Object.freeze({
+    devFreeze({
       observed: baseline,
       pending: null,
       report: null,
       scale: layout.initialScale,
     })
   );
-  const commit = (next: CommunicationView) => store.setState(Object.freeze(next), true);
+  const commit = (next: CommunicationView) => store.setState(devFreeze(next), true);
   return Object.freeze({
     getSnapshot: store.getState,
     subscribe: (listener: () => void) => store.subscribe(listener),
@@ -39,7 +40,7 @@ export function createCommunicationController(initial: CommunicationOutcome | nu
       commit({
         ...current,
         pending: null,
-        report: Object.freeze({
+        report: devFreeze({
           sequence: current.observed + 1,
           code: 'planet-scan',
           message: NoticeMessageSchema.parse(message),

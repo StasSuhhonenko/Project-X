@@ -1,6 +1,7 @@
 /** Format contact text from the host's current offer. The trade operation
  * checks what the player can buy when they act on the offer. */
 import type { PurchaseView } from '@engine/features/trade/purchase-view';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { layoutHudText } from '../../../shell/hud/hud-glyphs';
 import { contactContent } from '../../contact/ui/contact-content';
 import type { PurchaseHint } from '../../contact/ui/contact-controller';
@@ -14,7 +15,7 @@ export function purchaseTexts(offer: PurchaseView, hint: PurchaseHint) {
       : hint === 'busy'
         ? 'Are we done here? I am on a busy schedule.'
         : '';
-  const texts = Object.freeze({ shiptext, buy: 'Buy Goods' });
+  const texts = devFreeze({ shiptext, buy: 'Buy Goods' });
   const plane = contactContent.planes.find(p => p.id === 'UI-18')!;
   plane.fields.forEach(({ field }) => layoutHudText(field, texts[field.variable as keyof typeof texts] ?? ''));
   return texts;

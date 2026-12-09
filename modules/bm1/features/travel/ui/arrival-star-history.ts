@@ -1,6 +1,7 @@
 /** Page1 frame2 star handlers: independent horizontal drift and ordered random
  * edge respawns. View-owned randomness never advances simulation RNG or saves. */
 import { nextRandomUnit } from '@engine/random/seeded-random';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { viewportContent } from '../../../shell/viewport/viewport-content';
 
 /** One operation-local history. Sampling rate cannot affect respawns; callers
@@ -11,7 +12,7 @@ export function createArrivalStarHistory() {
     current = initial,
     step = -1,
     seed = 271828;
-  return Object.freeze({
+  return devFreeze({
     sample(elapsedMs: number) {
       if (!Number.isFinite(elapsedMs) || elapsedMs < 0) throw Error('Invalid arrival star time.');
       const position = (elapsedMs * 13) / 1000;
@@ -37,9 +38,9 @@ export function createArrivalStarHistory() {
         });
         step += 1;
       }
-      return Object.freeze(
+      return devFreeze(
         current.map((star, index) =>
-          Object.freeze(
+          devFreeze(
             star.respawned
               ? star
               : {

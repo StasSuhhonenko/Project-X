@@ -5,6 +5,7 @@
  */
 import { nextRandomUnit } from '@engine/random/seeded-random';
 import type { GameRules } from '@engine/simulation/contracts/game-rules';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { freezeNpcMovementState } from '@engine/simulation/model/npc-state';
 import { freezePlayerMovementState } from '@engine/simulation/model/player-state';
 import { boarding } from './boarding-rules';
@@ -17,7 +18,7 @@ import { evaluateRepairStart, updateRepair } from './repair';
 import { getSpecialWeapon } from './special-devices';
 import { resolveStationMembership, validateStationMembership } from './station-membership';
 
-export const rules: GameRules = Object.freeze<GameRules>({
+export const rules: GameRules = devFreeze<GameRules>({
   boarding,
   createVisitEncounter,
   decideNpcCombat,
@@ -40,7 +41,7 @@ export const rules: GameRules = Object.freeze<GameRules>({
   quoteResourceSale,
   validateEquipmentMarket: (_system, adjustment) => adjustment === 0,
   evaluateEquipmentPrice: ({ operation }) =>
-    Object.freeze({
+    devFreeze({
       resourceId: 'credits',
       amount: operation === 'sell' ? 2 : 3,
       minimumBalance: operation === 'sell' ? 0 : 3,
@@ -90,10 +91,10 @@ export const rules: GameRules = Object.freeze<GameRules>({
     if (context.encounterId !== 'station-patrol') throw new Error(`Unknown demo encounter ${context.encounterId}.`);
     const station = context.targetCandidates.find(candidate => candidate.kind === 'station');
     if (!station) throw new Error('The station patrol requires a station target.');
-    return Object.freeze({
-      position: Object.freeze({ x: context.playerPosition.x + 72, y: context.playerPosition.y + 48 }),
+    return devFreeze({
+      position: devFreeze({ x: context.playerPosition.x + 72, y: context.playerPosition.y + 48 }),
       targetEntityId: station.id,
-      targetOffset: Object.freeze({ x: 24, y: -12 }),
+      targetOffset: devFreeze({ x: 24, y: -12 }),
       randomState: context.seed,
     });
   },
@@ -103,7 +104,7 @@ export const rules: GameRules = Object.freeze<GameRules>({
     movement: freezeNpcMovementState({
       ...npc,
       position: { x: npc.position.x, y: npc.position.y - Math.min(1, vessel.maximumSpeedPerFrame) },
-      motion: Object.freeze({ ...npc.motion, speedPerFrame: Math.min(1, vessel.maximumSpeedPerFrame) }),
+      motion: devFreeze({ ...npc.motion, speedPerFrame: Math.min(1, vessel.maximumSpeedPerFrame) }),
     }),
   }),
   // The independent fixture uses a circular range and an unscaled cooldown.
@@ -115,19 +116,19 @@ export const rules: GameRules = Object.freeze<GameRules>({
         (!target || Math.hypot(target.position.x - player.position.x, target.position.y - player.position.y) > 200)
       )
         return null;
-      return Object.freeze({ cooldownFramesBeforeEndOfTick: weapon.cooldownFrames });
+      return devFreeze({ cooldownFramesBeforeEndOfTick: weapon.cooldownFrames });
     }
     if (!target) return null;
     if (player.repairing || player.flightMode === 'warp' || player.energy < weapon.energyCost) return null;
     const dx = target.position.x - player.position.x;
     const dy = target.position.y - player.position.y;
     if (dx * dx + dy * dy > 120 * 120) return null;
-    return Object.freeze({ cooldownFramesBeforeEndOfTick: weapon.cooldownFrames });
+    return devFreeze({ cooldownFramesBeforeEndOfTick: weapon.cooldownFrames });
   },
   // Independent policy: size-one survey pulses drain shields and discard
   // excess. Larger archive craft also retire hull directly, without overflow.
   resolvePrimaryHit: ({ attacker, weapon, target }) =>
-    Object.freeze({
+    devFreeze({
       hull: attacker.sizeClass >= 2 ? Math.max(0, target.condition.hull - weapon.baseDamage) : target.condition.hull,
       shields: Math.max(0, target.condition.shields - weapon.baseDamage),
     }),
@@ -224,7 +225,7 @@ export const rules: GameRules = Object.freeze<GameRules>({
   // Independent circular route metric, unlike BM1's Manhattan distance.
   estimateTravel: ({ origin, destination, vessel }) => {
     const distance = Math.hypot(destination.x - origin.x, destination.y - origin.y);
-    return Object.freeze({
+    return devFreeze({
       durationDays: Math.ceil(distance / 12),
       advanceDays: Math.ceil(distance / 12),
       fuelResourceId: 'fuel',

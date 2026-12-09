@@ -3,6 +3,7 @@
 import type { AppStoreState } from '../app/app-store';
 import type { GameModule } from '../content/game-module';
 import { selectSystemGovernments } from '../features/governments/governments';
+import { devFreeze } from '../simulation/dev-checks';
 import { effectiveStations } from '../simulation/features/effective-stations';
 import {
   assessEquipment,
@@ -72,7 +73,7 @@ export function selectEquipmentView(state: AppStoreState, game: GameModule): Equ
           game.rules.construction
         ).find(s => s.id === station.stationId)?.equipmentOffers ?? [])
       : [];
-  return Object.freeze({
+  return devFreeze({
     revision: equipment.revision,
     systemId: player.location.systemId,
     marketAdjustment: equipment.marketAdjustment,
@@ -85,27 +86,27 @@ export function selectEquipmentView(state: AppStoreState, game: GameModule): Equ
         }
       : {}),
     technologyWeaponIds: equipment.technologyWeaponIds,
-    technologyDropIntents: Object.freeze(
+    technologyDropIntents: devFreeze(
       equipment.technologyWeaponIds.map((id, index) =>
         id !== null && game.rules.canDropTechnology?.(id) === true ? intent('drop', id, index) : null
       )
     ),
     stationEntityId: station?.id ?? null,
-    owned: Object.freeze(
+    owned: devFreeze(
       equipment.ownedWeaponIds.map((id, inventoryIndex) => {
         const quote = id === null ? null : quoteEquipment(world, game, id, 'sell');
-        return Object.freeze({
+        return devFreeze({
           inventoryIndex,
           weaponDefinitionId: id,
-          loadIntents: Object.freeze(([0, 1, 2] as const).map(channel => intent('load', id, inventoryIndex, channel))),
+          loadIntents: devFreeze(([0, 1, 2] as const).map(channel => intent('load', id, inventoryIndex, channel))),
           sellIntent: quote ? intent('sell', id, inventoryIndex) : null,
           sellAmount: quote?.amount ?? null,
         });
       })
     ),
-    channels: Object.freeze(
+    channels: devFreeze(
       equipmentArmaments(player).map((a, i) =>
-        Object.freeze({
+        devFreeze({
           weaponDefinitionId: a.weaponDefinitionId,
           cooldownRemainingFrames: a.cooldownRemainingFrames,
           hasFired: a.lastAcceptedShot !== null,
@@ -113,11 +114,11 @@ export function selectEquipmentView(state: AppStoreState, game: GameModule): Equ
         })
       )
     ),
-    offers: Object.freeze(
+    offers: devFreeze(
       offers.map(id => {
         const assessment = id === null ? null : assessEquipment(world, game, id, 'purchase');
         const quote = assessment?.price ?? null;
-        return Object.freeze({
+        return devFreeze({
           weaponDefinitionId: id,
           refusal: assessment?.refusal ?? null,
           price: quote?.amount ?? null,

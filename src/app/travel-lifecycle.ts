@@ -17,6 +17,7 @@ import type { RouteErrorKind, RoutePhase } from '../features/travel/route-view';
 import { travelToSelectedDestination } from '../features/travel/travel';
 import { createTravelPresentation, type TravelPresentationView } from '../features/travel/travel-presentation-view';
 import { createBrowserAudioCue } from '../platform/browser/browser-audio-cue';
+import { devFreeze } from '../simulation/dev-checks';
 import { selectPlayerEntity, type WorldState } from '../simulation/model/world-state';
 import type { TravelPresentationOptions } from '../ui/module-client';
 import type { AppStore } from './app-store';
@@ -52,7 +53,7 @@ export function createTravelLifecycle(
   scenes: Pick<ScenePreparation, 'prepare' | 'projectPlayer' | 'cancelTravel' | 'confirmVisit'>
 ) {
   const view = createStore<TravelLifecycleView>(() =>
-    Object.freeze({
+    devFreeze({
       phase: 'ready',
       travel: null,
       error: null,
@@ -69,8 +70,8 @@ export function createTravelLifecycle(
     const next = { ...view.getState(), ...patch };
     // Each publication gets a new journey handle so a callback from before
     // viewport readiness cannot dismiss the ready report.
-    const travel = next.travel === null ? null : Object.freeze({ ...next.travel });
-    view.setState(Object.freeze({ ...next, travel }), true);
+    const travel = next.travel === null ? null : devFreeze({ ...next.travel });
+    view.setState(devFreeze({ ...next, travel }), true);
     resetInput();
   };
   const reportError = (message: string, kind: RouteErrorKind = 'departure') => {

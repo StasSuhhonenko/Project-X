@@ -2,18 +2,11 @@
  * or legacy globals are retained here. Returning from preview intentionally
  * restores the recovered neutral choice rather than resuming a prior faction. */
 import { createStore } from 'zustand/vanilla';
+import { devFreeze } from '@engine/simulation/dev-checks';
 
 /** Every route and selection the entry can display, for whole-entry preparation. */
-export const entryRoutes = Object.freeze([
-  'menu',
-  'options',
-  'keys',
-  'saved',
-  'start',
-  'preview',
-  'instructions',
-] as const);
-export const entrySelections = Object.freeze([
+export const entryRoutes = devFreeze(['menu', 'options', 'keys', 'saved', 'start', 'preview', 'instructions'] as const);
+export const entrySelections = devFreeze([
   'neutral-entry',
   'neutral',
   'earth',
@@ -67,9 +60,9 @@ export function entryStartRequest(selection: EntrySelection, starts: readonly { 
   return starts.some(start => start.id === startId) ? startId : null;
 }
 export function createEntryController() {
-  const store = createStore<EntryView>(() => Object.freeze({ route: 'menu', selection: 'neutral-entry' }));
+  const store = createStore<EntryView>(() => devFreeze({ route: 'menu', selection: 'neutral-entry' }));
   const commit = (route: EntryRoute, selection: EntrySelection) =>
-    store.setState(Object.freeze({ route, selection }), true);
+    store.setState(devFreeze({ route, selection }), true);
   return Object.freeze({
     getSnapshot: store.getState,
     subscribe: (listener: () => void) => store.subscribe(listener),

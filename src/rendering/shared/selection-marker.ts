@@ -18,6 +18,7 @@
  * A module that omits the policy gets the engine's neutral placeholder ring.
  */
 import { z } from 'zod';
+import { devFreeze } from '../../simulation/dev-checks';
 import { VectorBoundsSchema, vectorPathSchema } from './vector-path';
 
 const Rgb = z.number().int().min(0).max(0xffffff);
@@ -72,7 +73,7 @@ export function displayedExtent(
   const sin = Math.abs(Math.sin(radians));
   const width = Math.abs(size.width);
   const height = Math.abs(size.height);
-  return Object.freeze({
+  return devFreeze({
     width: (width * cos + height * sin) / cameraZoom,
     height: (width * sin + height * cos) / cameraZoom,
   });
@@ -85,7 +86,7 @@ export function selectionMarkerScale(
 ): Readonly<{ x: number; y: number }> {
   const size = (extent.width + extent.height) / 2;
   const { bounds } = appearance;
-  return Object.freeze({ x: size / (bounds.right - bounds.left), y: size / (bounds.bottom - bounds.top) });
+  return devFreeze({ x: size / (bounds.right - bounds.left), y: size / (bounds.bottom - bounds.top) });
 }
 
 /** Opacity after `elapsedMs` of presentation time; frame 0 is the first entry. */

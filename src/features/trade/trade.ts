@@ -1,5 +1,6 @@
 /** One selected-merchant cargo purchase, independent of rendering and UI. */
 import type { ShipDefinition } from '../../content/schemas/game-content';
+import { devFreeze } from '../../simulation/dev-checks';
 import type { WorldState } from '../../simulation/model/world-schema';
 import { selectSelectedWorldTarget, selectWorldEntity } from '../../simulation/model/world-selectors';
 import {
@@ -42,7 +43,7 @@ export function quotePurchase(
     quantityTons,
   }).quote;
   if (!quote) return null;
-  return Object.freeze({
+  return devFreeze({
     goodsId: quote.terms.goodsId,
     label: quote.terms.label,
     quantityTons: quote.quantityTons,

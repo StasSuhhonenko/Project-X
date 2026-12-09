@@ -24,6 +24,8 @@
  * deferred panels hold what they display. URLs come only from validated module
  * content, never from saves or the network.
  */
+import { devFreeze } from '@engine/simulation/dev-checks';
+
 export type ArtworkReadiness = 'loading' | 'ready' | 'failed';
 
 export interface ArtworkLease {
@@ -121,7 +123,7 @@ export function createArtworkStore({
       return 'loading';
     },
     acquire: urls => {
-      if (disposed) return Object.freeze({ ready: Promise.reject(new Error('Artwork store disposed.')), release() {} });
+      if (disposed) return devFreeze({ ready: Promise.reject(new Error('Artwork store disposed.')), release() {} });
       const held = unique(urls);
       const settled = held.map(url => {
         const existing = records.get(url);
@@ -140,7 +142,7 @@ export function createArtworkStore({
       // Consumers observe readiness synchronously; an unobserved rejection here
       // is an expected failure path, not an unhandled error.
       ready.catch(() => undefined);
-      return Object.freeze({
+      return devFreeze({
         ready,
         release: () => {
           if (released || disposed) return;

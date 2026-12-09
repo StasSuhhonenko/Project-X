@@ -4,13 +4,14 @@ import type { PresentedFrameSource } from '@engine/rendering/contracts/presented
 import type { PixiSceneDefinition } from '@engine/rendering/pixi/configuration';
 import { entityVisualSize } from '@engine/rendering/pixi/entity-visual-size';
 import { worldToScreen } from '@engine/rendering/shared/world-camera';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { ActorDeathEvent } from '@engine/simulation/model/actor-death-event';
 import { observeActorDeaths, type ActorDeathSource } from '@engine/ui/actor-death-source';
 import type { GameHudView } from '@engine/ui/game-hud-view';
 import { usePresentedFrame } from '@engine/ui/use-presented-frame';
 import { runtimeAssetUrl } from '../artwork/runtime-assets';
 
-export const actorExplosionAssets = Object.freeze(
+export const actorExplosionAssets = devFreeze(
   Array.from({ length: 6 }, (_, index) => `actor-explosion-${21 + index}.svg`)
 );
 export const actorExplosionAsset = (file: string) => runtimeAssetUrl(`assets/actor-explosion/${file}`);

@@ -13,6 +13,7 @@ import type {
   PlayerVesselCapabilities,
   StartingNpcContext,
 } from '@engine/simulation/contracts/game-rules';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import {
   freezeNpcMovementState,
   type NpcCombatState,
@@ -21,21 +22,21 @@ import {
   type StartingNpcPlacement,
 } from '@engine/simulation/model/npc-state';
 import { freezePlayerMovementState, type PlayerMovementState } from '@engine/simulation/model/player-state';
-import { energyCapacity } from '../power/energy-capacity';
-import {
-  flightModeAt,
-  IMPULSE_ACCELERATION_PER_FRAME,
-  canWarp as isWarpCapable,
-  WARP_THRESHOLD_PER_FRAME,
-} from './flight-mode';
-import { hasNpcFlightStrength } from '../combat/npc-combat-rules';
-import { INITIAL_POWER_ALLOCATION_PERCENT } from '../power/power-allocation';
 import {
   PLAYER_STAGE_ANCHOR,
   sourceStageToWorld,
   worldOffsetToSourceStage,
   worldToSourceStage,
 } from '../../world/source-geometry';
+import { hasNpcFlightStrength } from '../combat/npc-combat-rules';
+import { energyCapacity } from '../power/energy-capacity';
+import { INITIAL_POWER_ALLOCATION_PERCENT } from '../power/power-allocation';
+import {
+  flightModeAt,
+  IMPULSE_ACCELERATION_PER_FRAME,
+  canWarp as isWarpCapable,
+  WARP_THRESHOLD_PER_FRAME,
+} from './flight-mode';
 
 const ABSOLUTE_SPEED_LIMIT_PER_FRAME = -100;
 const DEGREES_TO_RADIANS = Math.PI / 180;
@@ -144,13 +145,13 @@ export function createStartingNpc(context: StartingNpcContext): StartingNpcPlace
     randomState = result.state;
     return result.value;
   };
-  return Object.freeze({
-    position: Object.freeze({
+  return devFreeze({
+    position: devFreeze({
       x: context.playerPosition.x - PLAYER_STAGE_ANCHOR.x + draw() - draw(),
       y: context.playerPosition.y - PLAYER_STAGE_ANCHOR.y + draw() - draw(),
     }),
     targetEntityId: planet.id,
-    targetOffset: Object.freeze({ x: 0, y: 0 }),
+    targetOffset: devFreeze({ x: 0, y: 0 }),
     randomState,
   });
 }
@@ -245,7 +246,7 @@ export function updateNpcMovement(
     movement: freezeNpcMovementState({
       rotationDegrees,
       position: movedPosition,
-      motion: Object.freeze({ speedPerFrame: speed, desiredSpeedPerFrame: desiredSpeed }),
+      motion: devFreeze({ speedPerFrame: speed, desiredSpeedPerFrame: desiredSpeed }),
       targetOffset,
     }),
   };

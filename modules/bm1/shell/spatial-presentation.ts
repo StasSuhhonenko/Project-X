@@ -2,6 +2,7 @@
  * is supplied once by the host request and never consumes gameplay RNG. */
 import type { PixiSceneDefinition as GameModuleDefinition } from '@engine/rendering/pixi/configuration';
 import { createPixiSpatialPresentation } from '@engine/rendering/pixi/spatial-presentation';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { createSunPlacement } from './viewport/sun-placement';
 import { backgroundFile, viewportAsset, viewportContent } from './viewport/viewport-content';
 
@@ -11,7 +12,7 @@ export function createSpatialPresentation(definition: GameModuleDefinition) {
     parallaxLayersForSystem: (_systemId, seed) => {
       const sun = viewportContent.sun;
       return [
-        Object.freeze({
+        devFreeze({
           image: viewportAsset(sun.file),
           ...createSunPlacement(seed),
           width: sun.width,

@@ -1,5 +1,6 @@
 /** UI-12 writers from Symbol-6-52531.as:12–82. Ownership/fleet/population
  * are explicit inputs supplied by their owning views. */
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { ProgressionDefinition, ProgressionState } from '@engine/simulation/model/progression-state';
 import type { FleetView } from '@engine/ui/fleet-view';
 import type { SystemStandingView } from '@engine/ui/system-standing-view';
@@ -55,7 +56,7 @@ export function createStatusReadModel(
 ) {
   if (!definition) return { exp1: '', exp2: '' };
   const prestige = galacticPrestige(standing);
-  return Object.freeze({
+  return devFreeze({
     // Source exp1 has separators only; exp2 terminates every line.
     exp1: definition.skills.map(skill => Math.floor(captain?.experience[skill.id] ?? 0)).join('\n'),
     exp2: `${prestige}%\n${statusTitle(definition, captain, prestige, population)}\n${ownedSystems}\n${fleet}\n${population} billion\n`,

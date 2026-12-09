@@ -2,6 +2,7 @@
 import type { AppStoreState } from '../app/app-store';
 import type { GameModuleDefinition } from '../content/schemas/game-module';
 import { selectPopulation } from '../features/production/production';
+import { devFreeze } from '../simulation/dev-checks';
 import { canSelectNpc, selectPlayerEntity, selectSelectedWorldTarget } from '../simulation/model/world-state';
 
 interface ContactIdentity {
@@ -43,7 +44,7 @@ export function selectPlanetContactView(
     world.lifecycle.systemStrength.find(entry => entry.systemId === planet.location.systemId)?.value ??
     system?.initialStrength ??
     null;
-  return Object.freeze({
+  return devFreeze({
     kind: 'planet',
     id: planet.id,
     systemId: planet.location.systemId,
@@ -73,7 +74,7 @@ export function selectSelectedContactView(state: AppStoreState): SelectedContact
     relativeY: contact.location.position.y - player.location.position.y,
   };
   if (contact.kind === 'station') {
-    return Object.freeze({ ...identity, kind: contact.kind, stationId: contact.stationId });
+    return devFreeze({ ...identity, kind: contact.kind, stationId: contact.stationId });
   }
-  return Object.freeze({ ...identity, kind: contact.kind, displayName: contact.generation?.name ?? null });
+  return devFreeze({ ...identity, kind: contact.kind, displayName: contact.generation?.name ?? null });
 }

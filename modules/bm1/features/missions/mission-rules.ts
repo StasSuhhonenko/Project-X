@@ -8,6 +8,7 @@ import type { MissionRules } from '@engine/features/missions/mission-rules';
 import type { ContractOffer } from '@engine/features/missions/mission-state';
 import { CommerceDefinitionSchema } from '@engine/features/trade/trade-rules';
 import { nextRandomInteger } from '@engine/random/seeded-random';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import goodsData from '../trade/commodity-data.json';
 import { drawStationContract } from '../trade/station-contract';
 import { missionData } from './mission-data';
@@ -32,7 +33,7 @@ function offer(
     negotiated: false,
   };
 }
-export const missions: MissionRules = Object.freeze<MissionRules>({
+export const missions: MissionRules = devFreeze<MissionRules>({
   paymentResourceId: 'latinum',
   createVisitMissions: ({ seed, standing, stationIds, stationMarketSeeds = {} }) => {
     let randomState = seed;

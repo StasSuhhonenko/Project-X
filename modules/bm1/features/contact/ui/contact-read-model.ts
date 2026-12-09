@@ -4,6 +4,7 @@
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
 import type { CommodityMarketView } from '@engine/features/trade/cargo-trade-view';
 import type { PurchaseView } from '@engine/features/trade/purchase-view';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { PlanetContactView, SelectedContactView } from '@engine/ui/contact-view';
 import { layoutHudText } from '../../../shell/hud/hud-glyphs';
 import { governmentLabel } from '../../../world/government-names';
@@ -102,5 +103,5 @@ export function createContactReadModel(
       };
   }
   plane.fields.forEach(({ field }) => layoutHudText(field, texts[field.variable] ?? ''));
-  return Object.freeze({ kind: contact.kind, id: contact.id, plane, asset, texts: Object.freeze(texts) });
+  return devFreeze({ kind: contact.kind, id: contact.id, plane, asset, texts: devFreeze(texts) });
 }

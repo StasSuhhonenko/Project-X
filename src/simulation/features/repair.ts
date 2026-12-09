@@ -1,9 +1,10 @@
 /** Game-neutral orchestration for quoting, paying, cancelling and progressing repairs. */
 import { z } from 'zod';
-import { selectPopulation } from '../../features/production/production';
 import type { ShipDefinition } from '../../content/schemas/game-content';
 import type { SystemDefinition } from '../../content/schemas/game-module';
+import { selectPopulation } from '../../features/production/production';
 import type { GameRules, RepairStartContext } from '../contracts/game-rules';
+import { devFreeze } from '../dev-checks';
 import { PlayerNoticeSchema } from '../model/entity-components';
 import type { ProgressionDefinition } from '../model/progression-state';
 import { commitPlayerRepairState, selectPlayerEntity, type WorldState } from '../model/world-state';
@@ -38,19 +39,19 @@ function createStartContext(world: WorldState, environment: RepairEnvironment): 
   const player = selectPlayerEntity(world);
   const planet = world.entities.find(entity => entity.kind === 'planet');
   if (!planet) throw new Error('The active repair system has no planet entity.');
-  return Object.freeze({
-    player: Object.freeze({
+  return devFreeze({
+    player: devFreeze({
       position: player.location.position,
       hull: player.condition.hull,
       shields: player.condition.shields,
       repairing: player.condition.repairing,
       resources: player.inventory.resources,
     }),
-    vessel: Object.freeze({
+    vessel: devFreeze({
       maximumHull: environment.vessel.maximumHull,
       maximumShields: environment.vessel.maximumShields,
     }),
-    planet: Object.freeze({
+    planet: devFreeze({
       position: planet.location.position,
       populationBillions: selectPopulation(world, environment.system),
     }),
@@ -66,7 +67,7 @@ export function quotePlayerRepair(world: WorldState, environment: RepairEnvironm
   const offer = RepairApprovalSchema.parse(approval);
   const balance = selectPlayerEntity(world).inventory.resources[offer.resourceId];
   if (balance === undefined || balance < offer.cost) return null;
-  return Object.freeze({ ...offer });
+  return devFreeze({ ...offer });
 }
 
 /** Debit an approved quote exactly once and enter repair atomically. */
@@ -109,14 +110,14 @@ export function advancePlayerRepair(world: WorldState, vessel: ShipDefinition, r
   if (!player.condition.repairing) return world;
   const result = RepairTickResultSchema.parse(
     rules.updateRepair(
-      Object.freeze({
-        player: Object.freeze({
+      devFreeze({
+        player: devFreeze({
           hull: player.condition.hull,
           shields: player.condition.shields,
           repairing: true,
           notice: player.feedback.notice,
         }),
-        vessel: Object.freeze({ maximumHull: vessel.maximumHull, maximumShields: vessel.maximumShields }),
+        vessel: devFreeze({ maximumHull: vessel.maximumHull, maximumShields: vessel.maximumShields }),
       })
     )
   );

@@ -1,6 +1,7 @@
 /** BM1 map quote policy recovered from Symbol 3 map and Page 1 travel handlers. */
 import type { TravelEstimate } from '@engine/features/travel/travel-rules';
 import type { TravelDepartureContext, TravelEstimateContext } from '@engine/simulation/contracts/game-rules';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { getTravelRestriction } from './travel-restrictions';
 
 const MAP_UNITS_PER_DAY = 5; // Page-1-25841.as initializes `_root.maxwarp` to 5.
@@ -12,7 +13,7 @@ export function estimateTravel(context: TravelEstimateContext): TravelEstimate {
   const durationDays = distance / MAP_UNITS_PER_DAY;
   const departureDays = Math.floor(durationDays);
   const fuelUnits = Math.floor(departureDays / context.vessel.fuelEfficiency / 3);
-  return Object.freeze({ durationDays, advanceDays: departureDays, fuelResourceId: 'antimatter', fuelUnits });
+  return devFreeze({ durationDays, advanceDays: departureDays, fuelResourceId: 'antimatter', fuelUnits });
 }
 
 /** Preserve `gotosystem()`'s both-axes guard and `mapclick()`'s strict fuel test. */

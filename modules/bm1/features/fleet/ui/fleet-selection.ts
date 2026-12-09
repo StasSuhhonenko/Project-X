@@ -1,6 +1,7 @@
 /** UI-only selectedfleet[0..10]. Holes preserve authored icon positions; this
  * store never enters saves. Selection IDs come from live fleet projections. */
 import { createStore } from 'zustand/vanilla';
+import { devFreeze } from '@engine/simulation/dev-checks';
 
 interface FleetSelection {
   readonly slots: readonly (string | null)[];
@@ -10,10 +11,10 @@ interface FleetSelection {
 const empty = () => Array.from({ length: 11 }, () => null);
 
 export function createFleetSelection() {
-  const store = createStore<FleetSelection>(() => Object.freeze({ slots: Object.freeze(empty()), hoveredSlot: null }));
+  const store = createStore<FleetSelection>(() => devFreeze({ slots: devFreeze(empty()), hoveredSlot: null }));
   const commit = (slots: readonly (string | null)[], hoveredSlot = store.getState().hoveredSlot) =>
-    store.setState(Object.freeze({ slots: Object.freeze(slots), hoveredSlot }), true);
-  return Object.freeze({
+    store.setState(devFreeze({ slots: devFreeze(slots), hoveredSlot }), true);
+  return devFreeze({
     getSnapshot: store.getState,
     subscribe: (listener: () => void) => store.subscribe(listener),
     clear: () => commit(empty(), null),

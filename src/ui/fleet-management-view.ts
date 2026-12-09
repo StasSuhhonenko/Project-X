@@ -1,6 +1,7 @@
 /** Frozen facts for attaching management to a station and displaying roster rows. */
 import type { AppStoreState } from '../app/app-store';
 import type { GameModule } from '../content/game-module';
+import { devFreeze } from '../simulation/dev-checks';
 import { canSendFleetToSystem, selectFleetManagementStations } from '../simulation/features/fleet-management';
 import type { FleetState } from '../simulation/model/fleet-state';
 import type { SystemStanding } from '../simulation/model/lifecycle-state';
@@ -47,9 +48,9 @@ export function selectFleetManagementView(state: AppStoreState, game: GameModule
   if (cached?.stationKey === stationKey && cached.fleet === fleet && cached.standing === standing) return cached.view;
 
   const deploymentIds = new Map(fleet.deployments.map(link => [link.ownedShipId, link.entityId]));
-  const rows = Object.freeze(
+  const rows = devFreeze(
     fleet.ships.map(ship =>
-      Object.freeze({
+      devFreeze({
         definitionId: ship.definitionId,
         name: ship.name,
         systemId: ship.systemId,
@@ -64,13 +65,13 @@ export function selectFleetManagementView(state: AppStoreState, game: GameModule
   const view =
     cached?.stationKey === stationKey && cached.rowKey === rowKey
       ? cached.view
-      : Object.freeze({
-          stationEntityIds: Object.freeze(stationEntityIds),
+      : devFreeze({
+          stationEntityIds: devFreeze(stationEntityIds),
           destinations:
             cached?.view.destinations ??
-            Object.freeze(
+            devFreeze(
               management.declarations.destinationSystemIds.map(systemId =>
-                Object.freeze({
+                devFreeze({
                   systemId,
                   sendable: canSendFleetToSystem(game, systemId),
                 })

@@ -1,5 +1,6 @@
 /** Input intent sampled once per fixed simulation frame. */
 import { z } from 'zod';
+import { devFreeze } from '../dev-checks';
 
 /**
  * Commands are validated at external boundaries and inferred from this schema.
@@ -24,7 +25,7 @@ export const PlayerControlsSchema = z
 
 export type PlayerControls = z.infer<typeof PlayerControlsSchema>;
 
-export const IDLE_PLAYER_CONTROLS: PlayerControls = Object.freeze({
+export const IDLE_PLAYER_CONTROLS: PlayerControls = devFreeze({
   accelerate: false,
   decelerate: false,
   turnLeft: false,

@@ -29,18 +29,19 @@
  * The planet stays put in world space; the player is placed so the planet
  * appears at the drawn stage corner at the retained camera zoom.
  */
-import { nextRandomInteger } from '@engine/random/seeded-random';
 import type { TravelArrivalContext, TravelArrivalResult } from '@engine/features/travel/travel-rules';
-import { flightModeAt } from '../flight/flight-mode';
+import { nextRandomInteger } from '@engine/random/seeded-random';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { PLAYER_STAGE_ANCHOR, sourceStageToWorld } from '../../world/source-geometry';
+import { flightModeAt } from '../flight/flight-mode';
 
 /** Page-1-93293.as planet stage positions, indexed by the `random(3)` draw. */
-export const ARRIVAL_PLANET_STAGE_POSITIONS = Object.freeze([
-  Object.freeze({ x: -1500, y: -1500 }),
-  Object.freeze({ x: 1500, y: -1500 }),
-  Object.freeze({ x: -1500, y: 1500 }),
+export const ARRIVAL_PLANET_STAGE_POSITIONS = devFreeze([
+  devFreeze({ x: -1500, y: -1500 }),
+  devFreeze({ x: 1500, y: -1500 }),
+  devFreeze({ x: -1500, y: 1500 }),
   // Authored but unreachable under random(3); retained as source evidence.
-  Object.freeze({ x: 1500, y: 1500 }),
+  devFreeze({ x: 1500, y: 1500 }),
 ]);
 
 /** The undefined `mxx` operand of loadplayer's heading, as Flash Player 6 reads it. */
@@ -64,8 +65,8 @@ export function createTravelArrival(context: TravelArrivalContext): TravelArriva
   const radians = Math.atan2(corner.y - PLAYER_STAGE_ANCHOR.y, corner.x - UNDEFINED_AS_NUMBER);
   const rotationDegrees = Math.round((radians * 180) / Math.PI) + 90;
   const speedPerFrame = -context.maximumSpeedPerFrame;
-  return Object.freeze({
-    position: Object.freeze(position),
+  return devFreeze({
+    position: devFreeze(position),
     rotationDegrees,
     speedPerFrame,
     flightMode: flightModeAt(speedPerFrame, context.maximumSpeedPerFrame, zoom),

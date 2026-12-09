@@ -3,6 +3,7 @@
 import type { AppStoreState } from '../app/app-store';
 import type { GameModule } from '../content/game-module';
 import type { VesselPurchaseApproval } from '../simulation/contracts/vessel-purchase';
+import { devFreeze } from '../simulation/dev-checks';
 import { effectiveStations } from '../simulation/features/effective-stations';
 import { inspectVesselOffer, type VesselPurchaseIntent } from '../simulation/features/vessel-purchase';
 import { selectPlayerEntity, selectSelectedWorldTarget, type WorldState } from '../simulation/model/world-state';
@@ -14,19 +15,19 @@ export interface VesselOfferView {
 
 export function selectVesselOffers(state: AppStoreState, gameModule: GameModule): readonly VesselOfferView[] {
   const world = state.world;
-  if (!world || world.status !== 'active' || !gameModule.rules.evaluateVesselPurchase) return Object.freeze([]);
+  if (!world || world.status !== 'active' || !gameModule.rules.evaluateVesselPurchase) return devFreeze([]);
   const player = selectPlayerEntity(world);
   const system = gameModule.definition.systems.find(system => system.id === player.location.systemId);
   const planet = world.entities.find(entity => entity.kind === 'planet');
-  if (!system || !planet) return Object.freeze([]);
+  if (!system || !planet) return devFreeze([]);
   const sources = selectVesselOfferSources(world, gameModule);
-  return Object.freeze(
+  return devFreeze(
     sources.flatMap(source =>
       [...new Set(source.ids)].flatMap(id => {
         if (id === null || !gameModule.catalog.getShipDefinition(id)) return [];
         return [
-          Object.freeze({
-            intent: Object.freeze({
+          devFreeze({
+            intent: devFreeze({
               sessionRevision: state.sessionRevision,
               playerDefinitionId: player.definitionId,
               systemId: system.id,

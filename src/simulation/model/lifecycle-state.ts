@@ -1,6 +1,7 @@
 /** Serializable, game-neutral station presence, standing and active actor facts. */
 import { z } from 'zod';
 import { UInt32Schema } from '../../random/seeded-random';
+import { devFreeze } from '../dev-checks';
 import { NpcNavigationIntentSchema, RuntimeEntityIdSchema, SystemIdSchema } from './entity-components';
 import { NpcCombatStateSchema } from './npc-state';
 
@@ -43,7 +44,7 @@ export function applyStandingUpdates(
     parsed.some(update => !entries.some(entry => entry.systemId === update.systemId))
   )
     throw Error('Standing updates require unique existing scopes.');
-  return Object.freeze(entries.map(entry => parsed.find(update => update.systemId === entry.systemId) ?? entry));
+  return devFreeze(entries.map(entry => parsed.find(update => update.systemId === entry.systemId) ?? entry));
 }
 
 /** Exact scope identity for already Zod-validated standing entries. Standing may
@@ -161,7 +162,7 @@ export function applyStrengthUpdate(
     systemId,
     value: operation === 'set' ? amount : prior.value + amount,
   });
-  return { ...state, systemStrength: state.systemStrength.map(row => row === prior ? update : row) };
+  return { ...state, systemStrength: state.systemStrength.map(row => (row === prior ? update : row)) };
 }
 
 /** Fresh empty value per session; no mutable singleton can escape into a store. */

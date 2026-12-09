@@ -3,6 +3,7 @@
  * their source transforms through the pure geometry helper. The parent scene
  * owns live sprites and shared textures; retired effects release sprites only. */
 import { Matrix, Sprite, type Container, type Texture } from 'pixi.js';
+import { devFreeze } from '../../simulation/dev-checks';
 import {
   specialEffectAppearance,
   specialEffectLayerMatrix,
@@ -41,7 +42,7 @@ export function createSpecialEffects(
     });
   };
 
-  return Object.freeze({
+  return devFreeze({
     advance: (world: WorldState) => synchronize(world),
     reset: (world: WorldState) => synchronize(world, true),
     render: (alpha: number, history: TransformHistory, player: PresentationTransform, zoom: number): void => {

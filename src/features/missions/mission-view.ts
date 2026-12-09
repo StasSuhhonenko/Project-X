@@ -1,5 +1,6 @@
 import type { AppStoreState } from '../../app/app-store';
 import type { GameModule } from '../../content/game-module';
+import { devFreeze } from '../../simulation/dev-checks';
 import { selectPlayerEntity } from '../../simulation/model/world-state';
 import type { CargoPod } from '../cargo/cargo-state';
 import type { ContractAcceptanceResult } from './mission-rules';
@@ -50,7 +51,7 @@ export function selectMissionView(state: AppStoreState, game: GameModule): Missi
         : []
     ),
   ].map(({ kind, stationId, offer }) => {
-    const ref: ContractOfferRef = Object.freeze({
+    const ref: ContractOfferRef = devFreeze({
       visitEntityId: missions.visitEntityId,
       systemId: missions.systemId,
       seed: missions.seed,
@@ -58,21 +59,21 @@ export function selectMissionView(state: AppStoreState, game: GameModule): Missi
       stationId,
     });
     const acceptance = quoteContractAcceptance(world, game, ref);
-    return Object.freeze({
+    return devFreeze({
       ref,
-      offer: Object.freeze({ ...offer }),
-      acceptance: acceptance && Object.freeze({ ...acceptance }),
+      offer: devFreeze({ ...offer }),
+      acceptance: acceptance && devFreeze({ ...acceptance }),
     });
   });
   const contracts = selectPlayerEntity(world).inventory.cargo.flatMap(pod =>
-    pod.contract ? [Object.freeze({ ...pod, contract: Object.freeze({ ...pod.contract }) })] : []
+    pod.contract ? [devFreeze({ ...pod, contract: devFreeze({ ...pod.contract }) })] : []
   );
-  return Object.freeze({
+  return devFreeze({
     visitEntityId: missions.visitEntityId,
     systemId: missions.systemId,
     seed: missions.seed,
     surfaceMissionIndex: missions.surfaceMissionIndex,
-    offers: Object.freeze(offers),
-    contracts: Object.freeze(contracts),
+    offers: devFreeze(offers),
+    contracts: devFreeze(contracts),
   });
 }

@@ -1,6 +1,7 @@
 /** Generate missions once after visit commerce. Restore checks saved offers
  * using the original entry inputs and leaves the live random stream intact. */
 import type { GameModule } from '../../content/game-module';
+import { devFreeze } from '../../simulation/dev-checks';
 import { effectiveSystem } from '../../simulation/features/effective-stations';
 import { hasExactStandingScope } from '../../simulation/model/lifecycle-state';
 import { validateProgressionState } from '../../simulation/model/progression-state';
@@ -17,7 +18,7 @@ function generate(
   if (!system || !game.rules.missions) throw Error('Mission capability or system is unavailable.');
   const result = VisitMissionsResultSchema.parse(
     game.rules.missions.createVisitMissions(
-      Object.freeze({
+      devFreeze({
         seed: entry.seed,
         system: effectiveSystem(world, game, system, entry.stationIds),
         systems: game.definition.systems,
@@ -50,17 +51,17 @@ export function initializeVisitMissions(world: WorldState, game: GameModule): Wo
   if (!game.rules.missions || world.missions) return world;
   if (!game.definition.resources.some(resource => resource.id === game.rules.missions!.paymentResourceId))
     throw Error('Mission payment must use a declared resource.');
-  const entry = Object.freeze({
+  const entry = devFreeze({
     seed: world.randomState,
     entryStanding: world.lifecycle.systemStanding,
-    stationMarketSeeds: Object.freeze(
+    stationMarketSeeds: devFreeze(
       Object.fromEntries(
         world.entities.flatMap(entity =>
           entity.kind === 'station' && entity.commodityMarket ? [[entity.stationId, entity.commodityMarket.seed]] : []
         )
       )
     ),
-    stationIds: Object.freeze(
+    stationIds: devFreeze(
       world.entities
         .filter(entity => entity.kind === 'station')
         .filter(entity => !entity.construction)

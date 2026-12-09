@@ -1,4 +1,5 @@
 import type { GameModule } from '../../content/game-module';
+import { devFreeze } from '../../simulation/dev-checks';
 import type { CalendarDate, UnsequencedNotice } from '../../simulation/model/entity-components';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import type { PlayerSpatialView } from '../../ui/player-spatial-view';
@@ -42,7 +43,7 @@ export function createTravelPresentation(
   });
   if (quote?.status !== 'estimated') throw new Error('Travel presentation requires an estimated route.');
   const notices = arrival.arrivalNotices;
-  return Object.freeze({
+  return devFreeze({
     operationId,
     departureStartedAtMs,
     originSystemId: player.location.systemId,
@@ -54,7 +55,7 @@ export function createTravelPresentation(
     fuelResourceId: quote.fuelResourceId,
     // The departure quote records travel consumption even if arrival produces fuel.
     fuelUnits: quote.fuelUnits,
-    arrivalDate: Object.freeze({ ...arrival.date }),
-    ...(notices ? { arrivalNotices: Object.freeze(notices.map(notice => Object.freeze({ ...notice }))) } : {}),
+    arrivalDate: devFreeze({ ...arrival.date }),
+    ...(notices ? { arrivalNotices: devFreeze(notices.map(notice => devFreeze({ ...notice }))) } : {}),
   });
 }

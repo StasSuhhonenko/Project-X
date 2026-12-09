@@ -20,6 +20,7 @@
  * durability every time, so load and scene rebinding need no reset.
  */
 import { z } from 'zod';
+import { devFreeze } from '../../simulation/dev-checks';
 import type { DurabilityComponent } from '../../simulation/model/entity-components';
 import { combinedDurabilityPercent } from '../../simulation/model/npc-state';
 import type { WorldState } from '../../simulation/model/world-state';
@@ -107,7 +108,7 @@ export function damageMaskPlacement(
   artwork: Readonly<{ width: number; height: number }>
 ): Readonly<{ originX: number; originY: number; scaleX: number; scaleY: number }> {
   const reference = set.frames[set.boundsFrame === 'first' ? 0 : frameNumber - 1]!.bounds;
-  return Object.freeze({
+  return devFreeze({
     originX: set.origin.x,
     originY: set.origin.y,
     scaleX: (Math.abs(artwork.width) + set.paddingPixels) / (reference.right - reference.left),

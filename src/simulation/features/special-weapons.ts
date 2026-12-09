@@ -10,6 +10,7 @@ import {
   SpecialWeaponDefinitionSchema,
   type SpecialWeaponDefinition,
 } from '../contracts/special-weapon-rules';
+import { devFreeze } from '../dev-checks';
 import { entityCombatGeometry } from '../geometry/combat-geometry';
 import { specialEffectBounds } from '../geometry/effect-geometry';
 import { canUseOwnedWeapon } from '../model/equipment-state';
@@ -338,13 +339,13 @@ export function selectSpecialScanSlots(world: WorldState, rules: GameRules): rea
   if (!rules.selectSpecialEffectSlots) throw Error('Special scan roster policy is unavailable.');
   const slots = SpecialEffectSlotsSchema.parse(
     rules.selectSpecialEffectSlots(
-      Object.freeze({
+      devFreeze({
         actorSpawnSlots: world.specialActorSlots,
         stationSpawnSlots: world.construction ? stationActorSlots(world) : world.lifecycle.stationSpawnSlots,
-        actors: Object.freeze(
+        actors: devFreeze(
           world.entities
             .filter(entity => entity.kind === 'npc-ship')
-            .map(actor => Object.freeze({ id: actor.id, generation: actor.generation }))
+            .map(actor => devFreeze({ id: actor.id, generation: actor.generation }))
         ),
       })
     )

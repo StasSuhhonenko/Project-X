@@ -1,6 +1,7 @@
 /** Local contact attachment/growth only. A different selected identity removes
  * the old communication clip; closing never clears authoritative selection. */
 import { createStore } from 'zustand/vanilla';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { stepToward } from '../../../shell/frame-step';
 import { CONTACT_LAYOUT as layout } from './contact-layout';
 
@@ -19,7 +20,7 @@ type ContactView = {
  * selection. Growth uses percentage points; invalid open input publishes nothing. */
 export function createContactController() {
   const store = createStore<ContactView>(() =>
-    Object.freeze({
+    devFreeze({
       route: null,
       id: null,
       scale: layout.initialScale,
@@ -27,7 +28,7 @@ export function createContactController() {
       revision: 0,
     })
   );
-  const commit = (state: ContactView) => store.setState(Object.freeze(state), true);
+  const commit = (state: ContactView) => store.setState(devFreeze(state), true);
   const close = () =>
     commit({ ...store.getState(), route: null, id: null, scale: layout.initialScale, purchaseHint: 'none' });
   return Object.freeze({

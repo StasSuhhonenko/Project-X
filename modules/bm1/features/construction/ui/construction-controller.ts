@@ -1,11 +1,12 @@
 /** Transient builder ownership only. Prices, resources and placement remain host rules. */
 import { createStore } from 'zustand/vanilla';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { StartConstructionIntent } from '@engine/simulation/features/construction';
 import { stepToward } from '../../../shell/frame-step';
 import { stepConstructionDestination } from '../construction-rules';
 
 /** Symbol 3 frame 15 grows both axes by 20 percentage points per authored frame. */
-export const BUILDER_GROWTH = Object.freeze({ initialScale: 0, maximumScale: 100, growthPerFrame: 20 });
+export const BUILDER_GROWTH = devFreeze({ initialScale: 0, maximumScale: 100, growthPerFrame: 20 });
 export type ConstructionDraft = StartConstructionIntent;
 
 interface ConstructionControllerView {
@@ -17,14 +18,14 @@ interface ConstructionControllerView {
 export function createConstructionController() {
   const { initialScale, maximumScale, growthPerFrame } = BUILDER_GROWTH;
   const store = createStore<ConstructionControllerView>(() =>
-    Object.freeze({ draft: null, scale: initialScale, revision: 0 })
+    devFreeze({ draft: null, scale: initialScale, revision: 0 })
   );
-  const commit = (view: ConstructionControllerView) => store.setState(Object.freeze(view), true);
+  const commit = (view: ConstructionControllerView) => store.setState(devFreeze(view), true);
   return Object.freeze({
     getSnapshot: store.getState,
     subscribe: (listener: () => void) => store.subscribe(listener),
     open: (draft: ConstructionDraft) =>
-      commit({ draft: Object.freeze(draft), scale: initialScale, revision: store.getState().revision + 1 }),
+      commit({ draft: devFreeze(draft), scale: initialScale, revision: store.getState().revision + 1 }),
     close: () => commit({ ...store.getState(), draft: null, scale: initialScale }),
     advance: () => {
       const view = store.getState();
@@ -38,7 +39,7 @@ export function createConstructionController() {
         view.draft.destinationSystemId === null
           ? 1
           : stepConstructionDestination(view.draft.destinationSystemId, delta);
-      commit({ ...view, draft: Object.freeze({ ...view.draft, destinationSystemId }) });
+      commit({ ...view, draft: devFreeze({ ...view.draft, destinationSystemId }) });
     },
   });
 }

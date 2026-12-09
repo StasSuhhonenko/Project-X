@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import type { GameModule } from '../../content/game-module';
 import { FleetManagementAccessContextSchema } from '../contracts/fleet-rules';
+import { devFreeze } from '../dev-checks';
 import { actorNavigation, isDecisionActor } from '../model/decision-actor';
 import { RuntimeEntityIdSchema, SystemIdSchema } from '../model/entity-components';
 import { OwnedShipIdSchema } from '../model/fleet-state';
@@ -37,7 +38,7 @@ export function selectFleetManagementStations(world: WorldState, game: GameModul
   const management = game.rules.fleet?.management;
   if (!management || world.status !== 'active') return [];
   const systemId = selectPlayerEntity(world).location.systemId;
-  return Object.freeze(
+  return devFreeze(
     world.specialActorSlots.flatMap(id => {
       if (id === null) return [];
       const station = selectWorldEntity(world, id);

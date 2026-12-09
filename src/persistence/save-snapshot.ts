@@ -6,6 +6,7 @@ import { validateGovernmentsState } from '../features/governments/governments';
 import { validateSavedMissions } from '../features/missions/visit-missions';
 import { validateSavedCommerce } from '../features/trade/commerce';
 import { ProjectileFlightDefinitionSchema } from '../simulation/contracts/projectile-rules';
+import { devFreeze } from '../simulation/dev-checks';
 import { isEarlierRuntimeEntityId } from '../simulation/model/entity-components';
 import { validateProgressionState } from '../simulation/model/progression-state';
 import {
@@ -241,9 +242,9 @@ export function parseSaveSnapshot(input: unknown, gameModule: GameModule): SaveS
   validateSavedEncounters(world, start, Boolean(gameModule.rules.createVisitEncounter || gameModule.rules.fleet));
   validateSavedCommerce(world, gameModule, parsed.startId);
   validateSavedMissions(world, gameModule);
-  return Object.freeze({
+  return devFreeze({
     saveSchemaVersion: SAVE_SCHEMA_VERSION,
-    module: Object.freeze({ ...parsed.module }),
+    module: devFreeze({ ...parsed.module }),
     startId: parsed.startId,
     world,
   });

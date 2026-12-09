@@ -1,5 +1,6 @@
 /** Project selected identity, available condition and player-relative geometry. */
 import type { AppStoreState } from '../app/app-store';
+import { devFreeze } from '../simulation/dev-checks';
 import { selectPlayerEntity, selectSelectedWorldTarget } from '../simulation/model/world-state';
 
 interface TargetIdentity {
@@ -38,7 +39,7 @@ function strengthView(combat: StationStrengthView | null): StationStrengthView |
   if (!combat) return null;
   const cached = strengthViews.get(combat);
   if (cached) return cached;
-  const view = Object.freeze({ strength: combat.strength, maximumStrength: combat.maximumStrength });
+  const view = devFreeze({ strength: combat.strength, maximumStrength: combat.maximumStrength });
   strengthViews.set(combat, view);
   return view;
 }
@@ -61,7 +62,7 @@ export function selectSelectedTargetView(state: AppStoreState): SelectedTargetVi
     relativeY: target.location.position.y - player.location.position.y,
   };
   if (target.kind === 'npc-ship') {
-    return Object.freeze({
+    return devFreeze({
       ...identity,
       kind: target.kind,
       displayName: target.generation?.name ?? null,
@@ -69,7 +70,7 @@ export function selectSelectedTargetView(state: AppStoreState): SelectedTargetVi
       shields: target.condition.shields,
     });
   }
-  return Object.freeze({
+  return devFreeze({
     ...identity,
     kind: target.kind,
     stationId: target.stationId,

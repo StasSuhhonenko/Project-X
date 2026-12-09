@@ -15,6 +15,7 @@
  */
 import { createStore } from 'zustand/vanilla';
 import type { GameModule } from '../content/game-module';
+import { devFreeze } from '../simulation/dev-checks';
 import {
   acquireFleetShip,
   FleetAcquisitionIntentSchema,
@@ -47,7 +48,7 @@ export function createVesselPurchaseLifecycle(
   load: (world: WorldState) => Promise<void>
 ) {
   const view = createStore<VesselPurchaseView>(() =>
-    Object.freeze({ busy: false, error: null, fleetBusy: false, fleetMessage: null, viewRevision: 0 })
+    devFreeze({ busy: false, error: null, fleetBusy: false, fleetMessage: null, viewRevision: 0 })
   );
   let active = true;
   let revision = 0;
@@ -58,7 +59,7 @@ export function createVesselPurchaseLifecycle(
   const pausesWorld = () => replacement !== null;
   const publish = (busy: boolean, error: string | null = null, replaceView = false) => {
     view.setState(
-      Object.freeze({
+      devFreeze({
         busy: kind === 'self' && busy,
         error: kind === 'self' ? error : null,
         fleetBusy: kind === 'fleet' && busy,

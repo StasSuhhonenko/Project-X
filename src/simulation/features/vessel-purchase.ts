@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { GameModule } from '../../content/game-module';
 import { totalCargoTons } from '../../features/cargo/cargo-quantities';
 import { VesselPurchaseApprovalSchema, type VesselPurchaseApproval } from '../contracts/vessel-purchase';
+import { devFreeze } from '../dev-checks';
 import { ResourceBalancesSchema } from '../model/entity-components';
 import { publishPlayerNotice } from '../model/player-feedback';
 import { commitWorld } from '../model/world-schema';
@@ -65,7 +66,7 @@ export function inspectVesselOffer(
   const currentVessel = gameModule.catalog.getShipDefinition(player.definitionId);
   if (!currentVessel) return null;
   const approval = gameModule.rules.evaluateVesselPurchase?.(
-    Object.freeze({
+    devFreeze({
       sourceKind: station ? 'station' : 'planet',
       currentVessel,
       nextVessel,

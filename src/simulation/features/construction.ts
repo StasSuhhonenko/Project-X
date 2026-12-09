@@ -16,6 +16,7 @@ import {
   type GeneratedStation,
 } from '../contracts/construction-rules';
 import type { GameRules } from '../contracts/game-rules';
+import { devFreeze } from '../dev-checks';
 import {
   ConstructedStationSchema,
   ConstructionStateSchema,
@@ -407,7 +408,7 @@ export function prepareConstructionAdvance(world: WorldState, game: Construction
   });
   return {
     construction: ConstructionStateSchema.parse({ ...state, revision: state.revision + 1, stations, deployments: [] }),
-    ready: Object.freeze(ready),
+    ready: devFreeze(ready),
     increment,
   };
 }
@@ -443,6 +444,6 @@ export function advanceConstruction(world: WorldState, game: ConstructionEnviron
   });
   return {
     construction: ConstructionStateSchema.parse({ ...construction, stations }),
-    notices: Object.freeze(notices),
+    notices: devFreeze(notices),
   };
 }

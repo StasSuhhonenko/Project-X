@@ -1,6 +1,7 @@
 /** Presentation-only 27-frame, non-looping source cadence. Exact keyposes are
  * held between authored keys; unavailable Flash tween execution is not guessed. */
 import { createStore } from 'zustand/vanilla';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { repairContent } from './repair-content';
 
 /** Read-only source-frame snapshot; only the controller may advance/reset it. */
@@ -11,16 +12,16 @@ interface RepairClock {
 
 /** Creates one isolated attachment clock; callers dispose their own timers. */
 export function createRepairController() {
-  const store = createStore<RepairClock>(() => Object.freeze({ frame: 1 }));
+  const store = createStore<RepairClock>(() => devFreeze({ frame: 1 }));
   return Object.freeze({
     subscribe: store.subscribe,
     getSnapshot: store.getState,
     // Replacement preserves the frozen snapshot: Zustand's ordinary
     // shallow merge would create a mutable object even from frozen input.
-    reset: () => store.setState(state => (state.frame === 1 ? state : Object.freeze({ frame: 1 })), true),
+    reset: () => store.setState(state => (state.frame === 1 ? state : devFreeze({ frame: 1 })), true),
     advance: () =>
       store.setState(
-        state => (state.frame === REPAIR_LAST_FRAME ? state : Object.freeze({ frame: state.frame + 1 })),
+        state => (state.frame === REPAIR_LAST_FRAME ? state : devFreeze({ frame: state.frame + 1 })),
         true
       ),
   });
@@ -37,7 +38,7 @@ export function repairScale(boundsWidth: number, boundsHeight: number) {
     throw Error('Invalid player repair dimensions');
   }
   const size = (boundsWidth + boundsHeight) / 2;
-  return Object.freeze({
+  return devFreeze({
     x: size / (repairContent.bounds.right - repairContent.bounds.left),
     y: size / (repairContent.bounds.bottom - repairContent.bounds.top),
   });

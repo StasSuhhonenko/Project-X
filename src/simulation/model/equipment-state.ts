@@ -1,6 +1,7 @@
 /** Owned positions and firing channels are distinct. Duplicate definitions are
  * separate owned copies; a definition cannot occupy more channels than copies. */
 import { z } from 'zod';
+import { devFreeze } from '../dev-checks';
 import { createArmament, PrimaryWeaponStateSchema, type PrimaryWeaponState } from './armament-state';
 
 const WeaponId = z.number().int().positive();
@@ -53,7 +54,7 @@ export function equipmentArmaments(player: {
   readonly armament: PrimaryWeaponState;
   readonly equipment: EquipmentState | null;
 }): readonly PrimaryWeaponState[] {
-  return Object.freeze([player.armament, ...(player.equipment?.additionalArmaments ?? [])]);
+  return devFreeze([player.armament, ...(player.equipment?.additionalArmaments ?? [])]);
 }
 export function createEquipment(
   capacity: number,

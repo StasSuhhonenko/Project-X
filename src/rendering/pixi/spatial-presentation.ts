@@ -1,6 +1,7 @@
 /** Selected Pixi adapter. Preparation owns asset leases; the attached view owns
  * scene nodes/listeners. All cache lifetime is scoped to this factory instance. */
 import { Assets } from 'pixi.js';
+import { devFreeze } from '../../simulation/dev-checks';
 import { selectPlayerEntity } from '../../simulation/model/world-state';
 import type { SpatialAttachment, SpatialPresentation } from '../contracts/spatial-presentation';
 import { entityVisualSize } from '../pixi/entity-visual-size';
@@ -41,7 +42,7 @@ export function createPixiSpatialPresentation(
         )
         .catch(() => undefined);
     });
-  return Object.freeze({
+  return devFreeze({
     projectPlayer: world => {
       const player = selectPlayerEntity(world);
       const visual = definition.visuals.entities.find(item => item.entityDefinitionId === player.definitionId);
@@ -81,7 +82,7 @@ export function createPixiSpatialPresentation(
         throw error;
       }
       let released = false;
-      return Object.freeze({
+      return devFreeze({
         attach: async ({ host, source, intents, publishPresentedFrame }: SpatialAttachment) => {
           if (released || disposed || request.signal.aborted) throw new Error('Prepared scene is no longer available.');
           const view = await createPixiGameView(

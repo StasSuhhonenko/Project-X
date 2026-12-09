@@ -1,6 +1,7 @@
 /** Isolated presentation clock; source Symbol146 frames1/2 both move20px.
  * Does not own a selected ID: the world alone owns target selection. */
 import { createStore } from 'zustand/vanilla';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { stepToward } from '../frame-step';
 import { TACTICAL_LAYOUT as layout } from './tactical-layout';
 
@@ -21,8 +22,8 @@ export function isTacticalDeselectKey(event: Readonly<{ code: string; key: strin
  * positions use stage pixels; select changes exposure without owning selection.
  * advance consumes one source frame; the host owns clock disposal/suspension. */
 export function createTacticalController() {
-  const store = createStore<TacticalView>(() => Object.freeze({ parentY: layout.closedParentY, open: false }));
-  const commit = (view: TacticalView) => store.setState(Object.freeze(view), true);
+  const store = createStore<TacticalView>(() => devFreeze({ parentY: layout.closedParentY, open: false }));
+  const commit = (view: TacticalView) => store.setState(devFreeze(view), true);
   return Object.freeze({
     getSnapshot: store.getState,
     subscribe: (listener: () => void) => store.subscribe(listener),

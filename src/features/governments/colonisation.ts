@@ -1,5 +1,6 @@
 import { isBuildableStructure } from '../../content/construction-eligibility';
 import type { GameModule } from '../../content/game-module';
+import { devFreeze } from '../../simulation/dev-checks';
 import { appendGeneratedStation } from '../../simulation/features/construction';
 import { applyStandingUpdates, applyStrengthUpdate } from '../../simulation/model/lifecycle-state';
 import { publishPlayerNotice } from '../../simulation/model/player-feedback';
@@ -25,14 +26,14 @@ export function coloniseSystem(
   const system = game.definition.systems.find(row => row.id === player.location.systemId);
   if (!system) return { world, refusal: null };
   const decision = policy(
-    Object.freeze({
+    devFreeze({
       systemId: system.id,
       randomState: world.randomState,
-      governments: Object.freeze(game.definition.governments.map(({ id, name }) => Object.freeze({ id, name }))),
-      structures: Object.freeze(
+      governments: devFreeze(game.definition.governments.map(({ id, name }) => devFreeze({ id, name }))),
+      structures: devFreeze(
         game.definition.content.entityDefinitions
           .filter(isBuildableStructure)
-          .map(({ id, constructionScale }) => Object.freeze({ id, constructionScale }))
+          .map(({ id, constructionScale }) => devFreeze({ id, constructionScale }))
       ),
       overlapsPlanet,
       deliveryDisposition,
@@ -41,8 +42,8 @@ export function coloniseSystem(
       populationBillions: selectPopulation(world, system),
       strength: world.lifecycle.systemStrength.find(row => row.systemId === system.id)?.value ?? system.initialStrength,
       standing: world.lifecycle.systemStanding.find(row => row.systemId === system.id)?.value ?? null,
-      experience: Object.freeze({ ...world.progression?.experience }),
-      technologyWeaponIds: Object.freeze(
+      experience: devFreeze({ ...world.progression?.experience }),
+      technologyWeaponIds: devFreeze(
         (player.equipment?.technologyWeaponIds ?? []).filter((id): id is number => id !== null)
       ),
     })

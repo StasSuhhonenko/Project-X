@@ -2,6 +2,7 @@
  * an identity intent, a save, or a simulation balance operation. */
 import { z } from 'zod';
 import { createStore } from 'zustand/vanilla';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { PlayerIdentitySchema, type PlayerIdentity } from '@engine/simulation/model/player-identity';
 import { HudFieldSchema } from '../hud/hud-content';
 import raw from './editable-start-data.json';
@@ -27,8 +28,8 @@ export type EditableName = Exclude<keyof EditableStartDraft, 'resources'>;
  * Typed names survive local menu/preview reconstruction, corroborated by actual
  * candidate keyboard/pointer evidence. Native Flash remains qualified. */
 export function createEditableStartController() {
-  const store = createStore<EditableStartDraft>(() => Object.freeze({ ...content.identityDefaults, resources: '' }));
-  return Object.freeze({
+  const store = createStore<EditableStartDraft>(() => devFreeze({ ...content.identityDefaults, resources: '' }));
+  return devFreeze({
     getSnapshot: store.getState,
     subscribe: (listener: () => void) => store.subscribe(listener),
     edit: (field: keyof EditableStartDraft, value: string) => {
@@ -36,18 +37,18 @@ export function createEditableStartController() {
       if (!Object.hasOwn(current, field) || typeof value !== 'string') return false;
       // Resource text can span lines. Identity names use the host's single-line rule.
       if (field !== 'resources' && !nameFields[field].safeParse(value).success) return false;
-      store.setState(Object.freeze({ ...current, [field]: value }), true);
+      store.setState(devFreeze({ ...current, [field]: value }), true);
       return true;
     },
     preview: (selection: EntrySelection) => {
       const resources = content.resources[selection];
       if (resources === undefined) throw new Error('Missing reviewed resource preview');
-      store.setState(Object.freeze({ ...store.getState(), resources }), true);
+      store.setState(devFreeze({ ...store.getState(), resources }), true);
     },
     /** Copy only consumed identity. Resource edits cannot cross this boundary. */
     identity: () => {
       const { captainName, shipName, governmentName } = store.getState();
-      return Object.freeze({ captainName, shipName, governmentName });
+      return devFreeze({ captainName, shipName, governmentName });
     },
   });
 }

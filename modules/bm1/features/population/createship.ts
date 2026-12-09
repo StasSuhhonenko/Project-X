@@ -5,6 +5,7 @@
  * encounters both build ships through these functions, so their draw order
  * cannot diverge. Callers own the branch logic around them. */
 import { z } from 'zod';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import raw from './encounter-data.json';
 import { lifecycleMetadata, ordinaryLifecycleMetadata } from './lifecycle-content';
 
@@ -70,7 +71,7 @@ export function isAlliedShipIdentity(
 }
 
 /** Source race prefixes applied to generated names (Page-1-25841.as:441–449). */
-const NAME_PREFIXES: Readonly<Record<number, string>> = Object.freeze({ 2: 'ISS ', 3: 'IKC ', 5: 'RES ' });
+const NAME_PREFIXES: Readonly<Record<number, string>> = devFreeze({ 2: 'ISS ', 3: 'IKC ', 5: 'RES ' });
 
 export function namePrefixForRace(raceId: number): string {
   return NAME_PREFIXES[raceId] ?? '';

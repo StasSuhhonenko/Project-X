@@ -1,6 +1,7 @@
 /** Focused, validated NPC rule inputs and outputs without runtime identity. */
 import { z } from 'zod';
 import { nextRandomUnit, UInt32Schema } from '../../random/seeded-random';
+import { devFreeze } from '../dev-checks';
 import {
   NpcMotionComponentSchema,
   PositionSchema,
@@ -153,13 +154,13 @@ export function deriveNpcRandomState(sequence: number): number {
 }
 
 export function freezeNpcTargetState(target: NpcTargetState): NpcTargetState {
-  Object.freeze(target.position);
-  return Object.freeze(target);
+  devFreeze(target.position);
+  return devFreeze(target);
 }
 
 export function freezeNpcMovementState(state: NpcMovementState): NpcMovementState {
-  Object.freeze(state.position);
-  Object.freeze(state.motion);
-  Object.freeze(state.targetOffset);
-  return Object.freeze(state);
+  devFreeze(state.position);
+  devFreeze(state.motion);
+  devFreeze(state.targetOffset);
+  return devFreeze(state);
 }

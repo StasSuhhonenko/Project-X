@@ -4,8 +4,9 @@ import type {
   ProjectileFlightDefinition,
   ProjectileMotionContext,
 } from '@engine/simulation/contracts/projectile-rules';
+import { devFreeze } from '@engine/simulation/dev-checks';
 
-const bolt: ProjectileFlightDefinition = Object.freeze({
+const bolt: ProjectileFlightDefinition = devFreeze({
   speedPerFrame: 6,
   turnDegreesPerMove: 0,
   moveEveryTicks: 1,
@@ -18,8 +19,8 @@ const bolt: ProjectileFlightDefinition = Object.freeze({
 export const getProjectileFlight = (weaponDefinitionId: number) => (weaponDefinitionId === 102 ? bolt : null);
 export function advanceProjectileMotion({ projectile, definition }: ProjectileMotionContext) {
   const angle = (projectile.rotationDegrees * Math.PI) / 180;
-  return Object.freeze({
-    position: Object.freeze({
+  return devFreeze({
+    position: devFreeze({
       x: projectile.position.x + Math.sin(angle) * definition.speedPerFrame,
       y: projectile.position.y - Math.cos(angle) * definition.speedPerFrame,
     }),

@@ -3,6 +3,7 @@
  * No generated ActionScript or recovery tool enters the runtime dependency graph.
  */
 import { z } from 'zod';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { SystemStandingSchema } from '@engine/simulation/model/lifecycle-state';
 import data from './lifecycle-data.json';
 import ordinaryData from './ordinary-lifecycle-data.json';
@@ -109,7 +110,7 @@ type DeepReadonly<T> = T extends object ? { readonly [K in keyof T]: DeepReadonl
 function freezeFacts<T>(value: T): DeepReadonly<T> {
   if (value !== null && typeof value === 'object') {
     Object.values(value).forEach(child => freezeFacts(child));
-    Object.freeze(value);
+    devFreeze(value);
   }
   return value as DeepReadonly<T>;
 }
@@ -242,11 +243,11 @@ export const C2_DEFENDER_SYSTEM_IDS = ordinaryLifecycleMetadata.strengthSystemId
  * 52 (hidden station destinations), 47 and 51 (wormholes); see the reasons in
  * `ordinary-lifecycle-data.json.excludedSystems`. The staged module system list
  * is the authority; npc-death-outcomes.test.ts pins the derived scope to it. */
-const UNSELECTED_SPECIAL_SYSTEM_IDS: readonly number[] = Object.freeze([33, 47, 51, 52]);
+const UNSELECTED_SPECIAL_SYSTEM_IDS: readonly number[] = devFreeze([33, 47, 51, 52]);
 /** All 48 supported ordinary worlds, including the five unowned worlds.
  * Values are initialized by the engine from authored system.initialStrength.
  * No second strength-value table or additional defender profiles are created. */
-export const STRENGTH_SYSTEM_IDS = Object.freeze(
+export const STRENGTH_SYSTEM_IDS = devFreeze(
   lifecycleMetadata.governments
     .filter(row => !UNSELECTED_SPECIAL_SYSTEM_IDS.includes(row.systemId))
     .map(row => row.systemId)
@@ -263,11 +264,11 @@ export const STANDING_SYSTEM_IDS = ordinaryLifecycleMetadata.systemStandingIds;
 export const MUTABLE_STATION_RECORD_IDS = ordinaryLifecycleMetadata.mutableStationRecordIds;
 export const VULCAN_STATION_RECORD_ID = 'bm1-station-record-055';
 /** These five Vulcan stations have globally unique records. */
-export const VULCAN_STATION_RECORD_IDS: readonly string[] = Object.freeze(
+export const VULCAN_STATION_RECORD_IDS: readonly string[] = devFreeze(
   [55, 56, 57, 58, 59].map(id => `bm1-station-record-${String(id).padStart(3, '0')}`)
 );
 /** Local projection for Earth tests/consumers; labels never identify actors. */
-export const EARTH_MUTABLE_STATION_RECORD_IDS: readonly string[] = Object.freeze(
+export const EARTH_MUTABLE_STATION_RECORD_IDS: readonly string[] = devFreeze(
   lifecycleMetadata.stations
     .filter(row => row.homeSystemId === 1 && MUTABLE_STATION_RECORD_IDS.includes(row.id))
     .map(row => row.id)

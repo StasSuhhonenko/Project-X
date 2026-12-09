@@ -1,6 +1,7 @@
 /** View-owned interpolation and source impact ink for authoritative projectiles.
  * Restoring a save draws its live shots without replaying emission or damage. */
 import { Container, Matrix, Sprite, type Texture } from 'pixi.js';
+import { devFreeze } from '../../simulation/dev-checks';
 import type { ProjectileState } from '../../simulation/model/projectile-state';
 import type { WorldState } from '../../simulation/model/world-state';
 import type { PresentationTransform } from '../shared/transform-history';
@@ -30,7 +31,7 @@ export function createProjectileEffects(
       }
     });
   };
-  return Object.freeze({
+  return devFreeze({
     container,
     advance: (world: WorldState) => synchronize(world),
     reset: (world: WorldState) => synchronize(world, true),
