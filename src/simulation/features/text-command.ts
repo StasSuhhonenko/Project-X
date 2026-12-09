@@ -4,7 +4,8 @@ import { assignSystemGovernments, selectGovernmentCensus } from '../../features/
 import { TextCommandIntentSchema, TextCommandResultSchema, type TextCommandIntent } from '../contracts/text-command';
 import { applyStandingUpdates, hasExactStandingScope } from '../model/lifecycle-state';
 import { applyProgressionAssignment } from '../model/progression-state';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../model/world-state';
+import { commitWorld } from '../model/world-schema';
+import { selectPlayerEntity, type WorldState } from '../model/world-state';
 
 /** Refusals retain the input reference. Repair permits submission; terminal
  * worlds do not. changed reports actual value differences, not recognition.
@@ -72,7 +73,7 @@ export function submitTextCommand(
     const next =
       Object.keys(result.experience).length > 0
         ? applyProgressionAssignment(candidate, result.experience, game.definition.progression)
-        : parseWorldState(candidate);
+        : commitWorld(candidate);
     return { world: next, changed: true };
   } catch {
     // A malformed policy result refuses all writes, including otherwise valid ones.
