@@ -314,7 +314,7 @@ export function commitWorldTick(world: WorldState, update: WorldTickUpdate): Wor
       navigation: { ...entity.navigation, targetOffset: movement.targetOffset },
     };
   });
-  return commitWorld({
+  return freezeWorld({
     ...world,
     tick: world.tick + 1,
     // Last tick's presentation history expires before validated player/repair

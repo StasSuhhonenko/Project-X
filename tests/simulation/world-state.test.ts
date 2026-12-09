@@ -120,6 +120,17 @@ describe('world state', () => {
     expect(nextPlayer.inventory).toBe(priorPlayer.inventory);
   });
 
+  it('commits a routine tick without parsing the complete world', () => {
+    const world = createArmedWorld();
+    const parse = vi.spyOn(WorldStateSchema, 'parse');
+    try {
+      commitWorldTick(world, { playerMovement: selectPlayerMovementState(world) });
+      expect(parse).not.toHaveBeenCalled();
+    } finally {
+      parse.mockRestore();
+    }
+  });
+
   it('commits a module notice with movement and freezes it in the player component', () => {
     const world = createStartingWorld({ initialDate, player });
     const notice = { sequence: 1, code: 'test-alert', message: 'Test notice.' };

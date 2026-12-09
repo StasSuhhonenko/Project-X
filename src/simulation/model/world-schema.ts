@@ -585,10 +585,152 @@ function freezeWorldValue(value: unknown): void {
   devFreeze(value);
 }
 
-/** Freeze an internal draft without asserting invariants that require the completed transition. */
+function freezeEntity(entity: WorldState['entities'][number]): WorldState['entities'][number] {
+  if (entity.kind === 'player-ship' || entity.kind === 'npc-ship') Object.freeze(entity.specialStatus);
+  Object.freeze(entity.location.position);
+  Object.freeze(entity.location);
+  if (entity.kind === 'npc-ship') {
+    Object.freeze(entity.combat);
+    if (entity.generation) Object.freeze(entity.generation);
+    if (entity.encounter) Object.freeze(entity.encounter);
+    Object.freeze(entity.motion);
+    Object.freeze(entity.condition);
+    Object.freeze(entity.navigation.targetOffset);
+    Object.freeze(entity.navigation);
+    if (entity.tradeOffer) Object.freeze(entity.tradeOffer);
+    if (entity.tradeDemand) Object.freeze(entity.tradeDemand);
+    return Object.freeze(entity);
+  }
+  if (entity.kind === 'station' && entity.combat) {
+    Object.freeze(entity.combat.state);
+    Object.freeze(entity.combat.navigation.targetOffset);
+    Object.freeze(entity.combat.navigation);
+    Object.freeze(entity.combat);
+  }
+  if (entity.kind === 'station' && entity.commodityMarket) {
+    entity.commodityMarket.rows.forEach(Object.freeze);
+    Object.freeze(entity.commodityMarket.rows);
+    Object.freeze(entity.commodityMarket);
+  }
+  if (entity.kind !== 'player-ship') return Object.freeze(entity);
+  if (entity.identity) Object.freeze(entity.identity);
+  Object.freeze(entity.motion);
+  Object.freeze(entity.condition);
+  Object.freeze(entity.inventory.resources);
+  entity.inventory.cargo.forEach(pod => {
+    if (pod.contract) Object.freeze(pod.contract);
+    Object.freeze(pod);
+  });
+  Object.freeze(entity.inventory.cargo);
+  Object.freeze(entity.inventory);
+  if (entity.armament.lastAcceptedShot) Object.freeze(entity.armament.lastAcceptedShot);
+  Object.freeze(entity.armament);
+  if (entity.equipment) {
+    Object.freeze(entity.equipment.ownedWeaponIds);
+    Object.freeze(entity.equipment.technologyWeaponIds);
+    entity.equipment.additionalArmaments.forEach(a => {
+      if (a.lastAcceptedShot) Object.freeze(a.lastAcceptedShot);
+      Object.freeze(a);
+    });
+    Object.freeze(entity.equipment.additionalArmaments);
+    Object.freeze(entity.equipment);
+  }
+  if (entity.feedback.communication) Object.freeze(entity.feedback.communication);
+  if (entity.feedback.notice) Object.freeze(entity.feedback.notice);
+  Object.freeze(entity.feedback);
+  return Object.freeze(entity);
+}
+
+/** Freeze the components that focused transitions may rebuild. Untouched branches retain their references. */
 export function freezeWorld(world: WorldState): WorldState {
-  if (isDevelopmentChecks()) freezeWorldValue(world);
-  return world;
+  if (!isDevelopmentChecks()) return world;
+  if (world.governments) {
+    world.governments.forEach(Object.freeze);
+    Object.freeze(world.governments);
+  }
+  if (world.fleet) {
+    world.fleet.ships.forEach(Object.freeze);
+    world.fleet.deployments.forEach(Object.freeze);
+    Object.freeze(world.fleet.ships);
+    Object.freeze(world.fleet.deployments);
+    Object.freeze(world.fleet);
+  }
+  if (world.missions) {
+    world.missions.entryStanding.forEach(Object.freeze);
+    Object.freeze(world.missions.entryStanding);
+    Object.freeze(world.missions.stationIds);
+    if (world.missions.planetOffer) Object.freeze(world.missions.planetOffer);
+    Object.values(world.missions.stationOffers).forEach(offer => {
+      if (offer) Object.freeze(offer);
+    });
+    Object.freeze(world.missions.stationOffers);
+    Object.values(world.missions.negotiations).forEach(context => {
+      Object.freeze(context.offer);
+      if (context.progression) {
+        Object.freeze(context.progression.experience);
+        Object.freeze(context.progression.tallies);
+        Object.freeze(context.progression);
+      }
+      Object.freeze(context);
+    });
+    Object.freeze(world.missions.negotiations);
+    Object.freeze(world.missions);
+  }
+  if (world.progression) {
+    Object.freeze(world.progression.experience);
+    Object.freeze(world.progression.tallies);
+    Object.freeze(world.progression);
+  }
+  const visit = world.lifecycle.activeStationVisit;
+  if (visit) {
+    visit.entryMembershipOverrides.forEach(Object.freeze);
+    Object.freeze(visit.entryMembershipOverrides);
+    Object.freeze(visit.settledStationRecordIds);
+    Object.freeze(visit);
+  }
+  world.lifecycle.stationMembershipOverrides.forEach(Object.freeze);
+  world.lifecycle.systemStanding.forEach(Object.freeze);
+  world.lifecycle.systemStrength.forEach(Object.freeze);
+  Object.freeze(world.lifecycle.systemStrength);
+  Object.freeze(world.lifecycle.stationMembershipOverrides);
+  Object.freeze(world.lifecycle.systemStanding);
+  if (world.lifecycle.stationSpawnSlots) Object.freeze(world.lifecycle.stationSpawnSlots);
+  Object.freeze(world.lifecycle);
+  world.npcBeamEvents.forEach(event => {
+    Object.freeze(event.origin);
+    Object.freeze(event.targetPosition);
+    Object.freeze(event);
+  });
+  Object.freeze(world.npcBeamEvents);
+  world.actorDeathEvents.forEach(event => {
+    Object.freeze(event.position);
+    Object.freeze(event);
+  });
+  Object.freeze(world.actorDeathEvents);
+  world.scheduledNotices.forEach(entry => {
+    Object.freeze(entry.notice);
+    Object.freeze(entry);
+  });
+  Object.freeze(world.scheduledNotices);
+  world.entities.forEach(freezeEntity);
+  world.projectiles.forEach(projectile => {
+    Object.freeze(projectile.position);
+    Object.freeze(projectile);
+  });
+  Object.freeze(world.projectiles);
+  world.specialEffects.forEach(effect => {
+    Object.freeze(effect.origin);
+    Object.freeze(effect.policy);
+    if (effect.kind === 'pulse') {
+      effect.scanSegments.forEach(Object.freeze);
+      Object.freeze(effect.scanSegments);
+    }
+    Object.freeze(effect);
+  });
+  Object.freeze(world.specialEffects);
+  Object.freeze(world.specialActorSlots);
+  Object.freeze(world.entities);
+  return Object.freeze(world);
 }
 
 /** Assert that a completed internal transition already produced canonical world state. */
