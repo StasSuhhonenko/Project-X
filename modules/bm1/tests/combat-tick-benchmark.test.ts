@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { expect, it } from 'vitest';
+import { afterAll, expect, it, vi } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';
 import { createGameModule } from '@engine/content/game-module';
 import { IDLE_PLAYER_CONTROLS } from '@engine/simulation/commands/player-controls';
@@ -9,11 +9,19 @@ import definition from '../public/game/module.json';
 import { rules } from '../rules';
 import { withCombatPilot } from './combat-pilot';
 
+const enabled = process.env.RUN_COMBAT_TICK_BENCHMARK === '1';
+// Measure production semantics: no development assertions or freezing. The flag
+// is read when modules load, so the stub must run before the imports above.
+vi.hoisted(() => {
+  if (process.env.RUN_COMBAT_TICK_BENCHMARK === '1') vi.stubEnv('DEV', false);
+});
+afterAll(() => vi.unstubAllEnvs());
+
 const ticksPerBout = 1_000;
 const bouts = 5;
 const controls = { ...IDLE_PLAYER_CONTROLS, firePrimary: true };
 
-it.runIf(process.env.RUN_COMBAT_TICK_BENCHMARK === '1')('measures 5,000 BM1 combat ticks', { timeout: 60_000 }, () => {
+it.runIf(enabled)('measures 5,000 BM1 combat ticks', { timeout: 60_000 }, () => {
   // The reinforced test hull keeps the combat simulation running through return fire.
   const game = createGameModule(withCombatPilot(definition), rules);
   const createBouts = () =>

@@ -64,17 +64,20 @@ describe('world state', () => {
     expect(() => commitWorld({ ...world, playerEntityId: 'entity-99' })).toThrow();
   });
 
-  it('returns the original world candidate without parsing or freezing in production', () => {
+  it('returns the original world candidate without parsing or freezing in production', async () => {
     const candidate = { ...createArmedWorld() };
-    const parse = vi.spyOn(WorldStateSchema, 'parse');
+    // The development flag is read at module load, so load a production copy.
     vi.stubEnv('DEV', false);
+    vi.resetModules();
     try {
-      expect(commitWorld(candidate)).toBe(candidate);
+      const production = await import('../../src/simulation/model/world-schema');
+      const parse = vi.spyOn(production.WorldStateSchema, 'parse');
+      expect(production.commitWorld(candidate)).toBe(candidate);
       expect(parse).not.toHaveBeenCalled();
       expect(Object.isFrozen(candidate)).toBe(false);
     } finally {
-      parse.mockRestore();
       vi.unstubAllEnvs();
+      vi.resetModules();
     }
   });
 

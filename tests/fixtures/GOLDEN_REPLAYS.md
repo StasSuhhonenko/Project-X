@@ -22,7 +22,8 @@ try {
 }
 ```
 
-The opt-in BM1 benchmark runs five identical 1,000-tick Vulcan combat bouts.
+The opt-in BM1 benchmark runs five identical 1,000-tick Vulcan combat bouts
+with production semantics: development assertions and freezing are off.
 Wall time covers the ticks only. A second run counts full-world schema parses
 without adding spy overhead to the timing. There is no timing threshold.
 
