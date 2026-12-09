@@ -8,7 +8,8 @@ import { resolveProgression } from '../../simulation/features/progression';
 import { CalendarDateSchema, type CalendarDate, type Position } from '../../simulation/model/entity-components';
 import type { ProgressionDefinition } from '../../simulation/model/progression-state';
 import { createSystemSpatialEntities } from '../../simulation/model/world-construction';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
+import { commitWorld } from '../../simulation/model/world-schema';
+import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { settleProductionArrival } from '../production/production';
 import { assessSelectedDeparture } from './departure-readiness';
 import type { TravelQuoteEnvironment } from './travel-quote';
@@ -152,7 +153,7 @@ export function travelToSelectedDestination(world: WorldState, environment: Trav
     location: { systemId: destination.id, position: arrival.position, rotationDegrees: arrival.rotationDegrees },
     motion: { speedPerFrame: arrival.speedPerFrame, flightMode: arrival.flightMode },
   };
-  return parseWorldState(
+  return commitWorld(
     composeConstructionPresence({
       ...detached,
       randomState: arrival.randomState,
