@@ -11,8 +11,7 @@ const within = (file, directory) => file === directory || file.startsWith(`${dir
 const featureFile = file => file.startsWith('src/features/');
 const featurePresentation = file => featureFile(file) && /(?:\.tsx|-view\.ts|-intent\.ts)$/.test(file);
 const headless = file =>
-  /^src\/(?:simulation|content|persistence|random)\//.test(file) ||
-  (featureFile(file) && !featurePresentation(file));
+  /^src\/(?:simulation|content|persistence|random)\//.test(file) || (featureFile(file) && !featurePresentation(file));
 const graphics = specifier => /^(?:pixi\.js|three)(?:\/|$)|^@pixi\//.test(specifier);
 const listRuntime = directory => {
   if (!fs.existsSync(directory)) return [];
@@ -87,6 +86,9 @@ function auditRuntime(projectRoot) {
       }
       if (!engine && /^src\/app\/app-store(?:-context)?(?:\.tsx?)?$/.test(projectRelative)) {
         reasons.push('game module cannot access the raw application store; use injected capabilities');
+      }
+      if (/(?:-view|-controller|-intent)\.ts$/.test(relativeFile) && /^zod(?:\/|$)/.test(specifier)) {
+        reasons.push('views, controllers and intents cannot import Zod');
       }
       if (
         [

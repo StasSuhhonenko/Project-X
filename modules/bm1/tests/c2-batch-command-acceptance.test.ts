@@ -1,13 +1,13 @@
 /** Source-qualified batch integration through paid public commands. Funding
- * changes authored fuel and C10b player-only hull, as in C2f; no live/save durability or memberships
+ * adjusts starting fuel and player hull. No live or saved durability or memberships
  * are injected. Cross-system cases prove first death and suppressed real entry,
  * never an ordinarily reachable second cross-system alias callback. */
 import { describe, expect, it } from 'vitest';
 import { createAppStore, type AppStore } from '@engine/app/app-store';
 import { NpcGenerationSchema } from '@engine/simulation/model/lifecycle-state';
 import { selectPlayerEntity, type WorldState } from '@engine/simulation/model/world-state';
-import { selectPlanetContactView, selectSelectedContactView } from '@engine/ui/contact-selector';
-import { selectSelectedTargetView } from '@engine/ui/selected-target-selector';
+import { selectPlanetContactView, selectSelectedContactView } from '@engine/ui/contact-view';
+import { selectSelectedTargetView } from '@engine/ui/selected-target-view';
 import { createContactReadModel } from '../features/contact/ui/contact-read-model';
 import { lifecycleMetadata, ordinaryLifecycleMetadata } from '../features/population/lifecycle-content';
 import { validateGeneratedActor } from '../features/population/station-lifecycle';
@@ -61,7 +61,7 @@ const crossCases = [
   { record: 144, system: 43, counterpart: 126, remote: 38, hits: 117, type: 80 },
 ];
 
-describe('C2 remaining cross-system alias first deaths', () => {
+describe('First deaths across systems with aliased stations', () => {
   it.each(crossCases)(
     'record$record paid death suppresses record$counterpart on real entry',
     ({ record, system, counterpart, remote, hits, type }) => {
@@ -170,7 +170,7 @@ describe('C2 remaining cross-system alias first deaths', () => {
   );
 });
 
-describe('C2 government2 generation boundary', () => {
+describe('Government 2 generation boundary', () => {
   it('requires each reviewed Klingon roster/race/prefix/system and rejects unsupported contexts', () => {
     const generation = {
       policyId: 'bm1-station-lifecycle',
@@ -205,7 +205,7 @@ describe('C2 government2 generation boundary', () => {
   });
 });
 
-describe('C2 coincident Lfort actors', () => {
+describe('Coincident Lfort actors', () => {
   it.each([
     [149, 151],
     [151, 149],

@@ -1,5 +1,5 @@
 /** Real paid PS-102 commands integrate source policy, active saves and original
- * read models. C10b adds isolated player hull in the funded pilot fixture;
+ * read models. The funded pilot fixture adjusts only player hull;
  * NPC/source stats, initial energy, positions and334-hit damage remain unchanged.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -7,8 +7,8 @@ import { createAppStore, type AppStore } from '@engine/app/app-store';
 import { createGameModule } from '@engine/content/game-module';
 import type { SaveSnapshot } from '@engine/persistence/save-snapshot';
 import { selectPlayerEntity, type WorldState } from '@engine/simulation/model/world-state';
-import { selectPlanetContactView, selectSelectedContactView } from '@engine/ui/contact-selector';
-import { selectSelectedTargetView } from '@engine/ui/selected-target-selector';
+import { selectPlanetContactView, selectSelectedContactView } from '@engine/ui/contact-view';
+import { selectSelectedTargetView } from '@engine/ui/selected-target-view';
 import { selectSystemStandingView } from '@engine/ui/system-standing-view';
 import { createContactReadModel } from '../features/contact/ui/contact-read-model';
 import { localPrestigeText } from '../shell/hud/standing-read-model';
@@ -35,7 +35,7 @@ function oneShot(store: AppStore, targetId: string) {
   expect(reached).toBe(true);
 }
 
-describe.each([pair, [...pair].reverse()].map(order => ({ order })))('C2g actual PS-102 order$order', ({ order }) => {
+describe.each([pair, [...pair].reverse()].map(order => ({ order })))('PS-102 destruction order$order', ({ order }) => {
   let initial: SaveSnapshot, first: SaveSnapshot, preSecond: SaveSnapshot, second: SaveSnapshot;
   beforeAll(() => {
     const store = createAppStore(game);
@@ -51,7 +51,7 @@ describe.each([pair, [...pair].reverse()].map(order => ({ order })))('C2g actual
     preSecond = store.getState().captureSaveSnapshot();
     destroyThroughCommands(store, game, survivor.id);
     second = store.getState().captureSaveSnapshot();
-    // C10b: each unchanged 668-shot setup now advances all NPC combat decisions.
+    // Each 668-shot setup advances all NPC combat decisions.
     // Four-worker runs measured >60s; preserve every command/assertion with 180s.
   }, 180000);
 

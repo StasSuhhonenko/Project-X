@@ -1,49 +1,78 @@
-/** Display-only target contract, independent of store and presentation adapters. */
-import { z } from 'zod';
-import {
-  DurabilityComponentSchema,
-  PositiveDefinitionIdSchema,
-  RuntimeEntityIdSchema,
-  StationPlacementIdSchema,
-  SystemIdSchema,
-} from '../simulation/model/entity-components';
+/** Project selected identity, available condition and player-relative geometry. */
+import type { AppStoreState } from '../app/app-store';
+import { selectPlayerEntity, selectSelectedWorldTarget } from '../simulation/model/world-state';
 
-const TargetIdentitySchema = z.object({
-  id: RuntimeEntityIdSchema,
-  definitionId: PositiveDefinitionIdSchema,
-  systemId: SystemIdSchema,
-  /** Target minus player position in world units; positive Y points down. */
-  relativeX: z.number().finite(),
-  relativeY: z.number().finite(),
-});
+interface TargetIdentity {
+  readonly id: string;
+  readonly definitionId: number;
+  readonly systemId: number;
+  /** Target minus player position in world units. Positive Y points down. */
+  readonly relativeX: number;
+  readonly relativeY: number;
+}
+
+/** Static names, artwork and capacities remain in the module definition. */
+export type SelectedTargetView = TargetIdentity &
+  (
+    | {
+        readonly kind: 'npc-ship';
+        readonly displayName: string | null;
+        readonly hull: number;
+        readonly shields: number;
+      }
+    | {
+        readonly kind: 'station';
+        readonly stationId: string;
+        readonly combat: StationStrengthView | null;
+      }
+  );
+
+interface StationStrengthView {
+  readonly strength: number;
+  readonly maximumStrength: number;
+}
+/** Immutable component identities permit stable shallow subscriptions. Weak keys
+ * retain neither departed scenes nor an alternative owner of condition. */
+const strengthViews = new WeakMap<object, StationStrengthView>();
+function strengthView(combat: StationStrengthView | null): StationStrengthView | null {
+  if (!combat) return null;
+  const cached = strengthViews.get(combat);
+  if (cached) return cached;
+  const view = Object.freeze({ strength: combat.strength, maximumStrength: combat.maximumStrength });
+  strengthViews.set(combat, view);
+  return view;
+}
 
 /**
- * Static names, artwork and capacities remain in immutable module definitions.
- * Station condition is a nullable scalar, distinct from NPC hull/shields.
- * Consumers must never infer current strength from immutable content capacity.
+ * A flat frozen projection permits shallow subscriptions without retaining world
+ * aliases. Movement is relevant only when it changes the relative target vector;
+ * clocks, random state, resources and other entities are intentionally omitted.
  */
-export const SelectedTargetViewSchema = z.discriminatedUnion('kind', [
-  TargetIdentitySchema.extend({
-    kind: z.literal('npc-ship'),
-    displayName: z.string().min(1).nullable().default(null),
-    hull: DurabilityComponentSchema.unwrap().shape.hull,
-    shields: DurabilityComponentSchema.unwrap().shape.shields,
-  })
-    .strict()
-    .readonly(),
-  TargetIdentitySchema.extend({
-    kind: z.literal('station'),
-    stationId: StationPlacementIdSchema,
-    combat: z
-      .object({ strength: z.number().positive().finite(), maximumStrength: z.number().positive().finite() })
-      .strict()
-      .refine(value => value.strength <= value.maximumStrength, { message: 'Strength exceeds capacity' })
-      .readonly()
-      .nullable()
-      .default(null),
-  })
-    .strict()
-    .readonly(),
-]);
-
-export type SelectedTargetView = z.infer<typeof SelectedTargetViewSchema>;
+export function selectSelectedTargetView(state: AppStoreState): SelectedTargetView | null {
+  if (!state.world) return null;
+  const target = selectSelectedWorldTarget(state.world);
+  if (!target) return null;
+  const player = selectPlayerEntity(state.world);
+  const identity = {
+    id: target.id,
+    definitionId: target.definitionId,
+    systemId: target.location.systemId,
+    relativeX: target.location.position.x - player.location.position.x,
+    relativeY: target.location.position.y - player.location.position.y,
+  };
+  if (target.kind === 'npc-ship') {
+    return Object.freeze({
+      ...identity,
+      kind: target.kind,
+      displayName: target.generation?.name ?? null,
+      hull: target.condition.hull,
+      shields: target.condition.shields,
+    });
+  }
+  return Object.freeze({
+    ...identity,
+    kind: target.kind,
+    stationId: target.stationId,
+    combat: strengthView(target.combat),
+  });
+}

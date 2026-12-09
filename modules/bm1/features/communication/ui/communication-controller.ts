@@ -1,39 +1,34 @@
 /** Per-mounted-scene observation of the latest authoritative report. It owns no
  * simulation acknowledgment: close changes only this transient attachment. */
-import { z } from 'zod';
 import { createStore } from 'zustand/vanilla';
-import { NoticeMessageSchema } from '@engine/simulation/model/entity-components';
-import { CommunicationViewSchema, type CommunicationView } from '@engine/ui/communication-view';
+import { NoticeMessageSchema, type PlayerFeedbackComponent } from '@engine/simulation/model/entity-components';
 import { stepToward } from '../../../shell/frame-step';
 import { CONTACT_LAYOUT as layout } from '../../contact/ui/contact-layout';
 
-export type CommunicationOutcome = CommunicationView;
-// Type13 receives full planet scans, C8 surface and C9 boarding notices.
-const OutcomeSchema = CommunicationViewSchema.unwrap().extend({ message: NoticeMessageSchema }).readonly();
-const ViewSchema = z
-  .object({
-    observed: z.number().int().nonnegative(),
-    pending: OutcomeSchema.nullable(),
-    report: OutcomeSchema.nullable(),
-    scale: z.number().min(layout.initialScale).max(layout.maximumScale),
-  })
-  .strict()
-  .readonly();
+type CommunicationOutcome = NonNullable<PlayerFeedbackComponent['communication']>;
+
+interface CommunicationView {
+  readonly observed: number;
+  readonly pending: CommunicationOutcome | null;
+  readonly report: CommunicationOutcome | null;
+  readonly scale: number;
+}
+
 /** Seed from the mounted world, including restore/travel/remount, so historical
  * outcomes never replay. New reports stay pending through decode failure/retry;
- * only successful attachment advances observed. Sequence, not text, identifies
- * an outcome, permitting identical later reports to replace/reopen correctly. */
+ * only successful attachment advances the observed sequence. Identical messages
+ * with a new sequence can reopen or replace the report. */
 export function createCommunicationController(initial: CommunicationOutcome | null) {
-  const baseline = initial ? OutcomeSchema.parse(initial).sequence : 0;
-  const store = createStore(() =>
-    ViewSchema.parse({
+  const baseline = initial?.sequence ?? 0;
+  const store = createStore<CommunicationView>(() =>
+    Object.freeze({
       observed: baseline,
       pending: null,
       report: null,
       scale: layout.initialScale,
     })
   );
-  const commit = (next: z.input<typeof ViewSchema>) => store.setState(ViewSchema.parse(next), true);
+  const commit = (next: CommunicationView) => store.setState(Object.freeze(next), true);
   return Object.freeze({
     getSnapshot: store.getState,
     subscribe: (listener: () => void) => store.subscribe(listener),
@@ -44,14 +39,17 @@ export function createCommunicationController(initial: CommunicationOutcome | nu
       commit({
         ...current,
         pending: null,
-        report: { sequence: current.observed + 1, code: 'planet-scan', message },
+        report: Object.freeze({
+          sequence: current.observed + 1,
+          code: 'planet-scan',
+          message: NoticeMessageSchema.parse(message),
+        }),
         scale: layout.initialScale,
       });
     },
     observe: (outcome: CommunicationOutcome | null, available: boolean) => {
       const current = store.getState();
-      const validated = outcome ? OutcomeSchema.parse(outcome) : null;
-      const pending = validated && validated.sequence > current.observed ? validated : current.pending;
+      const pending = outcome && outcome.sequence > current.observed ? outcome : current.pending;
       if (!pending) return;
       if (available) {
         commit({ observed: pending.sequence, pending: null, report: pending, scale: layout.initialScale });

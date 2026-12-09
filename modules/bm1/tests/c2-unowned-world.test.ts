@@ -6,7 +6,7 @@ import { createAppStore, type AppStore } from '@engine/app/app-store';
 import { createGameModule } from '@engine/content/game-module';
 import { selectRouteView } from '@engine/features/travel/route-view';
 import { selectPlayerEntity } from '@engine/simulation/model/world-state';
-import { selectPlanetContactView } from '@engine/ui/contact-selector';
+import { selectPlanetContactView } from '@engine/ui/contact-view';
 import { createContactReadModel } from '../features/contact/ui/contact-read-model';
 import { createMapReadModel } from '../features/travel/ui/map/map-read-model';
 import { unownedWorldContent } from '../world/unowned-world-content';
@@ -23,13 +23,13 @@ function travel(store: AppStore, systemId: number) {
 }
 
 describe('unowned ordinary systems', () => {
-  it('completes ordinary spatial coverage without enabling C16 or station generation on unowned worlds', () => {
+  it('completes ordinary spatial coverage without generating stations on unowned worlds or exposing special systems', () => {
     expect(game.definition.systems.map(system => system.id).sort((a, b) => a - b)).toEqual(
       Array.from({ length: 52 }, (_, index) => index + 1).filter(id => ![33, 47, 51, 52].includes(id))
     );
     expect(game.definition.governments.some(government => government.id === 0)).toBe(false);
     expect(game.definition.lifecycle!.stationRecords).toHaveLength(159);
-    // C10c: strength is now persistent on every supported world. Station
+    // System strength persists on every supported world. Station
     // records and initial populations stay unchanged; no defenders are added.
     expect(ids.every(id => game.definition.lifecycle!.strengthSystemIds.includes(id))).toBe(true);
     expect(game.definition.starts.every(start => start.systemStandingDefaults?.length === 51)).toBe(true);

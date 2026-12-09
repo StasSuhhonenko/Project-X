@@ -5,8 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';
 import { createGameModule } from '@engine/content/game-module';
 import { selectMissionView } from '@engine/features/missions/mission-view';
-import { selectPlanetContactView } from '@engine/ui/contact-selector';
-import { selectRepairView } from '@engine/ui/repair-selector';
+import { selectPlanetContactView } from '@engine/ui/contact-view';
+import { selectRepairView } from '@engine/ui/repair-view';
 import { createCommunicationController } from '../features/communication/ui/communication-controller';
 import { ContactArtwork } from '../features/contact/ui/contact-artwork';
 import { createContactReadModel } from '../features/contact/ui/contact-read-model';
@@ -30,7 +30,7 @@ const setup = () => {
   return store;
 };
 
-describe('C8 original presentation', () => {
+describe('Mission presentation', () => {
   it('enables the actual planet Trade hit and retains exact rollover/refusal variants', () => {
     const store = setup(),
       contract = selectMissionView(store.getState(), game)!.offers.find(o => o.ref.kind === 'planet')!;

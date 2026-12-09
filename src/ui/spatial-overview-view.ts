@@ -1,55 +1,38 @@
 /** Frozen current-scene geometry for overview/minimap presentation. No inactive
  * world cache, faction inference or renderer objects cross this boundary. */
-import { z } from 'zod';
 import type { AppStoreState } from '../app/app-store';
 import type { GameModuleDefinition } from '../content/schemas/game-module';
 import { selectSystemGovernments } from '../features/governments/governments';
 import { actorNavigation, isDecisionActor } from '../simulation/model/decision-actor';
-import { RuntimeEntityIdSchema } from '../simulation/model/entity-components';
 import { selectPlayerEntity } from '../simulation/model/world-state';
 
-export const WorldActivationSchema = z
-  .object({
-    sequence: z.number().int().positive(),
-    id: RuntimeEntityIdSchema,
-    kind: z.enum(['planet', 'station', 'npc-ship']),
-    selectedBefore: z.boolean(),
-    construction: z.literal('pending').optional(),
-  })
-  .strict()
-  .readonly();
-export type WorldActivation = z.infer<typeof WorldActivationSchema>;
-export const SpatialOverviewSchema = z
-  .array(
-    z
-      .object({
-        id: RuntimeEntityIdSchema,
-        kind: z.enum(['planet', 'station', 'npc-ship']),
-        /** Content definition of a selectable entity, so a presentation can
-         * prepare its artwork before selection. Planets have none. */
-        definitionId: z.number().int().positive().optional(),
-        /** Current allegiance of ships and stations; absent for planets. */
-        governmentId: z.number().int().positive().nullable().optional(),
-        relativeX: z.number().finite(),
-        relativeY: z.number().finite(),
-        selected: z.boolean(),
-        construction: z.literal('pending').optional(),
-        cloaked: z.boolean().optional(),
-        /** Live navigation intent of any decision actor (ship or combat station);
-         * presentation must not infer hostility from allegiance. */
-        targetsPlayer: z.boolean().optional(),
-        /** Membership in the player's fleet. `created`: the ship was created
-         * into the fleet (purchase, launch or a visit's fleet presence).
-         * `captured`: a live actor captured during this visit; it becomes
-         * `created` when it is re-created on a later visit. Absent otherwise.
-         * Presentations decide what membership means for their markers. */
-        fleet: z.enum(['created', 'captured']).optional(),
-      })
-      .strict()
-      .readonly()
-  )
-  .readonly();
-export type SpatialOverview = z.infer<typeof SpatialOverviewSchema>;
+type SelectableKind = 'planet' | 'station' | 'npc-ship';
+
+export interface WorldActivation {
+  readonly sequence: number;
+  readonly id: string;
+  readonly kind: SelectableKind;
+  readonly selectedBefore: boolean;
+  readonly construction?: 'pending' | undefined;
+}
+
+export type SpatialOverview = readonly {
+  readonly id: string;
+  readonly kind: SelectableKind;
+  /** Content definition for preparing artwork before selection. Planets have none. */
+  readonly definitionId?: number;
+  /** Current allegiance of ships and stations. Absent for planets. */
+  readonly governmentId?: number | null;
+  readonly relativeX: number;
+  readonly relativeY: number;
+  readonly selected: boolean;
+  readonly construction?: 'pending';
+  readonly cloaked?: boolean;
+  /** Live navigation intent of a ship or combat station. */
+  readonly targetsPlayer?: boolean;
+  /** Captured ships keep that marker for this visit, then return as created. */
+  readonly fleet?: 'created' | 'captured';
+}[];
 
 /** World units relative to the player; display scale and edge rules belong to
  * the selected presentation. Removed entities disappear in the same publication. */

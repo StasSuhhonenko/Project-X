@@ -458,11 +458,10 @@ remains required in current format4, which rejects earlier formats without
 migration. See [save ownership](architecture/SAVE_SNAPSHOT.md).
 
 The selected gameplay frame follows the same composition-only import boundary
-through the deferred module client. Its concrete contract supplies a frozen
-Zod-inferred HUD projection, a separate nullable frozen player-identity projection,
-host-owned viewport/slice/save slots and named
-return/readiness callbacks. Schema and projection have separate files so module
-presentation types do not depend on app/store adapters. The host gates sampled
+through the deferred module client. Its contract supplies a read-only HUD view,
+a separate nullable player-identity projection, host-owned viewport, tools and
+save slots, and named return and readiness callbacks. Each view file owns its
+plain type and selector. The host gates sampled
 flight input during artwork failure/loading and clears held input on focus or
 readiness transitions; world time continues. System changes reset module HUD
 state without moving travel rollback into the presentation. A scene render
@@ -471,7 +470,7 @@ path and exposes return/save recovery; session revision resets that boundary.
 See [gameplay authoring contracts](GAME_MODULES.md#gameplay-presentation).
 
 The selected-target capability extends this frame with `SelectedTargetView`, a
-flat, frozen Zod-inferred union, and `onClearTarget`. Its adapter selects only
+flat read-only union, and `onClearTarget`. Its adapter selects only
 identity/content keys, available NPC durability and target-minus-player world
 coordinates. A shallow subscription observes relative movement and condition
 changes while unrelated world publications stay irrelevant. Stations have no
@@ -482,7 +481,7 @@ save state. The module places its target presentation, while other host slice
 tools remain independently available. The independent example uses the same
 projection and intent through a generic readout.
 
-Bounded contact inspection adds separate frozen Zod-inferred planet and selected
+Bounded contact inspection adds separate read-only planet and selected
 contact projections. They carry runtime identity, content keys and relative world
 geometry only; separate shallow subscriptions ignore condition, inventory and
 clock publications that do not change these facts. Modules own temporary contact
@@ -493,7 +492,7 @@ names, race, dialogue, reputation or live station properties. The independent
 example uses identity-keyed native disclosure controls with authored descriptions.
 No new simulation command or persisted contact state is introduced.
 
-Repair presentation receives the frozen flat Zod-inferred `RepairView` and named
+Repair presentation receives the flat read-only `RepairView` and named
 `onBeginRepair` / `onCancelRepair` intents. The host quotes through the existing
 simulation policy; presentations neither calculate eligibility/prices nor redeem
 a stale displayed quote. Begin always validates the current world and pays once;
@@ -503,7 +502,7 @@ world publications. Repair controls leave `sliceTools`; modules place them once,
 and the independent demo/default frame uses the focused generic `RepairReadout`.
 Unmounting artwork never cancels or refunds authoritative repair state.
 
-Selected-merchant presentation consumes the flat frozen Zod-inferred
+Selected-merchant presentation consumes the flat read-only
 `PurchaseView`: runtime merchant/content identity, finite offer, cargo occupancy,
 capacity, currency balance and simulation-quoted availability for one ton and
 the whole advertised stock. Its separate shallow subscription ignores clock,
@@ -567,7 +566,7 @@ failure/disposal rolls back any still-outstanding exact arrival and releases its
 save lock. The independent demo supplies its own brief departure interval and
 generic arrival readout through the same contracts.
 
-The frozen Zod-inferred `PlayerSpatialView` supplies player registration, heading,
+The read-only `PlayerSpatialView` supplies player registration, heading,
 zoom and displayed local/rotated AABB dimensions in logical viewport pixels.
 `rendering/player-geometry.ts` owns the geometry calculation for both the Pixi
 sprite and this projection; DOM scale and device pixel ratio are excluded.
@@ -583,7 +582,7 @@ the existing selected gameplay capability. The host replaces the active scene
 subtree on authoritative `player-destroyed` status, disposing its keyboard,
 scheduler, pending travel interval/preload, audio and Pixi view through their
 normal cleanup paths. Terminal artwork uses no live viewport or simulation clock.
-The module receives frozen Zod-derived final vessel/system/start keys, copied
+The module receives a read-only view of the final vessel, system and start keys, copied
 sprite geometry, a host monotonic mount epoch, host save tools and guarded menu
 and explicit restart intents. No world/store handle crosses this seam. The exact
 terminal world and session revision guard retained callbacks after restart,

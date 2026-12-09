@@ -7,7 +7,7 @@ import { selectCommodityMarketView } from '@engine/features/trade/cargo-trade-vi
 import { settleCargoTrade } from '@engine/features/trade/cargo-transactions';
 import type { CargoTransferContext } from '@engine/features/trade/trade-rules';
 import { parseWorldState, selectPlayerEntity } from '@engine/simulation/model/world-state';
-import { selectSelectedContactView } from '@engine/ui/contact-selector';
+import { selectSelectedContactView } from '@engine/ui/contact-view';
 import { createContactReadModel } from '../features/contact/ui/contact-read-model';
 import { createCargoMarket, planCargoTransfer, quoteResourceSale } from '../features/trade/cargo-rules';
 import pack from '../public/game/module.json';
@@ -24,7 +24,7 @@ const context = (
 const pod = (slot: number, tons: number) => ({ slot, goodsId: terms.goodsId, tons });
 const game = createGameModule(withSeededRunabout(pack), rules);
 
-describe('C6 source allocation and economics', () => {
+describe('Source allocation and economics', () => {
   it('purchases one ton into every matching position and charges each position', () => {
     expect(planCargoTransfer(context('buy', 'station', [pod(0, 2), pod(7, 3)]))).toMatchObject({
       positions: [
@@ -110,7 +110,7 @@ describe('C6 source allocation and economics', () => {
   });
 });
 
-describe('C6 catalogue, generation and persistence', () => {
+describe('Catalogue, generation and persistence', () => {
   it('keeps all43 source goods while random42 excludes the final Scotch entry', () => {
     expect(pack.commerce.goods).toHaveLength(43);
     expect(pack.commerce.goods[42]!.label).toBe('15 Yr Old Scotch');
@@ -177,7 +177,7 @@ describe('C6 catalogue, generation and persistence', () => {
   });
 });
 
-describe('C6 separate resource-sale thresholds', () => {
+describe('Separate resource-sale thresholds', () => {
   const system = game.definition.systems[0]!;
   const quote = (resourceId: string, balance: number, all = false) =>
     quoteResourceSale({

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TravelPresentationView } from '@engine/features/travel/travel-presentation-view';
-import { SpatialOverviewSchema } from '@engine/ui/spatial-overview-view';
+import type { SpatialOverview } from '@engine/ui/spatial-overview-view';
 import { minimapMarker } from '../../../shell/viewport/minimap-model';
 import { createCommunicationController } from '../../communication/ui/communication-controller';
 import { travelReport } from '../../travel/ui/travel-read-model';
@@ -30,9 +30,11 @@ describe('construction arrival and pending-site presentation', () => {
     );
   });
   it('uses the ordinary station minimap frame and the type13 communication shell for an incomplete scan', () => {
-    const entity = SpatialOverviewSchema.parse([
-      { id: 'entity-1', kind: 'station', construction: 'pending', relativeX: 0, relativeY: 0, selected: false },
-    ])[0]!;
+    const entity = (
+      [
+        { id: 'entity-1', kind: 'station', construction: 'pending', relativeX: 0, relativeY: 0, selected: false },
+      ] satisfies SpatialOverview
+    )[0]!;
     expect(minimapMarker(entity, 300, 225)?.frame).toBe(9);
     const communication = createCommunicationController(null);
     communication.showScan(incompleteStationReport('Habitat', 100.25));

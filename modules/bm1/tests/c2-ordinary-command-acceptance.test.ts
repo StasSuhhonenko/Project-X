@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { createAppStore, type AppStore } from '@engine/app/app-store';
 import { selectPlayerEntity, type WorldState } from '@engine/simulation/model/world-state';
-import { selectPlanetContactView, selectSelectedContactView } from '@engine/ui/contact-selector';
+import { selectPlanetContactView, selectSelectedContactView } from '@engine/ui/contact-view';
 import { createContactReadModel } from '../features/contact/ui/contact-read-model';
 import { lifecycleMetadata, ordinaryLifecycleMetadata } from '../features/population/lifecycle-content';
 import { validateGeneratedActor } from '../features/population/station-lifecycle';
@@ -45,7 +45,7 @@ function rejectWithoutPublication(store: AppStore, input: unknown) {
   expect(count).toBe(0);
 }
 
-describe('C2 ordinary system initialization and saved identity', () => {
+describe('Ordinary system initialization and saved identity', () => {
   it.each(ORDINARY_SYSTEM_IDS)('system%s preserves source row order, state10 and visit ownership', systemId => {
     const store = fresh(systemId),
       snapshot = store.getState().captureSaveSnapshot();
@@ -65,8 +65,8 @@ describe('C2 ordinary system initialization and saved identity', () => {
     expect(snapshot.world.lifecycle.systemStanding.map(entry => entry.systemId)).toEqual(
       Array.from({ length: 51 }, (_, index) => index + 1)
     );
-    // C10c persists authored strength on all48 supported systems, including
-    // stationless/unowned worlds; station membership and C2 profiles stay exact.
+    // Authored strength persists in all 48 supported systems, including
+    // stationless and unowned worlds. Station membership and authored profiles stay exact.
     expect(snapshot.world.lifecycle.systemStrength).toEqual(
       game.definition.systems
         .map(system => ({ systemId: system.id, value: system.initialStrength }))
@@ -111,7 +111,7 @@ describe('C2 ordinary system initialization and saved identity', () => {
   });
 });
 
-describe('C2 new-government paid death and continuation', () => {
+describe('New-government paid death and continuation', () => {
   it.each(ORDINARY_PAID_CASES)(
     '$id pays source hits, persists effects and suppresses its unique row on revisit',
     scenario => {

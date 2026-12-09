@@ -3,9 +3,9 @@ import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '../app/app-store-context';
 import type { GameModuleDefinition } from '../content/schemas/game-module';
 import { GameHudReadout } from './game-hud-readout';
-import { selectGameHudView } from './game-hud-selector';
+import { selectGameHudView } from './game-hud-view';
 
-export { selectGameHudView } from './game-hud-selector';
+export { selectGameHudView } from './game-hud-view';
 export type { GameHudView } from './game-hud-view';
 
 /** Preserve existing focused store consumers without exposing them to modules. */

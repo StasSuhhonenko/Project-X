@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { GameModuleSchema } from '@engine/content/schemas/game-module';
-import { GameHudViewSchema } from '@engine/ui/game-hud-view';
+import type { GameHudView } from '@engine/ui/game-hud-view';
 import moduleData from '../../public/game/module.json';
 import { createHudReadModel } from './hud-read-model';
 
 const definition = GameModuleSchema.parse(moduleData);
-const hud = GameHudViewSchema.parse({
+const hud = {
   playerDefinitionId: 6,
   systemId: 1,
   hull: 30,
@@ -21,13 +21,14 @@ const hud = GameHudViewSchema.parse({
   positionX: 0,
   positionY: 0,
   zoom: 1,
+  noticeCode: null,
   noticeMessage: null,
   noticeSequence: null,
   repairing: false,
-});
+} satisfies GameHudView;
 describe('live source HUD writers', () => {
   it('projects fresh Galor S100 against catalog S500, energy3000 and cargo600 without granting full shields', () => {
-    const input = GameHudViewSchema.parse({
+    const input = {
       ...hud,
       playerDefinitionId: 31,
       systemId: 50,
@@ -36,7 +37,7 @@ describe('live source HUD writers', () => {
       energy: 3000,
       weaponDefinitionId: 3,
       resources: { latinum: 10000, deuranium: 500, antimatter: 15 },
-    });
+    } satisfies GameHudView;
     const model = createHudReadModel(input, definition);
     expect(model.gauges.energybar).toEqual({ label: 'Energy', current: 3000, maximum: 3000 });
     expect(model.gauges.cargobar.maximum).toBe(600);
@@ -44,7 +45,7 @@ describe('live source HUD writers', () => {
     expect(model.resources).toContain('150 days of fuel.');
   });
   it('uses the Hideki capacities, actual Polaron primary and source fuel-day receiver', () => {
-    const input = GameHudViewSchema.parse({
+    const input = {
       ...hud,
       playerDefinitionId: 16,
       systemId: 50,
@@ -53,7 +54,7 @@ describe('live source HUD writers', () => {
       energy: 200,
       weaponDefinitionId: 3,
       resources: { latinum: 2100, deuranium: 0, antimatter: 10 },
-    });
+    } satisfies GameHudView;
     const model = createHudReadModel(input, definition);
     expect(model.gauges.energybar).toEqual({ label: 'Energy', current: 200, maximum: 200 });
     expect(model.gauges.cargobar.maximum).toBe(40);
@@ -63,7 +64,7 @@ describe('live source HUD writers', () => {
     expect(input.weaponDefinitionId).toBe(3);
   });
   it('uses actual Romulan capacities and source primary without granting unsupported firing', () => {
-    const input = GameHudViewSchema.parse({
+    const input = {
       ...hud,
       playerDefinitionId: 29,
       systemId: 31,
@@ -72,7 +73,7 @@ describe('live source HUD writers', () => {
       energy: 125,
       weaponDefinitionId: 7,
       resources: { latinum: 1800, deuranium: 0, antimatter: 2 },
-    });
+    } satisfies GameHudView;
     const model = createHudReadModel(input, definition);
     expect(model.gauges.energybar).toEqual({ label: 'Energy', current: 125, maximum: 125 });
     expect(model.gauges.cargobar.maximum).toBe(25);
@@ -80,7 +81,7 @@ describe('live source HUD writers', () => {
     expect(input.weaponDefinitionId).toBe(7);
   });
   it('keeps the fresh unarmed Ferengi primary covered and uses actual E175 cargo and fuel capacities', () => {
-    const input = GameHudViewSchema.parse({
+    const input = {
       ...hud,
       playerDefinitionId: 18,
       systemId: 14,
@@ -89,7 +90,7 @@ describe('live source HUD writers', () => {
       energy: 175,
       weaponDefinitionId: null,
       resources: { latinum: 2800, deuranium: 0, antimatter: 2 },
-    });
+    } satisfies GameHudView;
     const model = createHudReadModel(input, definition);
     expect(model.gauges.energybar).toEqual({ label: 'Energy', current: 175, maximum: 175 });
     expect(model.gauges.cargobar.maximum).toBe(35);

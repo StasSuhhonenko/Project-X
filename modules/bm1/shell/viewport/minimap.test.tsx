@@ -8,7 +8,7 @@ import { createAppStore } from '@engine/app/app-store';
 import { createGameModule } from '@engine/content/game-module';
 import { createPresentedFrameSource, PresentedFrameSnapshotSchema } from '@engine/rendering/contracts/presented-frame';
 import { worldToScreen } from '@engine/rendering/shared/world-camera';
-import { selectGameHudView } from '@engine/ui/game-hud-selector';
+import { selectGameHudView } from '@engine/ui/game-hud-view';
 import type { SpatialOverview } from '@engine/ui/spatial-overview-view';
 import { readLocalJson } from '../../../../tests/fixtures/local-evidence';
 import { withPixi } from '../../../../tests/fixtures/pixi-definition';

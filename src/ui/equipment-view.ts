@@ -1,72 +1,49 @@
 /** Copied immutable equipment/offer read model. Quotes and intents carry no
  * world aliases; every action is revalidated against the current store state. */
-import { z } from 'zod';
 import type { AppStoreState } from '../app/app-store';
 import type { GameModule } from '../content/game-module';
 import { selectSystemGovernments } from '../features/governments/governments';
 import { effectiveStations } from '../simulation/features/effective-stations';
 import {
   assessEquipment,
-  EquipmentAssessmentSchema,
   EquipmentIntentSchema,
   quoteEquipment,
+  type EquipmentAssessment,
+  type EquipmentIntent,
 } from '../simulation/features/equipment';
 import { equipmentArmaments } from '../simulation/model/equipment-state';
 import { selectPlayerEntity } from '../simulation/model/world-state';
 
-const Item = z
-  .object({
-    inventoryIndex: z.number().int(),
-    weaponDefinitionId: z.number().int().positive().nullable(),
-    loadIntents: z.array(EquipmentIntentSchema).length(3).readonly(),
-    sellIntent: EquipmentIntentSchema.nullable(),
-    sellAmount: z.number().finite().nonnegative().nullable(),
-  })
-  .strict()
-  .readonly();
-export const EquipmentViewSchema = z
-  .object({
-    revision: z.number().int().nonnegative(),
-    systemId: z.number().int().positive(),
-    marketAdjustment: z.number().finite(),
-    governmentId: z.number().int().positive().nullable().optional(),
-    owned: z.array(Item).readonly(),
-    technologyWeaponIds: z.array(z.number().int().positive().nullable()).readonly(),
-    technologyDropIntents: z.array(EquipmentIntentSchema.nullable()).readonly(),
-    channels: z
-      .array(
-        z
-          .object({
-            weaponDefinitionId: z.number().int().positive().nullable(),
-            cooldownRemainingFrames: z.number().finite().nonnegative(),
-            hasFired: z.boolean(),
-            unequipIntent: EquipmentIntentSchema,
-          })
-          .strict()
-          .readonly()
-      )
-      .length(3)
-      .readonly(),
-    stationEntityId: z.string().nullable(),
-    offers: z
-      .array(
-        z
-          .object({
-            weaponDefinitionId: z.number().int().positive().nullable(),
-            refusal: EquipmentAssessmentSchema.unwrap().shape.refusal,
-            price: z.number().finite().nonnegative().nullable(),
-            resourceId: z.string().nullable(),
-            intent: EquipmentIntentSchema.nullable(),
-          })
-          .strict()
-          .readonly()
-      )
-      .max(6)
-      .readonly(),
-  })
-  .strict()
-  .readonly();
-export type EquipmentView = z.infer<typeof EquipmentViewSchema>;
+export interface EquipmentView {
+  readonly revision: number;
+  readonly systemId: number;
+  readonly marketAdjustment: number;
+  readonly governmentId?: number | null;
+  readonly owned: readonly {
+    readonly inventoryIndex: number;
+    readonly weaponDefinitionId: number | null;
+    readonly loadIntents: readonly EquipmentIntent[];
+    readonly sellIntent: EquipmentIntent | null;
+    readonly sellAmount: number | null;
+  }[];
+  readonly technologyWeaponIds: readonly (number | null)[];
+  readonly technologyDropIntents: readonly (EquipmentIntent | null)[];
+  readonly channels: readonly {
+    readonly weaponDefinitionId: number | null;
+    readonly cooldownRemainingFrames: number;
+    readonly hasFired: boolean;
+    readonly unequipIntent: EquipmentIntent;
+  }[];
+  readonly stationEntityId: string | null;
+  readonly offers: readonly {
+    readonly weaponDefinitionId: number | null;
+    readonly refusal: EquipmentAssessment['refusal'];
+    readonly price: number | null;
+    readonly resourceId: string | null;
+    readonly intent: EquipmentIntent | null;
+  }[];
+}
+
 export function selectEquipmentView(state: AppStoreState, game: GameModule): EquipmentView | null {
   if (!state.world || state.world.status !== 'active') return null;
   const world = state.world,
@@ -81,7 +58,7 @@ export function selectEquipmentView(state: AppStoreState, game: GameModule): Equ
     stationEntityId: world.selectedTargetEntityId,
   };
   const intent = (
-    operation: z.infer<typeof EquipmentIntentSchema>['operation'],
+    operation: EquipmentIntent['operation'],
     weaponDefinitionId: number | null,
     inventoryIndex = 0,
     channel: 0 | 1 | 2 = 0
@@ -95,7 +72,7 @@ export function selectEquipmentView(state: AppStoreState, game: GameModule): Equ
           game.rules.construction
         ).find(s => s.id === station.stationId)?.equipmentOffers ?? [])
       : [];
-  return EquipmentViewSchema.parse({
+  return Object.freeze({
     revision: equipment.revision,
     systemId: player.location.systemId,
     marketAdjustment: equipment.marketAdjustment,
@@ -107,37 +84,47 @@ export function selectEquipmentView(state: AppStoreState, game: GameModule): Equ
           ).governmentId,
         }
       : {}),
-    technologyWeaponIds: [...equipment.technologyWeaponIds],
-    technologyDropIntents: equipment.technologyWeaponIds.map((id, index) =>
-      id !== null && game.rules.canDropTechnology?.(id) === true ? intent('drop', id, index) : null
+    technologyWeaponIds: equipment.technologyWeaponIds,
+    technologyDropIntents: Object.freeze(
+      equipment.technologyWeaponIds.map((id, index) =>
+        id !== null && game.rules.canDropTechnology?.(id) === true ? intent('drop', id, index) : null
+      )
     ),
     stationEntityId: station?.id ?? null,
-    owned: equipment.ownedWeaponIds.map((id, inventoryIndex) => {
-      const quote = id === null ? null : quoteEquipment(world, game, id, 'sell');
-      return {
-        inventoryIndex,
-        weaponDefinitionId: id,
-        loadIntents: ([0, 1, 2] as const).map(channel => intent('load', id, inventoryIndex, channel)),
-        sellIntent: quote ? intent('sell', id, inventoryIndex) : null,
-        sellAmount: quote?.amount ?? null,
-      };
-    }),
-    channels: equipmentArmaments(player).map((a, i) => ({
-      weaponDefinitionId: a.weaponDefinitionId,
-      cooldownRemainingFrames: a.cooldownRemainingFrames,
-      hasFired: a.lastAcceptedShot !== null,
-      unequipIntent: intent('unequip', a.weaponDefinitionId, 0, i as 0 | 1 | 2),
-    })),
-    offers: offers.map(id => {
-      const assessment = id === null ? null : assessEquipment(world, game, id, 'purchase');
-      const quote = assessment?.price ?? null;
-      return {
-        weaponDefinitionId: id,
-        refusal: assessment?.refusal ?? null,
-        price: quote?.amount ?? null,
-        resourceId: quote?.resourceId ?? null,
-        intent: quote && assessment?.refusal === null ? intent('purchase', id) : null,
-      };
-    }),
+    owned: Object.freeze(
+      equipment.ownedWeaponIds.map((id, inventoryIndex) => {
+        const quote = id === null ? null : quoteEquipment(world, game, id, 'sell');
+        return Object.freeze({
+          inventoryIndex,
+          weaponDefinitionId: id,
+          loadIntents: Object.freeze(([0, 1, 2] as const).map(channel => intent('load', id, inventoryIndex, channel))),
+          sellIntent: quote ? intent('sell', id, inventoryIndex) : null,
+          sellAmount: quote?.amount ?? null,
+        });
+      })
+    ),
+    channels: Object.freeze(
+      equipmentArmaments(player).map((a, i) =>
+        Object.freeze({
+          weaponDefinitionId: a.weaponDefinitionId,
+          cooldownRemainingFrames: a.cooldownRemainingFrames,
+          hasFired: a.lastAcceptedShot !== null,
+          unequipIntent: intent('unequip', a.weaponDefinitionId, 0, i as 0 | 1 | 2),
+        })
+      )
+    ),
+    offers: Object.freeze(
+      offers.map(id => {
+        const assessment = id === null ? null : assessEquipment(world, game, id, 'purchase');
+        const quote = assessment?.price ?? null;
+        return Object.freeze({
+          weaponDefinitionId: id,
+          refusal: assessment?.refusal ?? null,
+          price: quote?.amount ?? null,
+          resourceId: quote?.resourceId ?? null,
+          intent: quote && assessment?.refusal === null ? intent('purchase', id) : null,
+        });
+      })
+    ),
   });
 }

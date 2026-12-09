@@ -13,9 +13,8 @@ import { playerGeometry } from '../../src/rendering/shared/player-geometry';
 import { IDLE_PLAYER_CONTROLS } from '../../src/simulation/commands/player-controls';
 import { commitPlayerDurability } from '../../src/simulation/features/destruction';
 import { selectPlayerEntity } from '../../src/simulation/model/world-state';
-import { PlayerSpatialViewSchema } from '../../src/ui/player-spatial-view';
-import { selectPlayerSpatialView, selectRepairView } from '../../src/ui/repair-selector';
-import { RepairViewSchema } from '../../src/ui/repair-view';
+import { selectPlayerSpatialView } from '../../src/ui/player-spatial-view';
+import { selectRepairView } from '../../src/ui/repair-view';
 import { createTestSpatial } from '../fixtures/spatial-presentation';
 
 function damagedDemo(credits = 250) {
@@ -36,13 +35,8 @@ describe('repair presentation capability', () => {
     const view = selectRepairView(store.getState(), gameModule)!;
     expect(view).toEqual({ repairing: false, hull: 70, shields: 20, resourceId: 'credits', cost: 4 });
     expect(Object.isFrozen(view)).toBe(true);
-    expect(RepairViewSchema.safeParse(view).success).toBe(true);
     expect(() => Object.assign(view, { cost: 0 })).toThrow();
     expect(store.getState().world).toBe(before);
-    expect(RepairViewSchema.safeParse({ ...view, resources: {} }).success).toBe(false);
-    expect(RepairViewSchema.safeParse({ ...view, resourceId: null }).success).toBe(false);
-    expect(RepairViewSchema.safeParse({ ...view, repairing: true }).success).toBe(false);
-    expect(RepairViewSchema.safeParse({ ...view, cost: -1 }).success).toBe(false);
   });
 
   it('publishes only changed repair facts and preserves repeated command/payment behavior', () => {
@@ -186,9 +180,6 @@ describe('player logical geometry', () => {
     expect(diagonal.boundsWidth).toBeCloseTo(60 / Math.sqrt(2));
     expect(diagonal.boundsHeight).toBeCloseTo(60 / Math.sqrt(2));
     expect(Object.isFrozen(geometry)).toBe(true);
-    expect(PlayerSpatialViewSchema.safeParse(geometry).success).toBe(true);
-    expect(PlayerSpatialViewSchema.safeParse({ ...geometry, width: 0 }).success).toBe(false);
-    expect(PlayerSpatialViewSchema.safeParse({ ...geometry, boundsHeight: Infinity }).success).toBe(false);
   });
 
   it('keeps unrelated world updates irrelevant while observing heading and zoom changes', () => {

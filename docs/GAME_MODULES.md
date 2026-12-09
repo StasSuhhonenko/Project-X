@@ -448,7 +448,7 @@ The browser composition root awaits this preparation inside the same startup
 error boundary as the entry. The independently authored demo explicitly
 implements it.
 
-`GameplayPresentationProps` supplies immutable definitions, a frozen Zod-inferred
+`GameplayPresentationProps` supplies immutable definitions, a read-only
 `GameHudView`, a separate nullable frozen `identity: PlayerIdentity | null`, a
 nullable frozen `SelectedTargetView`, named clear-target and
 return-to-menu intents and three host-owned React slots:
@@ -677,7 +677,7 @@ it in `shell/terminal/`). Modules without it use the generic terminal fallback;
 the independent demo supplies its own survey outcome.
 
 `TerminalPresentationProps` in `src/ui/terminal-presentation.ts` supplies immutable
-`definition`, frozen Zod-inferred `terminal`, `backdrop`, `onReturnToMenu`, `onRestart` and
+`definition`, read-only `terminal`, `backdrop`, `onReturnToMenu`, `onRestart` and
 `saveTools`. `terminal` contains only `status: 'player-destroyed'`, `startId`,
 `playerDefinitionId`, `systemId`, final `playerSpatial` and `startedAtMs` (host
 `performance.now()` milliseconds at terminal mount). Geometry retains the

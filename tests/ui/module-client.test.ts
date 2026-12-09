@@ -16,8 +16,8 @@ it('does not prepare gameplay for entry and shares one successful preparation', 
   expect(load).not.toHaveBeenCalled();
   const first = client.loadGameplay();
   expect(client.loadGameplay()).toBe(first);
-  expect(await first).toBe(prepared);
-  expect(await client.loadGameplay()).toBe(prepared);
+  expect(await first).toEqual({ ...prepared, travelOptions: { departureDurationMs: 0 } });
+  expect(await client.loadGameplay()).toBe(await first);
   expect(load).toHaveBeenCalledOnce();
   client.dispose();
 });
@@ -30,7 +30,7 @@ it('retries rejected preparation without caching its failure', async () => {
     .mockResolvedValueOnce(prepared);
   const client = createDeferredGameplay(load);
   await expect(client.loadGameplay()).rejects.toThrow('Spatial data unavailable');
-  expect(await client.loadGameplay()).toBe(prepared);
+  expect(await client.loadGameplay()).toMatchObject(prepared);
   expect(load).toHaveBeenCalledTimes(2);
   client.dispose();
 });

@@ -1,11 +1,19 @@
 /** Per-mounted-entry presentation state. No simulation, browser storage, clocks
  * or legacy globals are retained here. Returning from preview intentionally
  * restores the recovered neutral choice rather than resuming a prior faction. */
-import { z } from 'zod';
 import { createStore } from 'zustand/vanilla';
 
-const RouteSchema = z.enum(['menu', 'options', 'keys', 'saved', 'start', 'preview', 'instructions']);
-const SelectionSchema = z.enum([
+/** Every route and selection the entry can display, for whole-entry preparation. */
+export const entryRoutes = Object.freeze([
+  'menu',
+  'options',
+  'keys',
+  'saved',
+  'start',
+  'preview',
+  'instructions',
+] as const);
+export const entrySelections = Object.freeze([
   'neutral-entry',
   'neutral',
   'earth',
@@ -17,19 +25,19 @@ const SelectionSchema = z.enum([
   'dominion',
   'borg',
   'vulcan',
-]);
-/** Release-time gesture data: not a progression or authorization credential. */
-export const EntrySelectionRequestSchema = z
-  .object({ selection: SelectionSchema, shiftKey: z.boolean() })
-  .strict()
-  .readonly();
-const NavigationSchema = RouteSchema.exclude(['preview']);
-const ViewSchema = z.object({ route: RouteSchema, selection: SelectionSchema }).readonly();
-export type EntryRoute = z.infer<typeof RouteSchema>;
-export type EntrySelection = z.infer<typeof SelectionSchema>;
-/** Every route and selection the entry can display, for whole-entry preparation. */
-export const entryRoutes: readonly EntryRoute[] = RouteSchema.options;
-export const entrySelections: readonly EntrySelection[] = SelectionSchema.options;
+] as const);
+export type EntryRoute = (typeof entryRoutes)[number];
+export type EntrySelection = (typeof entrySelections)[number];
+
+interface EntryView {
+  readonly route: EntryRoute;
+  readonly selection: EntrySelection;
+}
+
+function isEntrySelection(value: unknown): value is EntrySelection {
+  return entrySelections.some(selection => selection === value);
+}
+
 /** The source guards only the release gesture for these alternate choices. */
 const requiresShiftRelease = (selection: EntrySelection) =>
   selection === 'gul' || selection === 'dominion' || selection === 'borg';
@@ -48,7 +56,10 @@ const startIds = {
   borg: 'borg',
   vulcan: 'vulcan-explorer',
 } as const;
-export const entryStartId = (selection: EntrySelection) => startIds[SelectionSchema.parse(selection)];
+export function entryStartId(selection: EntrySelection) {
+  if (!isEntrySelection(selection)) throw new Error('Invalid entry selection.');
+  return startIds[selection];
+}
 /** A missing definition may still be previewed as source ink, but cannot become
  * a host request. The host independently revalidates every published start ID. */
 export function entryStartRequest(selection: EntrySelection, starts: readonly { readonly id: string }[]) {
@@ -56,28 +67,33 @@ export function entryStartRequest(selection: EntrySelection, starts: readonly { 
   return starts.some(start => start.id === startId) ? startId : null;
 }
 export function createEntryController() {
-  const store = createStore(() => ViewSchema.parse({ route: 'menu', selection: 'neutral-entry' }));
+  const store = createStore<EntryView>(() => Object.freeze({ route: 'menu', selection: 'neutral-entry' }));
   const commit = (route: EntryRoute, selection: EntrySelection) =>
-    store.setState(ViewSchema.parse({ route, selection }), true);
+    store.setState(Object.freeze({ route, selection }), true);
   return Object.freeze({
     getSnapshot: store.getState,
     subscribe: (listener: () => void) => store.subscribe(listener),
-    open: (route: z.infer<typeof NavigationSchema>) =>
-      commit(NavigationSchema.parse(route), route === 'start' ? 'neutral-entry' : store.getState().selection),
+    open: (route: Exclude<EntryRoute, 'preview'>) => {
+      if (!entryRoutes.some(candidate => candidate !== 'preview' && candidate === route))
+        throw new Error('Invalid entry route.');
+      commit(route, route === 'start' ? 'neutral-entry' : store.getState().selection);
+    },
     choose: (selection: EntrySelection) => {
       if (store.getState().route !== 'start' || requiresShiftRelease(selection)) return false;
-      const parsed = SelectionSchema.safeParse(selection);
-      if (!parsed.success) return false;
-      commit('start', parsed.data);
+      if (!isEntrySelection(selection)) return false;
+      commit('start', selection);
       return true;
     },
     /** Validate before publishing; failed Shift/unknown requests preserve the exact view. */
     selectRelease: (request: unknown) => {
       if (store.getState().route !== 'start') return false;
-      const parsed = EntrySelectionRequestSchema.safeParse(request);
-      if (!parsed.success) return false;
-      if (requiresShiftRelease(parsed.data.selection) && !parsed.data.shiftKey) return false;
-      commit('start', parsed.data.selection);
+      if (!request || typeof request !== 'object' || !('selection' in request) || !('shiftKey' in request))
+        return false;
+      const { selection, shiftKey } = request;
+      if (!isEntrySelection(selection) || typeof shiftKey !== 'boolean') return false;
+      if (Object.keys(request).some(key => key !== 'selection' && key !== 'shiftKey')) return false;
+      if (requiresShiftRelease(selection) && !shiftKey) return false;
+      commit('start', selection);
       return true;
     },
     preview: () => {

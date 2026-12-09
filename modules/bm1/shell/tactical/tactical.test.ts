@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GameModuleSchema } from '@engine/content/schemas/game-module';
-import { SelectedTargetViewSchema } from '@engine/ui/selected-target-view';
+import type { SelectedTargetView } from '@engine/ui/selected-target-view';
 import moduleData from '../../public/game/module.json';
 import { TacticalContentSchema } from './tactical-content';
 import { createTacticalController, isTacticalDeselectKey } from './tactical-controller';
@@ -8,8 +8,9 @@ import raw from './tactical-data.json';
 import { createTacticalReadModel } from './tactical-read-model';
 
 const definition = GameModuleSchema.parse(moduleData);
-const npc = SelectedTargetViewSchema.parse({
+const npc = {
   kind: 'npc-ship',
+  displayName: null,
   id: 'entity-4',
   definitionId: 7,
   systemId: 1,
@@ -17,7 +18,7 @@ const npc = SelectedTargetViewSchema.parse({
   relativeY: 0,
   hull: 10,
   shields: 100,
-});
+} satisfies SelectedTargetView;
 if (npc.kind !== 'npc-ship') throw new Error('Expected NPC fixture');
 
 describe('UI-10 source target presentation', () => {
@@ -217,7 +218,7 @@ describe('UI-10 source target presentation', () => {
     expect(Object.isFrozen(model)).toBe(true);
   });
   it('keeps absent station strength unknown and fails explicitly for unstaged source selectors', () => {
-    const station = SelectedTargetViewSchema.parse({
+    const station = {
       kind: 'station',
       combat: null,
       id: 'entity-3',
@@ -226,7 +227,7 @@ describe('UI-10 source target presentation', () => {
       systemId: 1,
       relativeX: -10,
       relativeY: 0,
-    });
+    } satisfies SelectedTargetView;
     expect(createTacticalReadModel(station, definition)).toMatchObject({
       coverPercent: null,
       disabled: false,

@@ -2,7 +2,6 @@
  * scene nodes/listeners. All cache lifetime is scoped to this factory instance. */
 import { Assets } from 'pixi.js';
 import { selectPlayerEntity } from '../../simulation/model/world-state';
-import { PlayerSpatialViewSchema } from '../../ui/player-spatial-view';
 import type { SpatialAttachment, SpatialPresentation } from '../contracts/spatial-presentation';
 import { entityVisualSize } from '../pixi/entity-visual-size';
 import type { ParallaxLayer } from '../shared/parallax-layer';
@@ -47,13 +46,11 @@ export function createPixiSpatialPresentation(
       const player = selectPlayerEntity(world);
       const visual = definition.visuals.entities.find(item => item.entityDefinitionId === player.definitionId);
       if (!visual) throw new Error('Player overlay visual is unavailable.');
-      return PlayerSpatialViewSchema.parse(
-        playerGeometry(
-          definition.viewport,
-          entityVisualSize(visual, 'player'),
-          player.location.rotationDegrees,
-          world.cameraZoom
-        )
+      return playerGeometry(
+        definition.viewport,
+        entityVisualSize(visual, 'player'),
+        player.location.rotationDegrees,
+        world.cameraZoom
       );
     },
     prepareScene: async request => {

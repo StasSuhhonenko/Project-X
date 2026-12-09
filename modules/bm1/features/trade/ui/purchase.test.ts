@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { GameModuleSchema } from '@engine/content/schemas/game-module';
 import type { PurchaseView } from '@engine/features/trade/purchase-view';
-import { SelectedContactViewSchema } from '@engine/ui/contact-view';
+import type { SelectedContactView } from '@engine/ui/contact-view';
 import moduleData from '../../../public/game/module.json';
 import { layoutHudText } from '../../../shell/hud/hud-glyphs';
 import { hasRecoveryEvidence } from '../../../tests/recovery-evidence';
@@ -14,14 +14,15 @@ import { createContactReadModel } from '../../contact/ui/contact-read-model';
 import { purchaseTexts } from './purchase-read-model';
 
 const definition = GameModuleSchema.parse(moduleData);
-const contact = SelectedContactViewSchema.parse({
+const contact = {
   kind: 'npc-ship',
+  displayName: null,
   id: 'entity-4',
   definitionId: 7,
   systemId: 1,
   relativeX: 0,
   relativeY: 0,
-});
+} satisfies SelectedContactView;
 const offer: PurchaseView = Object.freeze({
   merchantEntityId: 'entity-4',
   merchantDefinitionId: 7,

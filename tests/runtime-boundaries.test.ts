@@ -105,6 +105,20 @@ describe('selected presentation runtime boundary', () => {
 });
 
 describe('feature file roles', () => {
+  it('rejects Zod imports in runtime views, controllers and intents', () => {
+    const result = fixture({
+      'src/ui/repair-view.ts': "import { z } from 'zod';",
+      'modules/example/ui/map-controller.ts': "import type { ZodType } from 'zod/v4';",
+      'src/app/start-intent.ts': "import('zod');",
+      'src/persistence/save.ts': "import { z } from 'zod';",
+    });
+    expect(result.violations.map(item => item.relativeFile).sort()).toEqual([
+      'modules/example/ui/map-controller.ts',
+      'src/app/start-intent.ts',
+      'src/ui/repair-view.ts',
+    ]);
+  });
+
   it.each([
     ['react', 'rendering packages'],
     ['react-dom/client', 'rendering packages'],

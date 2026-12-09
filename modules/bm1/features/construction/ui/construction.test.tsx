@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { isValidElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { ConstructionViewSchema } from '@engine/ui/construction-view';
+import type { ConstructionView } from '@engine/ui/construction-view';
 import { createHudController, visibleHudInventory } from '../../../shell/hud/hud-controller';
 import { usePresentationClock } from '../../../shell/use-presentation-clock';
 import { hasRecoveryEvidence } from '../../../tests/recovery-evidence';
@@ -34,7 +34,7 @@ const draft = { ...binding, planIndex: 4, structureDefinitionId: 70, name: 'Alph
 const plan = { structureDefinitionId: 70, name: 'Human Starbase', basePrice: 2000, constructionScale: 2 };
 const description = 'A source description for the offered structure.';
 const view = (governmentId = 1) =>
-  ConstructionViewSchema.parse({
+  ({
     ...binding,
     systemId: 1,
     governmentId,
@@ -57,7 +57,7 @@ const view = (governmentId = 1) =>
       null,
       null,
     ],
-  });
+  }) satisfies ConstructionView;
 function elements(node: unknown): ReactElement<Record<string, unknown>>[] {
   if (Array.isArray(node)) return node.flatMap(elements);
   if (!isValidElement<Record<string, unknown>>(node)) return [];
@@ -68,7 +68,7 @@ function control(node: unknown, label: string) {
     shiftKey: boolean;
   }) => void;
 }
-describe('C13 UI construction routes', () => {
+describe('Construction panel routes', () => {
   it('retains the active HUD panel and switches plans/equipment without overpainting', () => {
     const hud = createHudController();
     hud.activate('cargo');

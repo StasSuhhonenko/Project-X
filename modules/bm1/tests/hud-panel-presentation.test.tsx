@@ -5,7 +5,7 @@ import { isValidElement, useRef, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { GameModuleSchema } from '@engine/content/schemas/game-module';
-import { GameHudViewSchema } from '@engine/ui/game-hud-view';
+import type { GameHudView } from '@engine/ui/game-hud-view';
 import { INITIAL_POWER_ALLOCATION_PERCENT } from '../features/power/power-allocation';
 import moduleData from '../public/game/module.json';
 import { HudArtwork } from '../shell/hud/hud-artwork';
@@ -19,7 +19,7 @@ vi.mock('react', async importOriginal => {
 });
 
 const definition = GameModuleSchema.parse(moduleData);
-const hud = GameHudViewSchema.parse({
+const hud = {
   playerDefinitionId: 6,
   systemId: 1,
   hull: 30,
@@ -35,10 +35,11 @@ const hud = GameHudViewSchema.parse({
   positionX: 0,
   positionY: 0,
   zoom: 1,
+  noticeCode: null,
   noticeMessage: null,
   noticeSequence: null,
   repairing: false,
-});
+} satisfies GameHudView;
 const render = (id: string, technologyWeaponIds: readonly number[] = []) => {
   const controller = createHudController();
   return renderToStaticMarkup(

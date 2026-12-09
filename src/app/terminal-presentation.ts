@@ -2,7 +2,7 @@
 import type { GameModule } from '../content/game-module';
 import type { SpatialPresentation, SpatialView } from '../rendering/contracts/spatial-presentation';
 import { selectPlayerEntity, type WorldState } from '../simulation/model/world-state';
-import { TerminalViewSchema, type TerminalView } from '../ui/terminal-presentation';
+import type { TerminalView } from '../ui/terminal-presentation';
 import type { AppStore, AppStoreState } from './app-store';
 
 /** Host-only transient image ownership; never passed as a mutable renderer handle. */
@@ -46,14 +46,14 @@ export function selectTerminalView(
   if (state.screen !== 'game' || !world || world.status !== 'player-destroyed') return null;
   if (!state.activeStartId) throw new Error('Terminal session has no selected start.');
   const player = selectPlayerEntity(world);
-  return TerminalViewSchema.parse({
+  return Object.freeze({
     status: world.status,
     startId: state.activeStartId,
     playerDefinitionId: player.definitionId,
     systemId: player.location.systemId,
-    startedAtMs,
-    headingDegrees: player.location.rotationDegrees,
     playerSpatial: projectPlayer?.(world) ?? null,
+    headingDegrees: player.location.rotationDegrees,
+    startedAtMs,
   });
 }
 

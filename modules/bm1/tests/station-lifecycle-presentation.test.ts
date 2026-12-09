@@ -1,9 +1,8 @@
-/** C2c consumes real condition and standing without reconstructing game rules. */
 import { describe, expect, it } from 'vitest';
 import { GameModuleSchema } from '@engine/content/schemas/game-module';
-import { SelectedContactViewSchema } from '@engine/ui/contact-view';
-import { SelectedTargetViewSchema } from '@engine/ui/selected-target-view';
-import { SystemStandingViewSchema } from '@engine/ui/system-standing-view';
+import type { SelectedContactView } from '@engine/ui/contact-view';
+import type { SelectedTargetView } from '@engine/ui/selected-target-view';
+import type { SystemStandingView } from '@engine/ui/system-standing-view';
 import { createContactReadModel } from '../features/contact/ui/contact-read-model';
 import { lifecycleMetadata } from '../features/population/lifecycle-content';
 import moduleData from '../public/game/module.json';
@@ -21,46 +20,40 @@ const station = {
   systemId: 12,
   relativeX: 0,
   relativeY: 10,
-};
+} as const;
 
-describe('C2c original receivers', () => {
+describe('Station condition and standing receivers', () => {
   it('uses scalar station strength and strict source disabled threshold', () => {
-    const target = SelectedTargetViewSchema.parse({ ...station, combat: { strength: 397, maximumStrength: 400 } });
+    const target = { ...station, combat: { strength: 397, maximumStrength: 400 } } satisfies SelectedTargetView;
     expect(createTacticalReadModel(target, definition)!.coverPercent).toBeCloseTo(0.75);
     expect(
       createTacticalReadModel(
-        SelectedTargetViewSchema.parse({ ...station, combat: { strength: 20, maximumStrength: 400 } }),
+        { ...station, combat: { strength: 20, maximumStrength: 400 } } satisfies SelectedTargetView,
         definition
       )!.disabled
     ).toBe(false);
     expect(
       createTacticalReadModel(
-        SelectedTargetViewSchema.parse({ ...station, combat: { strength: 19, maximumStrength: 400 } }),
+        { ...station, combat: { strength: 19, maximumStrength: 400 } } satisfies SelectedTargetView,
         definition
       )!.disabled
     ).toBe(true);
-    expect(target.kind === 'station' && Object.isFrozen(target.combat)).toBe(true);
-    expect(
-      SelectedTargetViewSchema.safeParse({ ...station, combat: { strength: 401, maximumStrength: 400 } }).success
-    ).toBe(false);
     expect(createTacticalReadModel(null, definition)).toBeNull();
   });
 
-  it('writes signed floored prestige into the recovered receiver and rejects nonfinite facts', () => {
+  it('writes signed floored prestige into the recovered receiver', () => {
     const field = hudContent.planes.flatMap(plane => plane.fields).find(field => field.variable === 'localprestige')!;
     [100, 0, -50, -50.1].forEach(value => {
-      const standing = SystemStandingViewSchema.parse({ systemId: 12, value });
+      const standing = { systemId: 12, value } satisfies SystemStandingView;
       const text = localPrestigeText(standing);
       expect(text).toBe(`Local Prestige: ${Math.floor(value)}%`);
       expect(() => layoutHudText(field, text)).not.toThrow();
-      expect(Object.isFrozen(standing)).toBe(true);
     });
     expect(localPrestigeText(null)).toBe('');
-    expect(SystemStandingViewSchema.safeParse({ systemId: 12, value: Infinity }).success).toBe(false);
   });
 
   it('writes actual generated names into the original shipname contact receiver', () => {
-    const contact = SelectedContactViewSchema.parse({
+    const contact = {
       kind: 'npc-ship',
       id: 'entity-9',
       definitionId: 25,
@@ -68,7 +61,7 @@ describe('C2c original receivers', () => {
       relativeX: 0,
       relativeY: 0,
       displayName: 'VSS Test',
-    });
+    } satisfies SelectedContactView;
     expect(createContactReadModel(contact, definition).texts).toMatchObject({ shipname: 'VSS Test' });
     if (contact.kind !== 'npc-ship') throw new Error('Expected ship contact');
     lifecycleMetadata.names.forEach(displayName => {

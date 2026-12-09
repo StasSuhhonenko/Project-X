@@ -6,7 +6,7 @@ import { useAppStore } from '../app/app-store-context';
 import type { GameModule } from '../content/game-module';
 import type { GameModuleDefinition } from '../content/schemas/game-module';
 import { effectivePresentationDefinition } from '../simulation/features/effective-stations';
-import { selectSelectedTargetView } from './selected-target-selector';
+import { selectSelectedTargetView } from './selected-target-view';
 import type { SelectedTargetView } from './selected-target-view';
 
 type IdentityDetails<T> = T extends SelectedTargetView ? Omit<T, 'relativeX' | 'relativeY'> : never;

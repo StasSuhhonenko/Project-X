@@ -7,13 +7,11 @@ import { createAppStore } from '../../src/app/app-store';
 import { createDepartureHold } from '../../src/app/departure-hold';
 import { createGameModule } from '../../src/content/game-module';
 import { createTravelDismissIntent } from '../../src/features/travel/travel-intent';
-import {
-  createTravelPresentation,
-  TravelPresentationOptionsSchema,
-} from '../../src/features/travel/travel-presentation-view';
+import { createTravelPresentation } from '../../src/features/travel/travel-presentation-view';
 import { TravelReadout } from '../../src/features/travel/travel-readout';
 import { IDLE_PLAYER_CONTROLS } from '../../src/simulation/commands/player-controls';
-import { selectPlayerSpatialView } from '../../src/ui/repair-selector';
+import { TravelPresentationOptionsSchema } from '../../src/ui/module-client';
+import { selectPlayerSpatialView } from '../../src/ui/player-spatial-view';
 import { createTestSpatial } from '../fixtures/spatial-presentation';
 
 afterEach(() => vi.useRealTimers());

@@ -5,7 +5,7 @@ import { purchaseResource } from '@engine/features/trade/resource-purchase';
 import { sellResource } from '@engine/features/trade/resource-sale';
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import { selectPlayerEntity } from '@engine/simulation/model/world-state';
-import { selectPlanetContactView } from '@engine/ui/contact-selector';
+import { selectPlanetContactView } from '@engine/ui/contact-view';
 import { constructionDestinationNames } from '../features/construction/construction-rules';
 import { createContactReadModel } from '../features/contact/ui/contact-read-model';
 import { planetHailRefusal } from '../features/contact/ui/hail-access';

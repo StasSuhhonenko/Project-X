@@ -1,38 +1,30 @@
 /** Local attachment and cursor. The host owns all roster writes and the facts
  * used to reconcile a pending decommission. */
-import { z } from 'zod';
 import { createStore } from 'zustand/vanilla';
 import type { FleetManagementIntent } from '@engine/simulation/features/fleet-management';
-import { RuntimeEntityIdSchema, SystemIdSchema } from '@engine/simulation/model/entity-components';
-import { OwnedShipIdSchema } from '@engine/simulation/model/fleet-state';
 import type { FleetManagementView } from '@engine/ui/fleet-management-view';
-import { FLEET_PATROL_MISSION_ID, FLEET_TRADE_MISSION_ID } from '../../fleet-order-rules';
-import { CONTACT_LAYOUT as layout } from '../../../contact/ui/contact-layout';
 import { stepToward } from '../../../../shell/frame-step';
+import { CONTACT_LAYOUT as layout } from '../../../contact/ui/contact-layout';
+import { FLEET_PATROL_MISSION_ID, FLEET_TRADE_MISSION_ID } from '../../fleet-order-rules';
 import type { FleetManagementAction } from './fleet-management-content';
 import type { FleetManagementRow } from './fleet-management-read-model';
 
-const AttachmentSchema = z
-  .object({
-    stationEntityId: RuntimeEntityIdSchema,
-    selectedOwnedShipId: OwnedShipIdSchema.nullable(),
-    // Zero-based row position, or the gap between surviving rows after removal.
-    cursor: z.number().int().nonnegative(),
-    decommissionGap: z.boolean(),
-    destinationSystemId: SystemIdSchema.nullable(),
-    armedOwnedShipId: OwnedShipIdSchema.nullable(),
-    scale: z.number().min(layout.initialScale).max(layout.maximumScale),
-  })
-  .strict()
-  .readonly();
-const SnapshotSchema = z
-  .object({
-    revision: z.number().int().nonnegative(),
-    attachment: AttachmentSchema.nullable(),
-  })
-  .strict()
-  .readonly();
-type Attachment = z.infer<typeof AttachmentSchema>;
+interface Attachment {
+  readonly stationEntityId: string;
+  readonly selectedOwnedShipId: string | null;
+  /** Zero-based row position or the gap between surviving rows after removal. */
+  readonly cursor: number;
+  readonly decommissionGap: boolean;
+  readonly destinationSystemId: number | null;
+  readonly armedOwnedShipId: string | null;
+  readonly scale: number;
+}
+
+interface FleetManagementControllerView {
+  readonly revision: number;
+  readonly attachment: Attachment | null;
+}
+
 type ManageFleet = (intent: FleetManagementIntent) => boolean;
 
 const sameRow = (a: FleetManagementRow, b: FleetManagementRow) =>
@@ -52,13 +44,13 @@ const rowState = (row: FleetManagementRow | undefined, cursor: number) => ({
 });
 
 export function createFleetManagementController() {
-  const store = createStore(() => SnapshotSchema.parse({ revision: 0, attachment: null }));
+  const store = createStore<FleetManagementControllerView>(() => Object.freeze({ revision: 0, attachment: null }));
   // The previous immutable publication is a comparison witness only. Renderers
   // and intent validation always read the current view supplied by the host.
   let previousRows: FleetManagementView['rows'] = [];
   let requestedRemoval: string | null = null;
   const update = (attachment: Attachment | null, revision = store.getState().revision) =>
-    store.setState(SnapshotSchema.parse({ revision, attachment }), true);
+    store.setState(Object.freeze({ revision, attachment: attachment && Object.freeze(attachment) }), true);
 
   const close = () => {
     previousRows = [];

@@ -17,7 +17,7 @@ import { initializeSystemVisit } from '@engine/simulation/features/system-visit'
 import { inspectVesselOffer } from '@engine/simulation/features/vessel-purchase';
 import { createEncounterActor } from '@engine/simulation/model/encounter-actor';
 import { parseWorldState } from '@engine/simulation/model/world-state';
-import { selectPlanetContactView, selectSelectedContactView } from '@engine/ui/contact-selector';
+import { selectPlanetContactView, selectSelectedContactView } from '@engine/ui/contact-view';
 import { selectEquipmentView } from '@engine/ui/equipment-view';
 import { selectFleetView } from '@engine/ui/fleet-view';
 import { selectSpatialOverview } from '@engine/ui/spatial-overview-view';

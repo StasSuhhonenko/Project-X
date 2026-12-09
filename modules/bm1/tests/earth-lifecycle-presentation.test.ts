@@ -1,11 +1,11 @@
-/** C2f original receivers consume immutable host projections only. Runtime
+/** Original receivers consume immutable host projections only. Runtime
  * lifecycle tests separately prove the actual command-derived values/identities.
  */
 import { describe, expect, it } from 'vitest';
 import { GameModuleSchema } from '@engine/content/schemas/game-module';
-import { PlanetContactViewSchema, SelectedContactViewSchema } from '@engine/ui/contact-view';
-import { SelectedTargetViewSchema } from '@engine/ui/selected-target-view';
-import { SystemStandingViewSchema } from '@engine/ui/system-standing-view';
+import { type PlanetContactView, type SelectedContactView } from '@engine/ui/contact-view';
+import type { SelectedTargetView } from '@engine/ui/selected-target-view';
+import type { SystemStandingView } from '@engine/ui/system-standing-view';
 import { readLocalJson } from '../../../tests/fixtures/local-evidence';
 import { createContactReadModel } from '../features/contact/ui/contact-read-model';
 import { lifecycleMetadata } from '../features/population/lifecycle-content';
@@ -29,7 +29,7 @@ type EarthPlacement = {
 const definition = GameModuleSchema.parse(moduleData);
 const identity = { systemId: 1, relativeX: 0, relativeY: 0 };
 
-describe('C2f Earth original contact, tactical and prestige receivers', () => {
+describe('Earth contact, tactical and prestige receivers', () => {
   it.skipIf(!hasRecoveryEvidence)('resolves all16 separate source station contacts and real scalar views', () => {
     const earth = definition.systems.find(system => system.id === 1)!;
     expect(earth.stations.map(station => station.id)).toEqual(
@@ -41,20 +41,20 @@ describe('C2f Earth original contact, tactical and prestige receivers', () => {
     ]);
     evidence.placements.forEach((row: EarthPlacement) => {
       const station = earth.stations.find(station => station.id === row.placementId)!;
-      const contact = SelectedContactViewSchema.parse({
+      const contact = {
         ...identity,
         kind: 'station',
         id: `entity-${row.record}`,
         stationId: station.id,
         definitionId: station.structureDefinitionId,
-      });
+      } satisfies SelectedContactView;
       const model = createContactReadModel(contact, definition);
       expect(model.asset).toBe(`contact-station-${row.definitionId}.svg`);
       expect(model.texts.stationname?.startsWith(`${row.name} - `)).toBe(true);
-      const target = SelectedTargetViewSchema.parse({
+      const target = {
         ...contact,
         combat: { strength: row.entryScalar, maximumStrength: row.maximumScalar },
-      });
+      } satisfies SelectedTargetView;
       expect(createTacticalReadModel(target, definition)).toMatchObject({
         asset: `target-pic-${row.definitionId}.svg`,
         coverPercent: 0,
@@ -64,22 +64,22 @@ describe('C2f Earth original contact, tactical and prestige receivers', () => {
   });
 
   it('retains immutable Earth planet5700 while showing damaged Alpha scalar3', () => {
-    const planet = PlanetContactViewSchema.parse({
+    const planet = {
       ...identity,
       id: 'entity-2',
       kind: 'planet',
       strength: 5700,
       populationBillions: 7,
-    });
+    } satisfies PlanetContactView;
     expect(createContactReadModel(planet, definition).texts.strength).toBe('Strength: 5700');
-    const target = SelectedTargetViewSchema.parse({
+    const target = {
       ...identity,
       kind: 'station',
       id: 'entity-3',
       definitionId: 70,
       stationId: 'earth-stardock-alpha',
       combat: { strength: 3, maximumStrength: 3000 },
-    });
+    } satisfies SelectedTargetView;
     expect(createTacticalReadModel(target, definition)).toMatchObject({ coverPercent: 99.9, disabled: true });
   });
 
@@ -88,19 +88,19 @@ describe('C2f Earth original contact, tactical and prestige receivers', () => {
       const ship = definition.content.entityDefinitions.find(entity => entity.id === definitionId)!;
       lifecycleMetadata.names.forEach(name => {
         const displayName = `ISS ${name}`;
-        const contact = SelectedContactViewSchema.parse({
+        const contact = {
           ...identity,
           id: 'entity-20',
           kind: 'npc-ship',
           definitionId,
           displayName,
-        });
+        } satisfies SelectedContactView;
         expect(createContactReadModel(contact, definition).texts).toEqual({
           shipname: displayName,
           shipclass: ship.name,
         });
       });
-      const target = SelectedTargetViewSchema.parse({
+      const target = {
         ...identity,
         id: 'entity-20',
         kind: 'npc-ship',
@@ -108,7 +108,7 @@ describe('C2f Earth original contact, tactical and prestige receivers', () => {
         displayName: 'ISS Test',
         hull: ship.maximumHull,
         shields: ship.maximumShields,
-      });
+      } satisfies SelectedTargetView;
       expect(createTacticalReadModel(target, definition)).toMatchObject({
         asset: `target-pic-${definitionId}.svg`,
         label: 'ISS Test',
@@ -120,7 +120,7 @@ describe('C2f Earth original contact, tactical and prestige receivers', () => {
   it('writes current signed Earth prestige into the original local receiver', () => {
     const field = hudContent.planes.flatMap(plane => plane.fields).find(field => field.variable === 'localprestige')!;
     [100, 84, 0, -1, -50.1].forEach(value => {
-      const standing = SystemStandingViewSchema.parse({ systemId: 1, value });
+      const standing = { systemId: 1, value } satisfies SystemStandingView;
       expect(localPrestigeText(standing)).toBe(`Local Prestige: ${Math.floor(value)}%`);
       expect(() => layoutHudText(field, localPrestigeText(standing))).not.toThrow();
     });

@@ -1,20 +1,8 @@
-import { z } from 'zod';
 import type { GameModule } from '../../content/game-module';
 import type { CalendarDate, UnsequencedNotice } from '../../simulation/model/entity-components';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
-import { PlayerSpatialViewSchema, type PlayerSpatialView } from '../../ui/player-spatial-view';
+import type { PlayerSpatialView } from '../../ui/player-spatial-view';
 import { quoteSelectedTravel } from './travel-quote';
-
-export const TravelPresentationOptionsSchema = z
-  .object({
-    /** Minimum visible departure time. Asset loading may take longer. */
-    departureDurationMs: z.number().finite().nonnegative().max(60_000),
-    /** Authored actor overlay replaces only the normal player, retaining the world. */
-    hidePlayerDuringDeparture: z.boolean().optional(),
-  })
-  .strict()
-  .readonly();
-export type TravelPresentationOptions = z.infer<typeof TravelPresentationOptionsSchema>;
 
 /** The host supplies these journey facts across system remounts. */
 export interface TravelPresentationView {
@@ -60,7 +48,7 @@ export function createTravelPresentation(
     originSystemId: player.location.systemId,
     destinationSystemId: arrivedPlayer.location.systemId,
     playerDefinitionId: player.definitionId,
-    originSpatial: originSpatial === null ? null : PlayerSpatialViewSchema.parse(originSpatial),
+    originSpatial,
     durationDays: quote.durationDays,
     advanceDays: quote.advanceDays,
     fuelResourceId: quote.fuelResourceId,

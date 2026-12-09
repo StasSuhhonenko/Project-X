@@ -17,7 +17,7 @@ import { initializeVisitEncounters } from '@engine/simulation/features/visit-enc
 import { createEncounterActor } from '@engine/simulation/model/encounter-actor';
 import { parseWorldState, selectPlayerEntity } from '@engine/simulation/model/world-state';
 import { selectConstructionView } from '@engine/ui/construction-view';
-import { selectPlanetContactView } from '@engine/ui/contact-selector';
+import { selectPlanetContactView } from '@engine/ui/contact-view';
 import { selectEquipmentView } from '@engine/ui/equipment-view';
 import { createContactReadModel } from '../features/contact/ui/contact-read-model';
 import { planetHailRefusal } from '../features/contact/ui/hail-access';

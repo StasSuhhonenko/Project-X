@@ -1,10 +1,10 @@
-/** C1h's unusual Cube dimensions and resource maxima exercise consumed views.
+/** Unusual Cube dimensions and resource maxima exercise consumed views.
  * Generic modifier/focus/readiness behavior remains in the existing UI suites. */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { GameModuleSchema } from '@engine/content/schemas/game-module';
-import { GameHudViewSchema } from '@engine/ui/game-hud-view';
+import type { GameHudView } from '@engine/ui/game-hud-view';
 import { readLocalJson } from '../../../tests/fixtures/local-evidence';
 import { createContactReadModel } from '../features/contact/ui/contact-read-model';
 import { repairContent } from '../features/repair/ui/repair-content';
@@ -104,7 +104,7 @@ describe('Borg consumed presentation', () => {
     }
   );
   it('projects fresh shields100/max5000 and oversized source fuel mask without altering resources or inventing Vex contacts', () => {
-    const hud = GameHudViewSchema.parse({
+    const hud = {
       playerDefinitionId: 44,
       systemId: 34,
       hull: 5000,
@@ -120,10 +120,11 @@ describe('Borg consumed presentation', () => {
       positionX: 0,
       positionY: 0,
       zoom: 1,
+      noticeCode: null,
       noticeMessage: null,
       noticeSequence: null,
       repairing: false,
-    });
+    } satisfies GameHudView;
     const model = createHudReadModel(hud, definition);
     expect(model.gauges.energybar).toEqual({ label: 'Energy', current: 5000, maximum: 5000 });
     expect(model.gauges.cargobar.maximum).toBe(1000);

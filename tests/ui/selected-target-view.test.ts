@@ -7,8 +7,7 @@ import { createAppStore } from '../../src/app/app-store';
 import { createGameModule } from '../../src/content/game-module';
 import { IDLE_PLAYER_CONTROLS } from '../../src/simulation/commands/player-controls';
 import { selectPlayerEntity, selectSelectedWorldTarget } from '../../src/simulation/model/world-state';
-import { selectSelectedTargetView } from '../../src/ui/selected-target-selector';
-import { SelectedTargetViewSchema } from '../../src/ui/selected-target-view';
+import { selectSelectedTargetView } from '../../src/ui/selected-target-view';
 
 function createSelectedNpc() {
   const authored = structuredClone(demo) as typeof demo & {
@@ -40,7 +39,6 @@ describe('selected target capability', () => {
       relativeX: target.location.position.x - player.location.position.x,
       relativeY: target.location.position.y - player.location.position.y,
     });
-    expect(SelectedTargetViewSchema.safeParse(view).success).toBe(true);
     expect(Object.isFrozen(view)).toBe(true);
     expect(() => Object.assign(view, { relativeX: 99 })).toThrow();
     expect(view).not.toHaveProperty('location');
@@ -59,8 +57,6 @@ describe('selected target capability', () => {
     expect(view).not.toHaveProperty('shields');
     store.getState().advanceWorld(IDLE_PLAYER_CONTROLS);
     expect(shallow(selectSelectedTargetView(store.getState()), view)).toBe(true);
-    expect(SelectedTargetViewSchema.safeParse({ ...view, hull: 100 }).success).toBe(false);
-    expect(SelectedTargetViewSchema.safeParse({ ...view, relativeX: Infinity }).success).toBe(false);
   });
 
   it('rejects an invalid selection atomically and follows deselection, restore and session lifecycle', () => {
