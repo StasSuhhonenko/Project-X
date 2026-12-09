@@ -11,7 +11,8 @@ import {
 import { NoticeMessageSchema, ResourceBalancesSchema } from '../model/entity-components';
 import { grantOwnedWeapon } from '../model/equipment-state';
 import { applyStandingDelta } from '../model/lifecycle-state';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../model/world-state';
+import { commitWorld } from '../model/world-schema';
+import { selectPlayerEntity, type WorldState } from '../model/world-state';
 import { captureFleetShip } from './fleet';
 import { applyLifecycleHit, createLifecycleDefinitions, prepareActorHit } from './lifecycle-hit';
 import { resolveProgression } from './progression';
@@ -20,7 +21,7 @@ import { resolveProgression } from './progression';
  * branches replace earlier text. No new saved field or presentation state. */
 function publishNotice(world: WorldState, message: string): WorldState {
   const player = selectPlayerEntity(world);
-  return parseWorldState({
+  return commitWorld({
     ...world,
     entities: world.entities.map(entity =>
       entity.id === player.id
@@ -115,7 +116,7 @@ export function boardSelectedShip(world: WorldState, game: GameModule): WorldSta
       throw Error('Boarding salvage references unavailable equipment.');
     equipment = grantOwnedWeapon(equipment, weapon.id);
   }
-  let next = parseWorldState({
+  let next = commitWorld({
     ...world,
     lifecycle: {
       ...world.lifecycle,
