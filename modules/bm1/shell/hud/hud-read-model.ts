@@ -64,7 +64,7 @@ export function createHudReadModel(
       weapon2bar: channelMask(1),
       weapon3bar: channelMask(2),
       // UI-13 covers: Symbol 6:56602 `_yscale = 100 - ops*`. Allocations are the
-      // fixed source defaults until C17 ports the OPS controls.
+      // fixed source defaults until the power distribution controls are available.
       opsreservesbar: 100 - INITIAL_POWER_ALLOCATION_PERCENT.reserves,
       opsenginesbar: 100 - INITIAL_POWER_ALLOCATION_PERCENT.engines,
       opsweaponsbar: 100 - INITIAL_POWER_ALLOCATION_PERCENT.weapons,

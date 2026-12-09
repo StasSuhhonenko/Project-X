@@ -5,12 +5,12 @@ import { createGameModule } from '@engine/content/game-module';
 import { selectPlayerEntity } from '@engine/simulation/model/world-state';
 import pack from '../public/game/module.json';
 import { rules } from '../rules';
-import { destroyThroughCommands } from './c2d-acceptance-pilot';
 import { withCombatPilot } from './combat-pilot';
 import { isolatePlayerCombat } from './isolated-player-combat';
 import { nonEncounterNpcs, withoutEncounterShips } from './population';
+import { destroyThroughCommands } from './station-combat-pilot';
 
-// C10b's extra player-only hull is retained. C10d isolates autonomous combat
+// Extra player hull keeps the pilot alive. The fixture isolates autonomous combat
 // so every allocation still counts a command-owned replacement, not a torpedo.
 const pilotPack = withCombatPilot(pack);
 const game = createGameModule(pilotPack, isolatePlayerCombat(rules));
@@ -26,7 +26,7 @@ const create = () => {
   return store;
 };
 
-describe('C2d all-five actual command acceptance', () => {
+describe('Vulcan five-station combat and persistence', () => {
   it('pays769 ordinary shots, generates eleven final responders, preserves active state and reconstructs stationless entry', () => {
     const store = create();
     const stations = store.getState().world!.entities.filter(entity => entity.kind === 'station');
@@ -80,7 +80,6 @@ describe('C2d all-five actual command acceptance', () => {
     expect(revisit.lifecycle.stationMembershipOverrides).toHaveLength(5);
     store.getState().restoreSaveSnapshot(saved);
     expect(store.getState().world).toEqual({ ...active, actorDeathEvents: [] });
-    // C10b: the same 769-shot public-command campaign includes NPC decisions/fire.
   }, 120000);
 
   it('rejects malformed strength/report and old or foreign contracts without publication', () => {
@@ -172,6 +171,5 @@ describe('C2d all-five actual command acceptance', () => {
     expect(nonEncounterNpcs(before)).toHaveLength(4);
     expect(before.lifecycle.systemStrength).toEqual(expectedStrengths(6000));
     expect(selectPlayerEntity(before).feedback.communication).toBeNull();
-    // C10b: identical bounded campaign, now with source NPC decision work.
   }, 120000);
 });

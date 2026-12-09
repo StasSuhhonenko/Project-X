@@ -13,7 +13,7 @@ import { selectSystemStandingView } from '@engine/ui/system-standing-view';
 import { createContactReadModel } from '../features/contact/ui/contact-read-model';
 import { localPrestigeText } from '../shell/hud/standing-read-model';
 import { createTacticalReadModel } from '../shell/tactical/tactical-read-model';
-import { advancePilot, createFundedEarthGame, destroyThroughCommands } from './c2f-acceptance-pilot';
+import { advancePilot, createFundedEarthGame, destroyThroughCommands } from './funded-earth-pilot';
 import { nonEncounterNpcs } from './population';
 
 const game = createFundedEarthGame();

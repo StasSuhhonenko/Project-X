@@ -3,19 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { createGameModule } from '@engine/content/game-module';
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import type { LifecycleHitContext } from '@engine/simulation/contracts/lifecycle-rules';
-import {
-  EARTH_MUTABLE_STATION_RECORD_IDS,
-  lifecycleMetadata,
-  standingDefaults,
-} from '../features/population/lifecycle-content';
+import definition from '../../public/game/module.json';
+import { rules } from '../../rules';
+import { EARTH_MUTABLE_STATION_RECORD_IDS, lifecycleMetadata, standingDefaults } from './lifecycle-content';
 import {
   resolveLifecycleHit,
   resolveStationHit,
   resolveStationMembership,
   validateStationMembership,
-} from '../features/population/station-lifecycle';
-import definition from '../public/game/module.json';
-import { rules } from '../rules';
+} from './station-lifecycle';
 
 const pair = ['bm1-station-record-012', 'bm1-station-record-014'];
 const base = (id: string, randomState: number): LifecycleHitContext => ({
@@ -46,7 +42,7 @@ const base = (id: string, randomState: number): LifecycleHitContext => ({
   randomState,
 });
 
-describe('C2g PS-102 bounded policy', () => {
+describe('Earth PS-102 station membership rules', () => {
   it('rejects authored defaults or mutable scope that disagree with the recovered policy', () => {
     const changes = [
       (content: typeof definition) => {

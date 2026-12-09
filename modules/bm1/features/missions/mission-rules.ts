@@ -1,8 +1,9 @@
-/** Ordinary C8 source policy. Page1:18556 planet load; Symbol12:155 station
+/** Ordinary mission rules. Page1:18556 planet load; Symbol12:155 station
  * load; Symbol3:40563/11118 acceptance,10214 negotiation; Page1:25841 transport.
- * C5 owns priceadjust draws; C6 owns greeting/offer/rows for market stations.
+ * Equipment draws the price adjustment. Commerce draws the greeting, offer
+ * and market rows.
  * Captured commerce seeds replay those offers without advancing the live stream.
- * Cross-clip ordering is adapted to host initialization (see C8 plan Results). */
+ * The host's initialization order determines when each source clip's draws run. */
 import type { MissionRules } from '@engine/features/missions/mission-rules';
 import type { ContractOffer } from '@engine/features/missions/mission-state';
 import { CommerceDefinitionSchema } from '@engine/features/trade/trade-rules';
@@ -45,8 +46,8 @@ export const missions: MissionRules = Object.freeze<MissionRules>({
       destination = draw(50) + 1;
     const base = (draw(100) + 20) * 0.2;
     const hazard = (standing.find(row => row.systemId === destination)?.value ?? 0) < 0 ? draw(10) + 1 : 0;
-    // C5 consumed all three priceadjust draws before commerce. Repeating them
-    // here would debit the same source operation twice. AT remains last for planet.
+    // Equipment already consumed the three price adjustment draws before
+    // commerce. The last draw for a planet selects the away-team mission.
     const surfaceMissionIndex = draw(31) + 1;
     const stationOffers = Object.fromEntries(
       stationIds.map(id => {

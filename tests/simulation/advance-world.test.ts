@@ -115,7 +115,7 @@ describe('advanceWorld', () => {
 
     const next = tick(gameModule, before, { ...idle, firePrimary: true, zoomOut: true });
 
-    // C10b: retaliation emits an immediate incoming hit before NPC movement.
+    // Retaliation emits an immediate incoming hit before NPC movement.
     expect(calls).toEqual(['player-movement', 'primary-fire', 'primary-hit', 'primary-hit', 'npc-movement']);
     expect(next.tick).toBe(before.tick + 1);
     expect(next.cameraZoom).toBe(1.5);

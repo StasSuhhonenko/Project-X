@@ -1,6 +1,6 @@
-/** BM1 C13 source policy. The engine owns offers, inventory, atomic payment,
- * standing, stable identity and completion transitions. The arrival policy
- * settles production. Source citations refer to analysis/bm1/scripts/. */
+/** BM1 station construction rules. The engine owns offers, inventory, atomic
+ * payment, standing, stable identity and completion transitions. The arrival
+ * policy settles production. Source citations refer to analysis/bm1/scripts/. */
 import { z } from 'zod';
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import {
@@ -85,9 +85,8 @@ export function isConstructionDestinationHidden(structureId: number): boolean {
 export const construction: ConstructionRules = Object.freeze<ConstructionRules>({
   planCapacity: 9,
   evaluatePlanPurchase(context) {
-    // Symbol-3-99010.as:42-45 uses full root priceadjust, not C5's half-adjusted
-    // equipment formula. Existing equipment market owns that realized value;
-    // null means no installed adjustment, just as Fleet's ordinary B+A quote.
+    // Symbol-3-99010.as:42-45 adds the equipment market's full price adjustment.
+    // Equipment prices add half. With no market adjustment, use the base price.
     const amount = context.structure.basePrice + (context.marketAdjustment ?? 0);
     return { price: { resourceId: 'latinum', amount }, accepted: (context.resources.latinum ?? 0) >= amount };
   },

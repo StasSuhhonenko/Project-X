@@ -1,5 +1,5 @@
-/** Symbol-12-155.as:14–18. Both C6 and C8 use this single four-draw
- * owner; C8 replays captured C6 seeds rather than consuming them twice. */
+/** Symbol-12-155.as:14–18. Commerce and missions share these four draws.
+ * Missions replay the saved market seed so the visit stream advances only once. */
 export function drawStationContract(draw: (extent: number) => number) {
   const tons = draw(100) + 20;
   const goodsIndex = draw(42);

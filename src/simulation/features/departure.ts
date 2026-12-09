@@ -62,9 +62,9 @@ export function beginActorDeparture(
   return beginDeparture(world, id, durationTicks, notice);
 }
 
-/** Begin the silent warp-out for C13c M1. The source leaves the clip until the
- * player leaves. The port detaches it with the roster edit, and the existing
- * warp-out provides visual continuity. */
+/** Begin a silent warp-out when a fleet assignment removes a local actor.
+ * The original keeps the clip until the player leaves. Here the warp-out marks
+ * the departure when the roster edit detaches the actor. */
 export function beginSilentDeparture(world: WorldState, id: string, durationTicks: number): WorldState {
   return beginDeparture(world, id, durationTicks, null);
 }

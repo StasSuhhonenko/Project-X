@@ -1,8 +1,8 @@
-/** C10a visit encounter: the ordinary-ship part of source `setstations()`
+/** Ordinary visit encounters use the ordinary-ship part of source `setstations()`
  * (Page-1-25841.as:356–378) and `createship()` (:388–481), drawn from the world
  * stream in source order. Shared draws (roster, name, position, target) come from
- * `createship.ts`, which C2 generated defenders also use. Allied fleet ships
- * (:379–386, government 16) belong to C11. */
+ * `createship.ts`, which generated defenders also use. Allied fleet ships
+ * (:379–386, government 16) are generated from the fleet roster. */
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import type {
   EncounterShipSpec,
@@ -98,7 +98,7 @@ export function planVisitEncounter(context: VisitEncounterContext, draw: SourceD
     // The source replaces its ordinary position with a second, nearer draw.
     if (government === PLAYER) stage = { x: draw(200) - draw(200), y: draw(200) - draw(200) };
     const slot = drawInitialTargetSlot(draw, context.actorSlotCount);
-    // C10a adaptations: no previous type in this visit (source: an undefined clip)
+    // No previous type in this visit (source: an undefined clip)
     // or a type without recovered artwork (ship 23) creates no actor.
     if (!ship || !isSpawnableShip(ship.definitionId)) return;
     ships.push({

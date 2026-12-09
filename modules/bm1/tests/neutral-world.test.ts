@@ -1,4 +1,4 @@
-/** C1a authenticates original world/media, then exercises maintained construction. */
+/** Compare the neutral start with source world and artwork records, then build its world. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';
@@ -21,7 +21,7 @@ const media = readLocalJson('analysis/bm1/media/manifest.json');
 const staged = JSON.parse(readFileSync('modules/bm1/public/game/module.json', 'utf8'));
 const module = createGameModule(staged, rules);
 
-describe('C1a actual neutral world', () => {
+describe('Neutral start', () => {
   it.skipIf(!hasRecoveryEvidence)(
     'reproduces source/media joins and rejects changed or truncated selector bytes',
     () => {

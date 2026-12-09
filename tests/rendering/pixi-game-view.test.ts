@@ -538,7 +538,7 @@ describe('planet scene adapter', () => {
     authored.visuals.entities.find(visual => visual.entityDefinitionId === 1)!.image = 'assets/relief-kite.svg';
     const module = createRenderingFixture(authored, {
       ...rules,
-      // C10b: this repeated binding-disposal fixture uses hull-only damage.
+      // This repeated binding-disposal fixture uses hull-only damage.
       // Keep its patrols peaceful so incoming hull hits do not terminate the
       // player midway through the three independently asserted replacements.
       decideNpcCombat: undefined,
@@ -871,7 +871,7 @@ describe('planet scene adapter', () => {
   it('keeps stars below world objects and presents the recovered BM1 phaser for eight committed frames', async () => {
     vi.stubGlobal('window', { devicePixelRatio: 1 });
     pixi.load.mockImplementation(async (url: string) => url);
-    // C10a: layering and phaser presentation are isolated from the random visit
+    // Layering and phaser presentation are isolated from the random visit
     // population, whose ships would reorder preloads and sprite indices.
     // The test-authored seeded Runabout is the one NPC sprite and phaser target.
     const module = createRenderingFixture(withSeededRunabout(bm1), { ...bm1Rules, createVisitEncounter: undefined });
@@ -891,7 +891,7 @@ describe('planet scene adapter', () => {
               bm1.visuals.entities.find(visual => visual.entityDefinitionId === station.structureDefinitionId)!.image
           ),
         '/game/assets/ships/danube-runabout.png',
-        // C13: a declared construction-site visual is always preloaded, so a site
+        // A declared construction-site visual is always preloaded, so a site
         // created mid-visit never waits on an asynchronous texture load.
         '/game/' + bm1.visuals.constructionSite!.image,
         ...bm1.visuals.constructionSite!.animation.artwork.map(art => '/game/' + art.image),

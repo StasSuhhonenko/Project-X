@@ -32,7 +32,7 @@ function setup(startId = 'vulcan-explorer') {
   });
   return { game, store, player, intent };
 }
-describe('C5 owned equipment', () => {
+describe('Owned equipment', () => {
   it('initializes all authored defaults as owned copies and independent channels', () => {
     const { game, player } = setup();
     const defaults = game.catalog.getShipDefinition(player().definitionId)!.startingWeaponIds;

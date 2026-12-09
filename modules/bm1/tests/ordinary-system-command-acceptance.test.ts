@@ -9,8 +9,8 @@ import { selectPlanetContactView, selectSelectedContactView } from '@engine/ui/c
 import { createContactReadModel } from '../features/contact/ui/contact-read-model';
 import { lifecycleMetadata, ordinaryLifecycleMetadata } from '../features/population/lifecycle-content';
 import { validateGeneratedActor } from '../features/population/station-lifecycle';
-import { ORDINARY_PAID_CASES, ORDINARY_SYSTEM_IDS } from './c2-ordinary-acceptance-cases';
-import { createFundedEarthGame, destroyThroughCommands } from './c2f-acceptance-pilot';
+import { createFundedEarthGame, destroyThroughCommands } from './funded-earth-pilot';
+import { ORDINARY_PAID_CASES, ORDINARY_SYSTEM_IDS } from './ordinary-system-acceptance-cases';
 
 const game = createFundedEarthGame();
 const recordId = (record: number) => `bm1-station-record-${String(record).padStart(3, '0')}`;

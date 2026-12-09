@@ -41,7 +41,7 @@ export function canAccessHail(
   contact: PlanetContactView | SelectedContactView,
   standing: SystemStandingView | null
 ): boolean {
-  // Page-1-25841.as:988-993,1020: type 85 routes to travel, owned by C16.
+  // Page-1-25841.as:988-993,1020: type 85 opens travel in the original game.
   if (contact.kind === 'station') return !isWormholeGenerator(contact.definitionId);
   if (contact.kind !== 'planet') return true;
   return standing?.systemId === contact.systemId && standing.value > 0;

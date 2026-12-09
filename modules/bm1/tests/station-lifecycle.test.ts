@@ -75,7 +75,7 @@ describe('claimed and player-owned systems', () => {
   });
 });
 
-describe('C2c reviewed immutable facts', () => {
+describe('Vulcan authored station records', () => {
   it('owns the complete census independently of the bounded visible scenes', () => {
     expect(lifecycleMetadata.stations.filter(row => row.homeSystemId === 1 && row.initiallyPresent)).toHaveLength(16);
     expect(lifecycleMetadata.stations.filter(row => row.homeSystemId === 12 && row.initiallyPresent)).toHaveLength(5);
@@ -134,7 +134,7 @@ describe('ordinary independent-government friendly penalty', () => {
   });
 });
 
-describe('C13 constructed stations share the source death and census (Symbol-12-23015.as:32-67)', () => {
+describe('Constructed stations share the source death and census (Symbol-12-23015.as:32-67)', () => {
   // System 19 has exactly one authored station (record 081), so its death is
   // the authored "last station" case: strength 3190 and 11 allied requests.
   const row = lifecycleMetadata.governments.find(entry => entry.systemId === 19)!;
@@ -360,7 +360,7 @@ describe('source scalar damage, blame, death and actual allied generation', () =
   });
 });
 
-describe('C2d consumed signed strength and ordered fleet generation', () => {
+describe('Vulcan signed strength and defender draw order', () => {
   const absentOthers = (last: string) =>
     lifecycleMetadata.stations
       .filter(row => row.homeSystemId === 12 && row.id !== last)
@@ -465,7 +465,7 @@ describe('C2d consumed signed strength and ordered fleet generation', () => {
 
 /** Earth expectations are the accepted compiled-action contract: the offscreen
  * standings are consumed state, without extending the spatial system roster. */
-describe('C2f Earth unique-record and generated continuation', () => {
+describe('Earth unique station records and generated defenders', () => {
   const earthContext = (changes: Partial<LifecycleHitContext> = {}): LifecycleHitContext =>
     context({
       system: { id: 1, governmentId: 1, opposingGovernmentId: 2, initialStrength: 5700, strength: 5700 },

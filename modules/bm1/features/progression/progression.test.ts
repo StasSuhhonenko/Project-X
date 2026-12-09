@@ -9,15 +9,15 @@ import { applyProgressionDelta, createProgressionState } from '@engine/simulatio
 import { selectPlayerEntity } from '@engine/simulation/model/world-state';
 import { selectProgressionView } from '@engine/ui/progression-view';
 import { selectSystemStandingView } from '@engine/ui/system-standing-view';
-import { createCommunicationController } from '../features/communication/ui/communication-controller';
-import { canAccessHail, planetHailRefusal, requestContactHail } from '../features/contact/ui/hail-access';
-import { resolveProgression } from '../features/progression/progression-rules';
-import { getTravelRestriction } from '../features/travel/travel-restrictions';
-import { isSourceMapFuelRefusal } from '../features/travel/ui/map/map-read-model';
-import pack from '../public/game/module.json';
-import spatial from '../public/game/spatial.json';
-import { rules } from '../rules';
-import { createStatusReadModel, galacticPrestige, statusTitle } from '../shell/hud/status-read-model';
+import pack from '../../public/game/module.json';
+import spatial from '../../public/game/spatial.json';
+import { rules } from '../../rules';
+import { createStatusReadModel, galacticPrestige, statusTitle } from '../../shell/hud/status-read-model';
+import { createCommunicationController } from '../communication/ui/communication-controller';
+import { canAccessHail, planetHailRefusal, requestContactHail } from '../contact/ui/hail-access';
+import { getTravelRestriction } from '../travel/travel-restrictions';
+import { isSourceMapFuelRefusal } from '../travel/ui/map/map-read-model';
+import { resolveProgression } from './progression-rules';
 
 const game = createGameModule(pack, rules);
 const definition = game.definition.progression!;
@@ -29,7 +29,7 @@ const setup = () => {
   return store;
 };
 
-describe('C7 accepted-event formulas', () => {
+describe('Progression rewards for accepted actions', () => {
   it.each([0, 1, 123456, 0xffffffff])('draws once for travel and repair, seed %s', randomState => {
     const draw = nextRandomInteger(randomState, 2);
     expect(
@@ -80,7 +80,7 @@ describe('C7 accepted-event formulas', () => {
   );
 });
 
-describe('C7 consumers', () => {
+describe('Progression displays and access checks', () => {
   it('routes planet requests through geometry then access, and selected repeat requests through the same dispatcher', () => {
     const player = {
       headingDegrees: 0,
@@ -233,7 +233,7 @@ describe('C7 consumers', () => {
   });
 });
 
-describe('C7 simulation integration', () => {
+describe('Progression across travel, ship purchase and saves', () => {
   it('publishes arrival/navigation/Explorer together, then retains them across save/restore', () => {
     const store = setup();
     const save = store.getState().captureSaveSnapshot();
@@ -273,7 +273,7 @@ describe('C7 simulation integration', () => {
     expect(Object.isFrozen(view.captain!.experience)).toBe(true);
     expect(Object.isFrozen(view.systemStanding)).toBe(true);
   });
-  it('retains nonzero captain experience and tallies through C3 vessel purchase', () => {
+  it('retains nonzero captain experience and tallies through a vessel purchase', () => {
     const store = setup();
     const world = applyProgressionDelta(
       store.getState().world!,

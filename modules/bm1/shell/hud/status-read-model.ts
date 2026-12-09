@@ -4,8 +4,8 @@ import type { ProgressionDefinition, ProgressionState } from '@engine/simulation
 import type { FleetView } from '@engine/ui/fleet-view';
 import type { SystemStandingView } from '@engine/ui/system-standing-view';
 
-/** Symbol-6-52531.as:72-78 counts nonzero roster entries. C11 removes sold/
- * dead rows, so every projected entry counts, including ships in other systems.
+/** Symbol-6-52531.as:72-78 counts nonzero roster entries. The roster drops
+ * ships that are sold or destroyed and keeps ships in other systems.
  * The caller places this plain integer in exp2's fourth newline-terminated row. */
 export const fleetStatisticsCount = (fleet: FleetView | null | undefined): number => fleet?.ships.length ?? 0;
 

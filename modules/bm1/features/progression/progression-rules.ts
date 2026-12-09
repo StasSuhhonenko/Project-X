@@ -1,5 +1,5 @@
 /** Captain awards recovered from Page-1-25841.as. The engine owns accepted
- * host timing; refused C4 shots deliberately earn nothing (C7 adaptation).
+ * host timing; refused shots earn no experience.
  * Values are plain source sums: never round accumulated experience. */
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import type { ProgressionEvent, ProgressionResult } from '@engine/simulation/contracts/progression-rules';
@@ -19,7 +19,7 @@ export function resolveProgression(event: ProgressionEvent): ProgressionResult |
   // This award draws nothing and must not advance the captain stream.
   if (event.kind === 'ship-boarded')
     return { delta: { experience: {}, tallies: { pirate: 1 } }, randomState: event.randomState };
-  // C8: Symbol3:40563/10214 and Page1:25841:846,870–871. Experience
+  // Symbol3:40563/10214 and Page1:25841:846,870–871. Experience
   // uses the separate captain stream; acceptance never consumes a draw.
   if (event.kind === 'contract-accept') {
     if (event.offerKind !== 'planet') return null;

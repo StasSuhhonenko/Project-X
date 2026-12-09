@@ -5,12 +5,12 @@ import { describe, expect, it } from 'vitest';
 import { ShipDefinitionSchema } from '@engine/content/schemas/game-content';
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import type { BoardingContext } from '@engine/simulation/contracts/boarding-rules';
-import { readLocalJson } from '../../../tests/fixtures/local-evidence';
-import { boarding, resolveBoardingWithDraw, boardingMessages as text } from '../features/boarding/boarding-rules';
-import { resolveProgression } from '../features/progression/progression-rules';
-import data from '../public/game/module.json';
-import { sourceStageToWorld } from '../world/source-geometry';
-import { hasRecoveryEvidence } from './recovery-evidence';
+import { readLocalJson } from '../../../../tests/fixtures/local-evidence';
+import data from '../../public/game/module.json';
+import { hasRecoveryEvidence } from '../../tests/recovery-evidence';
+import { sourceStageToWorld } from '../../world/source-geometry';
+import { resolveProgression } from '../progression/progression-rules';
+import { boarding, resolveBoardingWithDraw, boardingMessages as text } from './boarding-rules';
 
 const audioProvenance = readLocalJson('modules/bm1/recovery/ui/boarding-audio-provenance.json');
 
@@ -40,7 +40,7 @@ function resolve(values: readonly number[], overrides: Partial<BoardingContext> 
   return { result, bounds };
 }
 
-describe('C9 exact source boarding outcomes', () => {
+describe('Source boarding outcomes', () => {
   it.each([0, 1, 2])('pillages on outcome %i with exact amount and leading spaces', outcome => {
     const { result, bounds } = resolve([499, outcome]);
     expect(bounds).toEqual([500, 6]);
@@ -177,7 +177,7 @@ describe('C9 exact source boarding outcomes', () => {
   );
 });
 
-describe('C9 independent beam and overlap tests', () => {
+describe('Boarding beam and overlap rules', () => {
   const base = {
     playerPosition: { x: 0, y: 0 },
     playerHeadingDegrees: 0,

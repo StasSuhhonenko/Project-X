@@ -35,7 +35,7 @@ describe('player hull art shared by death and departure', () => {
     );
     expect(playerHull(1)).toBeDefined();
     expect(playerHull(34)).toBeDefined();
-    // Definitions without a flight sprite cannot be bought (C3 preflight) and
+    // Purchase preflight refuses ships without a flight sprite, and
     // have no registration; presentations fail closed for them.
     expect(playerHull(48)).toBeUndefined();
   });

@@ -1,4 +1,4 @@
-/** Explicit content fixtures exercise every C4 consumer on the third channel.
+/** Explicit content fixtures exercise every special weapon effect on the third channel.
  * The authored size/loadout/nearby target are test inputs, not ordinary offers. */
 import { describe, expect, it } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';
@@ -6,12 +6,12 @@ import { createGameModule } from '@engine/content/game-module';
 import { IDLE_PLAYER_CONTROLS as idle } from '@engine/simulation/commands/player-controls';
 import { selectPlayerEntity } from '@engine/simulation/model/world-state';
 import { selectEquipmentView } from '@engine/ui/equipment-view';
-import pack from '../public/game/module.json';
-import { rules } from '../rules';
-import { isolatePlayerCombat } from './isolated-player-combat';
+import pack from '../../public/game/module.json';
+import { rules } from '../../rules';
+import { isolatePlayerCombat } from '../../tests/isolated-player-combat';
 
 const ids = [...Array.from({ length: 19 }, (_, i) => i + 1), 22, 23, 24, 25, 26, 27];
-describe('C5 channel consumer batch', () => {
+describe('Additional equipment weapon channels', () => {
   it('retains ship22 authored default2 despite its purchase-size exception', () => {
     const content = structuredClone(pack),
       vessel = content.content.entityDefinitions.find(e => e.id === 22)!;
@@ -52,8 +52,7 @@ describe('C5 channel consumer batch', () => {
     expect(selectPlayerEntity(store.getState().world!).equipment!.additionalArmaments[0].shotSequence).toBe(1);
   });
   // Weapon26's 800-frame cooldown makes its case simulate 801 Earth ticks with
-  // 34 live actors (about 2 ms/tick measured 2026-11-09, matching the C10d
-  // per-actor cost), so a loaded parallel run needs more than the default 5 s.
+  // 34 live actors, so a loaded parallel run needs more than the default 5 s.
   it.each(ids)(
     'fires and saves weapon%d through channel3 without changing other channel histories',
     id => {

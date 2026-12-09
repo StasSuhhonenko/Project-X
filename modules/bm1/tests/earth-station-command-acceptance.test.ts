@@ -4,7 +4,7 @@ import { createAppStore } from '@engine/app/app-store';
 import { createGameModule } from '@engine/content/game-module';
 import type { SaveSnapshot } from '@engine/persistence/save-snapshot';
 import { selectPlayerEntity } from '@engine/simulation/model/world-state';
-import { advancePilot, createFundedEarthGame, destroyThroughCommands } from './c2f-acceptance-pilot';
+import { advancePilot, createFundedEarthGame, destroyThroughCommands } from './funded-earth-pilot';
 import { nonEncounterNpcs, withoutEncounterShips } from './population';
 
 const game = createFundedEarthGame();
@@ -20,12 +20,12 @@ beforeAll(() => {
   preFinal = store.getState().captureSaveSnapshot();
   destroyThroughCommands(store, game, target.id);
   expanded = store.getState().captureSaveSnapshot();
-  // C10b: the unchanged 1,000 paid-shot campaign now executes all NPC source
-  // decisions and incoming fire. Measured four-worker setup exceeded 60 seconds;
+  // The 1,000 paid-shot campaign runs NPC decisions and incoming fire. Setup
+  // needs extra time when the module suites run in parallel;
   // retain its real command loop and every assertion with an explicit 120s bound.
 }, 120000);
 
-describe('C2f real Earth command continuation', () => {
+describe('Earth station combat and persistence', () => {
   it('pays1000 original shots, retains encounter, changes exactly eight standings and preserves immutable5700', () => {
     expect(withoutEncounterShips(initial.world)).toHaveLength(19);
     expect(initial.world.entities.filter(entity => entity.kind === 'station')).toHaveLength(16);

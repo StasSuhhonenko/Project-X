@@ -1,14 +1,14 @@
-/** C10d source-script probes. Every draw is checked as it occurs, including
+/** Probe original NPC combat scripts. Every draw is checked as it occurs, including
  * draws whose effects a later source assignment overwrites. */
 import { describe, expect, it } from 'vitest';
 import { createGameModule } from '@engine/content/game-module';
 import type { NpcDecisionContext } from '@engine/simulation/contracts/npc-decision-rules';
 import { createNpcCombatState } from '@engine/simulation/model/npc-state';
-import { planNpcCombat } from '../features/combat/npc-combat-rules';
-import { selectRosterShip } from '../features/population/createship';
-import rosters from '../features/population/encounter-data.json';
-import pack from '../public/game/module.json';
-import { rules } from '../rules';
+import pack from '../../public/game/module.json';
+import { rules } from '../../rules';
+import { selectRosterShip } from '../population/createship';
+import rosters from '../population/encounter-data.json';
+import { planNpcCombat } from './npc-combat-rules';
 
 const game = createGameModule(pack, rules);
 const origin = { x: 0, y: 0 };
@@ -77,7 +77,7 @@ const combatDraws = [
   [20, 0],
 ] as const;
 
-describe('C10d stations and weapons', () => {
+describe('NPC station and ship weapons', () => {
   it('draws fallback once after departure, saves it and retains scatter before station aim overwrite', () => {
     const ctx = context();
     const first = run(ctx, [...combatDraws, [200, 1], [13, 5], [20, 19], [20, 2]]);
@@ -234,7 +234,7 @@ describe('C10d stations and weapons', () => {
   });
 });
 
-describe('C10d departure and cloak order', () => {
+describe('NPC departure and cloak order', () => {
   it.each(['station', 'npc-ship'] as const)('peaceful departure draw precedes offsets and lead completes: %s', kind => {
     [1, 16].forEach(governmentId => {
       const ctx = context(kind, true);

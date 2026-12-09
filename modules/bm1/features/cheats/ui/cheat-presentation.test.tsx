@@ -40,7 +40,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('C17a authored input ownership', () => {
+describe('Cheat console input ownership', () => {
   it('draws between committed frames without changing the observable scale or input ownership', () => {
     const controller = createCheatController();
     controller.open();

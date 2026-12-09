@@ -1,4 +1,4 @@
-/** C10b acceptance-only survivability for long C2 paid-command campaigns.
+/** Give the acceptance pilot enough hull for long paid-shot campaigns.
  * Clone the player's hull under a new definition/geometry ID so NPC source
  * statistics, loadouts, damage, hostility, retaliation and draws remain real.
  * The pilot receives only extra hull; energy, shields, size, speed, weapon,

@@ -30,7 +30,7 @@ const create = () => {
   return store;
 };
 
-describe('C1h actual fresh Cube and Vex boundaries', () => {
+describe('Fresh Cube and Vex start', () => {
   it.skipIf(!hasRecoveryEvidence)(
     'reproduces source evidence and rejects damaged/truncated/wrong selector records',
     () => {

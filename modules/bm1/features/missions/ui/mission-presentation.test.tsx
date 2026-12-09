@@ -7,21 +7,16 @@ import { createGameModule } from '@engine/content/game-module';
 import { selectMissionView } from '@engine/features/missions/mission-view';
 import { selectPlanetContactView } from '@engine/ui/contact-view';
 import { selectRepairView } from '@engine/ui/repair-view';
-import { createCommunicationController } from '../features/communication/ui/communication-controller';
-import { ContactArtwork } from '../features/contact/ui/contact-artwork';
-import { createContactReadModel } from '../features/contact/ui/contact-read-model';
-import { missionData } from '../features/missions/mission-data';
-import { MissionPanel } from '../features/missions/ui/mission-panel';
-import {
-  acceptanceText,
-  contractTexts,
-  negotiationLoss,
-  negotiationSuccess,
-} from '../features/missions/ui/mission-text';
-import pack from '../public/game/module.json';
-import { rules } from '../rules';
-import { hudContent } from '../shell/hud/hud-content';
-import { createTransportInput } from '../shell/transport-input';
+import pack from '../../../public/game/module.json';
+import { rules } from '../../../rules';
+import { hudContent } from '../../../shell/hud/hud-content';
+import { createTransportInput } from '../../../shell/transport-input';
+import { createCommunicationController } from '../../communication/ui/communication-controller';
+import { ContactArtwork } from '../../contact/ui/contact-artwork';
+import { createContactReadModel } from '../../contact/ui/contact-read-model';
+import { missionData } from '../mission-data';
+import { MissionPanel } from './mission-panel';
+import { acceptanceText, contractTexts, negotiationLoss, negotiationSuccess } from './mission-text';
 
 const game = createGameModule(pack, rules);
 const setup = () => {

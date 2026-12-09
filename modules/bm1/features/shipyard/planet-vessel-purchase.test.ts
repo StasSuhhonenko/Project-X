@@ -8,9 +8,9 @@ import { createGameModule } from '@engine/content/game-module';
 import { inspectVesselOffer, purchaseVessel } from '@engine/simulation/features/vessel-purchase';
 import { selectPlayerEntity } from '@engine/simulation/model/world-state';
 import { selectVesselOffers } from '@engine/ui/vessel-purchase-view';
-import pack from '../public/game/module.json';
-import { rules } from '../rules';
-import { hasRecoveryEvidence } from './recovery-evidence';
+import pack from '../../public/game/module.json';
+import { rules } from '../../rules';
+import { hasRecoveryEvidence } from '../../tests/recovery-evidence';
 
 const game = createGameModule(pack, rules);
 function setup(options: { funds?: number; cargo?: number } = {}) {
@@ -42,7 +42,7 @@ function setup(options: { funds?: number; cargo?: number } = {}) {
   )!.intent;
   return { store, intent };
 }
-describe('C3 source-owned self trade-in', () => {
+describe('Player ship trade-in at a planet', () => {
   it('pays1100 for the Runabout, keeps cargo/identity and launches with source defaults', () => {
     const { store, intent } = setup({ cargo: 9 });
     const before = store.getState().world!;
@@ -131,7 +131,7 @@ describe('C3 source-owned self trade-in', () => {
     const empire = createGameModule(
       {
         ...pack,
-        // Government 16 (the player) is declared by the staged pack since C11.
+        // The staged pack declares government 16 for the player.
         systems: pack.systems.map(system => (system.id === 1 ? { ...system, governmentId: 16 } : system)),
       },
       rules

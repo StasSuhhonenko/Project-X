@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-/** C1d authenticates actual source world joins and their maintained construction. */
+/** Check the Romulan start's source world records and the world built from them. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';
@@ -22,7 +22,7 @@ const media = readLocalJson('analysis/bm1/media/manifest.json');
 const staged = JSON.parse(readFileSync('modules/bm1/public/game/module.json', 'utf8'));
 const module = createGameModule(staged, rules);
 
-describe('C1d actual Romulan world', () => {
+describe('Romulan Soldier start', () => {
   it.skipIf(!hasRecoveryEvidence)('reproduces exact source joins and rejects changed/truncated selector bytes', () => {
     const recovered = recover();
     expect(recovered).toEqual(JSON.parse(readFileSync('analysis/bm1/ROMULAN_WORLD_RECOVERY.json', 'utf8')));

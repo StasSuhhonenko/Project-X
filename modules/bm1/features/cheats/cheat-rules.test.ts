@@ -1,6 +1,6 @@
 /** Source writes and exact-match policy, independent of the host transaction. */
 import { describe, expect, it } from 'vitest';
-import { cheatRules, resolveTextCommand } from '../features/cheats/cheat-rules';
+import { cheatRules, resolveTextCommand } from './cheat-rules';
 
 const context = {
   resources: { latinum: 123, deuranium: 9 },
@@ -16,7 +16,7 @@ const writes = (resources = {}, experience = {}, standing: { systemId: number; v
   governments: [],
 });
 
-describe('C17a source literals and assignments', () => {
+describe('Cheat commands and source assignments', () => {
   it('retains fourteen immutable predicates in Symbol3:3520 source order', () => {
     expect(cheatRules.map(rule => rule.text)).toEqual([
       'maxlat',

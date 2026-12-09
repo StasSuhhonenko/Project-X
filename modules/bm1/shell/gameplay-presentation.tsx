@@ -349,8 +349,8 @@ export function GameplayPresentation({
             .map(pod => (pod.tons ? `${pod.tons} tons of ${pod.label}\n` : '\n'))
             .join('') ?? '',
         localprestige: localPrestigeText(standing),
-        // C14/C15 own system ownership and owned population. The fleet count
-        // is the C11 roster length, the source nonzero myfleet total (Symbol-6-52531:72-78).
+        // Government state owns system ownership and population. The fleet count
+        // is the roster length, matching the nonzero myfleet total (Symbol-6-52531:72-78).
         ...createStatusReadModel(
           definition.progression,
           progression?.captain ?? null,

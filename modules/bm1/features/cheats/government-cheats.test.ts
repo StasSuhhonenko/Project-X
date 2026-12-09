@@ -9,8 +9,8 @@ import {
 import { createSaveSnapshot, parseSaveSnapshot } from '@engine/persistence/save-snapshot';
 import { submitTextCommand } from '@engine/simulation/features/text-command';
 import { parseWorldState, selectPlayerEntity } from '@engine/simulation/model/world-state';
-import pack from '../public/game/module.json';
-import { rules } from '../rules';
+import pack from '../../public/game/module.json';
+import { rules } from '../../rules';
 
 function setup() {
   const game = createGameModule(pack, rules);

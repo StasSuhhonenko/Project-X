@@ -1,4 +1,4 @@
-/** C1i local input, exact identity consumption and additive-art preservation. */
+/** Editable starts preserve typed identity and reuse the published entry artwork. */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';

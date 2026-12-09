@@ -12,9 +12,9 @@ import {
 } from '@engine/simulation/features/lifecycle-hit';
 import { transport } from '@engine/simulation/features/transport';
 import { parseWorldState, selectPlayerEntity } from '@engine/simulation/model/world-state';
-import { colonise } from '../features/governments/colonisation-rules';
-import pack from '../public/game/module.json';
-import { rules } from '../rules';
+import pack from '../../public/game/module.json';
+import { rules } from '../../rules';
+import { colonise } from './colonisation-rules';
 
 const game = createGameModule(pack, rules);
 function facts(randomState = 1, technologyWeaponIds = [46]): ColonisationFacts {

@@ -3,8 +3,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { CommodityMarketView } from '@engine/features/trade/cargo-trade-view';
-import { commerceContent, CommerceContentSchema } from '../features/trade/ui/commerce-content';
-import { MerchantPanel } from '../features/trade/ui/merchant-panel';
+import { commerceContent, CommerceContentSchema } from './commerce-content';
+import { MerchantPanel } from './merchant-panel';
 
 const market: CommodityMarketView = {
   merchantEntityId: 'merchant-1',
@@ -15,7 +15,7 @@ const market: CommodityMarketView = {
   rows: [],
 };
 
-describe('C6 merchant row separators', () => {
+describe('Merchant row separators', () => {
   it('keeps the authored eight #cccccc lines with a 1px header rule', () => {
     const lines = commerceContent.separators.lines;
     expect(lines).toHaveLength(8);

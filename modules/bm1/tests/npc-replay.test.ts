@@ -22,7 +22,7 @@ function replay(seed: number, withPresentationDraws = false) {
   const data = structuredClone(staged);
   data.starts[0].npcSpawn.seed = seed;
   // S9 pins this authored actor's replay; full-population interaction belongs
-  // to the C10 integration suite. Preserve every600-tick assertion.
+  // to the NPC combat integration suite. Preserve every600-tick assertion.
   const module = createGameModule(data, withoutVisitTraffic(isolatePlayerCombat(rules)));
   const store = createAppStore(module);
   store.getState().startGame('earth-officer');
@@ -42,7 +42,7 @@ function replay(seed: number, withPresentationDraws = false) {
       if (state.world) history.advance(state.world);
     });
   }
-  // C10b: departure precedes the offset draw. Early offsets for this stream
+  // Departure precedes the offset draw. Early offsets for this stream
   // leave desired speed below the source's cancelling +3/-3 adjustments;
   // retain the translation assertion with a longer deterministic replay.
   const positions = Array.from({ length: 600 }, (_, tick) => {
@@ -74,7 +74,7 @@ describe('S9 seeded Runabout', () => {
       { id: 'entity-2', kind: 'planet', position: { x: 0, y: -1 } },
       1,
       165,
-      // C10b passes the saved alert into steering.
+      // Steering reads the saved alert.
       'peaceful'
     );
     expect(result.movement.motion.speedPerFrame).toBe(0);

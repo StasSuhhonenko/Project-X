@@ -335,14 +335,14 @@ describe('station-bound fleet transactions', () => {
     }
   );
 
-  it('writes missions for live, remote and stored rows while preserving the live actor and C12 notices', () => {
+  it('writes missions for live, remote and stored rows while preserving the live actor and fleet order notices', () => {
     const { store, world, buy, reload, stationEntityId, game } = setup();
     const live = buy();
     const remote = buy();
     const stored = buy();
     const [liveLink, , storedLink] = world().fleet!.deployments;
     store.getState().issueFleetOrder({ commandId: 'convoy', recipientEntityIds: [liveLink!.entityId] });
-    // C12 still filters non-live and duplicate recipients, and can clear a mission.
+    // Local orders still filter non-live and duplicate recipients, and can clear a mission.
     store.getState().recallFleet({ recipientEntityIds: [storedLink!.entityId] });
     store.getState().manageFleet({ kind: 'send', stationEntityId, ownedShipId: remote.id, destinationSystemId: 3 });
     expect(

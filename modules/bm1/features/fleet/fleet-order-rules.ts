@@ -1,6 +1,5 @@
-/** C12 source commands. Only this module interprets BM1 order/mission numbers;
- * the engine validates ownership, joins, writes and atomic publication.
- * Evidence: docs/features/c12-fleet-orders/C12_FLEET_ORDERS_RECOVERY.md. */
+/** This module interprets BM1 order and mission numbers. The engine validates
+ * ownership and references and publishes the resulting writes together. */
 import { z } from 'zod';
 import type { FleetOrderRules } from '@engine/simulation/contracts/fleet-rules';
 import { worldToSourceStage } from '../../world/source-geometry';
@@ -18,10 +17,10 @@ export const FleetCommandSchema = z.enum([
 export type FleetCommand = z.infer<typeof FleetCommandSchema>;
 export const fleetKeyboardCommands = Object.freeze([...FleetCommandSchema.options]);
 
-/** Trade writes mission 1 (Symbol-3-91200.as:1–4). C12 key 8 writes the same roster field
+/** Trade writes mission 1 (Symbol-3-91200.as:1–4). Key 8 writes the same roster field
  * (Symbol-2-6202.as:281–302). */
 export const FLEET_TRADE_MISSION_ID = '1' as const;
-/** Patrol writes mission 2 (Symbol-3-91522.as:1–4). C12 key 7 calls it Explore and writes
+/** Patrol writes mission 2 (Symbol-3-91522.as:1–4). Key 7 calls it Explore and writes
  * the same roster field (Symbol-2-6202.as:260–280). */
 export const FLEET_PATROL_MISSION_ID = '2' as const;
 

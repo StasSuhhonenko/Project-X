@@ -1,4 +1,4 @@
-/** Real BM1 content, decision host, projectile flight/collision and C10c outcomes.
+/** Real BM1 content, decision host, projectile flight, collision and ship death outcomes.
  * Detached arrangements isolate the named actors from ambient combat; no rule,
  * damage statistic, geometry or outcome policy is substituted. */
 import { describe, expect, it } from 'vitest';
@@ -86,7 +86,7 @@ function seedFor(bounds: number[], accept: (draws: number[]) => boolean) {
   return seed!;
 }
 
-describe('C10d real BM1 consumers', () => {
+describe('BM1 NPC weapons, departure and cloak', () => {
   it('size10 primary uses timer factor five but original field3 ten for beam power', () => {
     const { world, ship } = setup();
     const definition = game.catalog.getShipDefinition(55)!;
@@ -193,7 +193,7 @@ describe('C10d real BM1 consumers', () => {
     expect(fly(hit, rules.getProjectileFlight!(11)!.impactDurationTicks).projectiles).toEqual([]);
     expect(selectPlayerEntity(fly(hit, 3)).condition).toEqual(selectPlayerEntity(hit).condition);
   });
-  it('NPC torpedo kills opposing NPC through C10c, with one Mercinary outcome and no station census loss', () => {
+  it('NPC torpedo kills an opposing NPC, with one Mercinary outcome and no station census loss', () => {
     const { world, ship } = setup();
     const victim = world.entities.find(actor => actor.kind === 'npc-ship' && actor.governmentId === 2)!;
     expect(victim).toBeDefined();

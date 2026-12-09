@@ -1,4 +1,4 @@
-/** Shared C4 bitmap composition for accepted player, NPC and station beams. */
+/** Shared bitmap composition for accepted player, NPC and station beams. */
 import { Matrix, Sprite, type Texture } from 'pixi.js';
 import { equipmentArmaments } from '../../simulation/model/equipment-state';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';

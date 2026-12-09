@@ -1,5 +1,5 @@
 /** Source Symbol3:93518/85811 and Page1:25841 loadplayer(). Self
- * trade-ins from planets or station offers; fleet ownership remains C11. */
+ * trade-ins from planets or station offers. Fleet purchases use their own rules. */
 import type { VesselPurchaseApproval, VesselPurchaseContext } from '@engine/simulation/contracts/vessel-purchase';
 import { worldToSourceStage } from '../../world/source-geometry';
 import { createVesselReplacement } from './vessel-replacement';

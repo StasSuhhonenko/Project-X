@@ -1,15 +1,15 @@
 /** Labeled acceptance fixtures route devices through the existing primary
- * channel. Ordinary source loadouts and C5 equipment installation are unchanged. */
+ * channel. Ordinary source loadouts and equipment installation are unchanged. */
 import { describe, expect, it } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';
 import { createGameModule } from '@engine/content/game-module';
 import { IDLE_PLAYER_CONTROLS as idle } from '@engine/simulation/commands/player-controls';
 import { parseWorldState, selectPlayerEntity } from '@engine/simulation/model/world-state';
-import pack from '../public/game/module.json';
-import { rules } from '../rules';
-import { isolatePlayerCombat } from './isolated-player-combat';
-import { isEncounterShip, nonEncounterNpcs } from './population';
-import { withSeededRunabout } from './seeded-runabout';
+import pack from '../../public/game/module.json';
+import { rules } from '../../rules';
+import { isolatePlayerCombat } from '../../tests/isolated-player-combat';
+import { isEncounterShip, nonEncounterNpcs } from '../../tests/population';
+import { withSeededRunabout } from '../../tests/seeded-runabout';
 
 function fixture(weaponId: number, energy = 1200, secondNpc = false) {
   const content = withSeededRunabout(pack);
@@ -17,13 +17,13 @@ function fixture(weaponId: number, energy = 1200, secondNpc = false) {
   ship.startingWeaponIds[0] = weaponId;
   content.content.weaponDefinitions.find(weapon => weapon.id === weaponId)!.cooldownFrames = 0;
   const start = content.starts.find(start => start.id === 'earth-officer')!;
-  start.label = 'C4 primary-channel acceptance fixture';
+  start.label = 'Primary-channel special weapon fixture';
   start.player.entityDefinitionId = 1;
   start.player.energy = energy;
   const store = createAppStore(createGameModule(content, isolatePlayerCombat(rules)));
   store.getState().startGame('earth-officer');
   const snapshot = store.getState().captureSaveSnapshot();
-  // C10a: the special-weapon scan rule is isolated from the random visit
+  // The special-weapon scan rule is isolated from the random visit
   // population; only the authored Runabout (and the optional second actor) remain.
   const npc = nonEncounterNpcs(snapshot.world)[0]!;
   const encounterIds = new Set(snapshot.world.entities.filter(isEncounterShip).map(entity => entity.id));
@@ -75,7 +75,7 @@ function fixture(weaponId: number, energy = 1200, secondNpc = false) {
   };
 }
 
-describe('C4 primary-channel special consumers', () => {
+describe('Primary-channel special weapon effects', () => {
   it.each([
     { id: 23, lastAge: 77, lastAlpha: 12.5 },
     { id: 24, lastAge: 38, lastAlpha: 3.515625 },

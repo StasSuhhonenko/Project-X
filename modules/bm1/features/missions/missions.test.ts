@@ -1,4 +1,4 @@
-/** C8 source formulas, draw accounting and real module save/delivery lifecycle.
+/** Source mission formulas, draw accounting and real module save/delivery lifecycle.
  * Fixed deterministic port streams verify policy, not native Flash scheduling. */
 import { describe, expect, it } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';
@@ -8,14 +8,14 @@ import { negotiateContract, transportToSurface } from '@engine/features/missions
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import { createProgressionState } from '@engine/simulation/model/progression-state';
 import { parseWorldState, selectPlayerEntity, type WorldState } from '@engine/simulation/model/world-state';
-import { readLocalJson } from '../../../tests/fixtures/local-evidence';
-import { missionData } from '../features/missions/mission-data';
-import { missions } from '../features/missions/mission-rules';
-import { resolveProgression } from '../features/progression/progression-rules';
-import { createCargoMarket } from '../features/trade/cargo-rules';
-import pack from '../public/game/module.json';
-import { rules } from '../rules';
-import { hasRecoveryEvidence } from './recovery-evidence';
+import { readLocalJson } from '../../../../tests/fixtures/local-evidence';
+import pack from '../../public/game/module.json';
+import { rules } from '../../rules';
+import { hasRecoveryEvidence } from '../../tests/recovery-evidence';
+import { resolveProgression } from '../progression/progression-rules';
+import { createCargoMarket } from '../trade/cargo-rules';
+import { missionData } from './mission-data';
+import { missions } from './mission-rules';
 
 const recovery = readLocalJson('analysis/bm1/C8_MISSIONS_RECOVERY.json');
 
@@ -52,9 +52,9 @@ function atSurface(world: WorldState, cargo = selectPlayerEntity(world).inventor
   });
 }
 
-describe('C8 generation and source index joins', () => {
+describe('Mission generation and source index joins', () => {
   it.each([0, 1, 99, 123456, 0xffffffff])(
-    'consumes four planet terms, optional hazard, then AT with no second C5 debit, seed %s',
+    'consumes four planet terms, optional hazard, then AT with no repeated price adjustment draws, seed %s',
     seed => {
       [false, true].forEach(hostile => {
         let state = seed;
@@ -155,7 +155,7 @@ describe('C8 generation and source index joins', () => {
   );
 });
 
-describe('C8 payment, negotiation and progression', () => {
+describe('Mission payment, negotiation and progression', () => {
   const offer = {
     tons: 20,
     goodsId: 'beer',
@@ -234,7 +234,7 @@ describe('C8 payment, negotiation and progression', () => {
   });
 });
 
-describe('C8 surface lifecycle', () => {
+describe('Surface mission lifecycle', () => {
   it('rejects forged commerce replay seeds atomically on restore', () => {
     const store = setup(),
       snapshot = store.getState().captureSaveSnapshot(),
@@ -365,7 +365,7 @@ describe('C8 surface lifecycle', () => {
     const store = setup();
     const start = store.getState().captureSaveSnapshot();
     // Funding/navigation fixture lets this integration follow whichever maintained
-    // destination the real visit generated, including the C7 nebula gate.
+    // destination the real visit generated, including the nebula entry restriction.
     store.getState().restoreSaveSnapshot({
       ...start,
       world: {

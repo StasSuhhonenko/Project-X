@@ -1,5 +1,5 @@
-/** Staged C8 table: Page3 document missions literal, offset1346 (recovery
- * table0..35). Preserve spelling/whitespace; only1..31 can be generated. */
+/** The Page3 missions literal at offset 1346 supplies rows 0 through 35.
+ * The table preserves source spelling and whitespace. Generation uses rows 1 through 31. */
 import { z } from 'zod';
 import raw from './mission-data.json';
 
@@ -61,7 +61,7 @@ export const MissionDataSchema = z
       data.missions.some((row, index) => row.index !== index) ||
       data.destinations.some((row, index) => row.sourceIndex !== index + 1)
     )
-      ctx.addIssue({ code: 'custom', message: 'C8 source indices must remain ordered and complete.' });
+      ctx.addIssue({ code: 'custom', message: 'Mission source indices must remain ordered and complete.' });
   })
   .readonly();
 export const missionData = MissionDataSchema.parse(raw);

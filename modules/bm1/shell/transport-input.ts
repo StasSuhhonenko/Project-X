@@ -25,7 +25,7 @@ export function createTransportInput(
   let remainingFrames = 0;
   return Object.freeze({
     activate: transport,
-    // The boolean form is the existing T-only consumer contract (C8); numeric
+    // The boolean form enables the Transport key only. Numeric
     // codes let the same latch retain separate main-row/numpad held states.
     key: (code: number | boolean, down = true) => {
       const physical = typeof code === 'boolean' ? 84 : code;

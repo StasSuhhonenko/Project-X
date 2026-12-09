@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { createAppStore, type AppStore } from '@engine/app/app-store';
 import type { SaveSnapshot } from '@engine/persistence/save-snapshot';
 import type { NpcShipEntity } from '@engine/simulation/model/world-state';
-import { createFundedEarthGame, destroyThroughCommands } from './c2f-acceptance-pilot';
+import { createFundedEarthGame, destroyThroughCommands } from './funded-earth-pilot';
 
 const game = createFundedEarthGame();
 const encounter = (snapshot: SaveSnapshot) =>
@@ -32,7 +32,7 @@ function rejects(store: AppStore, input: unknown) {
   expect(store.getState()).toBe(before);
 }
 
-describe('C2 source encounter and merchant save consistency', () => {
+describe('Encounter and merchant save consistency', () => {
   it('rejects duplicate source encounters and every immutable offer edit without publication', () => {
     const store = create(),
       snapshot = store.getState().captureSaveSnapshot(),

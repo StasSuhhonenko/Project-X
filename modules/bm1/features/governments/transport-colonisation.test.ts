@@ -18,13 +18,13 @@ import { quoteFleetAcquisition } from '@engine/simulation/features/fleet';
 import { transport } from '@engine/simulation/features/transport';
 import { parseWorldState, selectPlayerEntity, type WorldState } from '@engine/simulation/model/world-state';
 import { selectConstructionView } from '@engine/ui/construction-view';
-import { governments } from '../features/governments/government-rules';
-import { MapArtwork } from '../features/travel/ui/map/map-artwork';
-import { mapAssets, mapContent } from '../features/travel/ui/map/map-content';
-import { createMapController } from '../features/travel/ui/map/map-controller';
-import { createMapReadModel } from '../features/travel/ui/map/map-read-model';
-import pack from '../public/game/module.json';
-import { rules } from '../rules';
+import pack from '../../public/game/module.json';
+import { rules } from '../../rules';
+import { MapArtwork } from '../travel/ui/map/map-artwork';
+import { mapAssets, mapContent } from '../travel/ui/map/map-content';
+import { createMapController } from '../travel/ui/map/map-controller';
+import { createMapReadModel } from '../travel/ui/map/map-read-model';
+import { governments } from './government-rules';
 
 const game = createGameModule(pack, rules);
 function setup(population = 0, strength = 0, experience = 100, overlap = true) {

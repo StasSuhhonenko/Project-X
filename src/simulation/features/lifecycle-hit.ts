@@ -180,7 +180,7 @@ export function prepareActorHit(
       throw new Error('Module primary hit cannot increase target durability.');
     remainingStrength = condition.hull === 0 ? 0 : condition.hull + condition.shields;
   }
-  // Stations keep their C2 attribution record; ships keep sticky blame in combat.
+  // Pass the stored blame to the hit policy so it can carry attribution across hits.
   const attribution = actorCombat(actor);
   const policyContext =
     system && planet

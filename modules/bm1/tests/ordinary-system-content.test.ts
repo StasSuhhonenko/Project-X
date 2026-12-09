@@ -19,7 +19,7 @@ const module = createGameModule(JSON.parse(readFileSync('modules/bm1/public/game
 const excluded = [10, 17, 24, 26, 32, 33, 47, 51, 52];
 const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
-describe('C2 ordinary composition source boundary', () => {
+describe('Ordinary system content and source records', () => {
   it.skipIf(!hasRecoveryEvidence)(
     'accounts for every source system and keeps special cases explicitly excluded',
     () => {

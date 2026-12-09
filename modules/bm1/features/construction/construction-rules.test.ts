@@ -1,4 +1,4 @@
-/** C13 BM1 policy tests. Shared engine tests own authentication, publication,
+/** BM1 station construction policy tests. Shared engine tests own authentication, publication,
  * travel transitions, inventory capacity/holes and save/reload behavior. */
 import { describe, expect, it } from 'vitest';
 import { StructureDefinitionSchema } from '@engine/content/schemas/game-content';
@@ -13,8 +13,11 @@ import {
   type ConstructionStartContext,
   type PlanPurchaseContext,
 } from '@engine/simulation/contracts/construction-rules';
-import { requireLocal } from '../../../tests/fixtures/local-evidence';
-import data from '../features/construction/construction-data.json';
+import { requireLocal } from '../../../../tests/fixtures/local-evidence';
+import pack from '../../public/game/module.json';
+import { rules } from '../../rules';
+import { hasRecoveryEvidence } from '../../tests/recovery-evidence';
+import data from './construction-data.json';
 import {
   construction,
   constructionDestinationNames,
@@ -22,10 +25,7 @@ import {
   isConstructionDestinationHidden,
   proposeStationName,
   stepConstructionDestination,
-} from '../features/construction/construction-rules';
-import pack from '../public/game/module.json';
-import { rules } from '../rules';
-import { hasRecoveryEvidence } from './recovery-evidence';
+} from './construction-rules';
 
 const { convertStationOffers } = (requireLocal('modules/bm1/recovery/stage-equipment.cjs') ?? {}) as {
   convertStationOffers: (offers: readonly number[]) => ConstructedStationServices;
@@ -62,7 +62,7 @@ const sourceDefaults = [
   [90, 27, 28, 29, 109, 122],
 ];
 
-describe('C13 BM1 construction rules', () => {
+describe('BM1 station construction rules', () => {
   it('exposes the optional capability with nine reusable plan positions', () => {
     expect(rules.construction).toBe(construction);
     expect(construction.planCapacity).toBe(9);
@@ -141,7 +141,7 @@ describe('C13 BM1 construction rules', () => {
       expect(JSON.stringify(context)).toBe(before);
     }
   );
-  it('uses supplied structure balance without rounding, standing caps or C14 outcomes', () => {
+  it('uses supplied structure balance without rounding, standing caps or production effects', () => {
     const custom = { ...structure, basePrice: 123.45, constructionScale: 2.75 };
     const decision = construction.evaluateStart(start({ structure: custom, resources: { deuranium: 12.345 } }));
     expect(decision).toEqual({
@@ -215,7 +215,7 @@ describe('C13 BM1 construction rules', () => {
   });
 });
 
-describe('C13 presentation-only builder helpers', () => {
+describe('Station builder presentation helpers', () => {
   it('uses exactly two seeded draws with original twenty names and suffix0-49', () => {
     expect(proposeStationName(123)).toBe('Zeta-21');
     expect(data.stationNames).toEqual([

@@ -155,7 +155,7 @@ export function resolveLifecycleHit(context: LifecycleHitContext): LifecycleHitR
   return LifecycleHitResultSchema.parse({ ...planLifecycleHit(context, draw), randomState });
 }
 
-/** One death policy for stations, reviewed C2 defenders and ordinary ships.
+/** One death policy for stations, generated defenders and ordinary ships.
  * Injectable world draws pin source bounds/order independently of LCG seeds. */
 export function planLifecycleHit(
   context: LifecycleHitContext,
@@ -239,7 +239,8 @@ export function planLifecycleHit(
     updatedStanding.set(systemId, prior + delta);
   };
   let tallyDelta: LifecycleHitResult['tallyDelta'];
-  // Symbol-12-23015.as:3â€“19. Stations retain delivered C2 attribution.
+  // Symbol-12-23015.as:3–19 updates standing when the station targeted the
+  // player, or when the player was blamed outside a player-owned system.
   if (actor.targetsPlayer || (blameDeath && system.governmentId !== 16)) {
     if (actor.governmentId === 12 || (system.governmentId !== null && actor.governmentId === system.governmentId))
       addStanding(system.id, -actor.sizeClass * draw(5));
@@ -306,10 +307,11 @@ export function planLifecycleHit(
   // so they lose prestige and census strength, and never trigger replacement.
   const count =
     (communication ? 10 : 0) + (consumesStrength && actor.governmentId === system.governmentId && strength > 0 ? 1 : 0);
+  // Consume the full draw sequence before filtering ships without recovered artwork.
   const spawns = Array.from({ length: count }, () => {
     // Each allied request (createship with mygovt = -1) resets its source government
     // context; there is no fleet-size draw. The shared createship draws keep this
-    // order identical to C10a visit encounters.
+    // order identical to ordinary visit encounters.
     const ship = selectRosterShip(system.governmentId ?? 0, draw);
     const name = selectShipName(ship.raceId, draw);
     // Source stage coordinates are converted through the same player anchor used
@@ -328,7 +330,7 @@ export function planLifecycleHit(
       rotationDegrees: 0,
       targetEntityId: slot === null ? context.planetEntityId : (context.stationSlots[slot] ?? null),
     };
-  }).filter(spawn => isSpawnableShip(spawn.definitionId)); // C10a missing-art adaptation, draws retained.
+  }).filter(spawn => isSpawnableShip(spawn.definitionId));
   return {
     playerAttributed,
     blameDeath,

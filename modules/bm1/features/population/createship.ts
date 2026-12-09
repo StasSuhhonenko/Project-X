@@ -1,7 +1,7 @@
 /** Single owner of the draws shared by every source `createship()` call
  * (Page-1-25841.as:388–481): the `shipdefaults` roster with setallied/setenemy
  * (:597–623), the generated name (:440–449), the stage position (:458–459) and
- * the initial-target coin (:473–477). C2 generated defenders and C10a visit
+ * the initial-target coin (:473–477). Generated defenders and ordinary visit
  * encounters both build ships through these functions, so their draw order
  * cannot diverge. Callers own the branch logic around them. */
 import { z } from 'zod';
@@ -127,7 +127,7 @@ export function drawInitialTargetSlot(draw: SourceDraw, slotCount: number): numb
   return draw(slotCount);
 }
 
-// C2's preserved government profiles carry their own roster/race/prefix copy.
+// The staged defender government profiles carry their own roster/race/prefix copy.
 // Reconcile once at load so the two staged artefacts can never drift apart.
 ordinaryLifecycleMetadata.governmentProfiles.forEach(profile => {
   const row = shipDefaults[profile.governmentId];
@@ -137,5 +137,5 @@ ordinaryLifecycleMetadata.governmentProfiles.forEach(profile => {
     row.roster.join(',') !== profile.roster.join(',') ||
     namePrefixForRace(profile.raceId) !== profile.namePrefix
   )
-    throw new Error(`C2 government profile ${profile.governmentId} differs from the source roster.`);
+    throw new Error(`Defender government profile ${profile.governmentId} differs from the source roster.`);
 });

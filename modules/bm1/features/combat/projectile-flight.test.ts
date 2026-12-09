@@ -6,16 +6,16 @@ import { PixiSpatialConfigurationSchema } from '@engine/rendering/pixi/configura
 import { IDLE_PLAYER_CONTROLS as idle } from '@engine/simulation/commands/player-controls';
 import { ProjectileStateSchema } from '@engine/simulation/model/projectile-state';
 import { selectPlayerEntity } from '@engine/simulation/model/world-state';
-import { advanceProjectileMotion, getProjectileFlight } from '../features/combat/projectile-rules';
-import pack from '../public/game/module.json';
-import spatialData from '../public/game/spatial.json';
-import { rules } from '../rules';
-import { isolatePlayerCombat } from './isolated-player-combat';
+import pack from '../../public/game/module.json';
+import spatialData from '../../public/game/spatial.json';
+import { rules } from '../../rules';
+import { isolatePlayerCombat } from '../../tests/isolated-player-combat';
+import { advanceProjectileMotion, getProjectileFlight } from './projectile-rules';
 
 const spatial = PixiSpatialConfigurationSchema.parse(spatialData);
 
 const game = createGameModule(pack, isolatePlayerCombat(rules));
-describe('C4 ordinary projectile profiles', () => {
+describe('Ordinary projectile flight profiles', () => {
   it.each(Array.from({ length: 14 }, (_, index) => index + 6))(
     'has one validated source flight/visual for weapon%d and advances on consecutive ticks',
     id => {

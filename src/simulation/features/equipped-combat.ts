@@ -159,8 +159,7 @@ export function advanceEquippedCombat(
  * number, and the commit then clears last tick's presentation history. Carry
  * this tick's deaths across and date them, with any notice they scheduled, to
  * the tick they belong to, exactly like deaths settled after the commit.
- * (Before 2026-11-14 the commit dropped them, so a ship destroyed by the
- * player's own direct fire vanished without its explosion.)
+ * This keeps explosions visible when the player's direct fire destroys a ship.
  */
 function dateDraftDeaths(world: WorldState, draft: WorldState, committed: WorldState): WorldState {
   const deaths = draft.actorDeathEvents.slice(world.actorDeathEvents.length);

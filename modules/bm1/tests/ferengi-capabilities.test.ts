@@ -1,4 +1,4 @@
-/** C1c verifies the actual unarmed hold and distinguishes local warp from travel. */
+/** The Merchant has an unarmed hold. Local warp and map travel have separate rules. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';

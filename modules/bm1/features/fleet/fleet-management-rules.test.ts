@@ -1,13 +1,13 @@
-/** C13c BM1 policy coverage through the registered capability, without command execution. */
+/** Check fleet management policy directly through its registered capability. */
 import { describe, expect, it } from 'vitest';
 import {
   FleetManagementAccessContextSchema,
   FleetManagementDeclarationsSchema,
 } from '@engine/simulation/contracts/fleet-rules';
-import { NPC_DEPARTURE_TICKS } from '../features/combat/npc-combat-rules';
-import { rules } from '../rules';
+import { rules } from '../../rules';
+import { NPC_DEPARTURE_TICKS } from '../combat/npc-combat-rules';
 
-describe('C13c BM1 fleet management rules', () => {
+describe('BM1 fleet management rules', () => {
   const management = rules.fleet?.management;
   if (!management) throw new Error('BM1 fleet management rules are missing.');
 

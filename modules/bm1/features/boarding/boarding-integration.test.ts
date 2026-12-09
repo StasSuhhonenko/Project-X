@@ -8,10 +8,10 @@ import { boardSelectedShip } from '@engine/simulation/features/boarding';
 import { initializeFleetPresence } from '@engine/simulation/features/fleet';
 import { transport } from '@engine/simulation/features/transport';
 import { parseWorldState, selectPlayerEntity, type WorldState } from '@engine/simulation/model/world-state';
-import { boardingMessages as text } from '../features/boarding/boarding-rules';
-import { createCommunicationController } from '../features/communication/ui/communication-controller';
-import data from '../public/game/module.json';
-import { rules } from '../rules';
+import data from '../../public/game/module.json';
+import { rules } from '../../rules';
+import { createCommunicationController } from '../communication/ui/communication-controller';
+import { boardingMessages as text } from './boarding-rules';
 
 const game = createGameModule(data, rules);
 function setup(seed: number, fullSlots = false) {
@@ -51,7 +51,7 @@ const notice = (world: WorldState) => selectPlayerEntity(world).feedback.notice;
 const reload = (world: WorldState) =>
   parseSaveSnapshot(JSON.parse(JSON.stringify(createSaveSnapshot(world, 'earth-officer', game))), game).world;
 
-describe('C9 BM1 boarding integration', () => {
+describe('BM1 boarding integration', () => {
   it('pillages exactly once, settles one death and retains rewards/standing/Pirate on reload', () => {
     // NPC seed2: penalty1, money229, outcome1; target size1 =>249 latinum.
     const { world, targetId } = setup(2);
@@ -77,18 +77,21 @@ describe('C9 BM1 boarding integration', () => {
     expect(restored.lifecycle.systemStanding).toEqual(next.lifecycle.systemStanding);
     expect(boardSelectedShip(restored, game)).toBe(restored);
   });
-  it.each([false, true])('salvages through C5 first-empty/full loss (full=%s), surviving reload', full => {
-    // NPC seed9: penalty1, money47, outcome5, column0, chance1 =>Type X.
-    const { world } = setup(9, full);
-    const next = boardSelectedShip(world, game);
-    const before = selectPlayerEntity(world).equipment!.ownedWeaponIds;
-    const after = selectPlayerEntity(next).equipment!.ownedWeaponIds;
-    expect(notice(next)?.message).toBe(text.salvage('Type X Phaser'));
-    if (full) expect(after).toEqual(before);
-    if (!full) expect(after).toEqual(before.map((id, index) => (index === before.indexOf(null) ? 1 : id)));
-    expect(selectPlayerEntity(reload(next)).equipment).toEqual(selectPlayerEntity(next).equipment);
-    expect(next.actorDeathEvents).toHaveLength(1);
-  });
+  it.each([false, true])(
+    'installs salvage in the first empty slot or loses it when full (full=%s), surviving reload',
+    full => {
+      // NPC seed9: penalty1, money47, outcome5, column0, chance1 =>Type X.
+      const { world } = setup(9, full);
+      const next = boardSelectedShip(world, game);
+      const before = selectPlayerEntity(world).equipment!.ownedWeaponIds;
+      const after = selectPlayerEntity(next).equipment!.ownedWeaponIds;
+      expect(notice(next)?.message).toBe(text.salvage('Type X Phaser'));
+      if (full) expect(after).toEqual(before);
+      if (!full) expect(after).toEqual(before.map((id, index) => (index === before.indexOf(null) ? 1 : id)));
+      expect(selectPlayerEntity(reload(next)).equipment).toEqual(selectPlayerEntity(next).equipment);
+      expect(next.actorDeathEvents).toHaveLength(1);
+    }
+  );
   it('captures the existing damaged actor, preserves identity/condition on reload and reconstructs full on revisit', () => {
     // NPC seed1: penalty1, money184, outcome3, absent second column: capture.
     const { world, targetId } = setup(1);
@@ -112,8 +115,8 @@ describe('C9 BM1 boarding integration', () => {
     expect(restored.entities.find(actor => actor.id === targetId)).toEqual(
       next.entities.find(actor => actor.id === targetId)
     );
-    // New entry starts without old visit actors/deployment links. C11 owns full
-    // reconstruction; exercising that owner avoids inventing C12 travel orders.
+    // Re-entry rebuilds the captured ship from its fleet record. This check uses
+    // ordinary re-entry without issuing any fleet travel order.
     const departed = parseWorldState({
       ...restored,
       selectedTargetEntityId: null,

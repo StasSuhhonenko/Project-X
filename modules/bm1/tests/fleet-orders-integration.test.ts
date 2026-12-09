@@ -52,7 +52,7 @@ function travel(store: AppStore, destinationSystemId: number) {
   store.getState().finishTravel(arrival!);
 }
 
-describe('C12 BM1 fleet transactions and persistence', () => {
+describe('BM1 fleet transactions and persistence', () => {
   it('selling a selected ship drops its readout and preserves remaining UI slot positions', () => {
     const store = setup(),
       selection = createFleetSelection();

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-/** Source composition, original bytes and exact registration for the C2 batch. */
+/** Source composition, original bytes and exact registration for systems with station aliases. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createGameModule } from '@engine/content/game-module';
@@ -16,7 +16,7 @@ const raw = JSON.parse(readFileSync('modules/bm1/public/game/module.json', 'utf8
 const module = createGameModule(raw, rules);
 const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
-describe('C2 equivalent alias-system content batch', () => {
+describe('Source content for systems with aliased stations', () => {
   it.skipIf(!hasRecoveryEvidence)(
     'keeps all original ordinary rows in source order and distinct stable placements',
     () => {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ShipDefinitionSchema } from '@engine/content/schemas/game-content';
 import type { VictoryFacts } from '@engine/features/governments/governments-rules';
-import { governments } from '../features/governments/government-rules';
-import { victory } from '../features/governments/victory-rules';
-import pack from '../public/game/module.json';
+import pack from '../../public/game/module.json';
+import { governments } from './government-rules';
+import { victory } from './victory-rules';
 
 const vessels = pack.content.entityDefinitions
   .filter(row => row.category === 'ship')

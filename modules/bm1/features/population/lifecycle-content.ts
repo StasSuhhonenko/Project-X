@@ -115,8 +115,8 @@ function freezeFacts<T>(value: T): DeepReadonly<T> {
 }
 export const lifecycleMetadata = freezeFacts(LifecycleMetadataSchema.parse(data));
 
-/** One derivation for both C2's authenticated staged fan-out and all current
- * death victims (Symbol-12-23015.as:12–18). The caller declares standing scope. */
+/** Staged defender records and live station deaths use the same standing
+ * groups (Symbol-12-23015.as:12–18). The caller defines which systems qualify. */
 function governmentStandingSystems(
   governmentId: number | null,
   standingIds: readonly number[],
@@ -186,7 +186,7 @@ export const OrdinaryLifecycleMetadataSchema = z
       issue('Mutable records differ from the reviewed ordinary census.');
     const homes = [...new Set(selected.map(row => row.homeSystemId))].sort((a, b) => a - b);
     if (!equalIds(facts.strengthSystemIds, homes))
-      issue('Reviewed C2 defender eligibility must cover exactly the ordinary station homes.');
+      issue('Defender eligibility must cover exactly the ordinary station homes.');
     const governments = [...new Set(homes.map(id => lifecycleMetadata.governments[id - 1]!.governmentId))].sort(
       (a, b) => a - b
     );
@@ -236,9 +236,9 @@ export const OrdinaryLifecycleMetadataSchema = z
   });
 export const ordinaryLifecycleMetadata = freezeFacts(OrdinaryLifecycleMetadataSchema.parse(ordinaryData));
 export const LIFECYCLE_SYSTEM_IDS = ordinaryLifecycleMetadata.ordinarySystemIds;
-/** Preserved C2 eligibility; persistent strength has a wider C10c scope. */
+/** Station defender eligibility uses this list. Strength persists in a wider set of systems. */
 export const C2_DEFENDER_SYSTEM_IDS = ordinaryLifecycleMetadata.strengthSystemIds;
-/** Source systems with no staged system row in this distribution (C16): 33 and
+/** Source systems with no staged system row in this distribution: 33 and
  * 52 (hidden station destinations), 47 and 51 (wormholes); see the reasons in
  * `ordinary-lifecycle-data.json.excludedSystems`. The staged module system list
  * is the authority; npc-death-outcomes.test.ts pins the derived scope to it. */
@@ -262,7 +262,7 @@ export function standingFanoutSystemIds(
 export const STANDING_SYSTEM_IDS = ordinaryLifecycleMetadata.systemStandingIds;
 export const MUTABLE_STATION_RECORD_IDS = ordinaryLifecycleMetadata.mutableStationRecordIds;
 export const VULCAN_STATION_RECORD_ID = 'bm1-station-record-055';
-/** Exact globally unique five-record scope reviewed by C2d. */
+/** These five Vulcan stations have globally unique records. */
 export const VULCAN_STATION_RECORD_IDS: readonly string[] = Object.freeze(
   [55, 56, 57, 58, 59].map(id => `bm1-station-record-${String(id).padStart(3, '0')}`)
 );

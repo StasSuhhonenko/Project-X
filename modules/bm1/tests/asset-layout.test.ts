@@ -41,9 +41,9 @@ const hash = (file: string) => createHash('sha256').update(readFileSync(file)).d
 describe('descriptive publication layout', () => {
   it.skipIf(!hasRecoveryEvidence)('preserves every published image/audio byte and contains no unindexed assets', () => {
     const originals = new Map(originalFiles.map((file: HashedFile) => [file.file, file.sha256]));
-    // C9 adds the authenticated original beam cue without changing old media.
+    // The boarding beam cue must match the original alongside the existing media.
     originals.set('assets/transport-beam.mp3', boardingAudioProvenance.sha256);
-    // C17a adds only the authenticated type27 submit bitmap derivative.
+    // The console publishes the authenticated type 27 submit bitmap derivative.
     cheatProvenance.files.forEach((file: HashedFile) => originals.set(`assets/cheat/${file.file}`, file.sha256));
     // Hull-neutral death ink replaces the per-hull poses; the hull flight sprite
     // is painted beneath it at runtime. Page/control bytes are unchanged.
@@ -56,11 +56,11 @@ describe('descriptive publication layout', () => {
     // Reviewed artwork corrections supersede the historical move-only snapshot;
     // retain that snapshot and authenticate the current source-derived bytes.
     contactProvenance.files.forEach((file: HashedFile) => originals.set(`assets/contact/${file.file}`, file.sha256));
-    // C8 adds authenticated type17 panel and selector104; preserve exact hashes.
+    // Preserve the exact hashes of the mission panel (type 17) and selector 104.
     missionProvenance.files.forEach((file: HashedFile) => originals.set(`assets/contact/${file.file}`, file.sha256));
-    // C11 adds both source Symbol311 fleet blip frames to the reviewed map set.
+    // The map publishes both source Symbol311 fleet marker frames.
     mapProvenance.files.forEach((file: HashedFile) => originals.set(`assets/map/${file.file}`, file.sha256));
-    // C13 adds the UI-22 builder, plan selectors 70-100 and the Media247 site bitmap.
+    // Construction publishes the builder, plan selectors 70–100 and the Media247 site bitmap.
     constructionProvenance.files
       .filter((file: HashedFile) => file.file.startsWith('construction-assets/'))
       .forEach((file: HashedFile) =>
@@ -69,7 +69,7 @@ describe('descriptive publication layout', () => {
     constructionAnimationProvenance.files.forEach((file: HashedFile) =>
       originals.set(`assets/construction/${file.file}`, file.sha256)
     );
-    // C13c adds the reviewed type-25 backdrop, action icons and shape-762 divider.
+    // Fleet management publishes the type 25 backdrop, action icons and shape 762 divider.
     fleetManagementProvenance.files.forEach((file: HashedFile) =>
       originals.set(`assets/fleet-management/${file.file}`, file.sha256)
     );
@@ -127,7 +127,7 @@ describe('descriptive publication layout', () => {
     } = staged;
     // Later view-only additions (projectiles, specials, cloak, shield flash, damage mask,
     // NPC warp-out) keep their own suites.
-    // C13 adds the pending construction-site visual; 2026-11-27 the recovered selecttool marker.
+    // The current manifest includes the pending construction-site visual and the recovered selecttool marker.
     const {
       weaponProjectiles,
       specialEffects,
@@ -143,18 +143,18 @@ describe('descriptive publication layout', () => {
     const { version: oldVersion, ...old } = remap(before) as typeof staged;
     expect({
       ...current,
-      // C10c widens strength/replacement declarations without changing art or
-      // historical C2 station content. Its policy suite pins the new values.
+      // Strength and replacement declarations have separate policy coverage.
+      // This comparison pins the station records and artwork.
       lifecycle: {
         ...current.lifecycle,
         strengthSystemIds: old.lifecycle.strengthSystemIds,
         spawnShipDefinitionIds: old.lifecycle.spawnShipDefinitionIds,
       },
-      // C10a (15), C11 (16, the player) and C15b (17-44, emergent governments)
+      // Ordinary encounters (15), the player (16) and emergent governments (17–44)
       // add declarations only; retain the historical layout evidence.
       governments: current.governments.filter(government => government.id < 15),
-      // 2026-11-14 removed the slice's seeded Earth Runabout and moved the
-      // C2c acceptance start with Vulcan's recovered planet; the historical
+      // The Earth start uses ordinary visit traffic. The Vulcan acceptance
+      // start follows the recovered planet position. The archived
       // layout evidence keeps the superseded values.
       starts: current.starts.map(start => {
         const historical = old.starts.find(candidate => candidate.id === start.id)!;
@@ -167,7 +167,7 @@ describe('descriptive publication layout', () => {
       viewport: { ...spatial.viewport, zoom: { ...spatial.viewport.zoom, levels: gameplayZoomLevels } },
       systems: systems.map(system => ({
         ...system,
-        // Vulcan's provisional slice planet origin was superseded 2026-11-14.
+        // Compare Vulcan against the archived provisional planet origin.
         planet:
           system.id === 12
             ? { ...system.planet, placement: old.systems.find(item => item.id === 12)!.planet.placement }

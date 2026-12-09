@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-/** C1f consumes actual Galor source data without duplicating the Cardassia world. */
+/** The Gul start uses the Galor source data and the shared Cardassia world. */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
@@ -29,7 +29,7 @@ const create = () => {
   return store;
 };
 
-describe('C1f fresh Gul world and content boundary', () => {
+describe('Fresh Gul world and content boundary', () => {
   it.skipIf(!hasRecoveryEvidence)(
     'reproduces authenticated frame31 and rejects corrupt selector enclosure or matrix',
     () => {

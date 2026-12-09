@@ -1,4 +1,4 @@
-/** C11 source rules: price/staffing boundaries, deterministic draws and the
+/** Fleet roster rules: price/staffing boundaries, deterministic draws and the
  * government-16 player-target warning. Engine atomicity is tested separately. */
 import { describe, expect, it } from 'vitest';
 import { ShipDefinitionSchema } from '@engine/content/schemas/game-content';
@@ -10,10 +10,10 @@ import {
 } from '@engine/simulation/contracts/fleet-rules';
 import type { NpcDecisionContext } from '@engine/simulation/contracts/npc-decision-rules';
 import { createNpcCombatState } from '@engine/simulation/model/npc-state';
-import { planNpcCombat } from '../features/combat/npc-combat-rules';
-import { fleet } from '../features/fleet/fleet-rules';
-import { selectRawShipName, selectShipName } from '../features/population/createship';
-import pack from '../public/game/module.json';
+import pack from '../../public/game/module.json';
+import { planNpcCombat } from '../combat/npc-combat-rules';
+import { selectRawShipName, selectShipName } from '../population/createship';
+import { fleet } from './fleet-rules';
 
 const vessel = ShipDefinitionSchema.parse(pack.content.entityDefinitions.find(ship => ship.id === 7));
 const system = SystemDefinitionSchema.parse(pack.systems.find(entry => entry.id === 1));
@@ -34,7 +34,7 @@ function acquisition(overrides: Partial<FleetAcquisitionContext> = {}): FleetAcq
 }
 const placement = { vessel, system, randomState: 123, playerPosition: { x: 1000, y: -500 }, cameraZoom: 2 };
 
-describe('C11 BM1 Fleet rules', () => {
+describe('BM1 fleet roster rules', () => {
   it.each(['planet', 'station'] as const)('quotes full ordinary B+A and empire B/4 for %s', sourceKind => {
     [null, 75, -50].forEach(marketAdjustment => {
       const ordinary = fleet.evaluateAcquisition(acquisition({ sourceKind, marketAdjustment }));
@@ -171,7 +171,7 @@ function brain(peaceful = false, cloaked = false, governmentId = 16): NpcDecisio
   };
 }
 
-describe('C11 government-16 brain sites', () => {
+describe('Player government fleet stations', () => {
   it.each([false, true])('warns and restores peaceful alert, including player cloak=%s', cloaked => {
     const result = planNpcCombat(brain(false, cloaked), () => 0);
     expect(result.notice).toEqual({ code: 'fleet-player-warning', message: 'Captain, what are you doing?!?!?' });

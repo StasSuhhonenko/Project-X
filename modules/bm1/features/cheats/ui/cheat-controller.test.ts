@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createTransportInput } from '../../../shell/transport-input';
 import { createCheatController } from './cheat-controller';
 
-describe('C17a transient console and source latch', () => {
+describe('Cheat console state and shortcut latch', () => {
   it('grows in five source frames, resets on replacement and publishes immutable snapshots', () => {
     const controller = createCheatController();
     controller.advance();

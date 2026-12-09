@@ -20,8 +20,8 @@ import { worldOffsetToSourceStage, worldToSourceStage } from '../../world/source
  * `othership` clip (compiled sprite 868) shows its stretched hull on frames
  * 14–19 and the warp flash on 20–29, and frame 30 (Symbol-12-26922.as) posts
  * the notice and removes the clip. Sixteen frames therefore play, and removal
- * falls on the sixteenth tick after the decision. Recovery and the matching
- * artwork samples: docs/features/c10-npc-combat/NPC_WARP_OUT.md. */
+ * falls on the sixteenth tick after the decision. The NPC warp-out notes
+ * document the recovered timing and artwork. */
 export const NPC_DEPARTURE_TICKS = 16;
 
 /** Sole owner of the source's inclusive flight/weapon strength gate (:103). */
@@ -30,7 +30,7 @@ export function hasNpcFlightStrength(percent: number): boolean {
 }
 
 /** Weapon factories provoke ships and stations on accepted emission, including
- * C2 defenders (Page-1-25841.as:254–255,273–274,296–297). Impact never replays it. */
+ * generated defenders (Page-1-25841.as:254–255,273–274,296–297). Impact never replays it. */
 export function respondToPlayerShot(context: NpcPlayerShotContext) {
   return NpcTargetResponseSchema.parse({ targetEntityId: context.playerEntityId, alert: 'combat' });
 }
@@ -250,9 +250,9 @@ export function planNpcCombat(context: NpcDecisionContext, draw: SourceDraw): Om
   if (typeof combat.primaryWeaponTimer === 'number' && combat.primaryWeaponTimer > 0) combat.primaryWeaponTimer -= 1;
   if (typeof combat.secondaryWeaponTimer === 'number' && combat.secondaryWeaponTimer > 0)
     combat.secondaryWeaponTimer -= 1;
-  // :125–134 capture BEFORE fallback. numstations is the cached pre-encounter
-  // cursor (Page-1-25841.as:355), NOT the current scan bound. The helper owns
-  // the same coin/conditional slot draw as C10a; selection is then overwritten.
+  // :125–134 captures the target before choosing a fallback. The slot draw
+  // uses numstations from before encounter generation (Page-1-25841.as:355).
+  // Keep the ordinary encounter draws before replacing the target.
   const capturedTarget =
     targetEntityId === player.id
       ? player.position
@@ -291,15 +291,15 @@ export function planNpcCombat(context: NpcDecisionContext, draw: SourceDraw): Om
     return Math.round((Math.atan2(delta.y, delta.x) * 180) / Math.PI) + 90;
   };
   const launch = (weaponId: number, rotationDegrees: number) => {
-    // Weapon26 has no source flight profile (Reman53; C16). Retain timer,
+    // Weapon26 has no source flight profile (Reman53). Retain timer,
     // offsets and draws but emit nothing rather than inventing a projectile.
     if (!getProjectileFlight(weaponId) || !targetEntityId) return;
     projectileShots.push({
       weaponDefinitionId: weaponId,
       targetEntityId,
       rotationDegrees,
-      // speed is world units/source tick (4909:38–39). C4 moves in world
-      // units; source-geometry's projection supplies the source /zoom.
+      // Launch speed is in world units per source tick (4909:38–39).
+      // The stage projection applies the original division by zoom.
       launchSpeedPerFrame: self.speedPerFrame,
     });
   };
@@ -308,7 +308,7 @@ export function planNpcCombat(context: NpcDecisionContext, draw: SourceDraw): Om
     // cooldownFrames (stage.cjs:152–154,189). No NPC energy/ammo debit.
     let weaponId = self.weaponDefinitionIds[0];
     if (draw(200) === 1 && self.kind === 'npc-ship' && self.governmentId !== 16 && !weaponId) leave();
-    // User decision 2026-11-07: keep the first fallback for the visit, saved.
+    // Keep the first fallback weapon for the visit and across save/restore.
     // Source 11050:161–164 draws AFTER random200 and BEFORE timer/scatter.
     if (!weaponId && self.kind === 'station') {
       if (combat.fallbackPrimaryWeaponId === null) combat.fallbackPrimaryWeaponId = draw(13) + 1;

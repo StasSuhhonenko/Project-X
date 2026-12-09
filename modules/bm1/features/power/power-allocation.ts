@@ -5,10 +5,9 @@
  * sets `opsreserves`, `opsengines`, `opsweapons` and `opsshields` to 50 for
  * a fresh ship. Saves persist the four values (`:1324`, `:1360-1363`).
  *
- * The OPS controls are not ported yet (functional owner C17), so every consumer
- * reads these fixed defaults: the energy recharge (Reserves), shield recharge
- * (Shields) and the UI-13 bar covers (all four). This module is the single
- * definition; when C17 adds live allocation state it replaces these reads.
+ * Until the power distribution controls are available, energy recharge reads
+ * Reserves, shield recharge reads Shields, and the panel covers read all four
+ * fixed defaults from this module.
  * Units: percent of the slider range, 0..100.
  */
 export const INITIAL_POWER_ALLOCATION_PERCENT = Object.freeze({

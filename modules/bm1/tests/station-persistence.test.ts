@@ -12,7 +12,7 @@ import { withoutVisitTraffic } from './isolated-traffic';
 import { nonEncounterNpcs } from './population';
 
 const idle = { accelerate: false, decelerate: false, turnLeft: false, turnRight: false };
-// Retain C10b's funded hull; C10d isolates automatic shots/departure so this
+// Use the funded pilot hull and isolate automatic fire and departure so this
 // campaign still measures exact player-owned damage, replacements and rollback.
 const module = createGameModule(withCombatPilot(pack), withoutVisitTraffic(isolatePlayerCombat(rules)));
 // The standing scenario below flies a scripted impulse path from the authored
@@ -40,9 +40,9 @@ function travel(store: AppStore, destinationSystemId: number) {
   expect(arrival).not.toBeNull();
   store.getState().finishTravel(arrival!);
 }
-// Each campaign fires hundreds of real shots (2.5-8 s alone, 2-4x slower
-// in a full parallel module run, where 5 s and 15 s limits timed out; 2026-11-25).
-describe('C2c actual primary-fire persistent consumer', { timeout: 30_000 }, () => {
+// Each campaign fires hundreds of simulated shots and needs extra time when
+// the module suites run in parallel.
+describe('Vulcan primary-fire damage and persistence', { timeout: 30_000 }, () => {
   it('accepts a paid scalar hit against the newly supported nearby fifth Vulcan station', () => {
     const store = create();
     store.getState().selectTarget('entity-7');

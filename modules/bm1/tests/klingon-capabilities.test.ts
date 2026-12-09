@@ -1,4 +1,4 @@
-/** C1b keeps local flight, map travel and deferred projectile combat distinct. */
+/** Check local flight and map travel separately from projectile combat. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';

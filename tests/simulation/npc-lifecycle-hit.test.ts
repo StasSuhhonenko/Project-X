@@ -1,4 +1,4 @@
-/** C10c hit routing, immediate removal and atomic world-stream settlement. */
+/** NPC hit routing, immediate removal and atomic world-stream settlement. */
 import { describe, expect, it, vi } from 'vitest';
 import demo from '../../modules/demo/public/game/module.json';
 import { rules as demoRules } from '../../modules/demo/rules';

@@ -11,11 +11,10 @@
  *
  * `opsshields` is the Shields allocation of the UI-13 Power Distribution panel.
  * `loadplayer()` (`Page-1-25841.as:36-42`) initializes all four allocations to
- * 50 for a fresh ship. The panel is not ported yet (UI-13, functional owner
- * C17), so the allocation is the fixed source default here, exactly as the
- * energy recharge already uses the Reserves default. That yields
- * `(50 / 10) * 0.01 = 0.05` shield points per authored 13 Hz frame, i.e.
- * 0.65 points per second.
+ * 50 for a fresh ship. Until the controls are available, shield recharge uses
+ * the fixed Shields default and energy recharge uses the fixed Reserves
+ * default. Shields gain `(50 / 10) * 0.01 = 0.05` points per frame at 13 Hz,
+ * or 0.65 points per second.
  *
  * Legacy behavior preserved on purpose: shields at exactly zero never
  * recharge. Once a hit drains them to 0 they stay at 0 until a paid repair

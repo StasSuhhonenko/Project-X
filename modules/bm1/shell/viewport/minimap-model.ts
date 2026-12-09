@@ -49,7 +49,7 @@ export function minimapPoint(x: number, y: number) {
  * instead (Symbol12:11050:76-81). This allegiance rule also covers unrostered
  * encounter ships and stations. Created fleet ships retain their green marker;
  * captured ships retain their ordinary marker. For any other actor the red check runs
- * first. Wormhole frame10 is recovered but has no C16 producer yet. */
+ * first. Wormhole frame 10 is ready for use when encounters expose wormholes. */
 export function minimapMarker(entity: SpatialOverview[number], x: number, y: number) {
   const point = minimapPoint(x, y);
   if (entity.kind !== 'planet') {

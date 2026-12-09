@@ -243,9 +243,6 @@ export const PixiVisualsSchema = z
   .readonly();
 export const PixiSpatialConfigurationSchema = z
   .object({
-    // 2 (2026-11-23): optional construction-site animation and registration (C13 round 2).
-    // 3 (2026-11-25): optional damage-mask `actorShipMeasure`.
-    // 4 (2026-11-27): optional `visuals.selectionMarker`.
     schemaVersion: z.literal(4),
     moduleId: Id,
     moduleVersion: z.string().min(1),

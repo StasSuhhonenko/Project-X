@@ -79,7 +79,7 @@ describe('BM1 travel arrival policy', () => {
 
 describe('BM1 real jump', () => {
   it('re-enters away from the planet, moving at full speed, even after a stationary departure', () => {
-    // Fuel the Earth Officer for Vulcan, as the C1/S16 travel fixtures do.
+    // Fuel the Earth Officer for Vulcan, to meet the trip's fuel requirement.
     const fueled = structuredClone(authored);
     fueled.starts[0].player.resources.antimatter = 6;
     const store = createAppStore(createGameModule(fueled, rules));

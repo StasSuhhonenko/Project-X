@@ -52,7 +52,7 @@ export function createCargoMarket(context: CargoMarketContext): CargoMarketResul
       randomState,
     };
   }
-  // C8 replays these terms from the saved market seed, without a second debit
+  // Missions replay these terms from the saved market seed, without a second debit
   // to the visit stream. Greeting, offer, then eight price/goods pairs.
   drawStationContract(draw);
   const rows = Array.from({ length: 8 }, () => {
@@ -92,8 +92,7 @@ export function planCargoTransfer(context: CargoTransferContext): CargoTransferP
 export function quoteResourceSale(context: ResourceSaleContext): ResourceSaleQuote | null {
   const { resourceId, resources, system, all } = context;
   const point = worldToSourceStage(system.planet.placement.position, context.playerPosition, context.cameraZoom);
-  if (context.populationBillions <= 0 || point.x < -50 || point.x > 700 || point.y < -50 || point.y > 450)
-    return null;
+  if (context.populationBillions <= 0 || point.x < -50 || point.x > 700 || point.y < -50 || point.y > 450) return null;
   const units = resources[resourceId] ?? 0;
   if (resourceId === 'antimatter' && units > 5)
     return {

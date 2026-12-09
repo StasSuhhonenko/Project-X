@@ -1,5 +1,5 @@
 /** Primary-channel command gates from recovered scene handlers. The supported
- * specials reuse this channel without installing C5's additional equipment. */
+ * specials reuse this channel without installing additional equipment. */
 import type { PrimaryFireApproval, PrimaryFireContext } from '@engine/simulation/contracts/game-rules';
 import { worldToSourceStage } from '../../world/source-geometry';
 

@@ -12,7 +12,7 @@ import { createContactReadModel } from '../features/contact/ui/contact-read-mode
 import { lifecycleMetadata, ordinaryLifecycleMetadata } from '../features/population/lifecycle-content';
 import { validateGeneratedActor } from '../features/population/station-lifecycle';
 import { createTacticalReadModel } from '../shell/tactical/tactical-read-model';
-import { createFundedEarthGame, destroyThroughCommands } from './c2f-acceptance-pilot';
+import { createFundedEarthGame, destroyThroughCommands } from './funded-earth-pilot';
 
 const game = createFundedEarthGame();
 const recordId = (record: number) => `bm1-station-record-${String(record).padStart(3, '0')}`;

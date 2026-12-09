@@ -8,11 +8,11 @@ import { settleCargoTrade } from '@engine/features/trade/cargo-transactions';
 import type { CargoTransferContext } from '@engine/features/trade/trade-rules';
 import { parseWorldState, selectPlayerEntity } from '@engine/simulation/model/world-state';
 import { selectSelectedContactView } from '@engine/ui/contact-view';
-import { createContactReadModel } from '../features/contact/ui/contact-read-model';
-import { createCargoMarket, planCargoTransfer, quoteResourceSale } from '../features/trade/cargo-rules';
-import pack from '../public/game/module.json';
-import { rules } from '../rules';
-import { withSeededRunabout } from './seeded-runabout';
+import pack from '../../public/game/module.json';
+import { rules } from '../../rules';
+import { withSeededRunabout } from '../../tests/seeded-runabout';
+import { createContactReadModel } from '../contact/ui/contact-read-model';
+import { createCargoMarket, planCargoTransfer, quoteResourceSale } from './cargo-rules';
 
 const terms = { goodsId: 'medical-supplies', label: 'Medical Supplies', currencyId: 'latinum', pricePerTon: 2 };
 const context = (

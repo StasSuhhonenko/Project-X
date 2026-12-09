@@ -1,4 +1,4 @@
-/** F5 station stock joins and atomic C3 continuation. Test fixtures deliberately
+/** Station stock joins and atomic player ship trade-ins. Test fixtures deliberately
  * fund/authorize the captain through save validation; production has no setter. */
 import { describe, expect, it, vi } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';
@@ -6,8 +6,8 @@ import { createVesselPurchaseLifecycle } from '@engine/app/vessel-purchase-lifec
 import { createGameModule } from '@engine/content/game-module';
 import { selectPlayerEntity } from '@engine/simulation/model/world-state';
 import { selectVesselOffers } from '@engine/ui/vessel-purchase-view';
-import pack from '../public/game/module.json';
-import { rules } from '../rules';
+import pack from '../../public/game/module.json';
+import { rules } from '../../rules';
 
 const game = createGameModule(pack, rules);
 function setup(stationId: string, standing = 1000) {
@@ -42,7 +42,7 @@ function setup(stationId: string, standing = 1000) {
   return { store, station, offers };
 }
 
-describe('C10e station vessel sources', () => {
+describe('Station vessel offers', () => {
   it('validates station offer length, ship references and positional exclusivity at content boundaries', () => {
     const invalid = [[7], [9999, null, null, null, null, null], [70, null, null, null, null, null]];
     invalid.forEach(shipOffers => {

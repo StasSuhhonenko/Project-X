@@ -5,11 +5,11 @@ import { createGameModule } from '@engine/content/game-module';
 import { FleetOrderResolutionSchema } from '@engine/simulation/contracts/fleet-rules';
 import type { NpcDecisionContext } from '@engine/simulation/contracts/npc-decision-rules';
 import { createNpcCombatState } from '@engine/simulation/model/npc-state';
-import { planNpcCombat } from '../features/combat/npc-combat-rules';
-import { fleetOrders, inFleetStageRectangle } from '../features/fleet/fleet-order-rules';
-import pack from '../public/game/module.json';
-import { rules } from '../rules';
-import { sourceStageToWorld } from '../world/source-geometry';
+import pack from '../../public/game/module.json';
+import { rules } from '../../rules';
+import { sourceStageToWorld } from '../../world/source-geometry';
+import { planNpcCombat } from '../combat/npc-combat-rules';
+import { fleetOrders, inFleetStageRectangle } from './fleet-order-rules';
 
 const game = createGameModule(pack, rules);
 const point = { x: 0, y: 0 };
@@ -66,7 +66,7 @@ const slot = (id: string, governmentId: number) => ({
   alert: 'peaceful' as const,
 });
 
-describe('C12 BM1 order meaning', () => {
+describe('BM1 fleet order rules', () => {
   it.each(['bad:escort', 'keyboard:escort:extra', 'pointer:unknown', 'keyboard:launch'])(
     'rejects invalid live order command %s',
     commandId => {
@@ -155,7 +155,7 @@ describe('C12 BM1 order meaning', () => {
   });
 });
 
-describe('C12 combat-lead order position', () => {
+describe('Combat-lead order timing', () => {
   it.each([0, 1, 2, 9])('attack random10=%s retargets only at one and draws exactly at the source position', value => {
     const bounds: number[] = [];
     const result = planNpcCombat(brain('4'), bound => {

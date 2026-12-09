@@ -10,7 +10,7 @@ import { selectPlanetContactView } from '@engine/ui/contact-view';
 import { createContactReadModel } from '../features/contact/ui/contact-read-model';
 import { createMapReadModel } from '../features/travel/ui/map/map-read-model';
 import { unownedWorldContent } from '../world/unowned-world-content';
-import { createFundedEarthGame } from './c2f-acceptance-pilot';
+import { createFundedEarthGame } from './funded-earth-pilot';
 import { withoutEncounterShips } from './population';
 
 const game = createFundedEarthGame();
