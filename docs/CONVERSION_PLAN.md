@@ -54,4 +54,13 @@ Qualify timing runs in advance with representative loads, refresh rate, viewport
 - Construction type 85 requires system 51. C16 owns four special systems, C10 owns further NPC encounters, and C20 owns asteroid fields. [BM1 backlog](../modules/bm1/docs/IMPLEMENTATION_SEGMENTS.md#phase-3-complete-the-original-working-systems).
 - Native/reference parity, complete original UI, ordinary play and victory, and the full-game release remain open. [BM1 scope](../modules/bm1/CONVERSION_PLAN.md), [UI criteria](../modules/bm1/docs/ui/UI_RECREATION_PLAN.md).
 
+### Known issues
+
+Accepted or not yet scheduled. Remove an entry when it is fixed.
+
+- **Views share world data (accepted 2026-12-09).** Some views pass the world's own collections through without copying, such as HUD resources and the progression view's captain and standing data. Production builds do not freeze state, so a write through a type cast would change the world without a store action. Read-only types block ordinary writes, and development builds freeze the data, so tests catch a stray write. Copying would allocate on every store update and need memoization to keep the HUD from re-rendering. Revisit if code outside this repository consumes views.
+- **Module test timeouts under load.** In a full parallel BM1 run, `npc-replay`, `vulcan-station-command-acceptance` and `arrival-report` sometimes exceed their timeouts. Each passes alone, and the first two time out the same way on the code before the engine simplification.
+- **`--port` is ignored by module dev and preview.** `npm run module -- <id> dev -- --port N` forwards the extra `--` to Vite, which stops reading options there, so the server uses its default port. Use the printed URL.
+- **Garbled BM1 comment.** The header comment of `modules/bm1/shell/transport-input.ts` is missing spaces (for example "is20 frames", "source13Hz").
+
 [Plan history and milestones](../archive/docs-2026-12-01/CONVERSION_PLAN-history.md#milestones) preserves the previous plan verbatim, with paths relative to its original location under docs/.
