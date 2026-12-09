@@ -133,7 +133,8 @@ function indexNpcDurabilityUpdates(
     if (condition.hull > entity.condition.hull || condition.shields > entity.condition.shields) {
       throw new Error('NPC hit resolution cannot increase durability.');
     }
-    indexed.set(update.id, condition);
+    // The caller may keep its update object; the world stores its own copy.
+    indexed.set(update.id, { ...condition });
   });
   return indexed;
 }
@@ -202,7 +203,10 @@ export function commitWorldTick(world: WorldState, update: WorldTickUpdate): Wor
   if (armament.shotSequence > currentPlayer.armament.shotSequence + 1) {
     throw new Error('A tick can accept at most one primary shot.');
   }
-  const equipment = update.equipment ?? currentPlayer.equipment;
+  // Tick inputs come from callers that may keep and reuse them. Branches the
+  // world adopts are copied, so later caller writes cannot reach the world in
+  // production builds, where nothing is frozen.
+  const equipment = update.equipment ? structuredClone(update.equipment) : currentPlayer.equipment;
   if (update.equipment) {
     if (
       !currentPlayer.equipment ||
@@ -230,7 +234,7 @@ export function commitWorldTick(world: WorldState, update: WorldTickUpdate): Wor
   const npcDurabilityById = indexNpcDurabilityUpdates(world, npcDurabilityUpdates);
   const updatedPlayer: PlayerShipEntity = {
     ...currentPlayer,
-    specialStatus: update.specialStatus ?? {
+    specialStatus: update.specialStatus ? { ...update.specialStatus } : {
       ...currentPlayer.specialStatus,
       hitFlag: 0,
       engineDisabledFrames: Math.max(0, currentPlayer.specialStatus.engineDisabledFrames - 1),
@@ -250,8 +254,8 @@ export function commitWorldTick(world: WorldState, update: WorldTickUpdate): Wor
     equipment,
     feedback: { ...currentPlayer.feedback, notice: playerMovement.notice },
   };
-  const emission = update.projectileEmission;
-  const specialEmission = update.specialEmission;
+  const emission = update.projectileEmission ? structuredClone(update.projectileEmission) : undefined;
+  const specialEmission = update.specialEmission ? structuredClone(update.specialEmission) : undefined;
   if (
     isDevelopmentChecks() &&
     emission &&

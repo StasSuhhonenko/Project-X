@@ -55,8 +55,10 @@ export function createProgressionState(
   return state;
 }
 
-/** Validate the entire additive operation before returning one parsed world.
- * Invalid IDs, increments and overflow throw without changing the input. */
+/** Validate the entire additive operation before returning the next world.
+ * Invalid IDs, increments and overflow throw without changing the input. The
+ * resulting progression is parsed in every build: sums of valid values can
+ * still overflow to Infinity. */
 export function applyProgressionDelta(
   world: WorldState,
   input: ProgressionDelta,
@@ -74,7 +76,7 @@ export function applyProgressionDelta(
   };
   return commitWorld({
     ...world,
-    progression: { ...state, experience: add('experience'), tallies: add('tallies') },
+    progression: ProgressionStateSchema.parse({ ...state, experience: add('experience'), tallies: add('tallies') }),
   });
 }
 
@@ -83,7 +85,8 @@ export function applyProgressionDelta(
  * The same exact content scope and declared-ID checks apply to both operations.
  * Empty assignments preserve identity. Non-finite/negative values and absent
  * progression refuse by throwing before any input mutation; tallies and every
- * random stream are preserved. One final world parse enforces state invariants. */
+ * random stream are preserved. The resulting progression is parsed in every
+ * build, which enforces the non-negative value invariant. */
 export function applyProgressionAssignment(
   world: WorldState,
   values: Readonly<Record<string, number>>,
@@ -97,7 +100,7 @@ export function applyProgressionAssignment(
   assertDeclaredProgressionIds(parsed, state.experience);
   return commitWorld({
     ...world,
-    progression: { ...state, experience: { ...state.experience, ...parsed } },
+    progression: ProgressionStateSchema.parse({ ...state, experience: { ...state.experience, ...parsed } }),
   });
 }
 

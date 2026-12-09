@@ -85,7 +85,8 @@ export function selectEquipmentView(state: AppStoreState, game: GameModule): Equ
           ).governmentId,
         }
       : {}),
-    technologyWeaponIds: equipment.technologyWeaponIds,
+    // Copied so a view never aliases the world's inventory array.
+    technologyWeaponIds: devFreeze([...equipment.technologyWeaponIds]),
     technologyDropIntents: devFreeze(
       equipment.technologyWeaponIds.map((id, index) =>
         id !== null && game.rules.canDropTechnology?.(id) === true ? intent('drop', id, index) : null
