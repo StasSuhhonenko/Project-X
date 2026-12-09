@@ -6,7 +6,8 @@ import { totalCargoTons } from '../../features/cargo/cargo-quantities';
 import { VesselPurchaseApprovalSchema, type VesselPurchaseApproval } from '../contracts/vessel-purchase';
 import { ResourceBalancesSchema } from '../model/entity-components';
 import { publishPlayerNotice } from '../model/player-feedback';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../model/world-state';
+import { commitWorld } from '../model/world-schema';
+import { selectPlayerEntity, type WorldState } from '../model/world-state';
 import { authenticateVesselOffer } from './vessel-offer';
 import { replacePlayerVessel } from './vessel-replacement';
 
@@ -116,7 +117,7 @@ export function purchaseVessel(
   const approval = quoteVesselPurchase(world, gameModule, vesselDefinitionId, stationEntityId);
   if (!approval) return world;
   const player = selectPlayerEntity(world);
-  const paid = parseWorldState({
+  const paid = commitWorld({
     ...world,
     entities: world.entities.map(entity =>
       entity.id !== player.id

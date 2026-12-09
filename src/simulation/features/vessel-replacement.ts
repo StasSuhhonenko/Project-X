@@ -4,7 +4,8 @@ import { totalCargoTons } from '../../features/cargo/cargo-quantities';
 import { VesselReplacementSchema, type VesselReplacement } from '../contracts/vessel-replacement';
 import { ResourceBalancesSchema } from '../model/entity-components';
 import { createEquipment } from '../model/equipment-state';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../model/world-state';
+import { commitWorld } from '../model/world-schema';
+import { selectPlayerEntity, type WorldState } from '../model/world-state';
 
 /** Identity, cargo, position, targets, in-flight shots and RNG survive a refit. */
 export function replacePlayerVessel(world: WorldState, gameModule: GameModule, input: VesselReplacement): WorldState {
@@ -26,7 +27,7 @@ export function replacePlayerVessel(world: WorldState, gameModule: GameModule, i
     ...player.inventory.resources,
     ...(replacement.refill ? { [replacement.refill.resourceId]: replacement.refill.units } : {}),
   });
-  return parseWorldState({
+  return commitWorld({
     ...world,
     entities: world.entities.map(entity =>
       entity.id !== player.id
