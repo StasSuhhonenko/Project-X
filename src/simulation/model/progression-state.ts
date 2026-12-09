@@ -10,7 +10,7 @@ import {
   type ProgressionDelta,
   type ProgressionState,
 } from './progression-schema';
-import { parseWorldState, type WorldState } from './world-schema';
+import { commitWorld, type WorldState } from './world-schema';
 
 export * from './progression-schema';
 
@@ -72,7 +72,7 @@ export function applyProgressionDelta(
     assertDeclaredProgressionIds(delta[key], state[key]);
     return Object.fromEntries(Object.entries(state[key]).map(([id, value]) => [id, value + (delta[key][id] ?? 0)]));
   };
-  return parseWorldState({
+  return commitWorld({
     ...world,
     progression: { ...state, experience: add('experience'), tallies: add('tallies') },
   });
@@ -95,7 +95,7 @@ export function applyProgressionAssignment(
   const state = world.progression;
   if (!state) throw new Error('Cannot assign absent progression.');
   assertDeclaredProgressionIds(parsed, state.experience);
-  return parseWorldState({
+  return commitWorld({
     ...world,
     progression: { ...state, experience: { ...state.experience, ...parsed } },
   });
