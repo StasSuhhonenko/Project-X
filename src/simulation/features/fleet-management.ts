@@ -6,13 +6,8 @@ import { FleetManagementAccessContextSchema } from '../contracts/fleet-rules';
 import { actorNavigation, isDecisionActor } from '../model/decision-actor';
 import { RuntimeEntityIdSchema, SystemIdSchema } from '../model/entity-components';
 import { OwnedShipIdSchema } from '../model/fleet-state';
-import {
-  parseWorldState,
-  selectPlayerEntity,
-  selectWorldEntity,
-  type StationEntity,
-  type WorldState,
-} from '../model/world-state';
+import { commitWorld } from '../model/world-schema';
+import { selectPlayerEntity, selectWorldEntity, type StationEntity, type WorldState } from '../model/world-state';
 import { beginSilentDeparture } from './departure';
 import { setFleetMissionForOwnedIds } from './fleet-orders';
 
@@ -121,5 +116,5 @@ export function applyFleetManagement(
   // now to keep one roster location, using the existing warp-out as visual
   // continuity. These commands have no source notice or death settlement.
   if (link) return beginSilentDeparture(candidate, link.entityId, management.declarations.departureTicks);
-  return parseWorldState(candidate);
+  return commitWorld(candidate);
 }
