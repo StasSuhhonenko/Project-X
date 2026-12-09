@@ -6,7 +6,7 @@ import { selectPopulation } from '../../features/production/production';
 import { EquipmentMarketSchema, EquipmentPriceSchema } from '../contracts/equipment-rules';
 import { devFreeze } from '../dev-checks';
 import { createArmament, type PrimaryWeaponState } from '../model/armament-state';
-import { RuntimeEntityIdSchema } from '../model/entity-components';
+import { ResourceBalancesSchema, RuntimeEntityIdSchema } from '../model/entity-components';
 import {
   canonicalTechnologySlots,
   canUseOwnedWeapon,
@@ -245,7 +245,12 @@ export function applyEquipmentIntent(
     if (intent.operation === 'sell') {
       const price = quoteEquipment(world, game, id, 'sell');
       if (!price) return world;
-      resources = { ...resources, [price.resourceId]: resources[price.resourceId]! + price.amount };
+      // Two finite values can still sum to Infinity; the parse rejects that in
+      // every build.
+      resources = ResourceBalancesSchema.parse({
+        ...resources,
+        [price.resourceId]: resources[price.resourceId]! + price.amount,
+      });
       // Original sale removes the first owned copy and clears EVERY matching
       // channel even if another owned copy survives.
       owned[owned.indexOf(id)] = null;

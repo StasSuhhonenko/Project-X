@@ -30,7 +30,8 @@ export interface GameHudView {
   readonly repairing: boolean;
 }
 
-/** Freeze the focused view; all referenced resources are already schema-frozen. */
+/** Freeze the focused view in development builds. `resources` is the world's
+ * own read-only map, shared rather than copied so the view stays cheap. */
 export function selectGameHudView(state: AppStoreState): GameHudView | null {
   if (!state.world) return null;
   const player = selectPlayerEntity(state.world);

@@ -6,7 +6,9 @@ import demo from '../../modules/demo/public/game/module.json';
 import { rules } from '../../modules/demo/rules';
 import { createAppStore } from '../../src/app/app-store';
 import { createGameModule } from '../../src/content/game-module';
+import { IDLE_PLAYER_CONTROLS } from '../../src/simulation/commands/player-controls';
 import { isDevelopmentChecks } from '../../src/simulation/dev-checks';
+import { applyEquipmentIntent } from '../../src/simulation/features/equipment';
 import { createStartingWorld } from '../../src/simulation/model/world-construction';
 import { applyProgressionAssignment, applyProgressionDelta } from '../../src/simulation/model/progression-state';
 import {
@@ -115,6 +117,34 @@ describe('production ownership and invariants', () => {
     const player = selectPlayerEntity(next);
     expect(player.equipment!.additionalArmaments[0]!.cooldownRemainingFrames).toBe(2);
     expect(player.specialStatus.engineDisabledFrames).toBe(4);
+  });
+
+  it('rejects an equipment sale whose proceeds overflow the balance', () => {
+    // Both the balance and the quoted price are finite; only their sum is not.
+    const rich = createGameModule(demo, {
+      ...rules,
+      evaluateEquipmentPrice: ({ operation }) => ({
+        resourceId: 'credits',
+        amount: operation === 'sell' ? Number.MAX_VALUE : 3,
+        minimumBalance: operation === 'sell' ? 0 : 3,
+      }),
+    });
+    const store = createAppStore(rich);
+    store.getState().startGame('courier');
+    Array.from({ length: 100 }).forEach(() => store.getState().advanceWorld(IDLE_PLAYER_CONTROLS));
+    store.getState().selectTarget(store.getState().world!.entities.find(e => e.kind === 'station')!.id);
+    const sale = selectEquipmentView(store.getState(), rich)!.owned[0]!.sellIntent!;
+    const world = store.getState().world!;
+    const player = selectPlayerEntity(world);
+    const wealthy = parseWorldState({
+      ...world,
+      entities: world.entities.map(entity =>
+        entity.id === player.id
+          ? { ...player, inventory: { ...player.inventory, resources: { credits: Number.MAX_VALUE } } }
+          : entity
+      ),
+    });
+    expect(() => applyEquipmentIntent(wealthy, rich, store.getState().sessionRevision, sale)).toThrow();
   });
 
   it('gives equipment views their own technology array', () => {

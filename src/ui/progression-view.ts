@@ -1,4 +1,4 @@
-/** Frozen captain and standing facts for module-owned status/access selectors.
+/** Read-only captain and standing facts for module-owned status/access selectors.
  * No labels, thresholds or derived prestige belong to the host. */
 import type { AppStoreState } from '../app/app-store';
 import { devFreeze } from '../simulation/dev-checks';
@@ -10,7 +10,8 @@ export interface ProgressionView {
   readonly systemStanding: readonly SystemStandingView[];
 }
 
-/** World parsing freezes both nested collections; forward only those views. */
+/** Forwards the world's own read-only collections without copying. Development
+ * builds freeze them, so a stray write fails in tests. */
 export function selectProgressionView(state: AppStoreState): ProgressionView | null {
   const world = state.world;
   if (!world || world.status !== 'active') return null;
