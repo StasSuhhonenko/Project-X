@@ -97,8 +97,8 @@ fit or went unused are listed.
 - Rename per-frame identifiers to per-tick across ~30 engine files (`speedPerFrame` etc.). The tick rate is already set per module (`frameRate` in `src/content/schemas/game-module.ts`).
 - The new game authors content in per-second values and converts at content load. BM1 keeps its Flash values.
 - Move hooks that only BM1 uses from the engine into the BM1 module.
-- Remove `GAME_RULES_API_VERSION`. With every user in the same repo, the compiler is the compatibility check.
-- Freeze objects (`Object.freeze`) in development builds only.
+- Done: removed `GAME_RULES_API_VERSION`. With every user in the same repo, the compiler is the compatibility check.
+- Done: objects are frozen in development and test builds only (`devFreeze`).
 
 **Done when:** both modules build and pass tests, and no engine contract carries BM1-only semantics.
 
