@@ -3,30 +3,24 @@
 import { z } from 'zod';
 import { isUInt32 } from '../../random/seeded-random';
 import { DestinationSelectionIntentSchema, type DestinationSelectionIntent } from '../commands/destination-selection';
+import { isDevelopmentChecks } from '../dev-checks';
 import { actorCombat, actorNavigation, isDecisionActor } from './decision-actor';
 import {
   DurabilityComponentSchema,
-  NonNegativeNumberSchema,
   PlayerNoticeSchema,
   ResourceBalancesSchema,
   RuntimeEntityIdSchema,
 } from './entity-components';
-import { EquipmentStateSchema, type EquipmentState } from './equipment-state';
+import type { EquipmentState } from './equipment-state';
 import { freezeNpcMovementState, NpcTickResultSchema, type NpcMovementState, type NpcTickResult } from './npc-state';
 import { freezePlayerMovementState, PlayerMovementStateSchema, type PlayerMovementState } from './player-state';
-import { ProjectileStateSchema, type ProjectileState } from './projectile-state';
+import type { ProjectileState } from './projectile-state';
+import type { ActorSpecialStatus, SpecialEffectState } from './special-effect-state';
 import {
-  ActorSpecialStatusSchema,
-  SpecialEffectStateSchema,
-  type ActorSpecialStatus,
-  type SpecialEffectState,
-} from './special-effect-state';
-import {
+  commitWorld,
   freezeWorld,
   isPrimaryWeaponHistoryConsistent,
   isSelectableWorldEntity,
-  parseWorldState,
-  PrimaryWeaponStateSchema,
   type PlayerShipEntity,
   type PrimaryWeaponState,
   type WorldState,
@@ -74,7 +68,7 @@ export function commitPlayerRepairState(world: WorldState, input: PlayerRepairSt
   const repairing = z.boolean().parse(input.repairing);
   const resources = ResourceBalancesSchema.parse(input.resources);
   const notice = PlayerNoticeSchema.nullable().parse(input.notice);
-  return parseWorldState({
+  return commitWorld({
     ...world,
     entities: world.entities.map(entity =>
       entity.kind !== 'player-ship'
@@ -135,7 +129,7 @@ function indexNpcDurabilityUpdates(
     if (!entity || entity.kind !== 'npc-ship') {
       throw new Error(`NPC durability update ${update.id} does not resolve to an existing ship.`);
     }
-    const condition = DurabilityComponentSchema.parse(update.condition);
+    const { condition } = update;
     if (condition.hull > entity.condition.hull || condition.shields > entity.condition.shields) {
       throw new Error('NPC hit resolution cannot increase durability.');
     }
@@ -182,7 +176,7 @@ export function commitWorldTick(world: WorldState, update: WorldTickUpdate): Wor
     npcUpdates = [],
     npcDurabilityUpdates = [],
     randomState = world.randomState,
-    armament: armamentInput = selectPlayerEntity(world).armament,
+    armament = selectPlayerEntity(world).armament,
   } = update;
   const playerMovement = freezePlayerMovementState(PlayerMovementStateSchema.parse(playerMovementInput));
   const currentPlayer = selectPlayerEntity(world);
@@ -193,7 +187,6 @@ export function commitWorldTick(world: WorldState, update: WorldTickUpdate): Wor
     throw new Error('Camera zoom must be a finite denominator between 1 and 16.');
   }
   if (!isUInt32(randomState)) throw new Error('Invalid random state.');
-  const armament = PrimaryWeaponStateSchema.parse(armamentInput);
   if (!isPrimaryWeaponHistoryConsistent(armament, world.tick + 1)) {
     throw new Error('Primary weapon shot history is inconsistent.');
   }
@@ -209,7 +202,7 @@ export function commitWorldTick(world: WorldState, update: WorldTickUpdate): Wor
   if (armament.shotSequence > currentPlayer.armament.shotSequence + 1) {
     throw new Error('A tick can accept at most one primary shot.');
   }
-  const equipment = update.equipment ? EquipmentStateSchema.parse(update.equipment) : currentPlayer.equipment;
+  const equipment = update.equipment ?? currentPlayer.equipment;
   if (update.equipment) {
     if (
       !currentPlayer.equipment ||
@@ -231,22 +224,17 @@ export function commitWorldTick(world: WorldState, update: WorldTickUpdate): Wor
         throw Error('Invalid firing-channel transition.');
     });
   }
-  const playerShields =
-    update.playerShields === undefined
-      ? currentPlayer.condition.shields
-      : NonNegativeNumberSchema.parse(update.playerShields);
+  const playerShields = update.playerShields ?? currentPlayer.condition.shields;
   if (playerShields < currentPlayer.condition.shields) throw new Error('A tick recharge cannot reduce shields.');
   const npcUpdatesById = indexNpcWorldUpdates(world, npcUpdates);
   const npcDurabilityById = indexNpcDurabilityUpdates(world, npcDurabilityUpdates);
   const updatedPlayer: PlayerShipEntity = {
     ...currentPlayer,
-    specialStatus: ActorSpecialStatusSchema.parse(
-      update.specialStatus ?? {
-        ...currentPlayer.specialStatus,
-        hitFlag: 0,
-        engineDisabledFrames: Math.max(0, currentPlayer.specialStatus.engineDisabledFrames - 1),
-      }
-    ),
+    specialStatus: update.specialStatus ?? {
+      ...currentPlayer.specialStatus,
+      hitFlag: 0,
+      engineDisabledFrames: Math.max(0, currentPlayer.specialStatus.engineDisabledFrames - 1),
+    },
     location: {
       ...currentPlayer.location,
       position: playerMovement.position,
@@ -257,12 +245,15 @@ export function commitWorldTick(world: WorldState, update: WorldTickUpdate): Wor
       flightMode: playerMovement.flightMode,
     },
     condition: { ...currentPlayer.condition, energy: playerMovement.energy, shields: playerShields },
-    armament,
+    // Shot history belongs to the world even if a caller retains its tick input.
+    armament: { ...armament, lastAcceptedShot: armament.lastAcceptedShot && { ...armament.lastAcceptedShot } },
     equipment,
     feedback: { ...currentPlayer.feedback, notice: playerMovement.notice },
   };
-  const emission = update.projectileEmission ? ProjectileStateSchema.parse(update.projectileEmission) : null;
+  const emission = update.projectileEmission;
+  const specialEmission = update.specialEmission;
   if (
+    isDevelopmentChecks() &&
     emission &&
     (emission.id !== `entity-${world.nextEntitySequence}` ||
       emission.emitterEntityId !== currentPlayer.id ||
@@ -279,8 +270,8 @@ export function commitWorldTick(world: WorldState, update: WorldTickUpdate): Wor
       emission.launchSpeedPerFrame !== Math.abs(playerMovement.speedPerFrame))
   )
     throw Error('Projectile emission does not match the newly accepted primary command.');
-  const specialEmission = update.specialEmission ? SpecialEffectStateSchema.parse(update.specialEmission) : null;
   if (
+    isDevelopmentChecks() &&
     specialEmission &&
     (emission ||
       specialEmission.id !== `entity-${world.nextEntitySequence}` ||
@@ -323,9 +314,7 @@ export function commitWorldTick(world: WorldState, update: WorldTickUpdate): Wor
       navigation: { ...entity.navigation, targetOffset: movement.targetOffset },
     };
   });
-  // Validate only the focused transition inputs above; the prior world already
-  // passed its boundary and unchanged components retain their references.
-  return freezeWorld({
+  return commitWorld({
     ...world,
     tick: world.tick + 1,
     // Last tick's presentation history expires before validated player/repair
