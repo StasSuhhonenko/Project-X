@@ -272,7 +272,7 @@ There is no inactive market cache. Resource exchange is a separate validated
 operation; it cannot edit cargo. Focused immutable views and merchant/session
 bound callbacks connect these owners to module-selected React presentations.
 
-Use **Zod** as the source of truth for data shapes: content definitions, serializable state, commands, saves and imported records. Infer their TypeScript types from the schemas rather than maintaining duplicate interfaces. Compose reusable schema fragments to keep constraints consistent. Ordinary behavioral interfaces and service contracts can remain TypeScript interfaces. Validate at trust boundaries and meaningful state transitions; do not repeatedly parse an already validated world on every simulation tick without a reason.
+Use **Zod** at trust boundaries for content, commands, saves, imported records and focused module rule results. Infer TypeScript types from the schemas and reuse schema fragments. Parse the complete world when creating it from module content or reading a save. Internal world transitions produce typed state, with invariant assertions and freezing in development builds and tests. Published state and views use read-only types. Save transactions that must prove saveability before publication use the persistence boundary.
 
 Use **Zustand** for state management. Construct store instances in the application composition root, keep feature state ownership explicit, and expose selectors and named actions through narrow interfaces. Keep raw setters and writable store handles internal. Actions validate intent and delegate game rules to simulation features rather than duplicating those rules in the store. Use the framework-independent store layer behind simulation contracts so the simulation never depends on React hooks. Tests must be able to create isolated stores.
 
@@ -310,10 +310,10 @@ publish nothing and leave the prior world reference active.
 The world model separates schema/immutable construction (`world-schema.ts`),
 read-only projections (`world-selectors.ts`) and validated operations
 (`world-state.ts`). The operations facade retains established consumer imports.
-Full world parsing and focused tick commits share the weapon-history invariant
-from `world-schema.ts`: accepted/resolved sequences, the latest shot's weapon
-and its completed tick must agree. Tick publication retains the parsed armament
-copy so caller-owned input cannot rewrite or acquire ownership of live history.
+The world schema and tick transition share the weapon-history invariant in
+`world-schema.ts`. Accepted and resolved sequences must agree with the latest
+shot's weapon and completed tick. Tick publication copies the armament and its
+shot history so caller-owned input cannot rewrite it.
 `src/features/trade/trade.ts` quotes and commits selected-merchant purchases.
 Both use the live checks in `src/features/trade/cargo-transactions.ts` so an
 earlier quote cannot reserve stock or payment.
@@ -917,8 +917,8 @@ safe nonnegative integer balances; experience is absolute through the progressio
 owner and may decrease while remaining finite/nonnegative; standing uses the
 existing absolute, signed finite owner without clamping. Ordinary progression
 deltas retain their monotone semantics and share declared-key validation with the
-assignment operation. One world parse commits the complete candidate, with no
-random draws or tick work. The store publishes only actual differences. The host
+assignment operation. The feature commits the complete candidate without drawing
+random values or advancing the tick. The store publishes only actual differences. The host
 provides `onSubmitTextCommand` only when the optional policy exists, guarding
 session/system identity and pending transitions. Existing persistence validation
 covers all assigned values.

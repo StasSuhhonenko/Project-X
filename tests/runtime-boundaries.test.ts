@@ -105,6 +105,20 @@ describe('selected presentation runtime boundary', () => {
 });
 
 describe('feature file roles', () => {
+  it('reserves named world parser imports for persistence and world construction', () => {
+    const result = fixture({
+      'src/persistence/save.ts': "import { parseWorldState } from '../simulation/model/world-schema';",
+      'src/simulation/model/world-construction.ts': "import { parseWorldState } from './world-schema';",
+      'modules/example/rules.ts': "import { parseWorldState as parse } from '@engine/simulation/model/world-state';",
+    });
+    expect(result.violations).toEqual([
+      expect.objectContaining({
+        relativeFile: 'modules/example/rules.ts',
+        reason: expect.stringContaining('parseWorldState'),
+      }),
+    ]);
+  });
+
   it('rejects Zod imports in runtime views, controllers, intents and read models', () => {
     const result = fixture({
       'src/ui/repair-view.ts': "import { z } from 'zod';",

@@ -28,13 +28,13 @@ const listRuntime = directory => {
     )
     .map(entry => path.join(entry.parentPath, entry.name));
 };
-const imports = (file, source) => {
-  // Preserve quoted strings while removing comments; asset URLs can contain //.
-  const clean = source.replace(/(["'`])(?:\\.|(?!\1)[^\\])*?\1|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g, token =>
+// Preserve quoted strings while removing comments; asset URLs can contain //.
+const withoutComments = source =>
+  source.replace(/(["'`])(?:\\.|(?!\1)[^\\])*?\1|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g, token =>
     token.startsWith('//') || token.startsWith('/*') ? '' : token
   );
-  return Array.from(clean.matchAll(/(?:from\s+|import\s*\(\s*|import\s+)(['"])([^'"]+)\1/g), match => match[2]);
-};
+const imports = source =>
+  Array.from(source.matchAll(/(?:from\s+|import\s*\(\s*|import\s+)(['"])([^'"]+)\1/g), match => match[2]);
 
 /** Return diagnostics without mutating the project; fixtures use this same audit. */
 function auditRuntime(projectRoot) {
@@ -68,7 +68,13 @@ function auditRuntime(projectRoot) {
     const relativeFile = relative(file);
     const engine = within(absolute, sourceRoot);
     const owner = relativeFile.split('/')[1];
-    return imports(file, fs.readFileSync(file, 'utf8')).flatMap(specifier => {
+    const source = withoutComments(fs.readFileSync(file, 'utf8'));
+    const worldParserImports = Array.from(
+      source.matchAll(/\bimport\s+(?:[\w$]+\s*,\s*)?\{([^}]+)\}\s+from\s+(['"])([^'"]+)\2/g)
+    ).flatMap(([, names, , specifier]) =>
+      names.split(',').some(name => /^\s*parseWorldState(?:\s+as\s+[\w$]+)?\s*$/.test(name)) ? [specifier] : []
+    );
+    return [...new Set(imports(source))].flatMap(specifier => {
       const reasons = [];
       const resolved = resolveSpecifier(file, specifier);
       const projectRelative = resolved.startsWith(`${root}/`) ? resolved.slice(root.length + 1) : resolved;
@@ -89,6 +95,14 @@ function auditRuntime(projectRoot) {
       }
       if (/(?:-view|-controller|-intent|-read-model)\.ts$/.test(relativeFile) && /^zod(?:\/|$)/.test(specifier)) {
         reasons.push('views, controllers, intents and read models cannot import Zod');
+      }
+      if (
+        worldParserImports.includes(specifier) &&
+        /^src\/simulation\/model\/world-(?:schema|state)(?:\.[jt]s)?$/.test(projectRelative) &&
+        !within(relativeFile, 'src/persistence') &&
+        relativeFile !== 'src/simulation/model/world-construction.ts'
+      ) {
+        reasons.push('parseWorldState is reserved for persistence and world construction');
       }
       if (
         [
@@ -119,7 +133,7 @@ function auditRuntime(projectRoot) {
   const graph = new Map(
     files.map(file => [
       normalize(file),
-      imports(file, fs.readFileSync(file, 'utf8')).map(specifier => ({
+      imports(withoutComments(fs.readFileSync(file, 'utf8'))).map(specifier => ({
         specifier,
         target: resolveImport(file, specifier),
       })),

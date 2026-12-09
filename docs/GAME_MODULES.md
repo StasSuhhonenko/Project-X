@@ -1133,7 +1133,7 @@ module units without clamping. Foreign resource/skill IDs and duplicate/foreign
 standing scopes refuse the whole result. Active repair permits execution; terminal
 worlds refuse. `applyProgressionAssignment` permits lowering experience without
 changing ordinary additive progression. The standing owner performs absolute
-updates. The feature parses one complete world and the store publishes once only
+updates. The feature commits one complete candidate and the store publishes once only
 if values differ. Null, malformed results and identical values preserve identity.
 
 The selected gameplay presentation receives optional `onSubmitTextCommand` only
