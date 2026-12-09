@@ -6,7 +6,8 @@ import { canReachSurface } from '../../simulation/features/surface-reach';
 import { NoticeMessageSchema } from '../../simulation/model/entity-components';
 import { applyStandingDelta } from '../../simulation/model/lifecycle-state';
 import { publishPlayerNotice } from '../../simulation/model/player-feedback';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
+import { commitWorld } from '../../simulation/model/world-schema';
+import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { totalCargoTons } from '../cargo/cargo-quantities';
 import { crownAtSurface } from '../governments/crowning';
 import { selectPopulation } from '../production/production';
@@ -65,7 +66,7 @@ export function quoteContractAcceptance(world: WorldState, game: GameModule, ref
 function replaceOffer(world: WorldState, ref: ContractOfferRef, offer: ContractOffer | null): WorldState {
   const state = world.missions!;
   const negotiations = Object.fromEntries(Object.entries(state.negotiations).filter(([id]) => id !== ref.stationId));
-  return parseWorldState({
+  return commitWorld({
     ...world,
     missions: {
       ...state,
@@ -86,7 +87,7 @@ export function acceptContract(world: WorldState, game: GameModule, ref: Contrac
     slot => !player.inventory.cargo.some(pod => pod.slot === slot)
   )!;
   const next = replaceOffer(world, ref, null);
-  const loaded = parseWorldState({
+  const loaded = commitWorld({
     ...next,
     entities: next.entities.map(entity =>
       entity.id !== player.id
@@ -132,7 +133,7 @@ export function negotiateContract(world: WorldState, game: GameModule, ref: Cont
     ref,
     result.success ? { ...offer, negotiated: true, basePayPerTon: result.basePayPerTon } : null
   );
-  return parseWorldState({
+  return commitWorld({
     ...next,
     randomState: result.randomState,
     missions: {
@@ -189,13 +190,13 @@ export function transportToSurface(
   }
   if (context.population <= 0) return world;
   const missionIndex = world.missions.surfaceMissionIndex;
-  const consumed = parseWorldState({ ...world, missions: { ...world.missions, surfaceMissionIndex: 0 } });
+  const consumed = commitWorld({ ...world, missions: { ...world.missions, surfaceMissionIndex: 0 } });
   const result = SurfaceMissionResultSchema.parse(
     policy.resolveSurfaceMission(Object.freeze({ ...context, missionIndex }))
   );
   if (missionIndex === 0 && result.standingDelta !== 0) throw Error('Surface fallback cannot change standing.');
   const next = publishSurface(
-    parseWorldState({
+    commitWorld({
       ...consumed,
       lifecycle: {
         ...consumed.lifecycle,
@@ -225,7 +226,7 @@ function publishSurface(
 ): WorldState {
   const player = selectPlayerEntity(world);
   return publishPlayerNotice(
-    parseWorldState({
+    commitWorld({
       ...world,
       entities: world.entities.map(entity => (entity.id === player.id ? { ...player, inventory } : entity)),
     }),

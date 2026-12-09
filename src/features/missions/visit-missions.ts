@@ -4,7 +4,8 @@ import type { GameModule } from '../../content/game-module';
 import { effectiveSystem } from '../../simulation/features/effective-stations';
 import { hasExactStandingScope } from '../../simulation/model/lifecycle-state';
 import { validateProgressionState } from '../../simulation/model/progression-state';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
+import { commitWorld } from '../../simulation/model/world-schema';
+import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { ContractNegotiationResultSchema, VisitMissionsResultSchema, type VisitMissionState } from './mission-state';
 
 function generate(
@@ -67,7 +68,7 @@ export function initializeVisitMissions(world: WorldState, game: GameModule): Wo
     ),
   });
   const result = generate(world, game, entry);
-  return parseWorldState({
+  return commitWorld({
     ...world,
     randomState: result.randomState,
     missions: {
