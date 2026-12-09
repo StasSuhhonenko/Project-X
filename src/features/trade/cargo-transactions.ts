@@ -3,6 +3,12 @@
  * position, stock, capacity, safe arithmetic and resource invariants. */
 import { z } from 'zod';
 import type { GameModule } from '../../content/game-module';
+import { RuntimeEntityIdSchema, SystemIdSchema } from '../../simulation/model/entity-components';
+import { commitWorld, type WorldState } from '../../simulation/model/world-schema';
+import { selectPlayerEntity, selectSelectedWorldTarget } from '../../simulation/model/world-selectors';
+import { totalCargoTons } from '../cargo/cargo-quantities';
+import { CargoQuantitySchema, changeCargoPods } from '../cargo/cargo-state';
+import { planLinearCargoTransfer } from './cargo-allocation';
 import {
   CargoTransferPlanSchema,
   MAX_CARGO_SLOT_CAPACITY,
@@ -10,12 +16,6 @@ import {
   type CargoTransferPlan,
 } from './trade-rules';
 import { GoodsTermsSchema } from './trade-state';
-import { planLinearCargoTransfer } from './cargo-allocation';
-import { totalCargoTons } from '../cargo/cargo-quantities';
-import { CargoQuantitySchema, changeCargoPods } from '../cargo/cargo-state';
-import { RuntimeEntityIdSchema, SystemIdSchema } from '../../simulation/model/entity-components';
-import { parseWorldState, type WorldState } from '../../simulation/model/world-schema';
-import { selectPlayerEntity, selectSelectedWorldTarget } from '../../simulation/model/world-selectors';
 
 export const CargoTradeIntentSchema = z
   .object({
@@ -183,7 +183,7 @@ export function settleCargoTrade(
   };
   const sequence = (player.feedback.notice?.sequence ?? 0) + 1;
   if (!Number.isSafeInteger(sequence)) return { world, refusal: 'overflow' };
-  const next = parseWorldState({
+  const next = commitWorld({
     ...world,
     entities: world.entities.map(entity => {
       if (entity.id === player.id && entity.kind === 'player-ship')
