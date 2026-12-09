@@ -9,6 +9,7 @@ import { validateSavedCommerce } from '../features/trade/commerce';
 import { GAME_RULES_API_VERSION } from '../simulation/contracts/game-rules';
 import { ProjectileFlightDefinitionSchema } from '../simulation/contracts/projectile-rules';
 import { isEarlierRuntimeEntityId } from '../simulation/model/entity-components';
+import { validateProgressionState } from '../simulation/model/progression-state';
 import {
   parseWorldState,
   selectPlayerEntity,
@@ -20,7 +21,6 @@ import { validateSavedEncounters } from './encounter-validation';
 import { supportsSavedLaunch, validateSavedEquipment } from './equipment-validation';
 import { validateSavedFleet } from './fleet-validation';
 import { validateSavedLifecycle } from './lifecycle-validation';
-import { validateSavedProgression } from './progression-validation';
 import { validateSavedSpecialEffects } from './special-effect-validation';
 
 /** Version 24 adds the optional once-only government victory marker. */
@@ -118,7 +118,7 @@ export function parseSaveSnapshot(input: unknown, gameModule: GameModule): SaveS
   )
     throw Error('Saved government victory requires a victory policy and declared government.');
   validateSavedFleet(world, gameModule);
-  validateSavedProgression(world, gameModule);
+  validateProgressionState(world.progression, gameModule.definition.progression);
   validateSavedEquipment(world, gameModule);
   validateSavedSpecialEffects(world, gameModule);
   const expectedStationIds = validateSavedLifecycle(world, parsed.startId, gameModule);
