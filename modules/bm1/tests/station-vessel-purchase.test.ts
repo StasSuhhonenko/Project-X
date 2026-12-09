@@ -6,8 +6,8 @@ import { createVesselPurchaseLifecycle } from '@engine/app/vessel-purchase-lifec
 import { createGameModule } from '@engine/content/game-module';
 import { selectPlayerEntity } from '@engine/simulation/model/world-state';
 import { selectVesselOffers } from '@engine/ui/vessel-purchase-view';
-import pack from '../../public/game/module.json';
-import { rules } from '../../rules';
+import pack from '../public/game/module.json';
+import { rules } from '../rules';
 
 const game = createGameModule(pack, rules);
 function setup(stationId: string, standing = 1000) {

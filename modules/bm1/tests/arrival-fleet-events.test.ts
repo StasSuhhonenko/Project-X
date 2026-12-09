@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { ArrivalFacts } from '@engine/features/production/production-rules';
 import { nextRandomInteger } from '@engine/random/seeded-random';
-import type { ArrivalPass } from './arrival-pass';
-import { settleFleetEvents } from './fleet-events';
+import type { ArrivalPass } from '../features/production/arrival-pass';
+import { settleFleetEvents } from '../features/production/fleet-events';
 
 type Ship = ArrivalFacts['fleet'][number];
 type Want = readonly (readonly [bound: number, value: number | null])[];

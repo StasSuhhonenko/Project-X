@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ArrivalEffect, ArrivalFacts } from '@engine/features/production/production-rules';
 import { ArrivalOutcomeSchema } from '@engine/features/production/production-rules';
 import * as random from '@engine/random/seeded-random';
-import { production } from './production-rules';
+import { production } from '../features/production/production-rules';
 
 type System = ArrivalFacts['systems'][number];
 type Draw = readonly [bound: number, value: number];

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { CrowningFacts } from '@engine/features/governments/governments-rules';
 import { NoticeMessageSchema } from '@engine/simulation/model/entity-components';
-import { createCommunicationController } from '../communication/ui/communication-controller';
-import { crown } from './crowning-rules';
-import { governments } from './government-rules';
+import { createCommunicationController } from '../features/communication/ui/communication-controller';
+import { crown } from '../features/governments/crowning-rules';
+import { governments } from '../features/governments/government-rules';
 
 function facts(): CrowningFacts {
   return {

@@ -5,12 +5,12 @@ import { describe, expect, it } from 'vitest';
 import { ShipDefinitionSchema } from '@engine/content/schemas/game-content';
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import type { BoardingContext } from '@engine/simulation/contracts/boarding-rules';
-import { readLocalJson } from '../../../../tests/fixtures/local-evidence';
-import data from '../../public/game/module.json';
-import { hasRecoveryEvidence } from '../../tests/recovery-evidence';
-import { sourceStageToWorld } from '../../world/source-geometry';
-import { resolveProgression } from '../progression/progression-rules';
-import { boarding, resolveBoardingWithDraw, boardingMessages as text } from './boarding-rules';
+import { readLocalJson } from '../../../tests/fixtures/local-evidence';
+import data from '../public/game/module.json';
+import { hasRecoveryEvidence } from './recovery-evidence';
+import { sourceStageToWorld } from '../world/source-geometry';
+import { resolveProgression } from '../features/progression/progression-rules';
+import { boarding, resolveBoardingWithDraw, boardingMessages as text } from '../features/boarding/boarding-rules';
 
 const audioProvenance = readLocalJson('modules/bm1/recovery/ui/boarding-audio-provenance.json');
 

@@ -10,10 +10,10 @@ import {
 } from '@engine/simulation/contracts/fleet-rules';
 import type { NpcDecisionContext } from '@engine/simulation/contracts/npc-decision-rules';
 import { createNpcCombatState } from '@engine/simulation/model/npc-state';
-import pack from '../../public/game/module.json';
-import { planNpcCombat } from '../combat/npc-combat-rules';
-import { selectRawShipName, selectShipName } from '../population/createship';
-import { fleet } from './fleet-rules';
+import pack from '../public/game/module.json';
+import { planNpcCombat } from '../features/combat/npc-combat-rules';
+import { selectRawShipName, selectShipName } from '../features/population/createship';
+import { fleet } from '../features/fleet/fleet-rules';
 
 const vessel = ShipDefinitionSchema.parse(pack.content.entityDefinitions.find(ship => ship.id === 7));
 const system = SystemDefinitionSchema.parse(pack.systems.find(entry => entry.id === 1));

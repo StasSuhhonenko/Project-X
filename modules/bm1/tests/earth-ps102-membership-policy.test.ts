@@ -3,15 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { createGameModule } from '@engine/content/game-module';
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import type { LifecycleHitContext } from '@engine/simulation/contracts/lifecycle-rules';
-import definition from '../../public/game/module.json';
-import { rules } from '../../rules';
-import { EARTH_MUTABLE_STATION_RECORD_IDS, lifecycleMetadata, standingDefaults } from './lifecycle-content';
+import definition from '../public/game/module.json';
+import { rules } from '../rules';
+import { EARTH_MUTABLE_STATION_RECORD_IDS, lifecycleMetadata, standingDefaults } from '../features/population/lifecycle-content';
 import {
   resolveLifecycleHit,
   resolveStationHit,
   resolveStationMembership,
   validateStationMembership,
-} from './station-lifecycle';
+} from '../features/population/station-lifecycle';
 
 const pair = ['bm1-station-record-012', 'bm1-station-record-014'];
 const base = (id: string, randomState: number): LifecycleHitContext => ({

@@ -1,8 +1,8 @@
 /** Source-specific decisions; shared candidate-world sequencing and geometry
  * are covered by independent engine fixtures rather than duplicated here. */
 import { describe, expect, it } from 'vitest';
-import { evaluatePrimaryFire } from './primary-weapon';
-import { getSpecialWeapon, selectSpecialEffectSlots } from './special-weapon-rules';
+import { evaluatePrimaryFire } from '../features/combat/primary-weapon';
+import { getSpecialWeapon, selectSpecialEffectSlots } from '../features/combat/special-weapon-rules';
 
 describe('Special weapon rules', () => {
   it('keeps independently scoped status, reveal, tractor and hit intents frozen', () => {

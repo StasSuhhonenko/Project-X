@@ -5,12 +5,12 @@ import { createTravelPresentation } from '@engine/features/travel/travel-present
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import { selectPlayerEntity } from '@engine/simulation/model/world-state';
 import { createStartConstructionIntent, selectConstructionView } from '@engine/ui/construction-view';
-import pack from '../../public/game/module.json';
-import { rules } from '../../rules';
-import { layoutHudText } from '../../shell/hud/hud-glyphs';
-import { travelContent } from '../travel/ui/travel-content';
-import { travelReport } from '../travel/ui/travel-read-model';
-import { production } from './production-rules';
+import pack from '../public/game/module.json';
+import { rules } from '../rules';
+import { layoutHudText } from '../shell/hud/hud-glyphs';
+import { travelContent } from '../features/travel/ui/travel-content';
+import { travelReport } from '../features/travel/ui/travel-read-model';
+import { production } from '../features/production/production-rules';
 
 const startId = 'earth-officer';
 const seed = 1000;

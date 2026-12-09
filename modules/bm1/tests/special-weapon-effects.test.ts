@@ -5,11 +5,11 @@ import { createAppStore } from '@engine/app/app-store';
 import { createGameModule } from '@engine/content/game-module';
 import { IDLE_PLAYER_CONTROLS as idle } from '@engine/simulation/commands/player-controls';
 import { parseWorldState, selectPlayerEntity } from '@engine/simulation/model/world-state';
-import pack from '../../public/game/module.json';
-import { rules } from '../../rules';
-import { isolatePlayerCombat } from '../../tests/isolated-player-combat';
-import { isEncounterShip, nonEncounterNpcs } from '../../tests/population';
-import { withSeededRunabout } from '../../tests/seeded-runabout';
+import pack from '../public/game/module.json';
+import { rules } from '../rules';
+import { isolatePlayerCombat } from './isolated-player-combat';
+import { isEncounterShip, nonEncounterNpcs } from './population';
+import { withSeededRunabout } from './seeded-runabout';
 
 function fixture(weaponId: number, energy = 1200, secondNpc = false) {
   const content = withSeededRunabout(pack);

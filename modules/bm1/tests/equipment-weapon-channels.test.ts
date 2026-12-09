@@ -6,9 +6,9 @@ import { createGameModule } from '@engine/content/game-module';
 import { IDLE_PLAYER_CONTROLS as idle } from '@engine/simulation/commands/player-controls';
 import { selectPlayerEntity } from '@engine/simulation/model/world-state';
 import { selectEquipmentView } from '@engine/ui/equipment-view';
-import pack from '../../public/game/module.json';
-import { rules } from '../../rules';
-import { isolatePlayerCombat } from '../../tests/isolated-player-combat';
+import pack from '../public/game/module.json';
+import { rules } from '../rules';
+import { isolatePlayerCombat } from './isolated-player-combat';
 
 const ids = [...Array.from({ length: 19 }, (_, i) => i + 1), 22, 23, 24, 25, 26, 27];
 describe('Additional equipment weapon channels', () => {

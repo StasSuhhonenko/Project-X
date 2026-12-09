@@ -8,10 +8,10 @@ import { boardSelectedShip } from '@engine/simulation/features/boarding';
 import { initializeFleetPresence } from '@engine/simulation/features/fleet';
 import { transport } from '@engine/simulation/features/transport';
 import { parseWorldState, selectPlayerEntity, type WorldState } from '@engine/simulation/model/world-state';
-import data from '../../public/game/module.json';
-import { rules } from '../../rules';
-import { createCommunicationController } from '../communication/ui/communication-controller';
-import { boardingMessages as text } from './boarding-rules';
+import data from '../public/game/module.json';
+import { rules } from '../rules';
+import { createCommunicationController } from '../features/communication/ui/communication-controller';
+import { boardingMessages as text } from '../features/boarding/boarding-rules';
 
 const game = createGameModule(data, rules);
 function setup(seed: number, fullSlots = false) {

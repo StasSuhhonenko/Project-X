@@ -5,10 +5,10 @@ import {
   type ArrivalFacts,
 } from '@engine/features/production/production-rules';
 import { nextRandomInteger } from '@engine/random/seeded-random';
-import pack from '../../public/game/module.json';
-import { constructionDestinationNames } from '../construction/construction-rules';
-import { settlePlanetEvents } from './planet-events';
-import { production } from './production-rules';
+import pack from '../public/game/module.json';
+import { constructionDestinationNames } from '../features/construction/construction-rules';
+import { settlePlanetEvents } from '../features/production/planet-events';
+import { production } from '../features/production/production-rules';
 
 type System = ArrivalFacts['systems'][number];
 type Station = ArrivalFacts['stations'][number];

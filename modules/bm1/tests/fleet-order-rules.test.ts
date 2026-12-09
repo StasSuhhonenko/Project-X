@@ -5,11 +5,11 @@ import { createGameModule } from '@engine/content/game-module';
 import { FleetOrderResolutionSchema } from '@engine/simulation/contracts/fleet-rules';
 import type { NpcDecisionContext } from '@engine/simulation/contracts/npc-decision-rules';
 import { createNpcCombatState } from '@engine/simulation/model/npc-state';
-import pack from '../../public/game/module.json';
-import { rules } from '../../rules';
-import { sourceStageToWorld } from '../../world/source-geometry';
-import { planNpcCombat } from '../combat/npc-combat-rules';
-import { fleetOrders, inFleetStageRectangle } from './fleet-order-rules';
+import pack from '../public/game/module.json';
+import { rules } from '../rules';
+import { sourceStageToWorld } from '../world/source-geometry';
+import { planNpcCombat } from '../features/combat/npc-combat-rules';
+import { fleetOrders, inFleetStageRectangle } from '../features/fleet/fleet-order-rules';
 
 const game = createGameModule(pack, rules);
 const point = { x: 0, y: 0 };

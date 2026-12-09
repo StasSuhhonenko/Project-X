@@ -5,17 +5,17 @@ import { describe, expect, it, vi } from 'vitest';
 import { createGameModule } from '@engine/content/game-module';
 import { createPixiSceneDefinition } from '@engine/rendering/pixi/configuration';
 import type { FleetView } from '@engine/ui/fleet-view';
-import pack from '../../../public/game/module.json';
-import spatial from '../../../public/game/spatial.json';
-import { rules } from '../../../rules';
-import { hudContent } from '../../../shell/hud/hud-content';
-import { createTransportInput, fleetInputCode } from '../../../shell/transport-input';
-import { sourceStageToWorld } from '../../../world/source-geometry';
-import { fleetKeyboardCommands, fleetKeyboardNotices } from '../fleet-order-rules';
-import { FleetArtwork } from './fleet-artwork';
-import { dispatchFleetCommand, dispatchFleetControl } from './fleet-commands';
-import { fleetReadModel, storedCraftReport } from './fleet-read-model';
-import { createFleetSelection } from './fleet-selection';
+import pack from '../public/game/module.json';
+import spatial from '../public/game/spatial.json';
+import { rules } from '../rules';
+import { hudContent } from '../shell/hud/hud-content';
+import { createTransportInput, fleetInputCode } from '../shell/transport-input';
+import { sourceStageToWorld } from '../world/source-geometry';
+import { fleetKeyboardCommands, fleetKeyboardNotices } from '../features/fleet/fleet-order-rules';
+import { FleetArtwork } from '../features/fleet/ui/fleet-artwork';
+import { dispatchFleetCommand, dispatchFleetControl } from '../features/fleet/ui/fleet-commands';
+import { fleetReadModel, storedCraftReport } from '../features/fleet/ui/fleet-read-model';
+import { createFleetSelection } from '../features/fleet/ui/fleet-selection';
 
 const definition = createPixiSceneDefinition(createGameModule(pack, rules).definition, spatial);
 function fleetView(count = 3): FleetView {

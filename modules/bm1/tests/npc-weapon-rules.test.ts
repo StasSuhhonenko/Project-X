@@ -4,11 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { createGameModule } from '@engine/content/game-module';
 import type { NpcDecisionContext } from '@engine/simulation/contracts/npc-decision-rules';
 import { createNpcCombatState } from '@engine/simulation/model/npc-state';
-import pack from '../../public/game/module.json';
-import { rules } from '../../rules';
-import { selectRosterShip } from '../population/createship';
-import rosters from '../population/encounter-data.json';
-import { planNpcCombat } from './npc-combat-rules';
+import pack from '../public/game/module.json';
+import { rules } from '../rules';
+import { selectRosterShip } from '../features/population/createship';
+import rosters from '../features/population/encounter-data.json';
+import { planNpcCombat } from '../features/combat/npc-combat-rules';
 
 const game = createGameModule(pack, rules);
 const origin = { x: 0, y: 0 };

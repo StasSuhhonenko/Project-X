@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';
 import { createGameModule } from '@engine/content/game-module';
 import { selectPlayerEntity } from '@engine/simulation/model/world-state';
-import pack from '../../public/game/module.json';
-import { rules } from '../../rules';
+import pack from '../public/game/module.json';
+import { rules } from '../rules';
 
 describe('BM1 cheat command persistence', () => {
   it('publishes all seven ilovetocheat writes once and retains them through save/reload without draws or new keys', () => {

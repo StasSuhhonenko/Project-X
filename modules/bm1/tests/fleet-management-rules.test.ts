@@ -4,8 +4,8 @@ import {
   FleetManagementAccessContextSchema,
   FleetManagementDeclarationsSchema,
 } from '@engine/simulation/contracts/fleet-rules';
-import { rules } from '../../rules';
-import { NPC_DEPARTURE_TICKS } from '../combat/npc-combat-rules';
+import { rules } from '../rules';
+import { NPC_DEPARTURE_TICKS } from '../features/combat/npc-combat-rules';
 
 describe('BM1 fleet management rules', () => {
   const management = rules.fleet?.management;

@@ -13,11 +13,11 @@ import {
   type ConstructionStartContext,
   type PlanPurchaseContext,
 } from '@engine/simulation/contracts/construction-rules';
-import { requireLocal } from '../../../../tests/fixtures/local-evidence';
-import pack from '../../public/game/module.json';
-import { rules } from '../../rules';
-import { hasRecoveryEvidence } from '../../tests/recovery-evidence';
-import data from './construction-data.json';
+import { requireLocal } from '../../../tests/fixtures/local-evidence';
+import pack from '../public/game/module.json';
+import { rules } from '../rules';
+import { hasRecoveryEvidence } from './recovery-evidence';
+import data from '../features/construction/construction-data.json';
 import {
   construction,
   constructionDestinationNames,
@@ -25,7 +25,7 @@ import {
   isConstructionDestinationHidden,
   proposeStationName,
   stepConstructionDestination,
-} from './construction-rules';
+} from '../features/construction/construction-rules';
 
 const { convertStationOffers } = (requireLocal('modules/bm1/recovery/stage-equipment.cjs') ?? {}) as {
   convertStationOffers: (offers: readonly number[]) => ConstructedStationServices;

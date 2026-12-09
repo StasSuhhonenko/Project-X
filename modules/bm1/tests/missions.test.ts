@@ -8,14 +8,14 @@ import { negotiateContract, transportToSurface } from '@engine/features/missions
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import { createProgressionState } from '@engine/simulation/model/progression-state';
 import { parseWorldState, selectPlayerEntity, type WorldState } from '@engine/simulation/model/world-state';
-import { readLocalJson } from '../../../../tests/fixtures/local-evidence';
-import pack from '../../public/game/module.json';
-import { rules } from '../../rules';
-import { hasRecoveryEvidence } from '../../tests/recovery-evidence';
-import { resolveProgression } from '../progression/progression-rules';
-import { createCargoMarket } from '../trade/cargo-rules';
-import { missionData } from './mission-data';
-import { missions } from './mission-rules';
+import { readLocalJson } from '../../../tests/fixtures/local-evidence';
+import pack from '../public/game/module.json';
+import { rules } from '../rules';
+import { hasRecoveryEvidence } from './recovery-evidence';
+import { resolveProgression } from '../features/progression/progression-rules';
+import { createCargoMarket } from '../features/trade/cargo-rules';
+import { missionData } from '../features/missions/mission-data';
+import { missions } from '../features/missions/mission-rules';
 
 const recovery = readLocalJson('analysis/bm1/C8_MISSIONS_RECOVERY.json');
 

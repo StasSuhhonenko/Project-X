@@ -1,6 +1,6 @@
 /** Source writes and exact-match policy, independent of the host transaction. */
 import { describe, expect, it } from 'vitest';
-import { cheatRules, resolveTextCommand } from './cheat-rules';
+import { cheatRules, resolveTextCommand } from '../features/cheats/cheat-rules';
 
 const context = {
   resources: { latinum: 123, deuranium: 9 },

@@ -6,11 +6,11 @@ import { PixiSpatialConfigurationSchema } from '@engine/rendering/pixi/configura
 import { IDLE_PLAYER_CONTROLS as idle } from '@engine/simulation/commands/player-controls';
 import { ProjectileStateSchema } from '@engine/simulation/model/projectile-state';
 import { selectPlayerEntity } from '@engine/simulation/model/world-state';
-import pack from '../../public/game/module.json';
-import spatialData from '../../public/game/spatial.json';
-import { rules } from '../../rules';
-import { isolatePlayerCombat } from '../../tests/isolated-player-combat';
-import { advanceProjectileMotion, getProjectileFlight } from './projectile-rules';
+import pack from '../public/game/module.json';
+import spatialData from '../public/game/spatial.json';
+import { rules } from '../rules';
+import { isolatePlayerCombat } from './isolated-player-combat';
+import { advanceProjectileMotion, getProjectileFlight } from '../features/combat/projectile-rules';
 
 const spatial = PixiSpatialConfigurationSchema.parse(spatialData);
 

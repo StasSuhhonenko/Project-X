@@ -8,9 +8,9 @@ import { createGameModule } from '@engine/content/game-module';
 import { inspectVesselOffer, purchaseVessel } from '@engine/simulation/features/vessel-purchase';
 import { selectPlayerEntity } from '@engine/simulation/model/world-state';
 import { selectVesselOffers } from '@engine/ui/vessel-purchase-view';
-import pack from '../../public/game/module.json';
-import { rules } from '../../rules';
-import { hasRecoveryEvidence } from '../../tests/recovery-evidence';
+import pack from '../public/game/module.json';
+import { rules } from '../rules';
+import { hasRecoveryEvidence } from './recovery-evidence';
 
 const game = createGameModule(pack, rules);
 function setup(options: { funds?: number; cargo?: number } = {}) {

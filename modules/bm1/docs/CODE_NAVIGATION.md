@@ -129,9 +129,9 @@ document before changing a source-dependent contract.
 
 ## Validation
 
-Feature-specific tests live alongside their rules or components in `features/`.
-Shared presentation tests live in `shell/`. Cross-feature scenarios and shared
-test fixtures live in `tests/`. Recovery and tooling checks live under `tools/`, with
+Rules, content, save and integration tests live in `tests/`, named by feature.
+Component tests live beside the components they render, in `features/` and
+`shell/`. Recovery and tooling checks live under `tools/`, with
 native-browser probes named `browser-*.cjs`. `npm run module -- bm1 test` includes
 artifact freshness, module Vitest, tooling and recovery verification. Use focused
 Vitest paths while developing, then the integration gates required by the change.
