@@ -25,7 +25,8 @@ import {
 import { RuntimeEntityIdSchema, UnsequencedNoticeSchema, type UnsequencedNotice } from '../model/entity-components';
 import { applyStandingDelta } from '../model/lifecycle-state';
 import { debitResource } from '../model/resource-balances';
-import { parseWorldState, selectPlayerEntity, type StationEntity, type WorldState } from '../model/world-state';
+import { commitWorld } from '../model/world-schema';
+import { selectPlayerEntity, type StationEntity, type WorldState } from '../model/world-state';
 import { effectiveStations, effectiveSystem } from './effective-stations';
 
 const Binding = { sessionRevision: z.number().int().nonnegative(), revision: z.number().int().nonnegative() };
@@ -94,7 +95,7 @@ export function appendGeneratedStation(
 export function initializeConstruction(world: WorldState, rules: GameRules): WorldState {
   if (!rules.construction || world.construction) return world;
   const capacity = z.number().int().positive().max(128).parse(rules.construction.planCapacity);
-  return parseWorldState({
+  return commitWorld({
     ...world,
     construction: {
       revision: 0,
@@ -131,7 +132,7 @@ function publish(
   notice?: UnsequencedNotice
 ): WorldState {
   const player = selectPlayerEntity(world);
-  return parseWorldState({
+  return commitWorld({
     ...world,
     construction,
     entities: world.entities.map(entity =>
@@ -330,7 +331,7 @@ function pendingActor(
  * are allocated by ordinary spatial composition before these inert markers. */
 export function initializeConstructionPresence(world: WorldState, game: GameModule): WorldState {
   if (!game.rules.construction || !world.construction) return world;
-  return parseWorldState(composeConstructionPresence(world));
+  return commitWorld(composeConstructionPresence(world));
 }
 
 /** Compose visit-local links before the outer world boundary is parsed. */
