@@ -26,13 +26,8 @@ import type { NpcDecision } from '../contracts/npc-decision-rules';
 import { clearActorTarget } from '../model/decision-actor';
 import { PlayerNoticeSchema, type UnsequencedNotice } from '../model/entity-components';
 import { NpcDepartureStateSchema, type NpcDepartureState } from '../model/npc-state';
-import {
-  parseWorldState,
-  selectPlayerEntity,
-  selectWorldEntity,
-  type NpcShipEntity,
-  type WorldState,
-} from '../model/world-state';
+import { commitWorld } from '../model/world-schema';
+import { selectPlayerEntity, selectWorldEntity, type NpcShipEntity, type WorldState } from '../model/world-state';
 
 type DepartingShip = NpcShipEntity & { readonly departure: NpcDepartureState };
 const isDepartingShip = (entity: WorldState['entities'][number]): entity is DepartingShip =>
@@ -44,7 +39,7 @@ export function departActor(world: WorldState, id: string, notice: UnsequencedNo
   if (notice === null) return removed;
   const player = selectPlayerEntity(world);
   const published = PlayerNoticeSchema.parse({ ...notice, sequence: (player.feedback.notice?.sequence ?? 0) + 1 });
-  return parseWorldState({
+  return commitWorld({
     ...removed,
     entities: removed.entities.map(entity =>
       entity.kind === 'player-ship' ? { ...entity, feedback: { ...entity.feedback, notice: published } } : entity
@@ -80,7 +75,7 @@ function beginDeparture(
   if (actor?.kind !== 'npc-ship') throw new Error('Departure requires a live mobile actor.');
   if (isDepartingShip(actor)) throw new Error('An actor cannot depart twice.');
   const departure = NpcDepartureStateSchema.parse({ elapsedTicks: 0, durationTicks, notice });
-  return parseWorldState({
+  return commitWorld({
     ...world,
     // The ship is no longer a contact; panels and fire lose it at once.
     selectedTargetEntityId: world.selectedTargetEntityId === id ? null : world.selectedTargetEntityId,
@@ -94,7 +89,7 @@ export function advanceActorDepartures(world: WorldState): WorldState {
   const departing = world.entities.filter(isDepartingShip);
   if (departing.length === 0) return world;
   const completed = departing.filter(actor => actor.departure.elapsedTicks + 1 >= actor.departure.durationTicks);
-  const stepped = parseWorldState({
+  const stepped = commitWorld({
     ...world,
     entities: world.entities.map(entity => {
       if (!isDepartingShip(entity) || completed.includes(entity)) return entity;
@@ -111,7 +106,7 @@ export function removeMobileActors(world: WorldState, ids: readonly string[]): W
   if (ids.length === 0) return world;
   if (ids.some(id => selectWorldEntity(world, id)?.kind !== 'npc-ship'))
     throw new Error('Removal requires live mobile actors.');
-  return parseWorldState({
+  return commitWorld({
     ...world,
     ...(world.fleet
       ? { fleet: { ...world.fleet, deployments: world.fleet.deployments.filter(link => !ids.includes(link.entityId)) } }
