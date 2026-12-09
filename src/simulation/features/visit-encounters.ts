@@ -3,7 +3,8 @@ import type { GameModule } from '../../content/game-module';
 import { selectPopulation } from '../../features/production/production';
 import { VisitEncounterResultSchema } from '../contracts/encounter-rules';
 import { createEncounterActor } from '../model/encounter-actor';
-import { parseWorldState, selectPlayerEntity, type NpcShipEntity, type WorldState } from '../model/world-state';
+import { commitWorld } from '../model/world-schema';
+import { selectPlayerEntity, type NpcShipEntity, type WorldState } from '../model/world-state';
 import { effectiveSystem } from './effective-stations';
 
 /** Entry-only operation, never called by restore or by a tick. The host commits
@@ -56,7 +57,7 @@ export function initializeVisitEncounters(world: WorldState, game: GameModule): 
       targetEntityId
     );
   });
-  return parseWorldState({
+  return commitWorld({
     ...world,
     randomState: result.randomState,
     nextEntitySequence: world.nextEntitySequence + ships.length,
