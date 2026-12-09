@@ -22,7 +22,6 @@ import type { TravelPresentationOptions } from '../ui/module-client';
 import type { AppStore } from './app-store';
 import { createDepartureHold } from './departure-hold';
 import type { ScenePreparation } from './scene-preparation';
-import { prepareTravelScene } from './travel-scene-preparation';
 
 interface TravelLifecycleView {
   readonly phase: RoutePhase;
@@ -144,7 +143,7 @@ export function createTravelLifecycle(
           selectPlayerEntity(state.world).location.systemId === operation.originSystemId
         );
       };
-      void Promise.all([prepareTravelScene(preview, gameModule.definition, isCurrent, scenes.prepare), hold.done])
+      void Promise.all([scenes.prepare(preview).then(isCurrent), hold.done])
         .then(([prepared]) => {
           if (!prepared || !isCurrent()) {
             if (active && revision === request) {

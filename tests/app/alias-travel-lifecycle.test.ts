@@ -3,8 +3,8 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import data from '../../modules/demo/public/game/module.json';
 import { createAppStore, type AppStore } from '../../src/app/app-store';
+import type { ScenePreparation } from '../../src/app/scene-preparation';
 import { createTravelLifecycle } from '../../src/app/travel-lifecycle';
-import { prepareTravelScene } from '../../src/app/travel-scene-preparation';
 import { createGameModule } from '../../src/content/game-module';
 import type { SaveSnapshot } from '../../src/persistence/save-snapshot';
 import { IDLE_PLAYER_CONTROLS } from '../../src/simulation/commands/player-controls';
@@ -12,11 +12,12 @@ import { selectPlayerEntity } from '../../src/simulation/model/world-state';
 import { rules } from '../fixtures/quiet-demo-rules';
 import { createTestScenes } from '../fixtures/spatial-presentation';
 
-vi.mock('../../src/app/travel-scene-preparation', () => ({ prepareTravelScene: vi.fn() }));
-const prepare = vi.mocked(prepareTravelScene);
+const prepare = vi.fn<ScenePreparation['prepare']>();
 const game = createGameModule(data, rules);
 const pair = ['weft-north-record', 'weft-south-record'];
 const flush = async () => {
+  await Promise.resolve();
+  await Promise.resolve();
   await Promise.resolve();
   await Promise.resolve();
   await Promise.resolve();
@@ -69,14 +70,11 @@ describe.each([0, 1])('alias divergence travel state %i', index => {
       store.getState().selectDestination({ destinationSystemId: 1 });
       const source = store.getState().world!;
       const saved = store.getState().captureSaveSnapshot();
-      const lifecycle = createTravelLifecycle(
-        store,
-        game,
-        { departureDurationMs: 0 },
-        vi.fn(),
-        createTestScenes(game, store)
-      );
-      let finish: ((ready: boolean) => void) | undefined;
+      const lifecycle = createTravelLifecycle(store, game, { departureDurationMs: 0 }, vi.fn(), {
+        ...createTestScenes(game, store),
+        prepare,
+      });
+      let finish: (() => void) | undefined;
       if (failure === 'preload rejection') prepare.mockRejectedValueOnce(new Error('Offline'));
       if (failure === 'pending disposal')
         prepare.mockImplementationOnce(
@@ -85,13 +83,13 @@ describe.each([0, 1])('alias divergence travel state %i', index => {
               finish = resolve;
             })
         );
-      if (failure === 'destination view error') prepare.mockResolvedValueOnce(true);
+      if (failure === 'destination view error') prepare.mockResolvedValueOnce(undefined);
       lifecycle.depart();
       if (failure === 'pending disposal') {
         expect(lifecycle.getSnapshot().phase).toBe('loading');
         lifecycle.dispose();
         lifecycle.activate();
-        finish!(true);
+        finish!();
       }
       await flush();
       if (failure === 'destination view error') {
@@ -104,7 +102,7 @@ describe.each([0, 1])('alias divergence travel state %i', index => {
       expect(store.getState().world!.lifecycle.activeStationVisit).toBe(source.lifecycle.activeStationVisit);
       expect(store.getState().captureSaveSnapshot()).toEqual(saved);
 
-      prepare.mockResolvedValue(true);
+      prepare.mockResolvedValue(undefined);
       lifecycle.depart();
       await flush();
       expect(lifecycle.getSnapshot().phase).toBe('arriving');

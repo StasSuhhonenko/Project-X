@@ -3,16 +3,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import data from '../../modules/demo/public/game/module.json';
 import { rules } from '../../modules/demo/rules';
 import { createAppStore } from '../../src/app/app-store';
+import type { ScenePreparation } from '../../src/app/scene-preparation';
 import { createTravelLifecycle } from '../../src/app/travel-lifecycle';
-import { prepareTravelScene } from '../../src/app/travel-scene-preparation';
 import { createGameModule } from '../../src/content/game-module';
 import { IDLE_PLAYER_CONTROLS } from '../../src/simulation/commands/player-controls';
 import { selectPlayerEntity } from '../../src/simulation/model/world-state';
 import { createTestScenes } from '../fixtures/spatial-presentation';
 
-vi.mock('../../src/app/travel-scene-preparation', () => ({ prepareTravelScene: vi.fn() }));
-const prepare = vi.mocked(prepareTravelScene);
+const prepare = vi.fn<ScenePreparation['prepare']>();
 const flush = async () => {
+  await Promise.resolve();
+  await Promise.resolve();
   await Promise.resolve();
   await Promise.resolve();
   await Promise.resolve();
@@ -33,7 +34,7 @@ function setup(departureDurationMs = 0, withAudio = false) {
     game,
     { departureDurationMs, hidePlayerDuringDeparture: true },
     vi.fn(),
-    createTestScenes(game, store)
+    { ...createTestScenes(game, store), prepare }
   );
   return { store, lifecycle };
 }
@@ -54,7 +55,7 @@ describe('scene travel ownership', () => {
     prepare.mockImplementation(
       () =>
         new Promise(resolve => {
-          finish = () => resolve(true);
+          finish = () => resolve(undefined);
         })
     );
     const { store, lifecycle } = setup((18 * 1000) / 13, true);
@@ -111,7 +112,7 @@ describe('scene travel ownership', () => {
         pause = vi.fn();
       }
     );
-    prepare.mockResolvedValue(true);
+    prepare.mockResolvedValue(undefined);
     const { store, lifecycle } = setup(0, true);
     lifecycle.depart();
     await flush();
@@ -126,7 +127,7 @@ describe('scene travel ownership', () => {
     prepare.mockImplementation(
       () =>
         new Promise(resolve => {
-          finish = () => resolve(true);
+          finish = () => resolve(undefined);
         })
     );
     const { store, lifecycle } = setup();
@@ -156,7 +157,7 @@ describe('scene travel ownership', () => {
     prepare.mockImplementation(
       () =>
         new Promise(resolve => {
-          finish = () => resolve(true);
+          finish = () => resolve(undefined);
         })
     );
     const { store, lifecycle } = setup();
@@ -172,7 +173,7 @@ describe('scene travel ownership', () => {
   });
 
   it('retains the exact paid arrival until its destination view is ready, then permits local dismissal', async () => {
-    prepare.mockResolvedValue(true);
+    prepare.mockResolvedValue(undefined);
     const { store, lifecycle } = setup();
     lifecycle.depart();
     expect(lifecycle.shouldHidePlayer()).toBe(true);
@@ -195,7 +196,7 @@ describe('scene travel ownership', () => {
   it.each(['dispose', 'view-error'] as const)(
     'rolls back the complete paid arrival on %s and releases its save lock',
     async failure => {
-      prepare.mockResolvedValue(true);
+      prepare.mockResolvedValue(undefined);
       const { store, lifecycle } = setup();
       const before = store.getState().world;
       lifecycle.depart();
@@ -217,7 +218,7 @@ describe('scene travel ownership', () => {
     prepare.mockImplementation(
       () =>
         new Promise(resolve => {
-          finish = () => resolve(true);
+          finish = () => resolve(undefined);
         })
     );
     const { store, lifecycle } = setup();
@@ -243,7 +244,7 @@ describe('scene travel ownership', () => {
     await flush();
     expect(lifecycle.getSnapshot()).toMatchObject({ errorKind: 'assets', errorRevision: 2, phase: 'ready' });
     expect(store.getState().world).toBe(before);
-    prepare.mockResolvedValue(true);
+    prepare.mockResolvedValue(undefined);
     lifecycle.depart();
     await flush();
     lifecycle.onViewReady(2);
