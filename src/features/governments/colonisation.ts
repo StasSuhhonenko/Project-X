@@ -4,7 +4,8 @@ import { appendGeneratedStation } from '../../simulation/features/construction';
 import { applyStandingUpdates, applyStrengthUpdate } from '../../simulation/model/lifecycle-state';
 import { publishPlayerNotice } from '../../simulation/model/player-feedback';
 import { applyProgressionDelta } from '../../simulation/model/progression-state';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
+import { commitWorld } from '../../simulation/model/world-schema';
+import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { selectPopulation } from '../production/production';
 import { applyPopulationUpdate } from '../production/production-state';
 import { assignSystemGovernments, selectSystemClassification, selectSystemGovernments } from './governments';
@@ -83,7 +84,7 @@ export function coloniseSystem(
       }
     }
   }
-  const candidate = publishPlayerNotice(parseWorldState({ ...next, randomState: result.randomState }), {
+  const candidate = publishPlayerNotice(commitWorld({ ...next, randomState: result.randomState }), {
     code: 'surface-mission',
     message: result.notice,
   });
