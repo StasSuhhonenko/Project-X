@@ -6,13 +6,13 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';
-import { AppStoreProvider } from '@engine/app/app-store-context';
 import { createContentCatalog } from '@engine/content/content-catalog';
 import { createGameModule } from '@engine/content/game-module';
 import { GameContentSchema } from '@engine/content/schemas/game-content';
 import { PixiSpatialConfigurationSchema } from '@engine/rendering/pixi/configuration';
 import { selectPlayerEntity, selectPlayerMovementState } from '@engine/simulation/model/world-state';
-import { GameHud } from '@engine/ui/game-hud';
+import { GameHudReadout } from '@engine/ui/game-hud-readout';
+import { selectGameHudView } from '@engine/ui/game-hud-view';
 import { readLocalJson, requireLocal } from '../../../tests/fixtures/local-evidence';
 import { lifecycleMetadata } from '../features/population/lifecycle-content';
 import spatialData from '../public/game/spatial.json';
@@ -110,7 +110,7 @@ describe('staged BM1 base content', () => {
     });
     expect(station!.location.position.x).toBeCloseTo(593.2);
     expect(station!.location.position.y).toBeCloseTo(414.35);
-    // C10a: visit encounter ships are allocated after the 18 authored entities
+    // Visit encounter ships are allocated after the 18 authored entities
     // (player, planet, 16 stations). No start authors an extra NPC.
     expect(store.getState().world!.nextEntitySequence).toBe(
       19 + store.getState().world!.entities.filter(isEncounterShip).length
@@ -263,7 +263,7 @@ describe('staged BM1 base content', () => {
     // Stations keep their recovered offset from the planet: (+86, -157).
     expect(station!.location.position.x).toBeCloseTo(placement.position.x + 86);
     expect(station!.location.position.y).toBeCloseTo(placement.position.y - 157);
-    // C10a: visit encounter ships are allocated after the 7 authored entities.
+    // Visit encounter ships are allocated after the 7 authored entities.
     expect(store.getState().world!.nextEntitySequence).toBe(
       8 + store.getState().world!.entities.filter(isEncounterShip).length
     );
@@ -302,12 +302,13 @@ describe('staged BM1 base content', () => {
       speedPerFrame: -1,
       notice: { sequence: 1, code: 'power-failure', message: 'Warning: Power Failure.' },
     });
+    const state = store.getState();
     const html = renderToStaticMarkup(
-      createElement(
-        AppStoreProvider,
-        { store: { ...store, getInitialState: store.getState } },
-        createElement(GameHud, { definition: module.definition })
-      )
+      createElement(GameHudReadout, {
+        definition: module.definition,
+        view: selectGameHudView(state)!,
+        onReturnToMenu: state.returnToMenu,
+      })
     );
     expect(html).toContain('role="alert"');
     expect(html).toContain('Warning: Power Failure.');
