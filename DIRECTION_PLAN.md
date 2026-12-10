@@ -5,6 +5,17 @@ readable, fast prototype base for two games: the BM1 port and a 2.5D top-down
 (Starcom-style) Freelancer-like game. Mechanics validated here are later ported
 to Godot/Unity.
 
+**Platform decisions (user, 2026-12-10):**
+- The new game's TypeScript version is a prototype. Its mechanics are proven
+  here and the game is rebuilt in Godot/Unity later, so the shared core only
+  has to serve the prototype phase.
+- BM1 stays on this web engine permanently. Its world model never has to become
+  general.
+- Any refactor that moves BM1 simulation code must reproduce the world state and
+  save JSON exactly at every checkpoint of replays recorded before the move.
+  Intended fidelity fixes land separately. The replays that guarded the engine
+  simplification can be restored from commit `d8eae20`.
+
 **Principle:** change gradually. BM1 works. Every step must leave both modules
 building and passing tests. Steps 1–3 are fixed. Steps 4–6 depend on what step 3
 shows.
@@ -80,27 +91,77 @@ before, and every later feature folder follows the same layout.
 
 **Done when:** the root has no logs, every remaining tool runs, and the plan fits on one screen.
 
-## 3. Second-game vertical slice (priority after step 1)
+## 3. Second-game vertical slice (next)
 
-Grow `modules/demo` into the new game's prototype, or add a new module beside it.
-Build a minimal core loop: flight in the Three.js angled view, one trade route,
-one faction with standing, one mission type.
+**Why the current engine does not fit:** the engine's core is BM1's visit world.
+A system has one planet at the local origin with stations placed around it and
+six-slot offers, the world is rebuilt on each arrival, and travel is a jump
+picked on a map. About 90 engine files depend on `WorldState`, and `main.tsx`
+always builds the shared app and store around `GameRules` and the BM1-shaped
+content schema. A Freelancer-like game needs large systems with many bodies,
+in-system warp rails and travel between systems. Stretching the visit world to cover both would send
+every BM1 code path through general code that has to recreate Flash quirks, so
+the new game gets its own world model instead.
 
-**Purpose:** test the ~32-member rules contract (`src/simulation/contracts/game-rules.ts`)
-against a second real game.
+**Decisions (user, 2026-12-10):**
+- The new game is a new module beside `modules/demo`. The demo stays the
+  independent check of the shared visit-world contracts.
+- It renders in a Three.js angled 2.5D view over a planar simulation.
+- The engine changes through a small seam first (3a). A full shared session
+  contract and save wrapper wait until both games actually need the same thing.
 
-**Done when:** the slice plays end to end, and the contract members that didn't
-fit or went unused are listed.
+**3a. Small seam (done and browser-accepted 2026-12-10).**
+- `src/main.tsx` is a thin host. It imports the selected module's `app.tsx`
+  through the `selected-game-app` alias and calls its `mountGame`
+  (`src/app/module-app.ts`) with the root element.
+- BM1 and the demo call `mountVisitWorldApp` (`src/app/visit-world-app.tsx`),
+  which holds the previous startup code unchanged around `App`, the app store,
+  `GameRules` and the content schema.
+- The build, module runner and boundary checker require `app.tsx`,
+  `public/game/module.json` and `renderer-policy.json`.
+- `modules/cosmos-outbound` is a placeholder that validates its own
+  `module.json` and draws a Three.js scene with the engine's camera and GPU
+  resource helpers.
+- The new module reuses the generic parts as they are: the fixed-step loop, frame
+  scheduler, browser simulation lifecycle, seeded random, development checks,
+  UI input ownership and session seed. Anything else moves into the engine only
+  when both games need it.
+- Deferred: the shared `module.json` header (id, version, title, tick rate). The
+  host does not need it, so it moves into the engine with the save-slot work in
+  3b, where both games need the module identity.
+
+Verified: typecheck; engine (1,063), BM1 (1,648), demo (18), Cosmos Outbound (2)
+and tool (142) tests; the boundary audit; and all three builds with their
+distribution checks. The BM1 build's chunk-size warning predates the change: the
+old 832 KB entry chunk is now a small host chunk plus a 741 KB app chunk.
+
+Done when BM1 and the demo build, pass their tests and a browser smoke check
+with no behavior change, and a placeholder module starts through the same host.
+
+**3b. Slice content.** The module is `modules/cosmos-outbound/`. Two systems,
+each with a star, a planet with a trading station, a second trading station, and
+two warp rails starting near the planet station: one to the second station and
+one to a placeholder chord port that links the systems. The player flies, rides
+the rails, docks, trades one commodity and saves. The
+[slice plan](modules/cosmos-outbound/docs/SLICE_PLAN.md) holds the full spec and
+acceptance, and the [travel model](modules/cosmos-outbound/docs/TRAVEL_MODEL.md)
+holds the travel rules. Both are local-only and not published.
+
+**Purpose:** find out which parts of the engine a second real game reuses, and
+grow the shared core only from that.
+
+**Done when:** the slice plays end to end in the browser, and this plan lists
+what the module reused, what moved into the engine and what stayed BM1-only.
 
 ## 4. Reshape engine contracts (driven by step 3)
 
-- Rename per-frame identifiers to per-tick across ~30 engine files (`speedPerFrame` etc.). The tick rate is already set per module (`frameRate` in `src/content/schemas/game-module.ts`).
+- Rename per-frame identifiers to per-tick in the shared core (25 engine files use `PerFrame` names today). The tick rate is already set per module (`framesPerSecond` in `src/content/schemas/game-module.ts`).
 - The new game authors content in per-second values and converts at content load. BM1 keeps its Flash values.
 - Move hooks that only BM1 uses from the engine into the BM1 module.
 - Done: removed `GAME_RULES_API_VERSION`. With every user in the same repo, the compiler is the compatibility check.
 - Done: objects are frozen in development and test builds only (`devFreeze`).
 
-**Done when:** both modules build and pass tests, and no engine contract carries BM1-only semantics.
+**Done when:** both modules build and pass tests, and the shared core carries no BM1-only semantics. The visit world that BM1 and the demo use may stay BM1-shaped, because BM1 stays on this engine.
 
 ## 5. Prepare the Godot/Unity port
 

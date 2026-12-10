@@ -82,7 +82,16 @@ The engine supplies scheduling, validated content catalogs, state ownership,
 input commands, and rendering infrastructure. It contains no BM1 start IDs,
 resource names, artwork paths, acceleration thresholds or game title.
 
-Each module has `rules.ts` exporting a `GameRules` object checked by TypeScript.
+Every module provides `app.tsx` exporting `mountGame` (`src/app/module-app.ts`).
+The browser host, `src/main.tsx`, imports it through the `selected-game-app`
+alias and owns only the root element and page lifetime; the module mounts its own
+content, store, UI and renderer and returns a disposer. A module may build its
+own world model this way (Cosmos Outbound does). BM1 and the demo share the
+visit world: their `app.tsx` calls `mountVisitWorldApp`
+(`src/app/visit-world-app.tsx`) with their rules and a lazy `client.tsx` import.
+The rest of this section describes that shared visit world.
+
+Each visit-world module has `rules.ts` exporting a `GameRules` object checked by TypeScript.
 The engine checks that the rules match the selected module ID and that its content
 has the required capabilities. `GameModuleSchema` validates `public/game/module.json`,
 which contains gameplay definitions, authoritative `combatGeometry`, `gameplayZoomLevels`,
@@ -92,8 +101,8 @@ positions in the six-slot planet offer tuple. Headless parsing and save validati
 require no image manifest or spatial loader.
 
 Each module also provides `client.tsx`, a module-owned spatial adapter (BM1 keeps
-it in `shell/spatial-presentation.ts`) and a reviewed `public/game/spatial.json`. The sole `selected-game-client` alias is imported by
-main. Its entry factory returns `EntryPresentation`, `loadGameplay()` and
+it in `shell/spatial-presentation.ts`) and a reviewed `public/game/spatial.json`. Its `app.tsx` imports
+`client.tsx` lazily, after content validation. Its entry factory returns `EntryPresentation`, `loadGameplay()` and
 `dispose()`. Only content and entry code are needed to publish the menu/store.
 `loadGameplay()` imports module-owned `gameplay-client` assembly, validates
 matching module identity/version, adapter data and rendering coverage, and returns
@@ -208,8 +217,8 @@ trusted reviewed TypeScript, not untrusted user scripts. JSON cannot import code
 There is no runtime upload, hot swap, or sandbox in this increment. Selecting a
 different rules module requires restarting development or rebuilding.
 
-The composition root imports `selected-game-rules`; Vite resolves this to exactly
-one module. It loads `/game/module.json`, validates it, checks that the rules ID
+The visit-world mount receives the rules from the module's `app.tsx`; Vite builds
+exactly one module. It loads `/game/module.json`, validates it, checks that the rules ID
 and API match, then constructs the catalog and store. Invalid loads cannot create
 partial sessions. The engine never imports a concrete module directly.
 
@@ -371,7 +380,9 @@ record](../modules/bm1/docs/presentation/STAR_ZOOM_RECOVERY.md).
 ## Authoring and selection
 
 Copy `modules/demo` to `modules/my-game`. Set `id` in the JSON and `moduleId` in
-`rules.ts` to `my-game`. Supply your own names, descriptions, balance, resources,
+`rules.ts` to `my-game`. A game with a different world model instead starts from
+`app.tsx`, `public/game/module.json` and `renderer-policy.json`, the files every
+module needs; see `modules/cosmos-outbound`. Supply your own names, descriptions, balance, resources,
 starts and assets; change rules for different mechanics. Use, in PowerShell:
 
 ```powershell
@@ -395,8 +406,8 @@ by Vite. Preserved originals and evidence have not been deleted or relocated.
 ## Entry presentation
 
 A module's `client.tsx` returns its `EntryPresentation` React component from the
-`selected-game-client` entry factory described above; only the browser
-composition root imports that alias. The module chooses where the component
+entry factory described above, which its `app.tsx` hands to the visit-world
+mount. The module chooses where the component
 lives (BM1: `shell/entry/`). A module may explicitly reuse the shared generic
 entry. The independent demo supplies its own presentation through this seam.
 
@@ -431,7 +442,7 @@ start fields beyond the identity triple require their own concrete contract.
 
 A module's `loadGameplay()` returns its `GameplayPresentation` from the
 module-owned `gameplay-client` assembly (BM1 keeps the component in `shell/`).
-The browser composition root awaits this preparation inside the same startup
+The visit-world app awaits this preparation inside the same startup
 error boundary as the entry. The independently authored demo explicitly
 implements it.
 

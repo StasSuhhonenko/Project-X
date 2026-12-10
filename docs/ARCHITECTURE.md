@@ -412,14 +412,16 @@ generates reviewed snapshots explicitly; normal builds must not rewrite them.
 - `rendering` and `ui` may consume simulation contracts and read models. They do not reach into feature internals.
 - `platform` implements browser-facing services through explicit interfaces. Simulation modules never call storage, audio or networking directly.
 - No runtime module imports recovery tools or generated ActionScript. Convert evidence into reviewed, typed content and maintained implementation first.
-- Shared `src/` never imports a concrete game module. Only the composition root
-  imports the build-selected rules, entry and gameplay presentation contracts. Modules receive immutable state and
+- Shared `src/` never imports a concrete game module. Only the browser host
+  (`src/main.tsx`) imports the build-selected module, through the
+  `selected-game-app` alias; the module's `app.tsx` composes the rest. Modules receive immutable state and
   typed inputs, never raw store mutation access. Build only one module's public
   assets and executable rules into each distribution.
 
-The React entry capability is defined in `src/ui/entry-presentation.ts` and
-provided by the `selected-game-client` build alias. Only `src/main.tsx` imports
-that alias. The entry factory completes after content validation inside the
+For visit-world modules, the React entry capability is defined in
+`src/ui/entry-presentation.ts` and provided by the module's `client.tsx`, which
+its `app.tsx` imports lazily and passes to `mountVisitWorldApp`
+(`src/app/visit-world-app.tsx`). The entry factory completes after content validation inside the
 bootstrap failure boundary; invalid entry data or a failed entry chunk cannot
 publish a store/root. Renderer/spatial and gameplay preparation are deferred
 until a new or restored session requests them. No scene/input/scheduler starts
@@ -748,7 +750,7 @@ saves validate canonical `combatGeometry`; they never load spatial manifests.
 saved `cameraZoom` remains a compatibility field with gameplay meaning. Visual
 camera angle, magnification and artwork have no authority over these values.
 
-Only `main.tsx` imports `selected-game-client`. A trusted module `client.tsx`
+Only the module's own `app.tsx` imports its `client.tsx`. A trusted module `client.tsx`
 validates its spatial document and closes over configuration needed by its React
 components and adapter. The host receives neutral components and a
 `SpatialPresentation`; no registry, concrete adapter fallback, graphics type or
