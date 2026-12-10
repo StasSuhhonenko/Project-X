@@ -13,8 +13,7 @@ function fixture(t, stager) {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const moduleRoot = path.join(root, 'modules/example');
   fs.mkdirSync(path.join(moduleRoot, 'public/game'), { recursive: true });
-  fs.writeFileSync(path.join(moduleRoot, 'rules.ts'), 'export const rules = {};');
-  fs.writeFileSync(path.join(moduleRoot, 'client.tsx'), 'export const createModuleClient = () => ({});');
+  fs.writeFileSync(path.join(moduleRoot, 'app.tsx'), 'export const mountGame = async () => () => {};');
   fs.writeFileSync(path.join(moduleRoot, 'public/game/module.json'), '{}');
   if (stager) {
     fs.mkdirSync(path.join(moduleRoot, 'recovery'));

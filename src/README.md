@@ -25,13 +25,15 @@ Simulation may consume content and neutral random primitives, but never app,
 platform, rendering, UI, React, Pixi or Zustand. Modules may consume shared
 contracts/helpers through the `@engine/*` alias (mapped to `src/*`), but never
 another module or the application store. Engine files keep relative imports. Only
-`main.tsx` imports the selected-module aliases. `tools/verify-runtime-boundaries.cjs`
+`main.tsx` imports the selected module, through the `selected-game-app` alias. `tools/verify-runtime-boundaries.cjs`
 checks these boundaries, for alias and relative imports alike.
 
 ## Follow execution
 
-`main.tsx` loads the build-selected rules, validates `/game/module.json`, imports
-the sole selected `client.tsx` entry factory, creates an isolated store and mounts
+`main.tsx` imports the build-selected module's `app.tsx` and calls its
+`mountGame` with the root element. BM1 and the demo pass their rules and a lazy
+`client.tsx` import to `app/visit-world-app.tsx`, which validates
+`/game/module.json`, loads the entry factory, creates an isolated store and mounts
 `App` with entry and deferred-gameplay capabilities. Once the entry reports
 `onPrepared`, `App` warms the module's `gameplay-client` in the background (it
 never mounts a scene). Starting, loading or restarting selects the world at once,

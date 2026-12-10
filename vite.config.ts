@@ -71,21 +71,18 @@ export function createRendererBoundaryPlugin(
 /**
  * Select one module at build time. Never use the repository public/ directory:
  * it may contain historical recovered files that must not enter another game.
- * GAME_MODULE supports a local folder with rules.ts and public/game/module.json.
+ * GAME_MODULE selects a local folder with app.tsx, public/game/module.json and
+ * renderer-policy.json. The module's app.tsx mounts everything else itself.
  */
 export default defineConfig(() => {
   const moduleId = process.env.GAME_MODULE ?? 'demo';
   if (!/^[a-z][a-z0-9-]*$/.test(moduleId)) throw new Error('Invalid GAME_MODULE folder name.');
   const moduleRoot = path.resolve('modules', moduleId);
-  const client = path.join(moduleRoot, 'client.tsx');
+  const app = path.join(moduleRoot, 'app.tsx');
   // Reviewed snapshots are normal build inputs. Recovery/staging is an explicit
   // developer operation; a build must never rewrite content or need originals.
-  if (
-    !existsSync(path.join(moduleRoot, 'rules.ts')) ||
-    !existsSync(path.join(moduleRoot, 'public/game/module.json')) ||
-    !existsSync(client)
-  )
-    throw new Error(`Selected module ${moduleId} needs rules.ts, client.tsx and public/game/module.json.`);
+  if (!existsSync(app) || !existsSync(path.join(moduleRoot, 'public/game/module.json')))
+    throw new Error(`Selected module ${moduleId} needs app.tsx and public/game/module.json.`);
   const policyFile = path.join(moduleRoot, 'renderer-policy.json');
   if (!existsSync(policyFile)) throw new Error(`Selected module ${moduleId} needs renderer-policy.json.`);
   const policy = RendererPolicySchema.parse(JSON.parse(readFileSync(policyFile, 'utf8')));
@@ -105,8 +102,7 @@ export default defineConfig(() => {
     resolve: {
       alias: {
         '@engine': path.resolve('src'),
-        'selected-game-rules': path.join(moduleRoot, 'rules.ts'),
-        'selected-game-client': client,
+        'selected-game-app': app,
       },
     },
     build: {

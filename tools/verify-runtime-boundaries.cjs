@@ -106,6 +106,7 @@ function auditRuntime(projectRoot) {
       }
       if (
         [
+          'selected-game-app',
           'selected-game-rules',
           'selected-game-client',
           'selected-game-presentation',
@@ -113,7 +114,7 @@ function auditRuntime(projectRoot) {
         ].includes(specifier) &&
         relativeFile !== 'src/main.tsx'
       ) {
-        reasons.push('only the composition root can import selected module capabilities');
+        reasons.push('only the host (src/main.tsx) can import the selected module');
       }
       if (headless(relativeFile)) {
         if (graphics(specifier) || /^(?:react|react-dom|zustand)(?:\/|$)/.test(specifier)) {
