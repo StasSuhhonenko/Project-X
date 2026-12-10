@@ -335,7 +335,7 @@ export function initializeConstructionPresence(world: WorldState, game: GameModu
   return commitWorld(composeConstructionPresence(world));
 }
 
-/** Compose visit-local links before the outer world boundary is parsed. */
+/** Compose visit-local links. The caller commits the resulting world. */
 export function composeConstructionPresence(world: WorldState): WorldState {
   if (!world.construction) return world;
   const player = selectPlayerEntity(world),

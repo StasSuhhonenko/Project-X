@@ -69,8 +69,8 @@ export function submitTextCommand(
             }
       ),
     };
-    // Assignment performs the single final world parse when it has writes.
-    // Without experience writes, this feature owns that one parse instead.
+    // With experience writes, the progression owner validates them and commits
+    // the world. Without them, this feature commits it.
     const next =
       Object.keys(result.experience).length > 0
         ? applyProgressionAssignment(candidate, result.experience, game.definition.progression)
