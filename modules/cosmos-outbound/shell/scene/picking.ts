@@ -16,6 +16,9 @@ export function attachPicking(
   const plane = new Plane(new Vector3(0, 1, 0), 0);
   const cursor = new Vector2();
   const hit = new Vector3();
+  // The camera follows the ship, so a still cursor points at a moving world
+  // spot. Keep the last screen point and reproject it after every camera move.
+  let screen: Readonly<{ x: number; y: number; width: number; height: number }> | null = null;
   const coordinates = (event: PointerEvent) => {
     if (event.target !== canvas) return null;
     const bounds = canvas.getBoundingClientRect();
@@ -32,19 +35,31 @@ export function attachPicking(
   const move = (event: PointerEvent) => {
     const point = coordinates(event);
     if (!point) return;
-    cursor.set((point.x / point.bounds.width) * 2 - 1, 1 - (point.y / point.bounds.height) * 2);
+    screen = { x: point.x, y: point.y, width: point.bounds.width, height: point.bounds.height };
+    reproject();
+  };
+  /** Report the flight-plane point under the last cursor position, in world metres. */
+  const reproject = () => {
+    if (!screen) return;
+    cursor.set((screen.x / screen.width) * 2 - 1, 1 - (screen.y / screen.height) * 2);
     raycaster.setFromCamera(cursor, camera);
     const intersection = raycaster.ray.intersectPlane(plane, hit);
     source().onCursorWorld(intersection ? { x: hit.x, y: hit.z } : null);
   };
-  const leave = () => source().onCursorWorld(null);
+  const leave = () => {
+    screen = null;
+    source().onCursorWorld(null);
+  };
   canvas.addEventListener('pointerdown', select);
   canvas.addEventListener('pointermove', move);
   canvas.addEventListener('pointerleave', leave);
-  return () => {
-    canvas.removeEventListener('pointerdown', select);
-    canvas.removeEventListener('pointermove', move);
-    canvas.removeEventListener('pointerleave', leave);
-    leave();
+  return {
+    reproject,
+    dispose: () => {
+      canvas.removeEventListener('pointerdown', select);
+      canvas.removeEventListener('pointermove', move);
+      canvas.removeEventListener('pointerleave', leave);
+      leave();
+    },
   };
 }

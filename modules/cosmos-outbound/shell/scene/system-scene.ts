@@ -107,18 +107,17 @@ export function startSystemScene(
     let system: ReturnType<typeof createSystemObjects> | null = null;
     cleanups.push(() => system?.dispose());
     let screenObjects: readonly ScreenObject[] = [];
-    cleanups.push(
-      attachPicking(renderer.domElement, rig.camera, () => {
-        const current = props();
-        const state = current.getState();
-        return {
-          objects: state.systemId === systemId ? screenObjects : [],
-          docked: state.travel.mode === 'docked',
-          onSelect: current.onSelect,
-          onCursorWorld: current.onCursorWorld,
-        };
-      })
-    );
+    const picking = attachPicking(renderer.domElement, rig.camera, () => {
+      const current = props();
+      const state = current.getState();
+      return {
+        objects: state.systemId === systemId ? screenObjects : [],
+        docked: state.travel.mode === 'docked',
+        onSelect: current.onSelect,
+        onCursorWorld: current.onCursorWorld,
+      };
+    });
+    cleanups.push(picking.dispose);
     let previousTime: number | null = null;
     let previousMode = initial.travel.mode;
     let catchAge = Infinity;
@@ -159,6 +158,7 @@ export function startSystemScene(
           dirty = false;
         }
         const metresPerPixel = rig.update(state.ship.position, targetViewWidth(state.travel.mode), seconds);
+        picking.reproject();
         stars.resize(viewport.width * metresPerPixel, viewport.height * metresPerPixel);
         ship.root.position.set(state.ship.position.x, 0, state.ship.position.y);
         ship.root.rotation.y = modelYaw(state.ship.heading);

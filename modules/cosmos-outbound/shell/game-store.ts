@@ -43,6 +43,22 @@ type GameActions = Readonly<{
   tick(): void;
 }>;
 type StoreState = SessionState & GameActions;
+/**
+ * Development builds and tests freeze every published game so an accidental
+ * write through a shared reference fails loudly instead of corrupting state.
+ * Production skips the walk; the state is read-only by type there.
+ */
+function published(game: GameState): GameState {
+  if (!import.meta.env.DEV) return game;
+  const freeze = (value: unknown): void => {
+    if (typeof value !== 'object' || value === null || Object.isFrozen(value)) return;
+    Object.values(value).forEach(freeze);
+    Object.freeze(value);
+  };
+  freeze(game);
+  return game;
+}
+
 const errorMessage = (error: unknown): string =>
   error instanceof Error ? error.message : 'The save slot is unavailable.';
 
@@ -51,6 +67,9 @@ export function createGameStore(content: GameContent, slot: SaveSlotStorage) {
   let refusalSeconds = 0;
   // A new session invalidates asynchronous reads from the old entry screen.
   let session = 0;
+  // Writes run one after another, even across sessions, so an older write can
+  // never finish after a newer one and leave stale data in the slot.
+  let pendingWrite: Promise<void> = Promise.resolve();
   const store = createStore<StoreState>((set, get) => {
     const publish = (result: CommandResult): void => {
       if (!result.ok) {
@@ -60,15 +79,17 @@ export function createGameStore(content: GameContent, slot: SaveSlotStorage) {
       }
       refusalSeconds = 0;
       const saving = get().saveStatus === 'saving';
+      const game = published(result.state);
       set({
-        game: result.state,
-        displayedGame: result.state,
+        game,
+        displayedGame: game,
         refusal: null,
         saveStatus: saving ? 'saving' : 'idle',
         saveMessage: saving ? get().saveMessage : null,
       });
     };
-    const beginSession = (game: GameState): void => {
+    const beginSession = (initial: GameState): void => {
+      const game = published(initial);
       session += 1;
       displayTicks = 0;
       refusalSeconds = 0;
@@ -166,7 +187,10 @@ export function createGameStore(content: GameContent, slot: SaveSlotStorage) {
         const requestSession = session;
         set({ saveStatus: 'saving', saveMessage: 'Saving…' });
         try {
-          await slot.write(JSON.stringify(captureSave(current.game, content)));
+          const json = JSON.stringify(captureSave(current.game, content));
+          const write = pendingWrite.then(() => slot.write(json));
+          pendingWrite = write.catch(() => undefined);
+          await write;
           if (requestSession === session) set({ saveStatus: 'saved', saveMessage: 'Game saved.', slotStatus: 'ready' });
         } catch (error) {
           if (requestSession === session)
@@ -176,10 +200,12 @@ export function createGameStore(content: GameContent, slot: SaveSlotStorage) {
       tick: () => {
         const current = get();
         if (!current.game) return;
-        const game = advanceGame(
-          current.game,
-          deriveFlightControls(current.game, current.heldKeys, current.mouseSteering, current.cursorWorld),
-          content
+        const game = published(
+          advanceGame(
+            current.game,
+            deriveFlightControls(current.game, current.heldKeys, current.mouseSteering, current.cursorWorld),
+            content
+          )
         );
         displayTicks = (displayTicks + 1) % 6;
         refusalSeconds = Math.max(0, refusalSeconds - TICK_SECONDS);

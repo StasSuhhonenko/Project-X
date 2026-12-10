@@ -12,9 +12,12 @@ export function deriveFlightControls(
   mouseSteering: boolean,
   cursorWorld: Position | null
 ): FlightControls {
+  // Holding either turn key overrides the mouse, even when A and D cancel out.
+  const turnKeyHeld = heldKeys.KeyA || heldKeys.KeyD;
   return {
     throttle: (Number(heldKeys.KeyW) - Number(heldKeys.KeyS)) as -1 | 0 | 1,
     turn: (Number(heldKeys.KeyD) - Number(heldKeys.KeyA)) as -1 | 0 | 1,
-    targetHeading: mouseSteering && cursorWorld ? headingTowards(game.ship.position, cursorWorld) : null,
+    targetHeading:
+      mouseSteering && cursorWorld && !turnKeyHeld ? headingTowards(game.ship.position, cursorWorld) : null,
   };
 }

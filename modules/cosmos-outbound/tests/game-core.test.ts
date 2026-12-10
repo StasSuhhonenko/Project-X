@@ -234,19 +234,29 @@ describe('calendar and saves', () => {
     }
   );
 
-  it('round-trips JSON and continues deterministically, independently of content version', () => {
-    const approach = tick(success(engageRail(nearRail(), rail.stationIds[0]!, content)), 100);
-    const save = captureSave(approach, content);
-    expect(save).toMatchObject({ moduleId: 'cosmos-outbound', saveFormat: 1 });
-    const restored = restoreSave(JSON.parse(JSON.stringify(save)), { ...content, version: '0.9.9' });
-    expect(restored).toEqual(approach);
-    expect(tick(restored, 2200)).toEqual(tick(approach, 2200));
+  it('round-trips a docked save through JSON and continues deterministically', () => {
+    const docked = success(trade(createNewGame(content), 'buy', 3, content));
+    const save = captureSave(docked, content);
+    expect(save).toMatchObject({ moduleId: 'cosmos-outbound', moduleVersion: content.version, saveFormat: 1 });
+    const restored = restoreSave(JSON.parse(JSON.stringify(save)), content);
+    expect(restored).toEqual(docked);
+    const undocked = success(undock(restored, content));
+    expect(tick(undocked, 600)).toEqual(tick(success(undock(docked, content)), 600));
   });
 
-  it.each(['foreign', 'format', 'malformed', 'system', 'station', 'rail', 'port', 'capacity', 'timer'])(
+  it('refuses to capture a game in flight', () => {
+    expect(() => captureSave(flying(), content)).toThrow('docked');
+  });
+
+  it('rejects a save written by another module version', () => {
+    const save = captureSave(createNewGame(content), content);
+    expect(() => restoreSave(save, { ...content, version: '0.9.9' })).toThrow('version');
+  });
+
+  it.each(['foreign', 'format', 'malformed', 'system', 'station', 'rail', 'port', 'capacity', 'pose', 'moving'])(
     'rejects %s saves',
     fault => {
-      const save: { moduleId: string; saveFormat: number; state: GameState } = structuredClone(
+      const save: { moduleId: string; moduleVersion: string; saveFormat: number; state: GameState } = structuredClone(
         captureSave(createNewGame(content), content)
       );
       if (fault === 'foreign') save.moduleId = 'demo';
@@ -260,8 +270,9 @@ describe('calendar and saves', () => {
       if (fault === 'port')
         save.state = { ...save.state, travel: { mode: 'port-transit', portId: second.port.id, elapsedSeconds: 0 } };
       if (fault === 'capacity') save.state = { ...save.state, cargo: 21 };
-      if (fault === 'timer')
-        save.state = { ...save.state, travel: { mode: 'port-transit', portId: first.port.id, elapsedSeconds: 3 } };
+      if (fault === 'pose') save.state = { ...save.state, ship: { ...save.state.ship, position: { x: 0, y: 0 } } };
+      if (fault === 'moving')
+        save.state = { ...save.state, ship: { ...save.state.ship, speed: content.ship.railSpeed } };
       expect(() => restoreSave(save, content)).toThrow();
     }
   );

@@ -109,21 +109,35 @@ describe('session store actions', () => {
     });
   });
 
-  it('clears the old system selection and cursor on port arrival', async () => {
-    const initial = createNewGame(content);
-    const transit = {
-      ...initial,
-      travel: {
-        mode: 'port-transit' as const,
-        portId: content.systems[0]!.port.id,
-        elapsedSeconds: content.portTransitSeconds - 1 / 120,
-      },
+  it('clears the old system selection and cursor on port arrival', () => {
+    const store = createGameStore(content, slot());
+    const actions = store.getState();
+    const [first] = content.systems;
+    const run = (count: number) => ticks(actions.tick, count);
+    const engage = (id: string) => {
+      actions.select(id);
+      actions.interact();
     };
-    const store = createGameStore(content, slot(JSON.stringify(captureSave(transit, content))));
-    await store.getState().continueGame();
-    store.getState().select(content.systems[0]!.port.id);
-    store.getState().setCursorWorld({ x: 1, y: 2 });
-    store.getState().tick();
+    // Fly the authored route to the chord port through the same actions the keys use.
+    actions.startNewGame();
+    actions.interact();
+    actions.toggleCruise();
+    run(360);
+    engage(first!.rails[0]!.stationIds[0]!);
+    run(2100 + 360);
+    engage(first!.stations[1]!.id);
+    actions.interact();
+    actions.toggleCruise();
+    run(360);
+    engage(first!.rails[0]!.stationIds[5]!);
+    run(2100 + 720);
+    engage(first!.rails[1]!.stationIds[0]!);
+    run(2100 + 360);
+    engage(first!.port.id);
+    expect(store.getState().game!.travel.mode).toBe('port-transit');
+    run(content.portTransitSeconds * 60 - 1);
+    actions.setCursorWorld({ x: 1, y: 2 });
+    actions.tick();
     expect(store.getState()).toMatchObject({ selectedId: null, cursorWorld: null });
     expect(store.getState().game!.systemId).toBe(content.systems[1]!.id);
     expect(store.getState().displayedGame).toBe(store.getState().game);
@@ -151,6 +165,43 @@ describe('entry and station persistence', () => {
     await saving;
     expect(store.getState().saveStatus).toBe('saved');
   });
+  it('finishes an earlier session write before starting a newer one', async () => {
+    const finishers: (() => void)[] = [];
+    const storage = slot();
+    vi.mocked(storage.write).mockImplementation(
+      () =>
+        new Promise<void>(resolve => {
+          finishers.push(resolve);
+        })
+    );
+    const store = createGameStore(content, storage);
+    store.getState().startNewGame();
+    const first = store.getState().save();
+    store.getState().startNewGame();
+    store.getState().buy(1);
+    const second = store.getState().save();
+    await Promise.resolve();
+    // The newer write waits in the queue until the older one settles.
+    expect(storage.write).toHaveBeenCalledTimes(1);
+    finishers[0]!();
+    await first;
+    await vi.waitFor(() => expect(storage.write).toHaveBeenCalledTimes(2));
+    finishers[1]!();
+    await second;
+    expect(JSON.parse(vi.mocked(storage.write).mock.calls[1]![0]).state.cargo).toBe(1);
+    expect(store.getState().saveStatus).toBe('saved');
+  });
+
+  it('freezes published games in development so aliases cannot mutate them', () => {
+    const store = createGameStore(content, slot());
+    store.getState().startNewGame();
+    const game = store.getState().game!;
+    expect(Object.isFrozen(game.ship.position)).toBe(true);
+    store.getState().interact();
+    store.getState().tick();
+    expect(Object.isFrozen(store.getState().game!.ship)).toBe(true);
+  });
+
   it('reports an empty slot and invalid JSON or incompatible saves without publishing a game', async () => {
     for (const json of [null, '{', JSON.stringify({ moduleId: 'other' })]) {
       const store = createGameStore(content, slot(json));

@@ -124,10 +124,11 @@ export function createSystemObjects(system: SystemContent, models: ModelBank, ov
     update: (
       metresPerPixel: number,
       selectedId: string | null,
-      project: (point: Position) => Omit<ScreenObject, 'id'>
+      project: (point: Position) => Omit<ScreenObject, 'id' | 'radius'>
     ): readonly ScreenObject[] =>
       objects.map(object => {
-        object.root.scale.setScalar(minimumSizeScale(object.diameter, 32, metresPerPixel));
+        const scale = minimumSizeScale(object.diameter, 32, metresPerPixel);
+        object.root.scale.setScalar(scale);
         object.highlight.visible = selectedId === object.id;
         const point = project(object.position);
         if (object.label) {
@@ -135,7 +136,8 @@ export function createSystemObjects(system: SystemContent, models: ModelBank, ov
           object.label.style.transform = `translate(${point.x}px, ${point.y + 26}px) translateX(-50%)`;
           object.label.style.color = selectedId === object.id ? '#ffda8b' : '#cfdeeb';
         }
-        return { id: object.id, ...point };
+        // Half the displayed diameter, so clicks anywhere on the drawn model select it.
+        return { id: object.id, ...point, radius: (object.diameter * scale) / 2 / metresPerPixel };
       }),
     dispose: () => {
       objects.forEach(object => object.label?.remove());

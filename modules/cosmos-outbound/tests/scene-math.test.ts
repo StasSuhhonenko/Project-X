@@ -36,16 +36,22 @@ describe('system view presentation', () => {
 
   it('picks the nearest visible centre within 30 CSS pixels and never picks while docked', () => {
     const objects = [
-      { id: 'hidden', x: 0, y: 0, visible: false },
-      { id: 'farther', x: 20, y: 0, visible: true },
-      { id: 'nearest', x: 10, y: 0, visible: true },
+      { id: 'hidden', x: 0, y: 0, radius: 0, visible: false },
+      { id: 'farther', x: 20, y: 0, radius: 0, visible: true },
+      { id: 'nearest', x: 10, y: 0, radius: 0, visible: true },
     ];
     expect(pickNearest(objects, 0, 0)).toBe('nearest');
     expect(pickNearest(objects, 0, 0, true)).toBeNull();
     expect(pickNearest(objects, 100, 100)).toBeNull();
     expect(pickNearest([], 0, 0)).toBeNull();
-    expect(pickNearest([{ id: 'edge', x: 30, y: 0, visible: true }], 0, 0)).toBe('edge');
-    expect(pickNearest([{ id: 'outside', x: 30.01, y: 0, visible: true }], 0, 0)).toBeNull();
+    expect(pickNearest([{ id: 'edge', x: 30, y: 0, radius: 0, visible: true }], 0, 0)).toBe('edge');
+    expect(pickNearest([{ id: 'outside', x: 30.01, y: 0, radius: 0, visible: true }], 0, 0)).toBeNull();
+  });
+
+  it('picks a large object anywhere within its displayed footprint', () => {
+    const station = { id: 'station', x: 0, y: 0, radius: 70, visible: true };
+    expect(pickNearest([station], 65, 0)).toBe('station');
+    expect(pickNearest([station], 71, 0)).toBeNull();
   });
 
   it('forms the bubble only in the final approach second and dissolves after the catch', () => {

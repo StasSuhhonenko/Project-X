@@ -25,11 +25,25 @@ describe('held flight controls', () => {
     });
   });
 
-  it('uses the scene cursor only in mouse steering mode, retaining keyboard turns for the core override', () => {
+  it('uses the scene cursor only in mouse steering mode and while no turn key is held', () => {
     const cursor = { x: game.ship.position.x + 100, y: game.ship.position.y };
-    const keys = { ...RELEASED_KEYS, KeyA: true };
-    expect(deriveFlightControls(game, keys, true, cursor)).toEqual({ throttle: 0, turn: -1, targetHeading: 90 });
-    expect(deriveFlightControls(game, keys, false, cursor).targetHeading).toBeNull();
-    expect(deriveFlightControls(game, keys, true, null).targetHeading).toBeNull();
+    expect(deriveFlightControls(game, RELEASED_KEYS, true, cursor)).toEqual({
+      throttle: 0,
+      turn: 0,
+      targetHeading: 90,
+    });
+    expect(deriveFlightControls(game, RELEASED_KEYS, false, cursor).targetHeading).toBeNull();
+    expect(deriveFlightControls(game, RELEASED_KEYS, true, null).targetHeading).toBeNull();
+    expect(deriveFlightControls(game, { ...RELEASED_KEYS, KeyA: true }, true, cursor)).toEqual({
+      throttle: 0,
+      turn: -1,
+      targetHeading: null,
+    });
+    // Opposing turn keys cancel the turn but still override the mouse.
+    expect(deriveFlightControls(game, { ...RELEASED_KEYS, KeyA: true, KeyD: true }, true, cursor)).toEqual({
+      throttle: 0,
+      turn: 0,
+      targetHeading: null,
+    });
   });
 });
