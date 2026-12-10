@@ -46,6 +46,10 @@ tmp/
 modules/*
 !modules/demo/
 !modules/bm1/
+!modules/cosmos-outbound/
+# Cosmos Outbound design documents (travel model, slice plan) stay local by
+# user decision (2026-12-10); only the module's code and README are published.
+modules/cosmos-outbound/docs/
 modules/*/tools/
 modules/bm1/recovery/
 # Protect private workspaces that have yet to move local recovery files.
