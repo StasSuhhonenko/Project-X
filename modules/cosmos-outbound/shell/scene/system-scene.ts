@@ -3,11 +3,11 @@ import { modelYaw } from '@engine/rendering/three/camera';
 import { createCameraRig } from './camera-rig';
 import { loadModels } from './models';
 import { attachPicking } from './picking';
-import { bubbleOpacity, minimumSizeScale, targetViewWidth, transitOpacity, type ScreenObject } from './scene-math';
+import { bubbleOpacity, chordEffect, minimumSizeScale, targetViewWidth, type ScreenObject } from './scene-math';
+import { createSpacetimeEffects, SHIP_LAYER } from './spacetime-effects';
 import { createStarfield } from './starfield';
 import { createSystemObjects } from './system-objects';
 import type { SystemViewportProps } from './system-viewport';
-import { createWarpBubble } from './warp-bubble';
 
 /** This owner alone schedules frames. All state and callbacks are read through
  * the current-props function; UI changes do not replace the WebGL context. */
@@ -84,9 +84,9 @@ export function startSystemScene(
     const stars = createStarfield();
     rig.camera.add(stars.root);
     cleanups.push(stars.dispose);
-    const bubble = createWarpBubble();
-    scene.add(bubble.root);
-    cleanups.push(bubble.dispose);
+    rig.camera.layers.enable(SHIP_LAYER);
+    const effects = createSpacetimeEffects();
+    cleanups.push(effects.dispose);
     let dirty = true;
     let previousDpr = 0;
     const observer = new ResizeObserver(() => {
@@ -102,6 +102,7 @@ export function startSystemScene(
     }
     cleanups.push(models.dispose);
     const ship = models.instantiate('ship');
+    ship.root.traverse(part => part.layers.set(SHIP_LAYER));
     scene.add(ship.root);
     let systemId = '';
     let system: ReturnType<typeof createSystemObjects> | null = null;
@@ -153,7 +154,7 @@ export function startSystemScene(
           viewport.height = Math.max(1, host.clientHeight);
           renderer.setPixelRatio(dpr);
           renderer.setSize(viewport.width, viewport.height, false);
-          bubble.resize(Math.max(1, Math.floor(viewport.width * dpr)), Math.max(1, Math.floor(viewport.height * dpr)));
+          effects.resize(Math.max(1, Math.floor(viewport.width * dpr)), Math.max(1, Math.floor(viewport.height * dpr)));
           previousDpr = dpr;
           dirty = false;
         }
@@ -162,17 +163,25 @@ export function startSystemScene(
         stars.resize(viewport.width * metresPerPixel, viewport.height * metresPerPixel);
         ship.root.position.set(state.ship.position.x, 0, state.ship.position.y);
         ship.root.rotation.y = modelYaw(state.ship.heading);
-        const shipScale = minimumSizeScale(ship.diameter, 28, metresPerPixel);
-        ship.root.scale.setScalar(shipScale);
+        // Effect sizes follow the displayed ship, including its minimum pixel size.
+        const shipSize = ship.diameter * minimumSizeScale(ship.diameter, 28, metresPerPixel);
+        const chord = chordEffect(state.travel, current.content.portTransitSeconds, arrivalAge);
+        // The ship drops through the opened brane into the bulk.
+        ship.root.scale.setScalar((shipSize / ship.diameter) * (1 - 0.75 * chord.sink));
         ship.root.visible = state.travel.mode !== 'docked';
         screenObjects = system!.update(metresPerPixel, current.selectedId, rig.project);
-        bubble.root.position.copy(ship.root.position);
-        bubble.root.rotation.y = ship.root.rotation.y;
-        // The shell encloses the displayed ship, including its minimum pixel size.
-        bubble.root.scale.setScalar(ship.diameter * shipScale * 0.9);
-        bubble.update(bubbleOpacity(state.travel, current.content.railLaunchSeconds, catchAge), milliseconds / 1000);
-        fade.style.opacity = String(transitOpacity(state.travel, current.content.portTransitSeconds, arrivalAge));
-        bubble.render(renderer, scene, rig.camera, ship.root);
+        fade.style.opacity = String(chord.fade);
+        effects.render(renderer, scene, rig.camera, {
+          ship: state.ship.position,
+          heading: state.ship.heading,
+          bubble: bubbleOpacity(state.travel, current.content.railLaunchSeconds, catchAge),
+          bubbleRadius: shipSize * 2,
+          grid: chord.grid,
+          throat: chord.throat,
+          throatRadius: shipSize * 2.5,
+          gridSpacing: metresPerPixel * 48,
+          seconds: milliseconds / 1000,
+        });
         frame = requestAnimationFrame(draw);
       } catch (error) {
         fail(error);

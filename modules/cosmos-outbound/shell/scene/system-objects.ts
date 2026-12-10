@@ -19,6 +19,7 @@ import type { SystemContent } from '../../world/content-schema';
 import { headingTowards, railStationPosition, type Position } from '../../world/geometry';
 import type { ModelBank, ModelName } from './models';
 import { minimumSizeScale, type ScreenObject } from './scene-math';
+import { SHIP_LAYER } from './spacetime-effects';
 
 export function createSystemObjects(system: SystemContent, models: ModelBank, overlay: HTMLElement) {
   const resources = createThreeResources();
@@ -89,7 +90,10 @@ export function createSystemObjects(system: SystemContent, models: ModelBank, ov
   // the single star useful as illumination throughout this stylised system.
   const light = new PointLight(0xffe6bc, 3, 0, 0);
   light.position.copy(star.position);
-  root.add(star, planet, light, new AmbientLight(0x7589a7, 0.55));
+  const ambient = new AmbientLight(0x7589a7, 0.55);
+  // The ship is sometimes drawn in a pass of its own; it keeps the same light.
+  [light, ambient].forEach(item => item.layers.enable(SHIP_LAYER));
+  root.add(star, planet, light, ambient);
 
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 128;

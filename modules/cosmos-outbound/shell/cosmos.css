@@ -153,6 +153,71 @@
   text-align: center;
   font-size: 13px;
 }
+.cosmos-minimap {
+  position: absolute;
+  right: 18px;
+  bottom: 70px;
+  width: 330px;
+  padding: 10px 14px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.cosmos-minimap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 4px;
+  overflow: visible;
+}
+.cosmos-map-star {
+  fill: #ffd98f;
+}
+.cosmos-map-planet {
+  fill: #4f7fae;
+}
+.cosmos-map-rail {
+  stroke: #3d6f96;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+.cosmos-map-hit {
+  fill: transparent;
+}
+.cosmos-map-pickable {
+  cursor: pointer;
+}
+.cosmos-map-station {
+  fill: #d4e6f5;
+}
+.cosmos-map-port {
+  fill: #b7a1ff;
+}
+.cosmos-map-rail-station {
+  fill: #8fc2e6;
+}
+.cosmos-map-pickable:hover .cosmos-map-hit {
+  fill: #9ac9eb26;
+}
+.cosmos-map-selected {
+  fill: none;
+  stroke: #ffd074;
+  stroke-width: 1.5;
+}
+.cosmos-map-label {
+  fill: #b8cadb;
+  font-size: 9px;
+  pointer-events: none;
+}
+.cosmos-map-ship {
+  fill: #9cf0c4;
+  stroke: #04110b;
+  stroke-width: 0.8;
+  pointer-events: none;
+}
+.cosmos-map-ship-away {
+  fill: none;
+  stroke: #9cf0c4;
+  stroke-width: 1.2;
+}
 .cosmos-station {
   position: absolute;
   width: min(510px, calc(100% - 36px));
@@ -227,6 +292,11 @@
   }
   .cosmos-speed {
     font-size: 25px;
+  }
+  .cosmos-minimap {
+    top: 18px;
+    bottom: auto;
+    width: 220px;
   }
 }
 @media (max-height: 700px) {

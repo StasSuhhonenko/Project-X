@@ -4,6 +4,7 @@ import { useGameSelector, useGameStore } from './game-context';
 import { gameIntent } from './game-intent';
 import { startGameLoop } from './game-loop';
 import { Hud } from './hud/hud';
+import { Minimap } from './hud/minimap';
 import { SystemViewport } from './scene/system-viewport';
 import { StationPanel } from './station/station-panel';
 
@@ -24,6 +25,7 @@ export function GameScreen({ content }: { readonly content: GameContent }) {
         onCursorWorld={intent.cursorWorld}
       />
       <Hud content={content} />
+      <Minimap content={content} onSelect={intent.select} />
       {docked && <StationPanel content={content} />}
     </main>
   );

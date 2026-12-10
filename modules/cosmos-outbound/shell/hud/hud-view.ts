@@ -1,8 +1,8 @@
 import { travelScale } from '../../features/clock/clock';
 import type { GameContent } from '../../world/content-schema';
-import { currentSystem, stationById } from '../../world/content-view';
+import { currentSystem, selectableObjects, type SelectableObject } from '../../world/content-view';
 import type { GameState } from '../../world/game-state';
-import { distance, railStationPosition } from '../../world/geometry';
+import { distance } from '../../world/geometry';
 
 const LIGHT_SPEED = 299_792_458;
 const ASTRONOMICAL_UNIT = 149_597_870_700;
@@ -46,29 +46,19 @@ const MODE_LABELS: Record<GameState['travel']['mode'], string> = {
   'port-transit': 'Chord transit',
 };
 
+const INTERACTION_HINTS: Record<SelectableObject['kind'], string> = {
+  station: 'E: dock',
+  'rail-station': 'E: engage rail',
+  port: 'E: use chord port',
+};
+
 export function hudView(game: GameState, selectedId: string | null, flags: HudFlags, content: GameContent): HudView {
   const system = currentSystem(game, content);
-  const station = stationById(system, selectedId);
-  const rail = system.rails.find(item => selectedId !== null && item.stationIds.includes(selectedId));
-  const port = system.port.id === selectedId ? system.port : null;
-  const railIndex = rail && selectedId ? rail.stationIds.indexOf(selectedId) : -1;
-  const selectedPosition = station?.position ?? port?.position ?? (rail ? railStationPosition(rail, railIndex) : null);
+  const selected = selectableObjects(system).find(item => item.id === selectedId);
   const scale = travelScale(game, content);
-  const selectedName =
-    station?.name ?? port?.name ?? (rail ? `${rail.name} · station ${railIndex + 1}` : 'No selection');
   const freeFlight = game.travel.mode === 'manoeuvre' || game.travel.mode === 'cruise';
   const interactionHint =
-    game.travel.mode === 'docked'
-      ? 'E: undock'
-      : !freeFlight
-        ? null
-        : station
-          ? 'E: dock'
-          : rail
-            ? 'E: engage rail'
-            : port
-              ? 'E: use chord port'
-              : null;
+    game.travel.mode === 'docked' ? 'E: undock' : freeFlight && selected ? INTERACTION_HINTS[selected.kind] : null;
   const date = new Date(game.gameTimeSeconds * 1000);
   const dateTime = Number.isFinite(date.getTime())
     ? `${date.toISOString().slice(0, 19).replace('T', ' ')} UTC`
@@ -81,9 +71,9 @@ export function hudView(game: GameState, selectedId: string | null, flags: HudFl
     cargo: `${number(game.cargo)} / ${number(content.ship.cargoCapacity)} t ${content.commodity.name}`,
     throttle: `${number(game.ship.throttle * 100)}%`,
     system: system.name,
-    selectedName,
-    selectedDistance: selectedPosition
-      ? formatDistance(distance(game.ship.position, selectedPosition) * scale.speedScale * scale.clockRate)
+    selectedName: selected?.name ?? 'No selection',
+    selectedDistance: selected
+      ? formatDistance(distance(game.ship.position, selected.position) * scale.speedScale * scale.clockRate)
       : null,
     interactionHint,
     mouseSteering: flags.mouseSteering ? 'Mouse steering ON' : 'Mouse steering OFF',
