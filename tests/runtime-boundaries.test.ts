@@ -25,7 +25,7 @@ describe('selected presentation runtime boundary', () => {
   it('allows an explicit module client to select its own adapter', () => {
     expect(
       fixture({
-        'src/main.tsx': "import('selected-game-client');",
+        'src/main.tsx': "import('selected-game-app');",
         'src/rendering/contracts/view.ts': 'export interface View {}',
         'modules/example/client.tsx': "import '../../src/rendering/three/view';",
         'src/rendering/three/view.ts': "import { Scene } from 'three';",
@@ -34,7 +34,7 @@ describe('selected presentation runtime boundary', () => {
   });
   it('rejects selected clients outside composition and concrete types in neutral contracts', () => {
     const result = fixture({
-      'src/app/host.ts': "import('selected-game-client');",
+      'src/app/host.ts': "import('selected-game-app');",
       'src/rendering/contracts/view.ts': "import type { Scene } from 'three';",
     });
     expect(result.violations).toHaveLength(2);

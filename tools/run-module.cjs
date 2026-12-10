@@ -13,7 +13,7 @@ const root = path.resolve(__dirname, '..');
 if (!moduleId || !/^[a-z][a-z0-9-]*$/.test(moduleId)) throw new Error('Supply a valid module folder ID.');
 const moduleRoot = path.join(root, 'modules', moduleId);
 assertCurrentModuleHooks(moduleRoot);
-if (!fs.existsSync(path.join(moduleRoot, 'rules.ts'))) throw new Error(`Missing module rules: ${moduleId}`);
+if (!fs.existsSync(path.join(moduleRoot, 'app.tsx'))) throw new Error(`Missing module app.tsx: ${moduleId}`);
 const environment = { ...process.env, GAME_MODULE: moduleId };
 
 /** Fail immediately; never run subsequent commands after a failed child. */
