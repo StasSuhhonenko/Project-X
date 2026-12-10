@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'vitest';
+import {
+  bubbleOpacity,
+  easeViewWidth,
+  minimumSizeScale,
+  pickNearest,
+  targetViewWidth,
+  transitOpacity,
+} from '../shell/scene/scene-math';
+
+describe('system view presentation', () => {
+  it('uses the travel scale and eases without overshooting or depending on frame rate', () => {
+    expect(targetViewWidth('docked')).toBe(5_000);
+    expect(targetViewWidth('manoeuvre')).toBe(5_000);
+    expect(targetViewWidth('rail-approach')).toBe(5_000);
+    expect(targetViewWidth('cruise')).toBe(50_000);
+    expect(targetViewWidth('rail')).toBe(250_000);
+    expect(targetViewWidth('port-transit')).toBe(5_000);
+    const once = easeViewWidth(5_000, 250_000, 1);
+    const twice = easeViewWidth(easeViewWidth(5_000, 250_000, 0.5), 250_000, 0.5);
+    expect(once).toBeCloseTo(twice);
+    expect(once).toBeGreaterThan(5_000);
+    expect(once).toBeLessThan(250_000);
+    expect(easeViewWidth(250_000, 5_000, 1)).toBeGreaterThan(5_000);
+    expect(easeViewWidth(5_000, 250_000, 0)).toBe(5_000);
+  });
+
+  it('keeps true size nearby and guarantees a minimum pixel footprint far away', () => {
+    expect(minimumSizeScale(100, 32, 1)).toBe(1);
+    const metresPerPixel = 250_000 / 1_000;
+    const scale = minimumSizeScale(20, 28, metresPerPixel);
+    expect(scale).toBe(350);
+    expect((20 * scale) / metresPerPixel).toBe(28);
+    expect(minimumSizeScale(400, 32, metresPerPixel)).toBe(20);
+  });
+
+  it('picks the nearest visible centre within 30 CSS pixels and never picks while docked', () => {
+    const objects = [
+      { id: 'hidden', x: 0, y: 0, visible: false },
+      { id: 'farther', x: 20, y: 0, visible: true },
+      { id: 'nearest', x: 10, y: 0, visible: true },
+    ];
+    expect(pickNearest(objects, 0, 0)).toBe('nearest');
+    expect(pickNearest(objects, 0, 0, true)).toBeNull();
+    expect(pickNearest(objects, 100, 100)).toBeNull();
+    expect(pickNearest([], 0, 0)).toBeNull();
+    expect(pickNearest([{ id: 'edge', x: 30, y: 0, visible: true }], 0, 0)).toBe('edge');
+    expect(pickNearest([{ id: 'outside', x: 30.01, y: 0, visible: true }], 0, 0)).toBeNull();
+  });
+
+  it('forms the bubble only in the final approach second and dissolves after the catch', () => {
+    const approach = {
+      mode: 'rail-approach',
+      railId: 'rail',
+      direction: 1,
+      stationIndex: 0,
+      originPosition: { x: 0, y: 0 },
+      originHeading: 0,
+    } as const;
+    expect(bubbleOpacity({ ...approach, elapsedSeconds: 3.9 }, 5, Infinity)).toBe(0);
+    expect(bubbleOpacity({ ...approach, elapsedSeconds: 4.5 }, 5, Infinity)).toBeCloseTo(0.5);
+    expect(bubbleOpacity({ ...approach, elapsedSeconds: 5 }, 5, Infinity)).toBe(1);
+    expect(bubbleOpacity({ mode: 'rail', railId: 'rail', direction: -1 }, 5, Infinity)).toBe(1);
+    expect(bubbleOpacity({ mode: 'cruise' }, 5, 0)).toBe(1);
+    expect(bubbleOpacity({ mode: 'cruise' }, 5, 0.3)).toBeCloseTo(0.5);
+    expect(bubbleOpacity({ mode: 'cruise' }, 5, 0.6)).toBe(0);
+    expect(bubbleOpacity({ mode: 'manoeuvre' }, 5, Infinity)).toBe(0);
+  });
+
+  it('fades out over port transit and back in during the first half-second after arrival', () => {
+    expect(transitOpacity({ mode: 'port-transit', portId: 'port', elapsedSeconds: 0 }, 2, Infinity)).toBe(0);
+    expect(transitOpacity({ mode: 'port-transit', portId: 'port', elapsedSeconds: 1 }, 2, Infinity)).toBeCloseTo(0.5);
+    expect(transitOpacity({ mode: 'port-transit', portId: 'port', elapsedSeconds: 2 }, 2, Infinity)).toBe(1);
+    expect(transitOpacity({ mode: 'manoeuvre' }, 2, 0)).toBe(1);
+    expect(transitOpacity({ mode: 'manoeuvre' }, 2, 0.25)).toBeCloseTo(0.5);
+    expect(transitOpacity({ mode: 'manoeuvre' }, 2, 0.5)).toBe(0);
+    expect(transitOpacity({ mode: 'manoeuvre' }, 2, Infinity)).toBe(0);
+  });
+});

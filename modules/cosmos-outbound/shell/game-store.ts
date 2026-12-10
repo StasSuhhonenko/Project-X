@@ -1,0 +1,201 @@
+import { createStore } from 'zustand/vanilla';
+import type { SaveSlotStorage } from '@engine/platform/browser/indexeddb-save-slot';
+import { toggleCruise } from '../features/flight/flight';
+import { interact } from '../features/interaction/interaction';
+import { captureSave, restoreSave } from '../features/saves/saves';
+import { buyMax, sellAll, trade } from '../features/trade/trade';
+import { advanceGame, TICK_SECONDS } from '../world/advance-game';
+import type { GameContent } from '../world/content-schema';
+import { createNewGame, type CommandResult, type GameState } from '../world/game-state';
+import type { Position } from '../world/geometry';
+import { deriveFlightControls, RELEASED_KEYS, type HeldKeys, type MovementKey } from './input/flight-controls';
+
+export type SessionState = Readonly<{
+  game: GameState | null;
+  displayedGame: GameState | null;
+  selectedId: string | null;
+  refusal: string | null;
+  mouseSteering: boolean;
+  heldKeys: HeldKeys;
+  cursorWorld: Position | null;
+  slotStatus: 'checking' | 'empty' | 'ready' | 'unavailable';
+  entryMessage: string | null;
+  continuing: boolean;
+  saveStatus: 'idle' | 'saving' | 'saved' | 'failed';
+  saveMessage: string | null;
+}>;
+
+type GameActions = Readonly<{
+  startNewGame(): void;
+  inspectSave(): Promise<void>;
+  continueGame(): Promise<void>;
+  select(id: string | null): void;
+  interact(): void;
+  toggleCruise(): void;
+  toggleMouseSteering(): void;
+  clearSelection(): void;
+  setHeldKey(key: MovementKey, held: boolean): void;
+  clearHeldKeys(): void;
+  setCursorWorld(point: Position | null): void;
+  buy(quantity: number | 'max'): void;
+  sell(quantity: number | 'all'): void;
+  save(): Promise<void>;
+  tick(): void;
+}>;
+type StoreState = SessionState & GameActions;
+const errorMessage = (error: unknown): string =>
+  error instanceof Error ? error.message : 'The save slot is unavailable.';
+
+export function createGameStore(content: GameContent, slot: SaveSlotStorage) {
+  let displayTicks = 0;
+  let refusalSeconds = 0;
+  // A new session invalidates asynchronous reads from the old entry screen.
+  let session = 0;
+  const store = createStore<StoreState>((set, get) => {
+    const publish = (result: CommandResult): void => {
+      if (!result.ok) {
+        refusalSeconds = 4;
+        set({ refusal: result.message, displayedGame: get().game });
+        return;
+      }
+      refusalSeconds = 0;
+      const saving = get().saveStatus === 'saving';
+      set({
+        game: result.state,
+        displayedGame: result.state,
+        refusal: null,
+        saveStatus: saving ? 'saving' : 'idle',
+        saveMessage: saving ? get().saveMessage : null,
+      });
+    };
+    const beginSession = (game: GameState): void => {
+      session += 1;
+      displayTicks = 0;
+      refusalSeconds = 0;
+      set({
+        game,
+        displayedGame: game,
+        selectedId: null,
+        refusal: null,
+        mouseSteering: false,
+        heldKeys: RELEASED_KEYS,
+        cursorWorld: null,
+        continuing: false,
+        entryMessage: null,
+        saveStatus: 'idle',
+        saveMessage: null,
+      });
+    };
+    const run = (command: (game: GameState) => CommandResult): void => {
+      const game = get().game;
+      if (game) publish(command(game));
+    };
+    return {
+      game: null,
+      displayedGame: null,
+      selectedId: null,
+      refusal: null,
+      mouseSteering: false,
+      heldKeys: RELEASED_KEYS,
+      cursorWorld: null,
+      slotStatus: 'checking',
+      entryMessage: null,
+      continuing: false,
+      saveStatus: 'idle',
+      saveMessage: null,
+      startNewGame: () => beginSession(createNewGame(content)),
+      inspectSave: async () => {
+        const requestSession = session;
+        try {
+          const json = await slot.read();
+          if (requestSession !== session) return;
+          if (json === null) {
+            set({ slotStatus: 'empty', entryMessage: 'No saved game yet.' });
+            return;
+          }
+          restoreSave(JSON.parse(json), content);
+          set({ slotStatus: 'ready', entryMessage: null });
+        } catch (error) {
+          if (requestSession === session)
+            set({ slotStatus: 'unavailable', entryMessage: `Could not read saved game: ${errorMessage(error)}` });
+        }
+      },
+      continueGame: async () => {
+        if (get().continuing || get().game) return;
+        const requestSession = session;
+        set({ continuing: true, entryMessage: null });
+        try {
+          const json = await slot.read();
+          if (requestSession !== session) return;
+          if (json === null) {
+            set({ slotStatus: 'empty', continuing: false, entryMessage: 'No saved game yet.' });
+            return;
+          }
+          beginSession(restoreSave(JSON.parse(json), content));
+        } catch (error) {
+          if (requestSession === session)
+            set({
+              continuing: false,
+              slotStatus: 'unavailable',
+              entryMessage: `Could not continue: ${errorMessage(error)}`,
+            });
+        }
+      },
+      select: selectedId => set({ selectedId, displayedGame: get().game }),
+      clearSelection: () => set({ selectedId: null, displayedGame: get().game }),
+      interact: () => run(game => interact(game, get().selectedId, content)),
+      toggleCruise: () => run(toggleCruise),
+      toggleMouseSteering: () => set({ mouseSteering: !get().mouseSteering, displayedGame: get().game }),
+      setHeldKey: (key, held) => {
+        if (get().heldKeys[key] === held) return;
+        set({ heldKeys: { ...get().heldKeys, [key]: held } });
+      },
+      clearHeldKeys: () => set({ heldKeys: RELEASED_KEYS, cursorWorld: null }),
+      setCursorWorld: cursorWorld => set({ cursorWorld }),
+      buy: quantity =>
+        run(game => (quantity === 'max' ? buyMax(game, content) : trade(game, 'buy', quantity, content))),
+      sell: quantity =>
+        run(game => (quantity === 'all' ? sellAll(game, content) : trade(game, 'sell', quantity, content))),
+      save: async () => {
+        const current = get();
+        if (current.saveStatus === 'saving') return;
+        if (!current.game || current.game.travel.mode !== 'docked') {
+          set({ saveStatus: 'failed', saveMessage: 'Dock at a trading station to save.' });
+          return;
+        }
+        const requestSession = session;
+        set({ saveStatus: 'saving', saveMessage: 'Saving…' });
+        try {
+          await slot.write(JSON.stringify(captureSave(current.game, content)));
+          if (requestSession === session) set({ saveStatus: 'saved', saveMessage: 'Game saved.', slotStatus: 'ready' });
+        } catch (error) {
+          if (requestSession === session)
+            set({ saveStatus: 'failed', saveMessage: `Could not save: ${errorMessage(error)}` });
+        }
+      },
+      tick: () => {
+        const current = get();
+        if (!current.game) return;
+        const game = advanceGame(
+          current.game,
+          deriveFlightControls(current.game, current.heldKeys, current.mouseSteering, current.cursorWorld),
+          content
+        );
+        displayTicks = (displayTicks + 1) % 6;
+        refusalSeconds = Math.max(0, refusalSeconds - TICK_SECONDS);
+        const changedSystem = game.systemId !== current.game.systemId;
+        const changedMode = game.travel.mode !== current.game.travel.mode;
+        set({
+          game,
+          ...(displayTicks === 0 || changedSystem || changedMode ? { displayedGame: game } : {}),
+          ...(changedSystem ? { selectedId: null, cursorWorld: null } : {}),
+          ...(current.refusal && refusalSeconds <= 1e-9 ? { refusal: null } : {}),
+        });
+      },
+    };
+  });
+  // Consumers can subscribe and read, but only named actions can publish state.
+  return { getState: store.getState, subscribe: store.subscribe, getInitialState: store.getInitialState };
+}
+
+export type GameStore = ReturnType<typeof createGameStore>;

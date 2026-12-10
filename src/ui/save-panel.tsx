@@ -35,7 +35,7 @@ export function useSavePanel({
   /** Read live lifecycle state at capture, including artwork preflight. */
   readonly isSaveBlocked?: () => boolean;
 }) {
-  const slot = useMemo(() => createIndexedDbSaveSlot(gameModule), [gameModule]);
+  const slot = useMemo(() => createIndexedDbSaveSlot(gameModule.definition.id), [gameModule]);
   const fileInput = useRef<HTMLInputElement>(null);
   const operation = useRef(false);
   const [busy, setBusy] = useState(false);

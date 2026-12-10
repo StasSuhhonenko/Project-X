@@ -1,0 +1,244 @@
+.cosmos-app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: #e4edf5;
+  background: #030811;
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+  color-scheme: dark;
+}
+.cosmos-app * {
+  box-sizing: border-box;
+}
+.cosmos-app button,
+.cosmos-app input {
+  font: inherit;
+}
+.cosmos-app button {
+  padding: 9px 16px;
+  border: 1px solid #53677e;
+  border-radius: 6px;
+  background: #162538;
+  color: #eff8ff;
+  cursor: pointer;
+}
+.cosmos-app button:hover:enabled {
+  background: #243d57;
+  border-color: #9ac9eb;
+}
+.cosmos-app button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.cosmos-app button:focus-visible,
+.cosmos-app input:focus-visible {
+  outline: 2px solid #a1deff;
+  outline-offset: 3px;
+}
+.cosmos-app .cosmos-primary {
+  color: #06121e;
+  background: #9cdbef;
+  border-color: #9cdbef;
+  font-weight: 650;
+}
+.cosmos-app .cosmos-primary:hover:enabled {
+  background: #c1eaff;
+}
+.cosmos-game {
+  position: absolute;
+  inset: 0;
+}
+.cosmos-glass {
+  background: #07121eec;
+  border: 1px solid #37516b;
+  border-radius: 10px;
+  box-shadow: 0 12px 40px #0005;
+}
+.cosmos-muted {
+  color: #adbdce;
+}
+.cosmos-accent {
+  color: #a4e4ff;
+  margin-top: 6px;
+}
+.cosmos-eyebrow {
+  color: #a4c6df;
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.cosmos-entry {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at 70% 20%, #16304c, #030811 70%);
+}
+.cosmos-entry-card {
+  width: min(620px, 100%);
+  padding: 42px;
+}
+.cosmos-entry h1 {
+  margin: 12px 0;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 350;
+  letter-spacing: 0.025em;
+}
+.cosmos-entry-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 30px;
+}
+.cosmos-entry-message {
+  min-height: 3em;
+  margin-bottom: 0;
+  color: #c8d8e6;
+  overflow-wrap: anywhere;
+}
+.cosmos-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.cosmos-instruments {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  padding: 16px 20px;
+  max-width: calc(100% - 36px);
+}
+.cosmos-speed {
+  font-size: 32px;
+  font-weight: 350;
+  line-height: 1.3;
+}
+.cosmos-readout {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin: 10px 0 5px;
+}
+.cosmos-target {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  padding: 16px 20px;
+  max-width: 290px;
+}
+.cosmos-feedback {
+  position: absolute;
+  bottom: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ffe2aa;
+  background: #07121ef0;
+  border-radius: 6px;
+  padding: 8px 16px;
+  max-width: calc(100% - 36px);
+  text-align: center;
+}
+.cosmos-feedback:empty {
+  display: none;
+}
+.cosmos-legend {
+  position: absolute;
+  bottom: 18px;
+  left: 18px;
+  right: 18px;
+  padding: 10px 16px;
+  color: #c2d3e2;
+  text-align: center;
+  font-size: 13px;
+}
+.cosmos-station {
+  position: absolute;
+  width: min(510px, calc(100% - 36px));
+  max-height: calc(100% - 100px);
+  overflow-y: auto;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 26px;
+}
+.cosmos-station h1 {
+  font-size: 27px;
+  font-weight: 450;
+  margin: 7px 0;
+}
+.cosmos-station-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 24px 0;
+}
+.cosmos-station-facts dt {
+  color: #adbdce;
+  font-size: 13px;
+}
+.cosmos-station-facts dd {
+  margin: 2px 0 0;
+  font-size: 19px;
+}
+.cosmos-quantity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cosmos-quantity input {
+  width: 130px;
+  padding: 8px 10px;
+  background: #030b14;
+  border: 1px solid #53677e;
+  border-radius: 5px;
+}
+.cosmos-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0 24px;
+}
+.cosmos-station-footer {
+  border-top: 1px solid #37516b;
+  padding-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cosmos-save-message {
+  min-height: 1.5em;
+  margin: 10px 0 0;
+  color: #b7dcf0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 850px) {
+  .cosmos-target {
+    top: auto;
+    bottom: 100px;
+    right: 18px;
+    font-size: 13px;
+  }
+  .cosmos-instruments {
+    font-size: 12px;
+    padding: 10px 14px;
+  }
+  .cosmos-speed {
+    font-size: 25px;
+  }
+}
+@media (max-height: 700px) {
+  .cosmos-station {
+    left: auto;
+    right: 18px;
+    transform: translateY(-50%);
+    max-width: 460px;
+    padding: 18px;
+  }
+  .cosmos-station-facts {
+    margin: 12px 0;
+    gap: 8px;
+  }
+}

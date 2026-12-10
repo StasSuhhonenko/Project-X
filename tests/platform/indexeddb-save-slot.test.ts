@@ -21,6 +21,18 @@ const create = () => {
 };
 
 describe('single browser save slot service', () => {
+  it('names the database directly from the module id', async () => {
+    const opened: string[] = [];
+    const factory = {
+      open: (name: string) => {
+        opened.push(name);
+        throw new Error('test open failure');
+      },
+    } as unknown as IDBFactory;
+    await expect(createIndexedDbSaveSlot('independent-example', factory).read()).rejects.toThrow('test open failure');
+    expect(opened).toEqual(['project-x-save-independent-example']);
+  });
+
   it('stores JSON and reconstructs a fresh game session through S18 validation', async () => {
     let saved: string | null = null;
     const slot: SaveSlotStorage = {
@@ -80,7 +92,7 @@ describe('single browser save slot service', () => {
     const snapshot = live.getState().captureSaveSnapshot();
     const incompatible = JSON.stringify({ ...snapshot, module: { ...snapshot.module, id: 'other' } });
     await expect(loadCurrentGame(live, { read: async () => incompatible, write: async () => {} })).rejects.toThrow();
-    await expect(createIndexedDbSaveSlot(module, null).read()).rejects.toThrow('unavailable');
+    await expect(createIndexedDbSaveSlot(module.definition.id, null).read()).rejects.toThrow('unavailable');
     expect(live.getState()).toBe(initial);
   });
 });
