@@ -117,8 +117,10 @@ the new game gets its own world model instead.
 - BM1 and the demo call `mountVisitWorldApp` (`src/app/visit-world-app.tsx`),
   which holds the previous startup code unchanged around `App`, the app store,
   `GameRules` and the content schema.
-- The build, module runner and boundary checker require `app.tsx`,
-  `public/game/module.json` and `renderer-policy.json`.
+- The build and module runner require `app.tsx` and `public/game/module.json`,
+  and the build also requires `renderer-policy.json`. The boundary checker lets
+  only the host import the selected module, and the packaging check finds
+  modules by their `app.tsx`.
 - `modules/cosmos-outbound` is a placeholder that validates its own
   `module.json` and draws a Three.js scene with the engine's camera and GPU
   resource helpers.

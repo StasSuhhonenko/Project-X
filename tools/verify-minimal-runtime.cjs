@@ -59,7 +59,7 @@ function verifyMinimalRuntime() {
       !/^modules\/[^/]+\/tests\/|\.(?:test|spec)\./.test(file)
   );
   const moduleIds = [
-    ...new Set(runtime.filter(file => /^modules\/[^/]+\/rules\.ts$/.test(file)).map(file => file.split('/')[1])),
+    ...new Set(runtime.filter(file => /^modules\/[^/]+\/app\.tsx$/.test(file)).map(file => file.split('/')[1])),
   ].sort();
   assert.ok(moduleIds.length, 'Publish selection contains no runnable modules.');
   assert.ok(
