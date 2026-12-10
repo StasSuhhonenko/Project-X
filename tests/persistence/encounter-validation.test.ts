@@ -151,7 +151,7 @@ describe('authored encounter save boundaries', () => {
       replace(merchant.snapshot, npc => ({ ...npc, tradeOffer: null }))
     );
     const ordinary = session(2, false);
-    // C6 generates supply/demand for an ordinary encounter, even without an authored override.
+    // The merchant market generates supply and demand for an ordinary encounter, even without an authored override.
     expect(encounter(ordinary.snapshot).tradeOffer).toEqual(offer);
     rejectsAtomically(
       ordinary.store,

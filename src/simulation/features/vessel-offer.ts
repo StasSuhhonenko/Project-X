@@ -2,6 +2,7 @@
  * Shared by captain replacement and optional fleet acquisition; no pricing policy
  * is called here. Session currency is checked separately by the command host. */
 import type { GameModule } from '../../content/game-module';
+import { devFreeze } from '../dev-checks';
 import { selectPlayerEntity, type WorldState } from '../model/world-state';
 import { effectiveStations, effectiveSystem } from './effective-stations';
 
@@ -38,7 +39,7 @@ export function authenticateVesselOffer(
   if (!offeredIds.includes(vesselDefinitionId)) return null;
   if (!gameModule.definition.combatGeometry.entities.some(visual => visual.entityDefinitionId === vesselDefinitionId))
     return null;
-  return Object.freeze({
+  return devFreeze({
     player,
     nextVessel,
     system: effectiveSystem(world, gameModule, system),

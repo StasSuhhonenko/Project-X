@@ -2,6 +2,7 @@
 import type { AppStoreState } from '../../app/app-store';
 import type { GameModule } from '../../content/game-module';
 import type { SystemDefinition } from '../../content/schemas/game-module';
+import { devFreeze } from '../../simulation/dev-checks';
 import { selectPlayerEntity } from '../../simulation/model/world-state';
 import { selectGovernmentCensus } from '../governments/governments';
 import { assessSelectedDeparture, type DepartureStatus } from './departure-readiness';
@@ -69,14 +70,14 @@ export function selectRouteView(state: AppStoreState, gameModule: GameModule): R
   ]);
   if (cached?.key === key) return cached.view;
   const departureStatus = assessSelectedDeparture(world, environment).status;
-  const view: RouteView = Object.freeze({
+  const view: RouteView = devFreeze({
     ...(gameModule.rules.governments
       ? {
-          governments: Object.freeze(
+          governments: devFreeze(
             selectGovernmentCensus(world, gameModule).map(row => {
               // Entry creates the population record. Colour can be written independently.
               const population = world.production?.population.find(entry => entry.systemId === row.systemId);
-              return Object.freeze({
+              return devFreeze({
                 ...row,
                 populationBillions: population?.populationBillions ?? null,
                 strength: population
@@ -89,12 +90,12 @@ export function selectRouteView(state: AppStoreState, gameModule: GameModule): R
       : {}),
     systemId: current.id,
     currentSystemName: current.name,
-    destinations: Object.freeze(
+    destinations: devFreeze(
       gameModule.definition.systems.map(system =>
-        Object.freeze({
+        devFreeze({
           systemId: system.id,
           name: system.name,
-          mapPosition: system.mapPosition ? Object.freeze({ ...system.mapPosition }) : null,
+          mapPosition: system.mapPosition ? devFreeze({ ...system.mapPosition }) : null,
           quote:
             system.id === current.id
               ? null

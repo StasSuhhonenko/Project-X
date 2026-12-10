@@ -1,27 +1,24 @@
 /** Private presentation selectors and source-frame progression. World state,
  * storage and gameplay rules cannot be reached from these named operations. */
-import { z } from 'zod';
 import { createStore } from 'zustand/vanilla';
-import { HudActionSchema, type HudAction } from './hud-content';
+import { devFreeze } from '@engine/simulation/dev-checks';
+import type { HudAction } from './hud-content';
 import { HUD_LAYOUT } from './hud-layout';
 
-const SectionSchema = z.enum(['default', 'cargo', 'statistics', 'power', 'fleet']);
-const ViewSchema = z
-  .object({
-    section: SectionSchema,
-    firingChannel: z.union([z.literal(0), z.literal(1), z.literal(2)]),
-    inventory: z.enum(['equipment', 'plans']),
-    menu: z.union([z.literal(0), z.literal(1), z.literal(2)]),
-    parentY: z.number().finite(),
-    phase: z.union([z.literal(0), z.literal(1)]),
-    hint: z.string(),
-    toolsOpen: z.boolean(),
-  })
-  .readonly();
+interface HudControllerView {
+  readonly section: 'default' | 'cargo' | 'statistics' | 'power' | 'fleet';
+  readonly firingChannel: 0 | 1 | 2;
+  readonly inventory: 'equipment' | 'plans';
+  readonly menu: 0 | 1 | 2;
+  readonly parentY: number;
+  readonly phase: 0 | 1;
+  readonly hint: string;
+  readonly toolsOpen: boolean;
+}
 
 /** Source Build retains the current panel, but selects one inventory painter.
  * Equipment must never be layered over the same nine plan receivers. */
-export function visibleHudInventory(view: z.infer<typeof ViewSchema>): 'plans' | 'equipment' | null {
+export function visibleHudInventory(view: HudControllerView): 'plans' | 'equipment' | null {
   if (view.menu !== 2) return null;
   if (view.inventory === 'plans') return 'plans';
   if (view.section !== 'default') return null;
@@ -29,12 +26,12 @@ export function visibleHudInventory(view: z.infer<typeof ViewSchema>): 'plans' |
 }
 
 /** Creates isolated transient HUD ownership for one presentation mount.
- * Snapshots are validated/frozen; subscribers never acquire a writable store.
+ * Subscribers receive frozen snapshots.
  * Keys are sampled by advance(), never used to mutate simulation state.
- * Invalid action input throws before publication. Positions use stage pixels. */
+ * Positions use stage pixels. */
 export function createHudController() {
-  const store = createStore(() =>
-    ViewSchema.parse({
+  const store = createStore<HudControllerView>(() =>
+    devFreeze({
       section: 'default',
       firingChannel: 0,
       inventory: 'equipment',
@@ -47,7 +44,7 @@ export function createHudController() {
   );
   let heldP = false;
   let heldQ = false;
-  const commit = (view: z.input<typeof ViewSchema>) => store.setState(ViewSchema.parse(view), true);
+  const commit = (view: HudControllerView) => store.setState(devFreeze(view), true);
   return Object.freeze({
     getSnapshot: store.getState,
     subscribe: (listener: () => void) => store.subscribe(listener),
@@ -66,8 +63,7 @@ export function createHudController() {
     /** Explicit browser dismissal for reference panels without a consumed
      * source Close command (not a fabricated fleet control or source shortcut). */
     dismiss: () => commit({ ...store.getState(), section: 'default', menu: 0, hint: '', toolsOpen: false }),
-    activate: (input: HudAction) => {
-      const action = HudActionSchema.parse(input);
+    activate: (action: HudAction) => {
       const view = store.getState();
       if (action === 'unavailable') return false;
       // Symbol6:25342 calls updatemenu but never assigns cargopanel.

@@ -14,18 +14,15 @@
 import { createStore } from 'zustand/vanilla';
 import type { GameModule } from '../content/game-module';
 import type { RouteErrorKind, RoutePhase } from '../features/travel/route-view';
-import {
-  createTravelPresentation,
-  type TravelPresentationOptions,
-  type TravelPresentationView,
-} from '../features/travel/travel-presentation-view';
 import { travelToSelectedDestination } from '../features/travel/travel';
+import { createTravelPresentation, type TravelPresentationView } from '../features/travel/travel-presentation-view';
 import { createBrowserAudioCue } from '../platform/browser/browser-audio-cue';
+import { devFreeze } from '../simulation/dev-checks';
 import { selectPlayerEntity, type WorldState } from '../simulation/model/world-state';
+import type { TravelPresentationOptions } from '../ui/module-client';
 import type { AppStore } from './app-store';
-import type { ScenePreparation } from './scene-preparation';
 import { createDepartureHold } from './departure-hold';
-import { prepareTravelScene } from './travel-scene-preparation';
+import type { ScenePreparation } from './scene-preparation';
 
 interface TravelLifecycleView {
   readonly phase: RoutePhase;
@@ -56,7 +53,7 @@ export function createTravelLifecycle(
   scenes: Pick<ScenePreparation, 'prepare' | 'projectPlayer' | 'cancelTravel' | 'confirmVisit'>
 ) {
   const view = createStore<TravelLifecycleView>(() =>
-    Object.freeze({
+    devFreeze({
       phase: 'ready',
       travel: null,
       error: null,
@@ -73,8 +70,8 @@ export function createTravelLifecycle(
     const next = { ...view.getState(), ...patch };
     // Each publication gets a new journey handle so a callback from before
     // viewport readiness cannot dismiss the ready report.
-    const travel = next.travel === null ? null : Object.freeze({ ...next.travel });
-    view.setState(Object.freeze({ ...next, travel }), true);
+    const travel = next.travel === null ? null : devFreeze({ ...next.travel });
+    view.setState(devFreeze({ ...next, travel }), true);
     resetInput();
   };
   const reportError = (message: string, kind: RouteErrorKind = 'departure') => {
@@ -147,7 +144,7 @@ export function createTravelLifecycle(
           selectPlayerEntity(state.world).location.systemId === operation.originSystemId
         );
       };
-      void Promise.all([prepareTravelScene(preview, gameModule.definition, isCurrent, scenes.prepare), hold.done])
+      void Promise.all([scenes.prepare(preview).then(isCurrent), hold.done])
         .then(([prepared]) => {
           if (!prepared || !isCurrent()) {
             if (active && revision === request) {

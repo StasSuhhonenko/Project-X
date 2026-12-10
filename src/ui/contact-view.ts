@@ -1,53 +1,80 @@
-/** Minimal contact inspection data; opening a contact never mutates the world. */
-import { z } from 'zod';
-import {
-  PositiveDefinitionIdSchema,
-  RuntimeEntityIdSchema,
-  StationPlacementIdSchema,
-  SystemIdSchema,
-} from '../simulation/model/entity-components';
+/** Frozen contact projections for narrow host subscriptions and module inspection. */
+import type { AppStoreState } from '../app/app-store';
+import type { GameModuleDefinition } from '../content/schemas/game-module';
+import { selectPopulation } from '../features/production/production';
+import { devFreeze } from '../simulation/dev-checks';
+import { canSelectNpc, selectPlayerEntity, selectSelectedWorldTarget } from '../simulation/model/world-state';
 
-const ContactIdentitySchema = z.object({
-  id: RuntimeEntityIdSchema,
-  systemId: SystemIdSchema,
-  /** Contact minus player position in world units; positive Y points down. */
-  relativeX: z.number().finite(),
-  relativeY: z.number().finite(),
-});
+interface ContactIdentity {
+  readonly id: string;
+  readonly systemId: number;
+  /** Contact minus player position in world units. Positive Y points down. */
+  readonly relativeX: number;
+  readonly relativeY: number;
+}
 
-/** Planet descriptions and government remain module content. */
-export const PlanetContactViewSchema = ContactIdentitySchema.extend({
-  kind: z.literal('planet'),
-  /** Actual scoped system strength; null only when content/facts are unavailable. */
-  strength: z.number().finite().nullable(),
-  /** Current population in billions; null when system content is unavailable. */
-  populationBillions: z.number().finite().nullable(),
-})
-  .strict()
-  .readonly();
-export type PlanetContactView = z.infer<typeof PlanetContactViewSchema>;
+export interface PlanetContactView extends ContactIdentity {
+  readonly kind: 'planet';
+  /** Current system strength and population in billions, when available. */
+  readonly strength: number | null;
+  readonly populationBillions: number | null;
+}
+
+/** Resolve static class and placement labels from the immutable module definition. */
+export type SelectedContactView = ContactIdentity &
+  (
+    | { readonly kind: 'station'; readonly definitionId: number; readonly stationId: string }
+    | { readonly kind: 'npc-ship'; readonly definitionId: number; readonly displayName: string | null }
+  );
+
+/** Project the live current-system planet, without retaining entity aliases. */
+export function selectPlanetContactView(
+  state: AppStoreState,
+  definition: GameModuleDefinition
+): PlanetContactView | null {
+  const world = state.world;
+  if (!world || world.status !== 'active') return null;
+  const player = selectPlayerEntity(world);
+  const planet = world.entities.find(
+    entity => entity.kind === 'planet' && entity.location.systemId === player.location.systemId
+  );
+  if (!planet) return null;
+  const system = definition.systems.find(system => system.id === planet.location.systemId);
+  const strength =
+    world.lifecycle.systemStrength.find(entry => entry.systemId === planet.location.systemId)?.value ??
+    system?.initialStrength ??
+    null;
+  return devFreeze({
+    kind: 'planet',
+    id: planet.id,
+    systemId: planet.location.systemId,
+    strength,
+    populationBillions: system ? selectPopulation(world, system) : null,
+    relativeX: planet.location.position.x - player.location.position.x,
+    relativeY: planet.location.position.y - player.location.position.y,
+  });
+}
 
 /**
- * Inspection exposes existing identity and geometry, never inferred hail access,
- * races/dialogue, current station condition or inventory. Hail access consumes
- * the separate simulation-owned standing projection in module policy.
- * A generated display name is copied only when the actor actually owns one.
- * Resolve static class and placement labels from the immutable module definition.
+ * Selection owns contact identity. Condition/stock changes are intentionally
+ * irrelevant to this bounded inspection capability, unlike the tactical view.
+ * Destruction, deselection, travel and restoration use the authoritative lifecycle.
  */
-export const SelectedContactViewSchema = z.discriminatedUnion('kind', [
-  ContactIdentitySchema.extend({
-    kind: z.literal('station'),
-    definitionId: PositiveDefinitionIdSchema,
-    stationId: StationPlacementIdSchema,
-  })
-    .strict()
-    .readonly(),
-  ContactIdentitySchema.extend({
-    kind: z.literal('npc-ship'),
-    displayName: z.string().min(1).nullable().default(null),
-    definitionId: PositiveDefinitionIdSchema,
-  })
-    .strict()
-    .readonly(),
-]);
-export type SelectedContactView = z.infer<typeof SelectedContactViewSchema>;
+export function selectSelectedContactView(state: AppStoreState): SelectedContactView | null {
+  const world = state.world;
+  if (!world || world.status !== 'active') return null;
+  const contact = selectSelectedWorldTarget(world);
+  if (!contact || !canSelectNpc(world, contact)) return null;
+  const player = selectPlayerEntity(world);
+  const identity = {
+    id: contact.id,
+    systemId: contact.location.systemId,
+    definitionId: contact.definitionId,
+    relativeX: contact.location.position.x - player.location.position.x,
+    relativeY: contact.location.position.y - player.location.position.y,
+  };
+  if (contact.kind === 'station') {
+    return devFreeze({ ...identity, kind: contact.kind, stationId: contact.stationId });
+  }
+  return devFreeze({ ...identity, kind: contact.kind, displayName: contact.generation?.name ?? null });
+}

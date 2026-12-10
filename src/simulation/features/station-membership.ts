@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import type { LifecycleDefinition } from '../../content/schemas/lifecycle-content';
 import type { GameRules } from '../contracts/game-rules';
+import { devFreeze } from '../dev-checks';
 import { StationMembershipSchema, type StationMembership } from '../model/lifecycle-state';
 
 export function equalStationMembership(
@@ -36,10 +37,10 @@ export function validateStationMembershipState(
     throw new Error('Station membership is unknown, unsupported, duplicate or redundant.');
   if (!definition) return;
   // A fresh frozen projection prevents a policy from acquiring mutable aliases.
-  const projection = Object.freeze(overrides.map(entry => Object.freeze({ ...entry })));
-  const records = Object.freeze(
+  const projection = devFreeze(overrides.map(entry => devFreeze({ ...entry })));
+  const records = devFreeze(
     definition.stationRecords.map(record =>
-      Object.freeze({
+      devFreeze({
         id: record.id,
         initialPresence: record.initialPresence,
         mutable: definition.mutableStationRecordIds.includes(record.id),
@@ -69,9 +70,9 @@ export function resolveStationMembershipSettlement(
     throw new Error('Station membership settlement capability is unavailable.');
   const updates = z.array(StationMembershipSchema).parse(
     rules.resolveStationMembership(
-      Object.freeze({
+      devFreeze({
         stationRecordId,
-        stationMembershipOverrides: Object.freeze(overrides.map(entry => Object.freeze({ ...entry }))),
+        stationMembershipOverrides: devFreeze(overrides.map(entry => devFreeze({ ...entry }))),
       })
     )
   );
@@ -88,5 +89,5 @@ export function resolveStationMembershipSettlement(
       definition.stationRecords.find(record => record.id === entry.stationRecordId)!.initialPresence !== entry.present
   );
   validateStationMembershipState(merged, definition, rules);
-  return { updates: Object.freeze(updates), overrides: Object.freeze(merged) };
+  return { updates: devFreeze(updates), overrides: devFreeze(merged) };
 }

@@ -1,4 +1,4 @@
-/** C1d verifies Scout equipment/hold and distinguishes local warp from travel. */
+/** Check the Scout's equipment and hold, plus the separate local warp and map travel rules. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';

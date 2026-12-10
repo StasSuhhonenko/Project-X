@@ -1,5 +1,6 @@
 import type { GameModule } from '../../content/game-module';
 import type { SystemDefinition } from '../../content/schemas/game-module';
+import { devFreeze } from '../../simulation/dev-checks';
 import { freezeWorld } from '../../simulation/model/world-schema';
 import type { WorldState } from '../../simulation/model/world-state';
 import { GovernmentsStateSchema, type GovernmentAssignment } from './governments-state';
@@ -13,7 +14,7 @@ type Environment = {
 
 export function selectSystemGovernments(world: GovernmentWorld, system: GovernmentSystem) {
   const record = world.governments?.find(row => row.systemId === system.id);
-  return Object.freeze({
+  return devFreeze({
     governmentId: record?.governmentId === undefined ? system.governmentId : record.governmentId,
     opposingGovernmentId:
       record?.opposingGovernmentId === undefined ? system.opposingGovernmentId : record.opposingGovernmentId,
@@ -41,11 +42,11 @@ export function selectGovernmentCensus(
     readonly definition: Pick<GameModule['definition'], 'systems'>;
   }
 ): readonly GovernmentCensusEntry[] {
-  return Object.freeze(
+  return devFreeze(
     [...game.definition.systems, ...(game.rules.governments?.additionalSystems ?? [])]
       .sort((a, b) => a.id - b.id)
       .map(system =>
-        Object.freeze({
+        devFreeze({
           systemId: system.id,
           ...selectSystemGovernments(world, system),
           classificationId: selectSystemClassification(world, system.id),

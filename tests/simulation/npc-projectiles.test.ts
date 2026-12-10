@@ -1,4 +1,4 @@
-/** C10d independent contract probes. Full ticks exercise emission ordering,
+/** Independent projectile contract tests. Full ticks exercise emission ordering,
  * delayed impact, atomic publication and saved continuation together. */
 import { describe, expect, it, vi } from 'vitest';
 import demo from '../../modules/demo/public/game/module.json';
@@ -24,7 +24,7 @@ import {
   WorldStateSchema,
   type WorldState,
 } from '../../src/simulation/model/world-state';
-import { selectSelectedContactView } from '../../src/ui/contact-selector';
+import { selectSelectedContactView } from '../../src/ui/contact-view';
 
 const unchanged = ({ self }: NpcDecisionContext): NpcDecision => ({
   combat: self.combat,

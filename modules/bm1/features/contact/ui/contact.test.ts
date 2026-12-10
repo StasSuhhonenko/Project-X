@@ -5,7 +5,7 @@ import { createGameModule } from '@engine/content/game-module';
 import { GameModuleSchema } from '@engine/content/schemas/game-module';
 import { effectivePresentationDefinition } from '@engine/simulation/features/effective-stations';
 import { ConstructionStateSchema } from '@engine/simulation/model/construction-state';
-import { PlanetContactViewSchema, SelectedContactViewSchema } from '@engine/ui/contact-view';
+import { type PlanetContactView, type SelectedContactView } from '@engine/ui/contact-view';
 import { readLocalJson } from '../../../../../tests/fixtures/local-evidence';
 import moduleData from '../../../public/game/module.json';
 import { rules } from '../../../rules';
@@ -21,14 +21,14 @@ const provenance = readLocalJson('modules/bm1/recovery/ui/contact-provenance.jso
 
 const definition = GameModuleSchema.parse(moduleData);
 const identity = { id: 'entity-2', systemId: 1, relativeX: 0, relativeY: 0 };
-const planet = PlanetContactViewSchema.parse({ ...identity, kind: 'planet', strength: null, populationBillions: null });
-const npc = SelectedContactViewSchema.parse({ ...identity, kind: 'npc-ship', definitionId: 7 });
-const station = SelectedContactViewSchema.parse({
+const planet = { ...identity, kind: 'planet', strength: null, populationBillions: null } satisfies PlanetContactView;
+const npc = { ...identity, kind: 'npc-ship', displayName: null, definitionId: 7 } satisfies SelectedContactView;
+const station = {
   ...identity,
   kind: 'station',
   definitionId: 70,
   stationId: 'earth-stardock-alpha',
-});
+} satisfies SelectedContactView;
 if (station.kind !== 'station') throw new Error('Expected station fixture');
 
 describe('bounded source contact presentation', () => {
@@ -316,13 +316,13 @@ describe('bounded source contact presentation', () => {
   });
   it('uses source station type labels rather than entity catalog substitutes', () => {
     expect(createContactReadModel(station, definition).texts.stationname).toBe('Stardock Alpha - Earth Starbase');
-    const vulcan = SelectedContactViewSchema.parse({
+    const vulcan = {
       ...identity,
       systemId: 12,
       kind: 'station',
       definitionId: 72,
       stationId: definition.systems[1]!.stations[0]!.id,
-    });
+    } satisfies SelectedContactView;
     expect(createContactReadModel(vulcan, definition).texts.stationname).toBe(
       `${definition.systems[1]!.stations[0]!.name} - Vulcan University`
     );

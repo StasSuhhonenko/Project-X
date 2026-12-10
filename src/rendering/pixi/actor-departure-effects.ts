@@ -15,6 +15,7 @@
  *   filters its owner lists through `isDeparting`.
  */
 import { Sprite, type Container, type Texture } from 'pixi.js';
+import { devFreeze } from '../../simulation/dev-checks';
 import type { WorldState } from '../../simulation/model/world-state';
 import { sampleActorDeparture } from '../shared/actor-departure';
 import type { PixiSceneDefinition } from './configuration';
@@ -110,7 +111,7 @@ export function createActorDepartureEffects(
   };
 
   advance(initialWorld);
-  return Object.freeze({
+  return devFreeze({
     advance,
     isDeparting: (entityId: string) => elapsed.has(entityId),
     render,

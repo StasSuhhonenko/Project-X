@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { GameModuleSchema } from '@engine/content/schemas/game-module';
-import { GameHudViewSchema } from '@engine/ui/game-hud-view';
+import type { GameHudView } from '@engine/ui/game-hud-view';
 import { readLocalJson } from '../../../tests/fixtures/local-evidence';
 import { createContactReadModel } from '../features/contact/ui/contact-read-model';
 import moduleData from '../public/game/module.json';
@@ -20,7 +20,7 @@ const entryProvenance = readLocalJson('modules/bm1/recovery/ui/asset-provenance.
 const definition = GameModuleSchema.parse(moduleData);
 const bytes = (file: string) => readFileSync(new URL(file, import.meta.url));
 
-/** Focused C1g coverage. Generic semantic release/focus/readiness contracts retain
+/** Dominion entry coverage. Generic semantic release/focus/readiness contracts retain
  * their existing tests; production acceptance owns actual DOM/native dispatch. */
 describe('Dominion consumed presentation', () => {
   it('guards Dominion independently, retains an accepted selection through plain Engage and resets Return to D5 identity', () => {
@@ -93,7 +93,7 @@ describe('Dominion consumed presentation', () => {
     }
   );
   it('uses fresh S100/E150 and actual capacities, Blender contacts/offers and distinct Fighter target artwork', () => {
-    const hud = GameHudViewSchema.parse({
+    const hud = {
       playerDefinitionId: 30,
       systemId: 29,
       hull: 150,
@@ -109,10 +109,11 @@ describe('Dominion consumed presentation', () => {
       positionX: 0,
       positionY: 0,
       zoom: 1,
+      noticeCode: null,
       noticeMessage: null,
       noticeSequence: null,
       repairing: false,
-    });
+    } satisfies GameHudView;
     const model = createHudReadModel(hud, definition);
     expect(model.gauges.energybar).toEqual({ label: 'Energy', current: 150, maximum: 150 });
     expect(model.gauges.cargobar.maximum).toBe(30);

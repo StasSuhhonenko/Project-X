@@ -105,6 +105,37 @@ describe('selected presentation runtime boundary', () => {
 });
 
 describe('feature file roles', () => {
+  it('reserves named world parser imports for persistence and world construction', () => {
+    const result = fixture({
+      'src/persistence/save.ts': "import { parseWorldState } from '../simulation/model/world-schema';",
+      'src/simulation/model/world-construction.ts': "import { parseWorldState } from './world-schema';",
+      'modules/example/rules.ts': "import { parseWorldState as parse } from '@engine/simulation/model/world-state';",
+    });
+    expect(result.violations).toEqual([
+      expect.objectContaining({
+        relativeFile: 'modules/example/rules.ts',
+        reason: expect.stringContaining('parseWorldState'),
+      }),
+    ]);
+  });
+
+  it('rejects Zod imports in runtime views, controllers, intents and read models', () => {
+    const result = fixture({
+      'src/ui/repair-view.ts': "import { z } from 'zod';",
+      'modules/example/ui/map-controller.ts': "import type { ZodType } from 'zod/v4';",
+      'modules/example/ui/map-read-model.ts': "import { z } from 'zod';",
+      'src/app/start-intent.ts': "import('zod');",
+      'src/persistence/save.ts': "import { z } from 'zod';",
+      'modules/example/ui/map-content.ts': "import { z } from 'zod';",
+    });
+    expect(result.violations.map(item => item.relativeFile).sort()).toEqual([
+      'modules/example/ui/map-controller.ts',
+      'modules/example/ui/map-read-model.ts',
+      'src/app/start-intent.ts',
+      'src/ui/repair-view.ts',
+    ]);
+  });
+
   it.each([
     ['react', 'rendering packages'],
     ['react-dom/client', 'rendering packages'],

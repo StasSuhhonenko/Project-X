@@ -1,4 +1,5 @@
 import type { GameModule } from '../../content/game-module';
+import { devFreeze } from '../../simulation/dev-checks';
 import { applyStandingUpdates } from '../../simulation/model/lifecycle-state';
 import { publishPlayerNotice } from '../../simulation/model/player-feedback';
 import { applyProgressionDelta } from '../../simulation/model/progression-state';
@@ -9,12 +10,12 @@ import { CrowningDecisionSchema, type GovernmentScanFacts } from './governments-
 /** Both surface policies inspect the same current government and standing owners. */
 export function selectGovernmentScanFacts(world: WorldState, game: GameModule): GovernmentScanFacts {
   const player = selectPlayerEntity(world);
-  return Object.freeze({
+  return devFreeze({
     systemId: player.location.systemId,
     playerGovernmentName: player.identity?.governmentName ?? null,
     systems: selectGovernmentCensus(world, game),
-    standing: Object.freeze(world.lifecycle.systemStanding.map(row => Object.freeze({ ...row }))),
-    governments: Object.freeze(game.definition.governments.map(({ id, name }) => Object.freeze({ id, name }))),
+    standing: devFreeze(world.lifecycle.systemStanding.map(row => devFreeze({ ...row }))),
+    governments: devFreeze(game.definition.governments.map(({ id, name }) => devFreeze({ id, name }))),
   });
 }
 

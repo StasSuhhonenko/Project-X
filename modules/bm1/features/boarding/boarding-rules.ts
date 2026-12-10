@@ -1,16 +1,16 @@
-/** C9 policy only: the engine owns rewards, fleet identity and death settlement.
- * Evidence and intentional timeline/stream adaptations: C9_BOARDING_RECOVERY.md.
- * No browser, renderer, live actor mutation or independent standing state. */
+/** The engine settles boarding rewards and deaths and assigns fleet identity.
+ * The boarding recovery notes explain the timeline and random draw adaptations. */
 import { WeaponDefinitionSchema } from '@engine/content/schemas/game-content';
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import type { BoardingContext, BoardingResult, BoardingRules } from '@engine/simulation/contracts/boarding-rules';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { Position } from '@engine/simulation/model/entity-components';
-import { missionData } from '../missions/mission-data';
 import moduleData from '../../public/game/module.json';
 import { rotatedHullBounds, worldOffsetToSourceStage, worldToSourceStage } from '../../world/source-geometry';
+import { missionData } from '../missions/mission-data';
 
-// Reuse the reviewed C5 catalogue, rather than maintaining a second weapon/name/
-// size table. The current boarding contract supplies hulls but no weapon lookup.
+// The boarding contract supplies hulls. Use the equipment catalogue for weapon
+// names and minimum sizes so salvage follows the same rules as other equipment.
 const weapons = WeaponDefinitionSchema.array().readonly().parse(moduleData.content.weaponDefinitions);
 
 /** Source's strict stage-centre test; shared by policy and cosmetic cue input. */
@@ -19,7 +19,7 @@ export function inBoardingBeamRange(targetPosition: Position, playerPosition: Po
   return Math.abs(stage.x - 298) < 20 && Math.abs(stage.y - 195) < 20;
 }
 
-export const boardingMessages = Object.freeze({
+export const boardingMessages = devFreeze({
   beam: 'Your team beams over to the disabled ship. Burned corpses litter the decks and they pilage what valuables they can find.',
   pillage: (amount: number) =>
     `    Your away team transports to the ship and takes what latinum they can find. They narrowly return as the ship self-destructs. You happily count the ${amount} bars of latinum you have stolen from this vessel.`,
@@ -58,8 +58,8 @@ export function resolveBoardingWithDraw(
     if (!weapon) throw new Error(`Boarding hull references unknown weapon ${weaponId}.`);
     if (context.playerVessel.sizeClass < weapon.minimumSizeClass)
       return finish({ kind: 'salvage', weaponDefinitionId: null }, boardingMessages.tooSmall(weapon.name));
-    // The C5 operation installs into the first empty position. Full slots silently
-    // lose the salvage but retain the success text, exactly as the source.
+    // Install in the first empty equipment slot. When all slots are full, the
+    // original discards the salvage and still displays the success text.
     return finish({ kind: 'salvage', weaponDefinitionId: weaponId }, boardingMessages.salvage(weapon.name));
   }
   if (context.playerVessel.sizeClass < context.targetVessel.sizeClass)
@@ -67,12 +67,12 @@ export function resolveBoardingWithDraw(
   const experience = context.progression?.experience;
   if ((experience?.['away-team'] ?? 0) < 100 || (experience?.engineering ?? 0) < 100)
     return finish({ kind: 'failed-capture' }, boardingMessages.experience);
-  // D8: alreadyOwned deliberately returns the same result; the C11 owner skips
-  // allocation on an already-linked actor. No name draw or funds/staffing gate.
+  // An already owned target returns the same result. Fleet registration skips
+  // allocation and the name draw for a linked actor. Capture has no purchase gate.
   return finish({ kind: 'capture' }, boardingMessages.capture);
 }
 
-export const boarding: BoardingRules = Object.freeze<BoardingRules>({
+export const boarding: BoardingRules = devFreeze<BoardingRules>({
   beamOverMessage: boardingMessages.beam,
   assessBoarding(context) {
     const inBeamRange = inBoardingBeamRange(context.targetPosition, context.playerPosition, context.cameraZoom);

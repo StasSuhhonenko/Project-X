@@ -1,8 +1,15 @@
 /** The concrete selected gameplay frame, with host-owned scene/tool slots. */
 import type { ComponentType, ReactNode } from 'react';
 import type { GameModuleDefinition } from '../content/schemas/game-module';
-import type { PresentedFrameSource } from '../rendering/contracts/presented-frame';
+import type { ContractOfferRef } from '../features/missions/mission-state';
+import type { MissionView } from '../features/missions/mission-view';
+import type { CargoHoldView, CommodityMarketView, ResourceSalesView } from '../features/trade/cargo-trade-view';
+import type { CargoTradeIntent, CargoTradeRefusal } from '../features/trade/cargo-transactions';
+import type { PurchaseView } from '../features/trade/purchase-view';
 import type { ResourcePurchaseIntent, ResourcePurchaseResult, ResourceSaleIntent } from '../features/trade/trade-rules';
+import type { RouteErrorKind, RoutePhase, RouteView } from '../features/travel/route-view';
+import type { TravelPresentationView } from '../features/travel/travel-presentation-view';
+import type { PresentedFrameSource } from '../rendering/contracts/presented-frame';
 import type { TextCommandIntent } from '../simulation/contracts/text-command';
 import type {
   DeletePlanIntent,
@@ -19,28 +26,22 @@ import type {
   FleetRecallIntent,
 } from '../simulation/features/fleet-orders';
 import type { VesselPurchaseIntent } from '../simulation/features/vessel-purchase';
-import type { CargoTradeIntent, CargoTradeRefusal } from '../features/trade/cargo-transactions';
-import type { ContractOfferRef } from '../features/missions/mission-state';
+import type { PlayerFeedbackComponent } from '../simulation/model/entity-components';
 import type { PlayerIdentity } from '../simulation/model/player-identity';
 import type { ActorDeathSource } from './actor-death-source';
-import type { CargoHoldView, CommodityMarketView, ResourceSalesView } from '../features/trade/cargo-trade-view';
-import type { CommunicationView } from './communication-view';
 import type { ConstructionView } from './construction-view';
 import type { PlanetContactView, SelectedContactView } from './contact-view';
 import type { EquipmentView } from './equipment-view';
 import type { FleetManagementView } from './fleet-management-view';
 import type { FleetView } from './fleet-view';
 import type { GameHudView } from './game-hud-view';
-import type { MissionView } from '../features/missions/mission-view';
+import type { TravelPresentationOptions } from './module-client';
 import type { PlayerSpatialView } from './player-spatial-view';
 import type { ProgressionView } from './progression-view';
-import type { PurchaseView } from '../features/trade/purchase-view';
 import type { RepairView } from './repair-view';
-import type { RouteErrorKind, RoutePhase, RouteView } from '../features/travel/route-view';
 import type { SelectedTargetView } from './selected-target-view';
 import type { SpatialOverview, WorldActivation } from './spatial-overview-view';
 import type { SystemStandingView } from './system-standing-view';
-import type { TravelPresentationOptions, TravelPresentationView } from '../features/travel/travel-presentation-view';
 import type { VesselOfferView } from './vessel-purchase-view';
 
 /**
@@ -89,7 +90,7 @@ export interface GameplayPresentationProps {
   /** Frozen simulation facts; optional for presentations without status consumers. */
   readonly progression?: ProgressionView | null;
   /** Latest outcome only; modules observe new revisions rather than replaying a save. */
-  readonly communication: CommunicationView | null;
+  readonly communication: PlayerFeedbackComponent['communication'];
   /** Cosmetic sound for this displayed revision; rejects stale/session/duplicate calls. */
   readonly onPlayCommunicationCue: (sequence: number) => void;
   readonly target: SelectedTargetView | null;

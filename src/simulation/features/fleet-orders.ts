@@ -11,7 +11,8 @@ import {
 } from '../contracts/fleet-rules';
 import { NoticeMessageSchema, PlayerNoticeSchema, RuntimeEntityIdSchema } from '../model/entity-components';
 import type { OwnedShipId } from '../model/fleet-state';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../model/world-state';
+import { commitWorld } from '../model/world-schema';
+import { selectPlayerEntity, type WorldState } from '../model/world-state';
 import { removeMobileActors } from './departure';
 import { initializeFleetPresence } from './fleet';
 
@@ -60,7 +61,7 @@ function withNotice(world: WorldState, message: string | undefined | null): Worl
     message,
     sequence: (player.feedback.notice?.sequence ?? 0) + 1,
   });
-  return parseWorldState({
+  return commitWorld({
     ...world,
     entities: world.entities.map(actor =>
       actor.id === player.id ? { ...player, feedback: { ...player.feedback, notice } } : actor
@@ -109,7 +110,7 @@ export function issueFleetOrder(world: WorldState, game: GameModule, input: Flee
   const next =
     result.writes.length === 0
       ? world
-      : parseWorldState({
+      : commitWorld({
           ...world,
           fleet: {
             ...world.fleet!,
@@ -148,7 +149,7 @@ export function setFleetMissionForOwnedIds(
   if (!rules || !fleet || !isDeclaredMission(rules, missionId)) return null;
   const ids = new Set(ownedShipIds);
   if (!fleet.ships.some(ship => ids.has(ship.id) && ship.missionId !== missionId)) return null;
-  return parseWorldState({
+  return commitWorld({
     ...world,
     fleet: {
       ...fleet,
@@ -182,7 +183,7 @@ export function launchStowedFleet(
   const positioned =
     stowedIds.length === 0
       ? world
-      : parseWorldState({
+      : commitWorld({
           ...world,
           fleet: {
             ...world.fleet!,
@@ -224,7 +225,7 @@ export function recallFleet(world: WorldState, game: GameModule, input: FleetRec
   const next =
     ids.length === 0
       ? world
-      : parseWorldState({
+      : commitWorld({
           ...removed,
           fleet: {
             ...removed.fleet!,

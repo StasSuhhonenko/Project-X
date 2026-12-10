@@ -8,15 +8,20 @@ import { rules } from '../../modules/demo/rules';
 import { App } from '../../src/app/app';
 import { createAppStore } from '../../src/app/app-store';
 import { AppStoreProvider } from '../../src/app/app-store-context';
-import { prepareTravelScene } from '../../src/app/travel-scene-preparation';
+import type { ScenePreparation } from '../../src/app/scene-preparation';
 import { createGameModule } from '../../src/content/game-module';
 import type { PixiGameView } from '../../src/rendering/pixi/pixi-game-view';
 import { selectPlayerEntity } from '../../src/simulation/model/world-state';
 import type { GameplayPresentationProps } from '../../src/ui/gameplay-presentation';
 import { createTestSpatial } from '../fixtures/spatial-presentation';
 
-vi.mock('../../src/app/travel-scene-preparation', () => ({ prepareTravelScene: vi.fn() }));
-const prepare = vi.mocked(prepareTravelScene);
+const prepare = vi.hoisted(() => vi.fn<ScenePreparation['prepare']>());
+vi.mock(import('../../src/app/scene-preparation'), async importOriginal => {
+  const { createScenePreparation } = await importOriginal();
+  return {
+    createScenePreparation: (...args) => ({ ...createScenePreparation(...args), prepare }),
+  };
+});
 afterEach(() => {
   vi.resetAllMocks();
   vi.useRealTimers();
@@ -49,6 +54,8 @@ const flush = async () => {
   await Promise.resolve();
   await Promise.resolve();
   await Promise.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
 };
 
 describe('module route intents through host travel lifecycle', () => {
@@ -56,8 +63,8 @@ describe('module route intents through host travel lifecycle', () => {
     let finish!: () => void;
     prepare.mockImplementation(
       () =>
-        new Promise<boolean>(resolve => {
-          finish = () => resolve(true);
+        new Promise<void>(resolve => {
+          finish = resolve;
         })
     );
     const { store, props } = mount(0, true);
@@ -85,7 +92,7 @@ describe('module route intents through host travel lifecycle', () => {
 
   it('does not commit fast-loaded travel before the host-owned departure interval', async () => {
     vi.useFakeTimers();
-    prepare.mockResolvedValue(true);
+    prepare.mockResolvedValue(undefined);
     const { store, props } = mount(120);
     props.onDepartTo(2);
     const source = store.getState().world!;
@@ -99,7 +106,7 @@ describe('module route intents through host travel lifecycle', () => {
 
   it('rejects a source replacement after fast preload while the departure interval is outstanding', async () => {
     vi.useFakeTimers();
-    prepare.mockResolvedValue(true);
+    prepare.mockResolvedValue(undefined);
     const { store, props } = mount(120);
     props.onDepartTo(2);
     await flush();
@@ -123,9 +130,9 @@ describe('module route intents through host travel lifecycle', () => {
   it('selects the clicked marker, freezes further intents during preflight, then atomically commits once', async () => {
     let finish!: () => void;
     prepare.mockImplementation(
-      (_preview, _definition, isCurrent) =>
-        new Promise<boolean>(resolve => {
-          finish = () => resolve(isCurrent());
+      () =>
+        new Promise<void>(resolve => {
+          finish = resolve;
         })
     );
     const { store, props } = mount();
@@ -156,9 +163,9 @@ describe('module route intents through host travel lifecycle', () => {
   it('discards a delayed preflight after session replacement, even at the same origin', async () => {
     let finish!: () => void;
     prepare.mockImplementation(
-      (_preview, _definition, isCurrent) =>
-        new Promise<boolean>(resolve => {
-          finish = () => resolve(isCurrent());
+      () =>
+        new Promise<void>(resolve => {
+          finish = resolve;
         })
     );
     const { store, props } = mount();

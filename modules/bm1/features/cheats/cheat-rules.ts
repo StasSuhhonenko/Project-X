@@ -2,8 +2,9 @@
  * Outputs are absolute assignments; the host validates and publishes them once.
  * The live HUD observes that publication immediately, without a refresh timer. */
 import type { TextCommandContext, TextCommandResult } from '@engine/simulation/contracts/text-command';
+import { devFreeze } from '@engine/simulation/dev-checks';
 
-const experience = Object.freeze({ navigation: 1000, 'away-team': 1000, engineering: 1000, tactical: 1000 });
+const experience = devFreeze({ navigation: 1000, 'away-team': 1000, engineering: 1000, tactical: 1000 });
 const result = (values: Partial<TextCommandResult>): TextCommandResult => ({
   resources: {},
   experience: {},
@@ -27,7 +28,7 @@ interface CheatRule {
   readonly resolve: (context: TextCommandContext) => TextCommandResult | null;
 }
 /** One frozen authority for all fourteen exact literals. */
-export const cheatRules: readonly Readonly<CheatRule>[] = Object.freeze(
+export const cheatRules: readonly Readonly<CheatRule>[] = devFreeze(
   [
     { text: 'maxlat', lines: '2–4', resolve: () => result({ resources: { latinum: 999999 } }) },
     {
@@ -101,7 +102,7 @@ export const cheatRules: readonly Readonly<CheatRule>[] = Object.freeze(
         });
       },
     },
-  ].map(rule => Object.freeze(rule))
+  ].map(rule => devFreeze(rule))
 );
 
 /** Whole-field comparison deliberately preserves case, spaces and line breaks. */

@@ -1,41 +1,59 @@
-/** Frozen display-only HUD data; no world, store or simulation mutation access. */
-import { z } from 'zod';
-import {
-  PlayerConditionComponentSchema,
-  PlayerMotionComponentSchema,
-  PlayerNoticeSchema,
-  PositiveDefinitionIdSchema,
-  ResourceBalancesSchema,
-  SystemIdSchema,
-} from '../simulation/model/entity-components';
-import { PrimaryWeaponStateSchema } from '../simulation/model/world-state';
+/** Project trusted authoritative state without broad entity/world subscriptions. */
+import type { AppStoreState } from '../app/app-store';
+import { totalCargoTons } from '../features/cargo/cargo-quantities';
+import { devFreeze } from '../simulation/dev-checks';
+import type { PlayerMotionComponent } from '../simulation/model/entity-components';
+import { selectPlayerEntity } from '../simulation/model/world-state';
 
-/** Values consumed by existing HUDs; units follow the authoritative components. */
-export const GameHudViewSchema = z
-  .object({
-    playerDefinitionId: PositiveDefinitionIdSchema,
-    systemId: SystemIdSchema,
-    hull: PlayerConditionComponentSchema.unwrap().shape.hull,
-    shields: PlayerConditionComponentSchema.unwrap().shape.shields,
-    energy: PlayerConditionComponentSchema.unwrap().shape.energy,
-    weaponDefinitionId: PrimaryWeaponStateSchema.unwrap().shape.weaponDefinitionId,
-    cooldownRemainingFrames: PrimaryWeaponStateSchema.unwrap().shape.cooldownRemainingFrames,
-    shotSequence: PrimaryWeaponStateSchema.unwrap().shape.shotSequence,
-    resources: ResourceBalancesSchema,
-    /** Ordinary cargo totals are tons, separate from resource balances. */
-    cargoUsed: z.number().int().nonnegative(),
-    speedPerFrame: PlayerMotionComponentSchema.unwrap().shape.speedPerFrame,
-    flightMode: PlayerMotionComponentSchema.unwrap().shape.flightMode,
-    positionX: z.number().finite(),
-    positionY: z.number().finite(),
-    zoom: z.number().finite().positive(),
-    noticeCode: PlayerNoticeSchema.unwrap().shape.code.nullable().default(null),
-    noticeMessage: PlayerNoticeSchema.unwrap().shape.message.nullable(),
-    /** Equal repeated text still changes sequence for semantic announcements. */
-    noticeSequence: PlayerNoticeSchema.unwrap().shape.sequence.nullable(),
-    repairing: PlayerConditionComponentSchema.unwrap().shape.repairing,
-  })
-  .strict()
-  .readonly();
+/** Display-only values in the units of their authoritative components. */
+export interface GameHudView {
+  readonly playerDefinitionId: number;
+  readonly systemId: number;
+  readonly hull: number;
+  readonly shields: number;
+  readonly energy: number;
+  readonly weaponDefinitionId: number | null;
+  readonly cooldownRemainingFrames: number;
+  readonly shotSequence: number;
+  readonly resources: Readonly<Record<string, number>>;
+  /** Ordinary cargo in tons, separate from resource balances. */
+  readonly cargoUsed: number;
+  readonly speedPerFrame: number;
+  readonly flightMode: PlayerMotionComponent['flightMode'];
+  readonly positionX: number;
+  readonly positionY: number;
+  readonly zoom: number;
+  readonly noticeCode: string | null;
+  readonly noticeMessage: string | null;
+  /** Equal repeated text still changes sequence for semantic announcements. */
+  readonly noticeSequence: number | null;
+  readonly repairing: boolean;
+}
 
-export type GameHudView = z.infer<typeof GameHudViewSchema>;
+/** Freeze the focused view in development builds. `resources` is the world's
+ * own read-only map, shared rather than copied so the view stays cheap. */
+export function selectGameHudView(state: AppStoreState): GameHudView | null {
+  if (!state.world) return null;
+  const player = selectPlayerEntity(state.world);
+  return devFreeze({
+    playerDefinitionId: player.definitionId,
+    systemId: player.location.systemId,
+    hull: player.condition.hull,
+    shields: player.condition.shields,
+    energy: player.condition.energy,
+    weaponDefinitionId: player.armament.weaponDefinitionId,
+    cooldownRemainingFrames: player.armament.cooldownRemainingFrames,
+    shotSequence: player.armament.shotSequence,
+    resources: player.inventory.resources,
+    cargoUsed: totalCargoTons(player.inventory.cargo),
+    speedPerFrame: player.motion.speedPerFrame,
+    flightMode: player.motion.flightMode,
+    positionX: player.location.position.x,
+    positionY: player.location.position.y,
+    zoom: state.world.cameraZoom,
+    noticeCode: player.feedback.notice?.code ?? null,
+    noticeMessage: player.feedback.notice?.message ?? null,
+    noticeSequence: player.feedback.notice?.sequence ?? null,
+    repairing: player.condition.repairing,
+  });
+}

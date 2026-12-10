@@ -4,9 +4,11 @@ import { z } from 'zod';
 import type { GameModule } from '../../content/game-module';
 import { totalCargoTons } from '../../features/cargo/cargo-quantities';
 import { VesselPurchaseApprovalSchema, type VesselPurchaseApproval } from '../contracts/vessel-purchase';
+import { devFreeze } from '../dev-checks';
 import { ResourceBalancesSchema } from '../model/entity-components';
 import { publishPlayerNotice } from '../model/player-feedback';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../model/world-state';
+import { commitWorld } from '../model/world-schema';
+import { selectPlayerEntity, type WorldState } from '../model/world-state';
 import { authenticateVesselOffer } from './vessel-offer';
 import { replacePlayerVessel } from './vessel-replacement';
 
@@ -64,7 +66,7 @@ export function inspectVesselOffer(
   const currentVessel = gameModule.catalog.getShipDefinition(player.definitionId);
   if (!currentVessel) return null;
   const approval = gameModule.rules.evaluateVesselPurchase?.(
-    Object.freeze({
+    devFreeze({
       sourceKind: station ? 'station' : 'planet',
       currentVessel,
       nextVessel,
@@ -116,7 +118,7 @@ export function purchaseVessel(
   const approval = quoteVesselPurchase(world, gameModule, vesselDefinitionId, stationEntityId);
   if (!approval) return world;
   const player = selectPlayerEntity(world);
-  const paid = parseWorldState({
+  const paid = commitWorld({
     ...world,
     entities: world.entities.map(entity =>
       entity.id !== player.id

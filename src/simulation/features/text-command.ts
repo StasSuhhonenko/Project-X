@@ -2,9 +2,11 @@
 import type { GameModule } from '../../content/game-module';
 import { assignSystemGovernments, selectGovernmentCensus } from '../../features/governments/governments';
 import { TextCommandIntentSchema, TextCommandResultSchema, type TextCommandIntent } from '../contracts/text-command';
+import { devFreeze } from '../dev-checks';
 import { applyStandingUpdates, hasExactStandingScope } from '../model/lifecycle-state';
 import { applyProgressionAssignment } from '../model/progression-state';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../model/world-state';
+import { commitWorld } from '../model/world-schema';
+import { selectPlayerEntity, type WorldState } from '../model/world-state';
 
 /** Refusals retain the input reference. Repair permits submission; terminal
  * worlds do not. changed reports actual value differences, not recognition.
@@ -18,10 +20,10 @@ export function submitTextCommand(
   const intent = TextCommandIntentSchema.safeParse(input);
   if (!intent.success || world.status !== 'active' || !game.rules.resolveTextCommand) return unchanged;
   const player = selectPlayerEntity(world);
-  const standingSystemIds = game.definition.lifecycle?.standingSystemIds ?? Object.freeze([]);
+  const standingSystemIds = game.definition.lifecycle?.standingSystemIds ?? devFreeze([]);
   const parsed = TextCommandResultSchema.safeParse(
     game.rules.resolveTextCommand(
-      Object.freeze({
+      devFreeze({
         text: intent.data.text,
         resources: player.inventory.resources,
         systemId: player.location.systemId,
@@ -67,12 +69,12 @@ export function submitTextCommand(
             }
       ),
     };
-    // Assignment performs the single final world parse when it has writes.
-    // Without experience writes, this feature owns that one parse instead.
+    // With experience writes, the progression owner validates them and commits
+    // the world. Without them, this feature commits it.
     const next =
       Object.keys(result.experience).length > 0
         ? applyProgressionAssignment(candidate, result.experience, game.definition.progression)
-        : parseWorldState(candidate);
+        : commitWorld(candidate);
     return { world: next, changed: true };
   } catch {
     // A malformed policy result refuses all writes, including otherwise valid ones.

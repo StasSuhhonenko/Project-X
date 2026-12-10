@@ -6,6 +6,7 @@ import type {
   SpatialPresentation,
   SpatialSnapshot,
 } from '../rendering/contracts/spatial-presentation';
+import { devFreeze } from '../simulation/dev-checks';
 import { selectPlayerEntity, type WorldState } from '../simulation/model/world-state';
 
 interface Entry {
@@ -151,7 +152,7 @@ export function createScenePreparation(
       };
       try {
         const owner = await entry.pending;
-        return Object.freeze({
+        return devFreeze({
           owner,
           generation: entry.generation,
           release,

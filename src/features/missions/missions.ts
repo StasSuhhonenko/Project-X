@@ -1,12 +1,14 @@
 /** Refused mission actions return the same world. Policy errors throw before
  * the store can publish a candidate world. */
 import type { GameModule } from '../../content/game-module';
+import { devFreeze } from '../../simulation/dev-checks';
 import { resolveProgression } from '../../simulation/features/progression';
 import { canReachSurface } from '../../simulation/features/surface-reach';
 import { NoticeMessageSchema } from '../../simulation/model/entity-components';
 import { applyStandingDelta } from '../../simulation/model/lifecycle-state';
 import { publishPlayerNotice } from '../../simulation/model/player-feedback';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
+import { commitWorld } from '../../simulation/model/world-schema';
+import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { totalCargoTons } from '../cargo/cargo-quantities';
 import { crownAtSurface } from '../governments/crowning';
 import { selectPopulation } from '../production/production';
@@ -48,7 +50,7 @@ export function quoteContractAcceptance(world: WorldState, game: GameModule, ref
   if (!offer || !policy || !vessel || !game.definition.commerce) return null;
   const freeCapacity = Math.max(0, Math.floor(vessel.cargoCapacity - totalCargoTons(player.inventory.cargo)));
   const result = ContractAcceptanceResultSchema.parse(
-    policy.quoteContractAcceptance(Object.freeze({ offer, kind: ref.kind, freeCapacity }))
+    policy.quoteContractAcceptance(devFreeze({ offer, kind: ref.kind, freeCapacity }))
   );
   if ('refusal' in result) return result;
   // Load exactly the whole tons that fit, up to the amount offered.
@@ -65,7 +67,7 @@ export function quoteContractAcceptance(world: WorldState, game: GameModule, ref
 function replaceOffer(world: WorldState, ref: ContractOfferRef, offer: ContractOffer | null): WorldState {
   const state = world.missions!;
   const negotiations = Object.fromEntries(Object.entries(state.negotiations).filter(([id]) => id !== ref.stationId));
-  return parseWorldState({
+  return commitWorld({
     ...world,
     missions: {
       ...state,
@@ -86,7 +88,7 @@ export function acceptContract(world: WorldState, game: GameModule, ref: Contrac
     slot => !player.inventory.cargo.some(pod => pod.slot === slot)
   )!;
   const next = replaceOffer(world, ref, null);
-  const loaded = parseWorldState({
+  const loaded = commitWorld({
     ...next,
     entities: next.entities.map(entity =>
       entity.id !== player.id
@@ -132,7 +134,7 @@ export function negotiateContract(world: WorldState, game: GameModule, ref: Cont
     ref,
     result.success ? { ...offer, negotiated: true, basePayPerTon: result.basePayPerTon } : null
   );
-  return parseWorldState({
+  return commitWorld({
     ...next,
     randomState: result.randomState,
     missions: {
@@ -159,7 +161,7 @@ export function transportToSurface(
   const system = game.definition.systems.find(system => system.id === player.location.systemId),
     planet = world.entities.find(entity => entity.kind === 'planet');
   if (!system || !planet) return world;
-  const context = Object.freeze({ system, population: selectPopulation(world, system) });
+  const context = devFreeze({ system, population: selectPopulation(world, system) });
   if (!reachable) return world;
   const pod = player.inventory.cargo.find(pod => pod.contract?.destinationSystemId === system.id);
   const balance = player.inventory.resources[policy.paymentResourceId];
@@ -169,7 +171,7 @@ export function transportToSurface(
     if (!Number.isFinite(nextBalance) || nextBalance > Number.MAX_SAFE_INTEGER) return world;
     const message = NoticeMessageSchema.parse(
       policy.describeContractDelivery(
-        Object.freeze({
+        devFreeze({
           ...context,
           payout: pod.contract.payout,
           tons: pod.tons,
@@ -189,13 +191,13 @@ export function transportToSurface(
   }
   if (context.population <= 0) return world;
   const missionIndex = world.missions.surfaceMissionIndex;
-  const consumed = parseWorldState({ ...world, missions: { ...world.missions, surfaceMissionIndex: 0 } });
+  const consumed = commitWorld({ ...world, missions: { ...world.missions, surfaceMissionIndex: 0 } });
   const result = SurfaceMissionResultSchema.parse(
-    policy.resolveSurfaceMission(Object.freeze({ ...context, missionIndex }))
+    policy.resolveSurfaceMission(devFreeze({ ...context, missionIndex }))
   );
   if (missionIndex === 0 && result.standingDelta !== 0) throw Error('Surface fallback cannot change standing.');
   const next = publishSurface(
-    parseWorldState({
+    commitWorld({
       ...consumed,
       lifecycle: {
         ...consumed.lifecycle,
@@ -225,7 +227,7 @@ function publishSurface(
 ): WorldState {
   const player = selectPlayerEntity(world);
   return publishPlayerNotice(
-    parseWorldState({
+    commitWorld({
       ...world,
       entities: world.entities.map(entity => (entity.id === player.id ? { ...player, inventory } : entity)),
     }),

@@ -1,9 +1,11 @@
 /** Active-visit market ownership. Generate once at entry, persist realized
  * offers, discard with actors on departure, and never reroll quotes/restores. */
 import type { GameModule } from '../../content/game-module';
-import { CargoMarketResultSchema, type CargoMarketContext, type CargoMarketResult } from './trade-rules';
-import { parseWorldState, selectPlayerEntity, type WorldEntity, type WorldState } from '../../simulation/model/world-state';
+import { devFreeze } from '../../simulation/dev-checks';
 import { effectiveStations, effectiveSystem } from '../../simulation/features/effective-stations';
+import { commitWorld } from '../../simulation/model/world-schema';
+import { selectPlayerEntity, type WorldEntity, type WorldState } from '../../simulation/model/world-state';
+import { CargoMarketResultSchema, type CargoMarketContext, type CargoMarketResult } from './trade-rules';
 
 function authoredSupply(game: GameModule, startId: string | null, actor: WorldEntity) {
   const start = game.definition.starts.find(start => start.id === startId);
@@ -27,7 +29,7 @@ function marketContext(
   if (actor.kind !== 'npc-ship' && actor.kind !== 'station') throw Error('A market requires a merchant actor.');
   const system = game.definition.systems.find(system => system.id === actor.location.systemId);
   if (!system) throw Error('Merchant system is unavailable.');
-  return Object.freeze({
+  return devFreeze({
     kind: actor.kind,
     definitionId: actor.definitionId,
     system: effectiveSystem(world, game, system),
@@ -101,7 +103,7 @@ export function initializeCommerce(world: WorldState, game: GameModule, startId:
     }
     return actor;
   });
-  return changed ? parseWorldState({ ...world, entities, randomState }) : world;
+  return changed ? commitWorld({ ...world, entities, randomState }) : world;
 }
 
 /** Validate realized terms against their captured creation seed and immutable

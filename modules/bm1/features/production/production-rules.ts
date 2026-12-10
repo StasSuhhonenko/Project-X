@@ -1,4 +1,5 @@
 import type { ArrivalFacts, ProductionRules } from '@engine/features/production/production-rules';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { ArrivalPass } from './arrival-pass';
 import { settleFleetEvents } from './fleet-events';
 import { settlePlanetEvents } from './planet-events';
@@ -49,7 +50,7 @@ function settlePayments(facts: ArrivalFacts, pass: ArrivalPass): ArrivalPass {
   return { ...pass, effects };
 }
 
-export const production: ProductionRules = Object.freeze<ProductionRules>({
+export const production: ProductionRules = devFreeze<ProductionRules>({
   settleArrival(facts) {
     const initial: ArrivalPass = {
       randomState: facts.randomState,

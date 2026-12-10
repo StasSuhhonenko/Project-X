@@ -3,6 +3,7 @@
  * never to authoritative world/save randomness. */
 import { z } from 'zod';
 import { nextRandomInteger } from '@engine/random/seeded-random';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import raw from './sky-data.json';
 
 const rule = z
@@ -20,5 +21,5 @@ export function createSunPlacement(presentationSeed: number) {
     seed = next.state;
     return next.value;
   });
-  return Object.freeze({ x: draws[0]! - draws[1]! + rule.center, y: draws[2]! - draws[3]! + rule.center });
+  return devFreeze({ x: draws[0]! - draws[1]! + rule.center, y: draws[2]! - draws[3]! + rule.center });
 }

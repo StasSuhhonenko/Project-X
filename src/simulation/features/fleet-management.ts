@@ -3,16 +3,12 @@
 import { z } from 'zod';
 import type { GameModule } from '../../content/game-module';
 import { FleetManagementAccessContextSchema } from '../contracts/fleet-rules';
+import { devFreeze } from '../dev-checks';
 import { actorNavigation, isDecisionActor } from '../model/decision-actor';
 import { RuntimeEntityIdSchema, SystemIdSchema } from '../model/entity-components';
 import { OwnedShipIdSchema } from '../model/fleet-state';
-import {
-  parseWorldState,
-  selectPlayerEntity,
-  selectWorldEntity,
-  type StationEntity,
-  type WorldState,
-} from '../model/world-state';
+import { commitWorld } from '../model/world-schema';
+import { selectPlayerEntity, selectWorldEntity, type StationEntity, type WorldState } from '../model/world-state';
 import { beginSilentDeparture } from './departure';
 import { setFleetMissionForOwnedIds } from './fleet-orders';
 
@@ -42,7 +38,7 @@ export function selectFleetManagementStations(world: WorldState, game: GameModul
   const management = game.rules.fleet?.management;
   if (!management || world.status !== 'active') return [];
   const systemId = selectPlayerEntity(world).location.systemId;
-  return Object.freeze(
+  return devFreeze(
     world.specialActorSlots.flatMap(id => {
       if (id === null) return [];
       const station = selectWorldEntity(world, id);
@@ -121,5 +117,5 @@ export function applyFleetManagement(
   // now to keep one roster location, using the existing warp-out as visual
   // continuity. These commands have no source notice or death settlement.
   if (link) return beginSilentDeparture(candidate, link.entityId, management.declarations.departureTicks);
-  return parseWorldState(candidate);
+  return commitWorld(candidate);
 }

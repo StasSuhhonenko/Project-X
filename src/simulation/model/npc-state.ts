@@ -1,6 +1,7 @@
 /** Focused, validated NPC rule inputs and outputs without runtime identity. */
 import { z } from 'zod';
 import { nextRandomUnit, UInt32Schema } from '../../random/seeded-random';
+import { devFreeze } from '../dev-checks';
 import {
   NpcMotionComponentSchema,
   PositionSchema,
@@ -145,22 +146,21 @@ export type NpcTickResult = z.infer<typeof NpcTickResultSchema>;
  * XOR domain separation followed by the LCG's odd-multiplier permutation is
  * bijective on uint32 runtime sequences. IDs never recycle, including re-entry;
  * reject exhaustion rather than silently wrap/reuse an earlier actor stream.
- * Every NPC (authored, lifecycle-generated and visit encounter) navigates and,
- * from C10b, decides and fires with this stream; the world stream is never
- * threaded through per-actor behaviour. */
+ * All NPCs use this stream to navigate, make decisions and fire. These actions
+ * leave the world stream untouched. */
 export function deriveNpcRandomState(sequence: number): number {
   z.number().int().positive().max(0xffffffff).parse(sequence);
   return nextRandomUnit((sequence ^ 0x4e504321) >>> 0).state;
 }
 
 export function freezeNpcTargetState(target: NpcTargetState): NpcTargetState {
-  Object.freeze(target.position);
-  return Object.freeze(target);
+  devFreeze(target.position);
+  return devFreeze(target);
 }
 
 export function freezeNpcMovementState(state: NpcMovementState): NpcMovementState {
-  Object.freeze(state.position);
-  Object.freeze(state.motion);
-  Object.freeze(state.targetOffset);
-  return Object.freeze(state);
+  devFreeze(state.position);
+  devFreeze(state.motion);
+  devFreeze(state.targetOffset);
+  return devFreeze(state);
 }

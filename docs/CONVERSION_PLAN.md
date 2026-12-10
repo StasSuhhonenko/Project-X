@@ -20,11 +20,11 @@ The playable slice and C1–C13c were implemented by 2026-11-26, and C14 on 2026
 | C15c | Surface crowning, victory with a once-only reward refit, and the four government cheats implemented and browser-accepted 2026-12-07 | [C15c design and results](../modules/bm1/docs/features/c15-conquest/C15_CONQUEST_PLAN.md#c15c-design-proposed-2026-12-07) |
 | C17a and presentation | F8 cheat console, shields, hull-damage mask, local-warp guard, and loading improvements implemented | [BM1 documentation](../modules/bm1/docs/README.md), [client loading](architecture/CLIENT_LOADING_2026-11-06.md) |
 
-Contract versions are module schema 25, Rules API 39, save format 24, BM1 package 0.48.0, Pixi spatial publication 4, and demo package 0.35.0.
+Save format 25, BM1 package 0.48.0, demo package 0.35.0, and Pixi spatial format 4.
 
 ## Active next task
 
-Feature folders (direction plan step 1) are in place for cargo, trade, missions and travel under `src/features/`. Other engine features move only when work touches them. BM1 now groups feature code under `features/`, shared presentation under `shell/`, and shared world facts under `world/`. See the [module layout](GAME_MODULES.md#module-layout) and [BM1 code navigation](../modules/bm1/docs/CODE_NAVIGATION.md). Next: the second-game vertical slice (direction plan step 3).
+Feature folders (direction plan step 1) are in place for cargo, trade, missions and travel under `src/features/`. Other engine features move only when work touches them. BM1 now groups feature code under `features/`, shared presentation under `shell/`, and shared world facts under `world/`. See the [module layout](GAME_MODULES.md#module-layout) and [BM1 code navigation](../modules/bm1/docs/CODE_NAVIGATION.md). The engine simplification on branch `refactor/simplification` (2026-12-09) keeps Zod at trust boundaries only, checks world invariants and freezes state in development builds only, and drops the module schema and Rules API save versions. It awaits user browser acceptance and a code review. Next: the second-game vertical slice (direction plan step 3).
 
 Still open from 2026-11-27: user browser check of [2026-11-27 display-rate presentation](architecture/RENDER_INTERPOLATION.md#display-rate-inventory-2026-11-27). Explosions should stay fixed in the world during flight. F8, the interstellar map, and the main HUD panel should open smoothly. The lead's headless checks passed for construction bots, minimap markers, the tactical slide, the contact panel, and HUD opening, closing, and mid-opening reversal. The [selection fix](../modules/bm1/docs/foundation/TARGET_SELECTION.md#original-marker-and-select-then-hail-2026-11-27) passed BM1 browser checks. The demo placeholder ring remains unconfirmed. The user selected C15 next (2026-12-03), split into C15a (system government, colonisation, flags, map colours), C15b (arrival government events) and C15c (crowning, victory, cheats). C15a was browser-accepted on 2026-12-06 ([results](../modules/bm1/docs/features/c15-conquest/C15_CONQUEST_PLAN.md#lead-integration-and-browser-check-2026-12-03)). C15b (arrival government events) was implemented on 2026-12-06 and browser-accepted on 2026-12-07 ([design and results](../modules/bm1/docs/features/c15-conquest/C15_CONQUEST_PLAN.md#c15b-design-proposed-2026-12-06)). C15c (crowning, victory, the four government cheats) was implemented and browser-accepted on 2026-12-07 ([design and results](../modules/bm1/docs/features/c15-conquest/C15_CONQUEST_PLAN.md#c15c-design-proposed-2026-12-07)); that completes C15. The next BM1 segment is C16; see the [backlog](../modules/bm1/docs/IMPLEMENTATION_SEGMENTS.md#phase-3-complete-the-original-working-systems).
 
@@ -38,7 +38,7 @@ Still open from 2026-11-27: user browser check of [2026-11-27 display-rate prese
 
 - C11–C15 fleets, orders, construction, production, and conquest are optional capabilities. The demo proves absence means null state, zero draws or tick work, and no UI or save fields. Keep these out of the required `GameRules` contract.
 - C9, C14, and C15 read standing and governments through existing owners. Keep system-specific shapes out of new contracts so the existing owner can later generalize to per-faction reputation.
-- Saves currently require exact module identity/version, module schema, Rules API, and save format. Incompatible saves reject before state replacement. Plan per-capability versions and chained raw-JSON migrations before Zod validation, with each owner migrating its own data and frozen old fixtures verifying each step. Start when external users hold saves, a second module needs durable saves, or fixture rebuilds become costly. Otherwise schedule with V4.
+- Saves require the current save format and an exact match for the selected module ID and version. Incompatible saves reject before state replacement. Plan per-capability versions and chained raw-JSON migrations before Zod validation, with each owner migrating its own data and frozen old fixtures verifying each step. Start when external users hold saves, a second module needs durable saves, or fixture rebuilds become costly. Otherwise schedule with V4.
 
 ### Verification policy
 
@@ -53,5 +53,14 @@ Qualify timing runs in advance with representative loads, refresh rate, viewport
 - C2 visible timing is user-deferred. The C2f 16.7 ms result failed. [Timing evidence](../archive/docs-2026-11-26/modules/bm1/docs/features/c2-systems/C2F_REVIEW_2026-10-29.md).
 - Construction type 85 requires system 51. C16 owns four special systems, C10 owns further NPC encounters, and C20 owns asteroid fields. [BM1 backlog](../modules/bm1/docs/IMPLEMENTATION_SEGMENTS.md#phase-3-complete-the-original-working-systems).
 - Native/reference parity, complete original UI, ordinary play and victory, and the full-game release remain open. [BM1 scope](../modules/bm1/CONVERSION_PLAN.md), [UI criteria](../modules/bm1/docs/ui/UI_RECREATION_PLAN.md).
+
+### Known issues
+
+Accepted or not yet scheduled. Remove an entry when it is fixed.
+
+- **Views share world data (accepted 2026-12-09).** Some views pass the world's own collections through without copying, such as HUD resources and the progression view's captain and standing data. Production builds do not freeze state, so a write through a type cast would change the world without a store action. Read-only types block ordinary writes, and development builds freeze the data, so tests catch a stray write. Copying would allocate on every store update and need memoization to keep the HUD from re-rendering. Revisit if code outside this repository consumes views.
+- **Module test timeouts under load.** In a full parallel BM1 run, `npc-replay`, `vulcan-station-command-acceptance` and `arrival-report` sometimes exceed their timeouts. Each passes alone, and the first two time out the same way on the code before the engine simplification.
+- **`--port` is ignored by module dev and preview.** `npm run module -- <id> dev -- --port N` forwards the extra `--` to Vite, which stops reading options there, so the server uses its default port. Use the printed URL.
+- **Garbled BM1 comment.** The header comment of `modules/bm1/shell/transport-input.ts` is missing spaces (for example "is20 frames", "source13Hz").
 
 [Plan history and milestones](../archive/docs-2026-12-01/CONVERSION_PLAN-history.md#milestones) preserves the previous plan verbatim, with paths relative to its original location under docs/.

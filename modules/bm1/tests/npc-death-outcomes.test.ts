@@ -1,4 +1,4 @@
-/** C10c source death policy: exact random bounds/order plus real engine hits. */
+/** Source ship death policy: exact random bounds/order plus real engine hits. */
 import { describe, expect, it } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';
 import { createGameModule } from '@engine/content/game-module';
@@ -73,8 +73,8 @@ function plan(ctx: LifecycleHitContext, values: number[] = []) {
 }
 const standing = (ctx: LifecycleHitContext, id: number) => ctx.systemStanding.find(row => row.systemId === id)!.value;
 
-describe('C10c universal ship death outcomes', () => {
-  it('persists all ordinary strength without widening the reviewed C2 defender scope', () => {
+describe('Ship death outcomes', () => {
+  it('persists all ordinary strength without widening the station defender eligibility list', () => {
     expect(STRENGTH_SYSTEM_IDS).toEqual(game.definition.lifecycle!.strengthSystemIds);
     expect(STRENGTH_SYSTEM_IDS).toHaveLength(48);
     expect(C2_DEFENDER_SYSTEM_IDS).toHaveLength(32);
@@ -191,8 +191,8 @@ describe('C10c universal ship death outcomes', () => {
   });
 });
 
-describe('C10c real BM1 hit integration', () => {
-  it('a stationless system without a C2 profile persists loss and publishes a valid local replacement', () => {
+describe('BM1 ship hit and death integration', () => {
+  it('a stationless system without a defender profile persists loss and publishes a valid local replacement', () => {
     const selected = createGameModule(withSeededRunabout(pack), {
       ...rules,
       // One ordinary encounter fixture in the real Borg start. The production
@@ -307,7 +307,7 @@ describe('C10c real BM1 hit integration', () => {
           systems: game.definition.systems,
           lifecycle: game.definition.lifecycle,
           progression: game.definition.progression,
-          // C10d secondaries now use real projectile capabilities in this
+          // Secondary weapons fire real projectiles in this
           // complete NPC phase; retain the original beam/death assertions.
           combatGeometry: game.definition.combatGeometry,
         },

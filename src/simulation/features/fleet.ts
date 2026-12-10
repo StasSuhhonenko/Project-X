@@ -18,7 +18,8 @@ import {
 import { createEncounterActor } from '../model/encounter-actor';
 import { ResourceBalancesSchema, RuntimeEntityIdSchema } from '../model/entity-components';
 import { appendFleetDeployment, OwnedShipIdSchema } from '../model/fleet-state';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../model/world-state';
+import { commitWorld } from '../model/world-schema';
+import { selectPlayerEntity, type WorldState } from '../model/world-state';
 import { authenticateVesselOffer } from './vessel-offer';
 
 const Revision = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
@@ -63,7 +64,7 @@ export function captureFleetShip(world: WorldState, game: GameModule, entityId: 
   requireGovernment(game, rules.ownedGovernmentId);
   const context = placementContext(world, game, actor.definitionId);
   const identity = actor.encounter ?? actor.generation;
-  return parseWorldState({
+  return commitWorld({
     ...world,
     fleet: appendFleetDeployment(
       fleet,
@@ -204,7 +205,7 @@ export function acquireFleetShip(
     ...player.inventory.resources,
     [decision.price.resourceId]: balance - decision.price.amount,
   });
-  return parseWorldState({
+  return commitWorld({
     ...world,
     randomState: created.randomState,
     nextEntitySequence: world.nextEntitySequence + 1,
@@ -246,7 +247,7 @@ export function initializeFleetPresence(
         placement,
         current.playerEntityId
       );
-      return parseWorldState({
+      return commitWorld({
         ...current,
         randomState: placement.randomState,
         nextEntitySequence: current.nextEntitySequence + 1,
@@ -305,7 +306,7 @@ export function releaseFleetShip(world: WorldState, game: GameModule, input: Fle
     ...player.inventory.resources,
     [quote.resourceId]: player.inventory.resources[quote.resourceId]! + quote.credit,
   });
-  return parseWorldState({
+  return commitWorld({
     ...world,
     fleet: {
       ...world.fleet!,

@@ -5,8 +5,9 @@ import type { AppStoreState } from '../app/app-store';
 import { useAppStore } from '../app/app-store-context';
 import type { GameModule } from '../content/game-module';
 import type { GameModuleDefinition } from '../content/schemas/game-module';
+import { devFreeze } from '../simulation/dev-checks';
 import { effectivePresentationDefinition } from '../simulation/features/effective-stations';
-import { selectSelectedTargetView } from './selected-target-selector';
+import { selectSelectedTargetView } from './selected-target-view';
 import type { SelectedTargetView } from './selected-target-view';
 
 type IdentityDetails<T> = T extends SelectedTargetView ? Omit<T, 'relativeX' | 'relativeY'> : never;
@@ -17,7 +18,7 @@ export function selectTargetPanelView(state: AppStoreState): TargetPanelView | n
   const target = selectSelectedTargetView(state);
   if (!target) return null;
   if (target.kind === 'npc-ship') {
-    return Object.freeze({
+    return devFreeze({
       kind: target.kind,
       id: target.id,
       definitionId: target.definitionId,
@@ -27,7 +28,7 @@ export function selectTargetPanelView(state: AppStoreState): TargetPanelView | n
       shields: target.shields,
     });
   }
-  return Object.freeze({
+  return devFreeze({
     kind: target.kind,
     id: target.id,
     definitionId: target.definitionId,

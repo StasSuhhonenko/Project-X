@@ -1,34 +1,30 @@
 /** UI-only attachment and source 20 percent/frame growth; world routes remain host-owned. */
-import { z } from 'zod';
 import { createStore } from 'zustand/vanilla';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { stepToward } from '../../../../shell/frame-step';
 import { MAP_LAYOUT as layout } from './map-layout';
 
-const ViewSchema = z
-  .object({
-    open: z.boolean(),
-    scale: z.number().min(layout.initialScale).max(layout.maximumScale),
-    hover: z.number().int().min(1).max(50).nullable(),
-    message: z.enum(['current', 'navigation-error', 'fuel-refusal', 'travel-restriction']),
-    rotation: z.number().finite(),
-    alpha: z.number().finite(),
-    fade: z.boolean(),
-    fleetFrame: z.number().int().min(0).max(1),
-    fleetAlpha: z.number().min(10).max(100),
-    fleetFade: z.boolean(),
-    /** Counts opens, so a reopened map restarts display-rate growth with the
-     * authored scale (the clock's attachment key). Not reset by close. */
-    revision: z.number().int().nonnegative(),
-  })
-  .strict()
-  .readonly();
+interface MapView {
+  readonly open: boolean;
+  readonly scale: number;
+  readonly hover: number | null;
+  readonly message: 'current' | 'navigation-error' | 'fuel-refusal' | 'travel-restriction';
+  readonly rotation: number;
+  readonly alpha: number;
+  readonly fade: boolean;
+  readonly fleetFrame: 0 | 1;
+  readonly fleetAlpha: number;
+  readonly fleetFade: boolean;
+  /** Counts opens so the growth clock restarts when the map reopens. */
+  readonly revision: number;
+}
 
 export function createMapController() {
-  const initial = {
+  const initial: MapView = {
     open: false,
     scale: layout.initialScale,
     hover: null,
-    message: 'current' as const,
+    message: 'current',
     rotation: 0,
     alpha: 100,
     fade: true,
@@ -37,14 +33,17 @@ export function createMapController() {
     fleetFade: true,
     revision: 0,
   };
-  const store = createStore(() => ViewSchema.parse(initial));
-  const commit = (view: z.input<typeof ViewSchema>) => store.setState(ViewSchema.parse(view), true);
+  const store = createStore<MapView>(() => devFreeze(initial));
+  const commit = (view: MapView) => store.setState(devFreeze(view), true);
   return Object.freeze({
     getSnapshot: store.getState,
     subscribe: (listener: () => void) => store.subscribe(listener),
     open: () => commit({ ...initial, open: true, revision: store.getState().revision + 1 }),
     close: () => commit({ ...initial, revision: store.getState().revision }),
-    hover: (id: number | null) => commit({ ...store.getState(), hover: id, message: 'current' }),
+    hover: (id: number | null) => {
+      if (id !== null && (!Number.isInteger(id) || id < 1 || id > 50)) throw new Error('Invalid map marker ID.');
+      commit({ ...store.getState(), hover: id, message: 'current' });
+    },
     currentError: () => commit({ ...store.getState(), message: 'navigation-error' }),
     fuelRefusal: () => commit({ ...store.getState(), message: 'fuel-refusal' }),
     travelRestrictionRefusal: () => commit({ ...store.getState(), message: 'travel-restriction' }),
@@ -86,7 +85,7 @@ export function createMapController() {
         fade,
         fleetAlpha,
         fleetFade,
-        fleetFrame: v.scale === layout.maximumScale ? 1 - v.fleetFrame : 0,
+        fleetFrame: v.scale === layout.maximumScale && v.fleetFrame === 0 ? 1 : 0,
       });
     },
   });

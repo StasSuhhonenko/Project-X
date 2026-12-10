@@ -1,18 +1,14 @@
 /** Narrow publication source for transient death ink. Unlike React props, this
  * subscription observes every completed tick even when React batches renders. */
-import { z } from 'zod';
-import { ActorDeathEventsSchema, type ActorDeathEvent } from '../simulation/model/actor-death-event';
+import { devFreeze } from '../simulation/dev-checks';
+import type { ActorDeathEvent } from '../simulation/model/actor-death-event';
 import type { WorldState } from '../simulation/model/world-state';
 
-export const ActorDeathPublicationSchema = z
-  .object({
-    tick: z.number().int().nonnegative(),
-    sessionRevision: z.number().int().nonnegative(),
-    events: ActorDeathEventsSchema,
-  })
-  .strict()
-  .readonly();
-export type ActorDeathPublication = z.infer<typeof ActorDeathPublicationSchema>;
+export interface ActorDeathPublication {
+  readonly tick: number;
+  readonly sessionRevision: number;
+  readonly events: readonly ActorDeathEvent[];
+}
 export interface ActorDeathSource {
   getSnapshot(): ActorDeathPublication;
   subscribe(listener: (state: ActorDeathPublication) => void): () => void;
@@ -27,10 +23,10 @@ export function createActorDeathSource(source: {
   ): () => void;
 }): ActorDeathSource {
   const project = (state: ReturnType<typeof source.getState>): ActorDeathPublication =>
-    Object.freeze({
+    devFreeze({
       tick: state.world?.tick ?? 0,
       sessionRevision: state.sessionRevision,
-      events: state.world?.actorDeathEvents ?? Object.freeze([]),
+      events: state.world?.actorDeathEvents ?? devFreeze([]),
     });
   return {
     getSnapshot: () => project(source.getState()),
@@ -45,9 +41,7 @@ export function createActorDeathSource(source: {
  * in a newer tick is new. A command committed between ticks (boarding
  * self-destruction via Transport) appends to the current tick's events without
  * advancing the tick; those are new when their actor was absent from the
- * previous publication (actor ids are unique within one tick's events). Before
- * 2026-11-25 such same-tick deaths were ignored and the next step cleared them,
- * so a self-destructing boarded ship vanished without its explosion. */
+ * previous publication. Actor IDs are unique within one tick's events. */
 export function observeActorDeaths(source: ActorDeathSource, receive: (events: readonly ActorDeathEvent[]) => void) {
   let baseline = source.getSnapshot();
   return source.subscribe(state => {

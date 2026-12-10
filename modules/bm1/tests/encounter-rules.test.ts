@@ -1,4 +1,4 @@
-/** C10a visit encounter: source setstations/createship draw order
+/** Ordinary visit encounters: source setstations/createship draw order
  * (Page-1-25841.as:356–481, setallied/setenemy :597–623). Scripted draws pin
  * every `random(n)` bound in source order; integrated cases use the real store. */
 import { describe, expect, it } from 'vitest';
@@ -47,7 +47,7 @@ function scripted(values: readonly number[]) {
 const POSITION = [0, 0, 0, 0];
 const STAGE_ORIGIN = sourceStageToWorld({ x: 0, y: 0 }, PLAYER, 1);
 
-describe('C10a source encounter plan', () => {
+describe('Ordinary visit encounter rules', () => {
   it('derives spawn opportunities from population: min(pop*2+1, 20)', () => {
     [
       [1, 19], // Earth, population 9
@@ -143,7 +143,7 @@ describe('C10a source encounter plan', () => {
   });
 });
 
-describe('C10a integrated visit population', () => {
+describe('Ordinary visit population', () => {
   function start() {
     const store = createAppStore(game);
     store.getState().startGame('earth-officer');

@@ -2,6 +2,7 @@
  * Source hitkey is20 frames for ordinary branches and100 for F8.
  * This transient latch owns only held keys/delay; callbacks own eligibility and
  * gameplay. Focus/visibility/readiness loss releases held input, as for P/Q. */
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { fleetKeyboardCommands, type FleetCommand } from '../features/fleet/fleet-order-rules';
 
 const MAIN_ROW_FIRST = 49;
@@ -23,9 +24,9 @@ export function createTransportInput(
 ) {
   const held = new Set<number>();
   let remainingFrames = 0;
-  return Object.freeze({
+  return devFreeze({
     activate: transport,
-    // The boolean form is the existing T-only consumer contract (C8); numeric
+    // The boolean form enables the Transport key only. Numeric
     // codes let the same latch retain separate main-row/numpad held states.
     key: (code: number | boolean, down = true) => {
       const physical = typeof code === 'boolean' ? 84 : code;

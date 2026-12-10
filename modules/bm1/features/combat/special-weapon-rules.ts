@@ -1,13 +1,13 @@
-/** Maintained C4 source policies. The engine owns actor identities, candidate
+/** Special weapon rules. The engine owns actor identities, candidate
  * state, ordering and persistence; this module supplies only frozen bounded
- * decisions authenticated by docs/features/c4-weapons/C4_SPECIAL_EFFECTS.md and its source probes.
- * Additional equipment channels and installation remain C5-owned. */
+ * decisions. Equipment owns installation and the additional weapon channels. */
 import {
   SpecialWeaponDefinitionSchema,
   type PulsePolicy,
   type SpecialEffectSlotsContext,
   type SpecialWeaponDefinition,
 } from '@engine/simulation/contracts/special-weapon-rules';
+import { devFreeze } from '@engine/simulation/dev-checks';
 
 const pulse = (
   effectDefinitionId: string,
@@ -99,5 +99,5 @@ export function getSpecialWeapon(weaponDefinitionId: number): SpecialWeaponDefin
  * query is deliberate. Canonical lifetime slots preserve dead actors as holes;
  * generation appends new identities without redirecting a tractor target. */
 export function selectSpecialEffectSlots(context: SpecialEffectSlotsContext): readonly (string | null)[] {
-  return Object.freeze([...context.actorSpawnSlots, null]);
+  return devFreeze([...context.actorSpawnSlots, null]);
 }

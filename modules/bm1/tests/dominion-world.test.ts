@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-/** C1g consumes actual Fighter source data with stationless Blender. */
+/** The Dominion Fighter starts in Blender, which has no stations. */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
@@ -29,7 +29,7 @@ const create = () => {
   return store;
 };
 
-describe('C1g fresh Dominion world and content boundary', () => {
+describe('Fresh Dominion world and content boundary', () => {
   it.skipIf(!hasRecoveryEvidence)(
     'reproduces authenticated frame30 and rejects corrupt selector enclosure or matrix',
     () => {

@@ -1,5 +1,6 @@
 /** Maintained UI-21 source registration; no navigation policy lives here. */
 import { z } from 'zod';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { runtimeAssetUrl } from '../../../../shell/artwork/runtime-assets';
 import { HudFieldSchema } from '../../../../shell/hud/hud-content';
 import raw from './map-data.json';
@@ -108,7 +109,7 @@ export const MapContentSchema = z
   .readonly();
 export const mapContent = MapContentSchema.parse(raw);
 export const mapAsset = (file: string) => runtimeAssetUrl(`assets/map/${file}`);
-export const mapAssets = Object.freeze([
+export const mapAssets = devFreeze([
   mapContent.frame,
   mapContent.selected,
   ...mapContent.fleetBlips,

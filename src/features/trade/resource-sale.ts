@@ -1,9 +1,11 @@
 /** Resource exchange is separate from pod cargo: module policy owns thresholds
  * and units; shared settlement prevents underflow, overflow and stale payment. */
 import type { GameModule } from '../../content/game-module';
+import { devFreeze } from '../../simulation/dev-checks';
+import { commitWorld } from '../../simulation/model/world-schema';
+import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { selectPopulation } from '../production/production';
 import { ResourceSaleIntentSchema, ResourceSaleQuoteSchema, type ResourceSaleIntent } from './trade-rules';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 
 export function quoteResourceSale(world: WorldState, game: GameModule, input: ResourceSaleIntent) {
   const intent = ResourceSaleIntentSchema.safeParse(input),
@@ -14,7 +16,7 @@ export function quoteResourceSale(world: WorldState, game: GameModule, input: Re
   if (!system) return null;
   const result = ResourceSaleQuoteSchema.safeParse(
     game.rules.quoteResourceSale(
-      Object.freeze({
+      devFreeze({
         ...intent.data,
         resources: player.inventory.resources,
         system,
@@ -52,7 +54,7 @@ export function sellResource(world: WorldState, game: GameModule, intent: Resour
       [quote.resourceId]: player.inventory.resources[quote.resourceId]! - quote.quantityUnits,
       [quote.currencyId]: player.inventory.resources[quote.currencyId]! + quote.amount,
     };
-  return parseWorldState({
+  return commitWorld({
     ...world,
     entities: world.entities.map(entity =>
       entity.id === player.id

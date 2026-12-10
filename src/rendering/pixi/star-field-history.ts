@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import type { StarDefinition, StarFieldDefinition } from '../../content/schemas/star-field';
 import { nextRandomUnit } from '../../random/seeded-random';
+import { devFreeze } from '../../simulation/dev-checks';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { interpolateRotation } from '../shared/transform-history';
 
@@ -128,7 +129,7 @@ export function advanceStar(
     if (x < 0 || x > bounds.width) x = ((x % bounds.width) + bounds.width) % bounds.width;
     if (y < 0 || y > bounds.height) y = ((y % bounds.height) + bounds.height) % bounds.height;
   }
-  return Object.freeze({ x, y, rotationDegrees, scaleY, respawned });
+  return devFreeze({ x, y, rotationDegrees, scaleY, respawned });
 }
 
 /**
@@ -160,9 +161,9 @@ export function createStarFieldHistory(
       flightMode: player.motion.flightMode,
       zoom: forWorld.cameraZoom,
     };
-    return Object.freeze(
+    return devFreeze(
       definition.stars.map((star, index) =>
-        Object.freeze({
+        devFreeze({
           ...star.position,
           ...orientStar({ rotationDegrees: 0, scaleY: star.initialScale }, definition.stars[index]!, motionNow),
           respawned: false,
@@ -185,11 +186,11 @@ export function createStarFieldHistory(
   };
   const interpolate = (from: readonly StarState[], to: readonly StarState[], alpha: number) => {
     const fraction = Math.max(0, Math.min(1, alpha));
-    return Object.freeze(
+    return devFreeze(
       to.map((star, index) => {
         if (star.respawned) return star;
         const prior = from[index]!;
-        return Object.freeze({
+        return devFreeze({
           ...star,
           x: prior.x + (star.x - prior.x) * fraction,
           y: prior.y + (star.y - prior.y) * fraction,
@@ -200,7 +201,7 @@ export function createStarFieldHistory(
   };
   const offset = (alpha: number) => {
     const fraction = Math.max(0, Math.min(1, alpha));
-    return Object.freeze({
+    return devFreeze({
       x: previousScroll.x + (scroll.x - previousScroll.x) * fraction,
       y: previousScroll.y + (scroll.y - previousScroll.y) * fraction,
     });
@@ -253,7 +254,7 @@ export function createStarFieldHistory(
     previous = current;
     previousScroll = scroll;
     scroll = { x: scroll.x + motion.x, y: scroll.y + motion.y };
-    current = Object.freeze(
+    current = devFreeze(
       current.map((star, index) =>
         advanceStar(star, definition.stars[index]!, motion, bounds, definition.boundary, random)
       )
@@ -272,15 +273,15 @@ export function createStarFieldHistory(
     },
     /** Frozen state for a replacement view of the same scene. */
     snapshot(): StarFieldContinuity {
-      return Object.freeze({
+      return devFreeze({
         world,
         starCount: definition.stars.length,
         seed,
         current,
         previous,
-        scroll: Object.freeze({ ...scroll }),
-        previousScroll: Object.freeze({ ...previousScroll }),
-        motion: Object.freeze({ ...motion }),
+        scroll: devFreeze({ ...scroll }),
+        previousScroll: devFreeze({ ...previousScroll }),
+        motion: devFreeze({ ...motion }),
       });
     },
   };
@@ -295,7 +296,7 @@ export function createStarFieldHistory(
 export function createStarFieldHandoff() {
   let live: (() => StarFieldContinuity) | null = null;
   let last: StarFieldContinuity | null = null;
-  return Object.freeze({
+  return devFreeze({
     take: (): StarFieldContinuity | null => (live ? live() : last),
     register(read: () => StarFieldContinuity): () => void {
       live = read;

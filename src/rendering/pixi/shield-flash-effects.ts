@@ -13,6 +13,7 @@
  * during the few ticks a flash is visible.
  */
 import { ColorMatrixFilter, Sprite, type ColorMatrix, type Container, type Texture } from 'pixi.js';
+import { devFreeze } from '../../simulation/dev-checks';
 import type { WorldState } from '../../simulation/model/world-state';
 import { createShieldFlashTracker, shieldFlashColorMatrix } from '../shared/shield-flash';
 import type { PixiSceneDefinition } from './configuration';
@@ -113,7 +114,7 @@ export function createShieldFlashEffects(
     });
   };
 
-  return Object.freeze({
+  return devFreeze({
     advance: tracker.advance,
     reset: (world: WorldState) => {
       tracker.reset(world);

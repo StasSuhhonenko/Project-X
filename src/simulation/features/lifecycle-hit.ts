@@ -11,6 +11,7 @@ import {
   type LifecycleHitContext,
   type LifecycleHitResult,
 } from '../contracts/lifecycle-rules';
+import { devFreeze } from '../dev-checks';
 import { captureActorDeath } from '../model/actor-death-event';
 import { constructionAfterDeaths } from '../model/construction-state';
 import { actorCombat, actorNavigation, actorSize, clearActorTarget, isDecisionActor } from '../model/decision-actor';
@@ -20,8 +21,8 @@ import { applyStandingUpdates, hasExactStandingScope, isValidStationSpawnSlots }
 import type { StationMembership } from '../model/lifecycle-state';
 import { createNpcCombatState, deriveNpcRandomState } from '../model/npc-state';
 import { applyProgressionDelta, type ProgressionDefinition } from '../model/progression-state';
+import { commitWorld } from '../model/world-schema';
 import {
-  parseWorldState,
   selectPlayerEntity,
   selectWorldEntity,
   type NpcShipEntity,
@@ -153,10 +154,10 @@ export function prepareActorHit(
   if (actor.kind === 'station') {
     if (!rules.resolveStationHit) throw new Error('Station damage capability is unavailable.');
     remainingStrength = rules.resolveStationHit(
-      Object.freeze({
-        attacker: Object.freeze({ sizeClass: attackerSizeClass }),
-        weapon: Object.freeze({ id: weapon!.id, baseDamage: weapon!.baseDamage }),
-        target: Object.freeze({ strength: actor.combat.strength, maximumStrength: actor.combat.maximumStrength }),
+      devFreeze({
+        attacker: devFreeze({ sizeClass: attackerSizeClass }),
+        weapon: devFreeze({ id: weapon!.id, baseDamage: weapon!.baseDamage }),
+        target: devFreeze({ strength: actor.combat.strength, maximumStrength: actor.combat.maximumStrength }),
       })
     );
     if (!Number.isFinite(remainingStrength) || remainingStrength < 0 || remainingStrength > actor.combat.strength)
@@ -169,10 +170,10 @@ export function prepareActorHit(
       cause === 'self-destruct'
         ? { hull: 0, shields: 0 }
         : rules.resolvePrimaryHit(
-            Object.freeze({
-              attacker: Object.freeze({ sizeClass: attackerSizeClass }),
-              weapon: Object.freeze({ id: weapon!.id, baseDamage: weapon!.baseDamage }),
-              target: Object.freeze({ condition: actor.condition }),
+            devFreeze({
+              attacker: devFreeze({ sizeClass: attackerSizeClass }),
+              weapon: devFreeze({ id: weapon!.id, baseDamage: weapon!.baseDamage }),
+              target: devFreeze({ condition: actor.condition }),
             })
           )
     );
@@ -180,27 +181,27 @@ export function prepareActorHit(
       throw new Error('Module primary hit cannot increase target durability.');
     remainingStrength = condition.hull === 0 ? 0 : condition.hull + condition.shields;
   }
-  // Stations keep their C2 attribution record; ships keep sticky blame in combat.
+  // Pass the stored blame to the hit policy so it can carry attribution across hits.
   const attribution = actorCombat(actor);
   const policyContext =
     system && planet
-      ? Object.freeze({
-          attacker: Object.freeze({ ...attacker }),
-          playerPosition: Object.freeze({ ...playerPosition }),
+      ? devFreeze({
+          attacker: devFreeze({ ...attacker }),
+          playerPosition: devFreeze({ ...playerPosition }),
           cameraZoom,
-          system: Object.freeze({
+          system: devFreeze({
             id: system.id,
             governmentId: selectSystemGovernments(world, system).governmentId,
             opposingGovernmentId: selectSystemGovernments(world, system).opposingGovernmentId,
             initialStrength: system.initialStrength,
             strength: world.lifecycle.systemStrength.find(entry => entry.systemId === system.id)?.value ?? null,
           }),
-          declaredSystem: Object.freeze({
+          declaredSystem: devFreeze({
             governmentId: system.governmentId,
             opposingGovernmentId: system.opposingGovernmentId,
           }),
           systemGovernments: selectGovernmentCensus(world, { rules, definition: { systems } }),
-          actor: Object.freeze({
+          actor: devFreeze({
             id: actor.id,
             kind: actor.kind,
             definitionId: actor.definitionId,
@@ -221,7 +222,7 @@ export function prepareActorHit(
             playerAttributed: actorNavigation(actor).targetEntityId === world.playerEntityId,
             blameDeath: attribution.blameDeath,
           }),
-          systemStanding: Object.freeze(world.lifecycle.systemStanding.map(entry => Object.freeze({ ...entry }))),
+          systemStanding: devFreeze(world.lifecycle.systemStanding.map(entry => devFreeze({ ...entry }))),
           stationMembershipOverrides: world.lifecycle.stationMembershipOverrides,
           remainingConstructedStationCount:
             world.construction?.stations.filter(
@@ -230,7 +231,7 @@ export function prepareActorHit(
                 record.phase.kind !== 'destroyed' &&
                 !(constructed && remainingStrength === 0 && actor.kind === 'station' && record.id === actor.stationId)
             ).length ?? 0,
-          stationSlots: Object.freeze([...(world.lifecycle.stationSpawnSlots ?? [])]),
+          stationSlots: devFreeze([...(world.lifecycle.stationSpawnSlots ?? [])]),
           planetEntityId: planet.id,
           randomState: world.randomState,
         })
@@ -302,10 +303,10 @@ export function prepareActorHit(
     if (
       rules.validateGeneratedActor &&
       !rules.validateGeneratedActor(
-        Object.freeze({
+        devFreeze({
           definitionId: spawn.definitionId,
           systemId: actor.location.systemId,
-          generation: Object.freeze({
+          generation: devFreeze({
             policyId: lifecycle!.policyId,
             governmentId: spawn.governmentId,
             raceId: spawn.raceId,
@@ -465,7 +466,7 @@ export function applyLifecycleHit(
   if (prepared.settledStationRecordId !== null && !activeStationVisit)
     throw new Error('Station settlement requires an active visit witness.');
   const standing = applyStandingUpdates(world.lifecycle.systemStanding, result.standingUpdates);
-  const settled = parseWorldState({
+  const settled = commitWorld({
     ...world,
     ...(world.construction
       ? { construction: constructionAfterDeaths(world.construction, dead ? new Set([targetId]) : new Set<string>()) }

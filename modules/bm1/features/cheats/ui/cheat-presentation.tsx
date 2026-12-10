@@ -93,10 +93,8 @@ export function CheatArtwork({
             onScroll={event => setScrollTop(event.currentTarget.scrollTop)}
             onKeyDown={event => {
               event.stopPropagation();
-              // Adaptation (user request 2026-11-16, D1 amendment): the source
-              // field only inserts a line break on Enter. Plain Enter now runs
-              // the same submission as the button; Shift+Enter keeps the
-              // source line break, and an IME composition keeps its own Enter.
+              // Plain Enter submits like the button. Shift+Enter inserts the
+              // original field's line break. The IME handles Enter during composition.
               if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
               event.preventDefault();
               controller.submit(onSubmit);

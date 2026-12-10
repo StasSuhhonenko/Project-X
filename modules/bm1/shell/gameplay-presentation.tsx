@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createBrowserAudioCue } from '@engine/platform/browser/browser-audio-cue';
 import { eventHasUiInputOwner } from '@engine/platform/keyboard/ui-input-ownership';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { inBoardingBeamRange } from '../features/boarding/boarding-rules';
 import { createCheatController } from '../features/cheats/ui/cheat-controller';
 import { createCommunicationController } from '../features/communication/ui/communication-controller';
@@ -349,8 +350,8 @@ export function GameplayPresentation({
             .map(pod => (pod.tons ? `${pod.tons} tons of ${pod.label}\n` : '\n'))
             .join('') ?? '',
         localprestige: localPrestigeText(standing),
-        // C14/C15 own system ownership and owned population. The fleet count
-        // is the C11 roster length, the source nonzero myfleet total (Symbol-6-52531:72-78).
+        // Government state owns system ownership and population. The fleet count
+        // is the roster length, matching the nonzero myfleet total (Symbol-6-52531:72-78).
         ...createStatusReadModel(
           definition.progression,
           progression?.captain ?? null,
@@ -988,7 +989,7 @@ export function GameplayPresentation({
 
 /** A neutral host option: host preflight/cancellation owns this hold, never a
  * component timer or arrival acknowledgement. Source cadence is13Hz. */
-GameplayPresentation.travelPresentation = Object.freeze({
+GameplayPresentation.travelPresentation = devFreeze({
   departureDurationMs: TRAVEL_DEPARTURE_DURATION_MS,
   hidePlayerDuringDeparture: true,
 });

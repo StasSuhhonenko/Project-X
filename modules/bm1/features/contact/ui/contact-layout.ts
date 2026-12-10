@@ -2,7 +2,9 @@
  * contact frames add20 percentage points per13Hz presentation frame to100.
  * Coordinates/dimensions are logical stage pixels; growth is percent. Native
  * AVM1 paired-frame execution and elapsed-time parity remain qualified. */
-export const CONTACT_LAYOUT = Object.freeze({
+import { devFreeze } from '@engine/simulation/dev-checks';
+
+export const CONTACT_LAYOUT = devFreeze({
   stageWidth: 600,
   stageHeight: 450,
   parentX: 303,

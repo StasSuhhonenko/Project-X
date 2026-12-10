@@ -1,6 +1,7 @@
 /** Selected finite merchant offer; units are tons or module currency units. */
 import type { AppStoreState } from '../../app/app-store';
 import type { GameModule } from '../../content/game-module';
+import { devFreeze } from '../../simulation/dev-checks';
 import { selectPlayerEntity, selectSelectedWorldTarget } from '../../simulation/model/world-selectors';
 import { totalCargoTons } from '../cargo/cargo-quantities';
 import { resolveCargoTransferEnvironment } from './cargo-transactions';
@@ -34,7 +35,7 @@ export function selectPurchaseView(state: AppStoreState, gameModule: GameModule)
   if (!vessel) throw new Error('Active purchase vessel definition is unavailable.');
   const offer = merchant.tradeOffer;
   const environment = resolveCargoTransferEnvironment(gameModule);
-  return Object.freeze({
+  return devFreeze({
     merchantEntityId: merchant.id,
     merchantDefinitionId: merchant.definitionId,
     systemId: merchant.location.systemId,

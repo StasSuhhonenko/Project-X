@@ -25,7 +25,7 @@ import {
 import { isSelectableWorldEntity, parseWorldState, selectPlayerEntity } from '../../src/simulation/model/world-state';
 import { createStartConstructionIntent, selectConstructionView } from '../../src/ui/construction-view';
 import { ContactReadout } from '../../src/ui/contact-readout';
-import { selectSelectedContactView } from '../../src/ui/contact-selector';
+import { selectSelectedContactView } from '../../src/ui/contact-view';
 import { selectSpatialOverview } from '../../src/ui/spatial-overview-view';
 import { selectTargetPanelView, TargetReadout } from '../../src/ui/target-panel';
 import { createConstructionFixture } from '../fixtures/construction-module';

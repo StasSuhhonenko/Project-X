@@ -1,4 +1,5 @@
 /** Encapsulated, immutable lookups over validated base content. */
+import { devFreeze } from '../simulation/dev-checks';
 import type {
   EntityDefinition,
   GameContent,
@@ -21,23 +22,23 @@ export interface ContentCatalog {
  * aliases retained from parsed JSON or returned lookup values.
  */
 export function createContentCatalog(content: GameContent): ContentCatalog {
-  const entityDefinitions: readonly EntityDefinition[] = Object.freeze(
+  const entityDefinitions: readonly EntityDefinition[] = devFreeze(
     content.entityDefinitions.map(definition => {
       // Spell out the fixed slots so the runtime copy preserves the schema's
       // three-element tuple contract under strict unchecked-index handling.
-      const startingWeaponIds = Object.freeze([
+      const startingWeaponIds = devFreeze([
         definition.startingWeaponIds[0],
         definition.startingWeaponIds[1],
         definition.startingWeaponIds[2],
       ] as const);
       if (definition.category === 'ship') {
-        return Object.freeze({ ...definition, startingWeaponIds });
+        return devFreeze({ ...definition, startingWeaponIds });
       }
-      return Object.freeze({ ...definition, startingWeaponIds });
+      return devFreeze({ ...definition, startingWeaponIds });
     })
   );
-  const weaponDefinitions: readonly WeaponDefinition[] = Object.freeze(
-    content.weaponDefinitions.map(definition => Object.freeze({ ...definition }))
+  const weaponDefinitions: readonly WeaponDefinition[] = devFreeze(
+    content.weaponDefinitions.map(definition => devFreeze({ ...definition }))
   );
   const entitiesById = new Map(entityDefinitions.map(definition => [definition.id, definition]));
   const shipsById = new Map(
@@ -52,7 +53,7 @@ export function createContentCatalog(content: GameContent): ContentCatalog {
   );
   const weaponsById = new Map(weaponDefinitions.map(definition => [definition.id, definition]));
 
-  return Object.freeze({
+  return devFreeze({
     getEntityDefinition: (id: number) => entitiesById.get(id),
     getShipDefinition: (id: number) => shipsById.get(id),
     getStructureDefinition: (id: number) => structuresById.get(id),

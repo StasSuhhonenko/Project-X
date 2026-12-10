@@ -1,5 +1,6 @@
 import type { GameModule } from '../../content/game-module';
 import { selectPopulation } from '../../features/production/production';
+import { devFreeze } from '../dev-checks';
 import { selectPlayerEntity, type WorldState } from '../model/world-state';
 
 /** Both surface branches share one geometry decision per Transport command. */
@@ -11,7 +12,7 @@ export function canReachSurface(world: WorldState, game: GameModule): boolean {
   if (!system || !planet) return false;
   return (
     game.rules.transport.canReachSurface(
-      Object.freeze({
+      devFreeze({
         system,
         population: selectPopulation(world, system),
         playerPosition: player.location.position,

@@ -2,6 +2,7 @@
 import type { ShipDefinition } from '../../content/schemas/game-content';
 import type { SystemDefinition } from '../../content/schemas/game-module';
 import type { GameRules } from '../../simulation/contracts/game-rules';
+import { devFreeze } from '../../simulation/dev-checks';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { TravelEstimateSchema, type TravelEstimate } from './travel-rules';
 
@@ -34,23 +35,23 @@ export function quoteSelectedTravel(world: WorldState, environment: TravelQuoteE
   if (!origin || !destination || origin.id === destination.id)
     throw new Error('Selected route does not resolve to distinct systems.');
   if (environment.vessel.fuelEfficiency <= 0)
-    return Object.freeze({
+    return devFreeze({
       status: 'unavailable',
       destinationSystemId: destination.id,
       reason: 'vessel-cannot-travel',
     });
   if (!origin.mapPosition || !destination.mapPosition)
-    return Object.freeze({
+    return devFreeze({
       status: 'unavailable',
       destinationSystemId: destination.id,
       reason: 'map-geometry-unavailable',
     });
   const estimate = TravelEstimateSchema.parse(
     environment.rules.estimateTravel(
-      Object.freeze({
+      devFreeze({
         origin: origin.mapPosition,
         destination: destination.mapPosition,
-        vessel: Object.freeze({ fuelEfficiency: environment.vessel.fuelEfficiency }),
+        vessel: devFreeze({ fuelEfficiency: environment.vessel.fuelEfficiency }),
       })
     )
   );
@@ -62,5 +63,5 @@ export function quoteSelectedTravel(world: WorldState, environment: TravelQuoteE
       : origin.mapPosition.status === 'verified' && destination.mapPosition.status === 'verified'
         ? 'verified'
         : 'authored';
-  return Object.freeze({ status: 'estimated', destinationSystemId: destination.id, routeEvidence, ...estimate });
+  return devFreeze({ status: 'estimated', destinationSystemId: destination.id, routeEvidence, ...estimate });
 }

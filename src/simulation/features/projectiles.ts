@@ -3,6 +3,7 @@
 import type { GameModuleDefinition } from '../../content/schemas/game-module';
 import type { GameRules } from '../contracts/game-rules';
 import { ProjectileFlightDefinitionSchema, ProjectileMotionSchema } from '../contracts/projectile-rules';
+import { devFreeze } from '../dev-checks';
 import { actorSize } from '../model/decision-actor';
 import type { PlayerMovementState } from '../model/player-state';
 import { ProjectileStateSchema, type ProjectileState } from '../model/projectile-state';
@@ -78,11 +79,11 @@ function impact(world: WorldState, projectile: ProjectileState, environment: Env
     return commitPlayerDurability(
       world,
       rules.resolvePrimaryHit(
-        Object.freeze({
-          attacker: Object.freeze({ sizeClass }),
-          weapon: Object.freeze({ id: weapon.id, baseDamage: weapon.baseDamage }),
-          target: Object.freeze({
-            condition: Object.freeze({ hull: target.condition.hull, shields: target.condition.shields }),
+        devFreeze({
+          attacker: devFreeze({ sizeClass }),
+          weapon: devFreeze({ id: weapon.id, baseDamage: weapon.baseDamage }),
+          target: devFreeze({
+            condition: devFreeze({ hull: target.condition.hull, shields: target.condition.shields }),
           }),
         })
       )

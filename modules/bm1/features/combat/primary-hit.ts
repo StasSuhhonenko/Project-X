@@ -1,5 +1,6 @@
 /** Source-informed immediate phaser damage for the BM1 compatibility module. */
 import type { PrimaryHitContext } from '@engine/simulation/contracts/game-rules';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { DurabilityComponent } from '@engine/simulation/model/entity-components';
 
 /**
@@ -12,7 +13,7 @@ export function resolvePrimaryHit(context: PrimaryHitContext): DurabilityCompone
   const damage = context.weapon.baseDamage * context.attacker.sizeClass;
   const absorbed = Math.min(context.target.condition.shields, damage);
   const overflow = damage - absorbed;
-  return Object.freeze({
+  return devFreeze({
     shields: context.target.condition.shields - absorbed,
     hull: Math.max(0, context.target.condition.hull - overflow),
   });

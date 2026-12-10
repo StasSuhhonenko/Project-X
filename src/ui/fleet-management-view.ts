@@ -1,35 +1,27 @@
 /** Frozen facts for attaching management to a station and displaying roster rows. */
-import { z } from 'zod';
 import type { AppStoreState } from '../app/app-store';
 import type { GameModule } from '../content/game-module';
+import { devFreeze } from '../simulation/dev-checks';
 import { canSendFleetToSystem, selectFleetManagementStations } from '../simulation/features/fleet-management';
-import { RuntimeEntityIdSchema, SystemIdSchema } from '../simulation/model/entity-components';
-import { OwnedShipSchema, type FleetState } from '../simulation/model/fleet-state';
+import type { FleetState } from '../simulation/model/fleet-state';
 import type { SystemStanding } from '../simulation/model/lifecycle-state';
 import { selectSystemStandingView } from './system-standing-view';
 
-const FleetManagementRowSchema = OwnedShipSchema.unwrap()
-  .pick({ definitionId: true, name: true, systemId: true })
-  .extend({
-    ownedShipId: OwnedShipSchema.unwrap().shape.id,
-    entityId: RuntimeEntityIdSchema.nullable(),
-    missionId: OwnedShipSchema.unwrap().shape.missionId.unwrap(),
+export interface FleetManagementView {
+  /** Eligible live stations in actor slot order, independent of selection. */
+  readonly stationEntityIds: readonly string[];
+  readonly destinations: readonly { readonly systemId: number; readonly sendable: boolean }[];
+  readonly rows: readonly {
+    readonly definitionId: number;
+    readonly name: string;
+    readonly systemId: number | null;
+    readonly ownedShipId: string;
+    readonly entityId: string | null;
+    readonly missionId: string | null;
     /** Standing in the row's system. Stored rows and missing scopes have no value. */
-    standing: z.number().finite().nullable(),
-  })
-  .strict()
-  .readonly();
-
-export const FleetManagementViewSchema = z
-  .object({
-    /** Eligible live stations in actor slot order, independent of selection. */
-    stationEntityIds: z.array(RuntimeEntityIdSchema).min(1).readonly(),
-    destinations: z.array(z.object({ systemId: SystemIdSchema, sendable: z.boolean() }).strict().readonly()).readonly(),
-    rows: z.array(FleetManagementRowSchema).readonly(),
-  })
-  .strict()
-  .readonly();
-export type FleetManagementView = z.infer<typeof FleetManagementViewSchema>;
+    readonly standing: number | null;
+  }[];
+}
 
 interface ManagementViewCache {
   readonly stationKey: string;
@@ -56,27 +48,35 @@ export function selectFleetManagementView(state: AppStoreState, game: GameModule
   if (cached?.stationKey === stationKey && cached.fleet === fleet && cached.standing === standing) return cached.view;
 
   const deploymentIds = new Map(fleet.deployments.map(link => [link.ownedShipId, link.entityId]));
-  const rows = fleet.ships.map(ship => ({
-    definitionId: ship.definitionId,
-    name: ship.name,
-    systemId: ship.systemId,
-    ownedShipId: ship.id,
-    entityId: deploymentIds.get(ship.id) ?? null,
-    missionId: ship.missionId ?? null,
-    standing: ship.systemId === null ? null : (selectSystemStandingView(state, ship.systemId)?.value ?? null),
-  }));
+  const rows = devFreeze(
+    fleet.ships.map(ship =>
+      devFreeze({
+        definitionId: ship.definitionId,
+        name: ship.name,
+        systemId: ship.systemId,
+        ownedShipId: ship.id,
+        entityId: deploymentIds.get(ship.id) ?? null,
+        missionId: ship.missionId ?? null,
+        standing: ship.systemId === null ? null : (selectSystemStandingView(state, ship.systemId)?.value ?? null),
+      })
+    )
+  );
   const rowKey = JSON.stringify(rows);
   const view =
     cached?.stationKey === stationKey && cached.rowKey === rowKey
       ? cached.view
-      : FleetManagementViewSchema.parse({
-          stationEntityIds,
+      : devFreeze({
+          stationEntityIds: devFreeze(stationEntityIds),
           destinations:
             cached?.view.destinations ??
-            management.declarations.destinationSystemIds.map(systemId => ({
-              systemId,
-              sendable: canSendFleetToSystem(game, systemId),
-            })),
+            devFreeze(
+              management.declarations.destinationSystemIds.map(systemId =>
+                devFreeze({
+                  systemId,
+                  sendable: canSendFleetToSystem(game, systemId),
+                })
+              )
+            ),
           rows,
         });
   views.set(game, { stationKey, rowKey, fleet, standing, view });

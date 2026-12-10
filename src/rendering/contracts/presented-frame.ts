@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { devFreeze } from '../../simulation/dev-checks';
 import { PositionSchema, RuntimeEntityIdSchema } from '../../simulation/model/entity-components';
 
 export const PresentedFrameSnapshotSchema = z
@@ -27,7 +28,7 @@ export type PublishPresentedFrame = (frame: PresentedFrameSnapshot | null) => vo
 export function createPresentedFrameSource() {
   let snapshot: PresentedFrameSnapshot | null = null;
   const listeners = new Set<() => void>();
-  const source: PresentedFrameSource = Object.freeze({
+  const source: PresentedFrameSource = devFreeze({
     subscribe: (listener: () => void) => {
       listeners.add(listener);
       return () => {

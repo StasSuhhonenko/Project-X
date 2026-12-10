@@ -4,6 +4,7 @@ import type { GameModuleDefinition, SystemDefinition } from '../../content/schem
 import type { LifecycleDefinition } from '../../content/schemas/lifecycle-content';
 import { PlayerControlsSchema } from '../commands/player-controls';
 import type { GameRules } from '../contracts/game-rules';
+import { devFreeze } from '../dev-checks';
 import type { ProgressionDefinition } from '../model/progression-state';
 import {
   commitWorldTick,
@@ -126,7 +127,7 @@ export function advanceWorld({
     combatGeometry
   );
   const consumedArmament = projectileEmission
-    ? Object.freeze({ ...weaponTick.armament, resolvedShotSequence: weaponTick.armament.shotSequence })
+    ? devFreeze({ ...weaponTick.armament, resolvedShotSequence: weaponTick.armament.shotSequence })
     : weaponTick.armament;
   const responding = applyPlayerShotResponse(
     world,
@@ -150,7 +151,7 @@ export function advanceWorld({
   );
   // The settlement owner handles every live ship. Absent/ineligible targets
   // consume accepted history without a second damage/destruction path.
-  const armament = Object.freeze({ ...consumedArmament, resolvedShotSequence: consumedArmament.shotSequence });
+  const armament = devFreeze({ ...consumedArmament, resolvedShotSequence: consumedArmament.shotSequence });
 
   // Commit player state/history first, retaining pre-phase NPC movement/status.
   const npcUpdates = responding.entities

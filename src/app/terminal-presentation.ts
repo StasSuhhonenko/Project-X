@@ -1,8 +1,9 @@
 /** Adapt the final validated world into a frozen display contract and guarded exits. */
 import type { GameModule } from '../content/game-module';
 import type { SpatialPresentation, SpatialView } from '../rendering/contracts/spatial-presentation';
+import { devFreeze } from '../simulation/dev-checks';
 import { selectPlayerEntity, type WorldState } from '../simulation/model/world-state';
-import { TerminalViewSchema, type TerminalView } from '../ui/terminal-presentation';
+import type { TerminalView } from '../ui/terminal-presentation';
 import type { AppStore, AppStoreState } from './app-store';
 
 /** Host-only transient image ownership; never passed as a mutable renderer handle. */
@@ -29,7 +30,7 @@ export function captureTerminalBackdrop(
   try {
     const image = view.captureBackdrop?.();
     if (!image) return null;
-    return Object.freeze({ world: state.world, sessionRevision, image });
+    return devFreeze({ world: state.world, sessionRevision, image });
   } catch {
     return null;
   }
@@ -46,14 +47,14 @@ export function selectTerminalView(
   if (state.screen !== 'game' || !world || world.status !== 'player-destroyed') return null;
   if (!state.activeStartId) throw new Error('Terminal session has no selected start.');
   const player = selectPlayerEntity(world);
-  return TerminalViewSchema.parse({
+  return devFreeze({
     status: world.status,
     startId: state.activeStartId,
     playerDefinitionId: player.definitionId,
     systemId: player.location.systemId,
-    startedAtMs,
-    headingDegrees: player.location.rotationDegrees,
     playerSpatial: projectPlayer?.(world) ?? null,
+    headingDegrees: player.location.rotationDegrees,
+    startedAtMs,
   });
 }
 
@@ -68,7 +69,7 @@ export function createTerminalIntents(store: AppStore, world: WorldState, sessio
       state.sessionRevision === sessionRevision
     );
   };
-  return Object.freeze({
+  return devFreeze({
     onReturnToMenu: () => {
       if (current()) store.getState().returnToMenu();
     },

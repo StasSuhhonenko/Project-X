@@ -1,4 +1,5 @@
 import type { GameRules } from '@engine/simulation/contracts/game-rules';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { boarding } from './features/boarding/boarding-rules';
 import { resolveTextCommand } from './features/cheats/cheat-rules';
 import { decideNpcCombat, respondToPlayerShot } from './features/combat/npc-combat-rules';
@@ -38,8 +39,7 @@ import { canDepart, estimateTravel } from './features/travel/travel';
 import { createTravelArrival } from './features/travel/travel-arrival';
 
 /** Trusted compatibility implementation; only the BM1 build imports this. */
-export const rules: GameRules = Object.freeze({
-  apiVersion: 39,
+export const rules: GameRules = devFreeze({
   resolveTextCommand,
   boarding,
   decideNpcCombat,

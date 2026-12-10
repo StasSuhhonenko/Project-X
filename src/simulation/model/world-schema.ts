@@ -14,6 +14,7 @@ import { StationCommodityMarketSchema, TradeDemandSchema, TradeOfferSchema } fro
 import { UInt32Schema } from '../../random/seeded-random';
 import { EncounterNameSchema } from '../contracts/encounter-rules';
 import { NpcBeamEventsSchema } from '../contracts/npc-decision-rules';
+import { devFreeze, isDevelopmentChecks } from '../dev-checks';
 import { ActorDeathEventsSchema } from './actor-death-event';
 import { PrimaryWeaponStateSchema, type PrimaryWeaponState } from './armament-state';
 import { ConstructionStateSchema } from './construction-state';
@@ -562,6 +563,28 @@ export const WorldStateSchema = z
 
 export type WorldState = z.infer<typeof WorldStateSchema>;
 
+// Compare values and own keys to catch defaults, stripped fields and other normalization.
+function sameWorldValue(input: unknown, parsed: unknown): boolean {
+  if (Object.is(input, parsed)) return true;
+  if (!input || !parsed || typeof input !== 'object' || typeof parsed !== 'object') return false;
+  if (Array.isArray(input) !== Array.isArray(parsed)) return false;
+  const keys = Reflect.ownKeys(input);
+  return (
+    keys.length === Reflect.ownKeys(parsed).length &&
+    keys.every(
+      key =>
+        Object.hasOwn(parsed, key) &&
+        sameWorldValue((input as Record<PropertyKey, unknown>)[key], (parsed as Record<PropertyKey, unknown>)[key])
+    )
+  );
+}
+
+function freezeWorldValue(value: unknown): void {
+  if (!value || typeof value !== 'object') return;
+  Object.values(value).forEach(freezeWorldValue);
+  devFreeze(value);
+}
+
 function freezeEntity(entity: WorldState['entities'][number]): WorldState['entities'][number] {
   if (entity.kind === 'player-ship' || entity.kind === 'npc-ship') Object.freeze(entity.specialStatus);
   Object.freeze(entity.location.position);
@@ -618,10 +641,9 @@ function freezeEntity(entity: WorldState['entities'][number]): WorldState['entit
   return Object.freeze(entity);
 }
 
-/** Internal publication helper for already validated focused transitions.
- * External construction/restore must use parseWorldState instead.
- */
+/** Freeze the components that focused transitions may rebuild. Untouched branches retain their references. */
 export function freezeWorld(world: WorldState): WorldState {
+  if (!isDevelopmentChecks()) return world;
   if (world.governments) {
     world.governments.forEach(Object.freeze);
     Object.freeze(world.governments);
@@ -711,7 +733,17 @@ export function freezeWorld(world: WorldState): WorldState {
   return Object.freeze(world);
 }
 
-/** Validate and deeply freeze a newly constructed or restored world boundary. */
+/** Assert that a completed internal transition already produced canonical world state. */
+export function commitWorld(next: WorldState): WorldState {
+  if (!isDevelopmentChecks()) return next;
+  if (!sameWorldValue(next, WorldStateSchema.parse(next))) {
+    throw new Error('World transition must supply all defaults and preserve the parsed state.');
+  }
+  freezeWorldValue(next);
+  return next;
+}
+
+/** Parse external world data and apply any defaults from the save or content schema. */
 export function parseWorldState(input: unknown): WorldState {
   return freezeWorld(WorldStateSchema.parse(input));
 }

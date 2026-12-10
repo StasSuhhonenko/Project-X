@@ -11,8 +11,8 @@ import { createSaveSnapshot } from '@engine/persistence/save-snapshot';
 import { createPixiSceneDefinition } from '@engine/rendering/pixi/configuration';
 import { parseWorldState, selectPlayerEntity } from '@engine/simulation/model/world-state';
 import { selectFleetView } from '@engine/ui/fleet-view';
-import { selectGameHudView } from '@engine/ui/game-hud-selector';
-import { selectRepairView } from '@engine/ui/repair-selector';
+import { selectGameHudView } from '@engine/ui/game-hud-view';
+import { selectRepairView } from '@engine/ui/repair-view';
 import pack from '../../../public/game/module.json';
 import spatial from '../../../public/game/spatial.json';
 import { rules } from '../../../rules';
@@ -336,7 +336,7 @@ describe('Transport report acknowledgement', () => {
   });
 });
 
-describe('C12 mounted fleet shortcut handlers', () => {
+describe('Mounted fleet shortcut handlers', () => {
   it.each([
     ['Digit1', '!', { shiftKey: true }],
     ['Numpad1', 'End', { shiftKey: true, altKey: true }],
@@ -371,7 +371,7 @@ describe('C12 mounted fleet shortcut handlers', () => {
   });
 });
 
-describe('C17a single communication attachment', () => {
+describe('Cheat console communication attachment', () => {
   it('omits the console without the capability', () => {
     const h = setup(false);
     expect(h.panel('cheat')).toBeUndefined();
@@ -435,7 +435,7 @@ describe('C17a single communication attachment', () => {
   });
 });
 
-describe('C13c single communication attachment', () => {
+describe('Report communication attachment', () => {
   const station = {
     kind: 'station',
     id: 'entity-10',

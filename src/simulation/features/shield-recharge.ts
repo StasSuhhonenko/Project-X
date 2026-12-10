@@ -12,6 +12,7 @@
 import type { ShipDefinition } from '../../content/schemas/game-content';
 import type { GameRules } from '../contracts/game-rules';
 import type { ShieldRechargeContext } from '../contracts/shield-recharge-rules';
+import { devFreeze } from '../dev-checks';
 import { selectPlayerEntity, type WorldState } from '../model/world-state';
 
 /**
@@ -32,7 +33,7 @@ export function resolvePlayerShieldRecharge(
 ): number | undefined {
   if (!rules.rechargePlayerShields) return undefined;
   const player = selectPlayerEntity(world);
-  const context: ShieldRechargeContext = Object.freeze({
+  const context: ShieldRechargeContext = devFreeze({
     shields: player.condition.shields,
     maximumShields: vessel.maximumShields,
     repairing: player.condition.repairing,

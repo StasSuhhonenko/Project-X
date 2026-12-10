@@ -13,6 +13,7 @@ import type {
   PlayerVesselCapabilities,
   StartingNpcContext,
 } from '@engine/simulation/contracts/game-rules';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import {
   freezeNpcMovementState,
   type NpcCombatState,
@@ -21,26 +22,26 @@ import {
   type StartingNpcPlacement,
 } from '@engine/simulation/model/npc-state';
 import { freezePlayerMovementState, type PlayerMovementState } from '@engine/simulation/model/player-state';
-import { energyCapacity } from '../power/energy-capacity';
-import {
-  flightModeAt,
-  IMPULSE_ACCELERATION_PER_FRAME,
-  canWarp as isWarpCapable,
-  WARP_THRESHOLD_PER_FRAME,
-} from './flight-mode';
-import { hasNpcFlightStrength } from '../combat/npc-combat-rules';
-import { INITIAL_POWER_ALLOCATION_PERCENT } from '../power/power-allocation';
 import {
   PLAYER_STAGE_ANCHOR,
   sourceStageToWorld,
   worldOffsetToSourceStage,
   worldToSourceStage,
 } from '../../world/source-geometry';
+import { hasNpcFlightStrength } from '../combat/npc-combat-rules';
+import { energyCapacity } from '../power/energy-capacity';
+import { INITIAL_POWER_ALLOCATION_PERCENT } from '../power/power-allocation';
+import {
+  flightModeAt,
+  IMPULSE_ACCELERATION_PER_FRAME,
+  canWarp as isWarpCapable,
+  WARP_THRESHOLD_PER_FRAME,
+} from './flight-mode';
 
 const ABSOLUTE_SPEED_LIMIT_PER_FRAME = -100;
 const DEGREES_TO_RADIANS = Math.PI / 180;
 // `loadplayer()` initializes four operations sliders to 50. The slider UI is
-// not yet ported (C17), so only its shared source default applies.
+// unavailable, so recharge uses the shared source default.
 const INITIAL_RESERVE_ALLOCATION_PERCENT = INITIAL_POWER_ALLOCATION_PERCENT.reserves;
 const WARP_ENERGY_COST_PER_FRAME = 0.5;
 const WARP_CORE_DEVICE_ID = 21;
@@ -130,9 +131,9 @@ function normalizeDegrees(degrees: number): number {
 
 /**
  * Four-draw `createship()` distribution and initial planet-seeking intent for
- * an authored `earth-runabout` start spawn. No shipped BM1 start authors one
- * since 2026-11-14 (the S9 seeded Runabout was a slice test encounter); the
- * test fixture `tests/seeded-runabout.ts` still uses it as a fixed target.
+ * an authored `earth-runabout` start spawn. The shipped Earth start uses the
+ * ordinary visit population. `tests/seeded-runabout.ts` authors this spawn
+ * when a test needs a fixed target.
  */
 export function createStartingNpc(context: StartingNpcContext): StartingNpcPlacement {
   if (context.encounterId !== 'earth-runabout') throw new Error(`Unknown BM1 encounter ${context.encounterId}.`);
@@ -144,13 +145,13 @@ export function createStartingNpc(context: StartingNpcContext): StartingNpcPlace
     randomState = result.state;
     return result.value;
   };
-  return Object.freeze({
-    position: Object.freeze({
+  return devFreeze({
+    position: devFreeze({
       x: context.playerPosition.x - PLAYER_STAGE_ANCHOR.x + draw() - draw(),
       y: context.playerPosition.y - PLAYER_STAGE_ANCHOR.y + draw() - draw(),
     }),
     targetEntityId: planet.id,
-    targetOffset: Object.freeze({ x: 0, y: 0 }),
+    targetOffset: devFreeze({ x: 0, y: 0 }),
     randomState,
   });
 }
@@ -187,9 +188,8 @@ export function updateNpcMovement(
   }
   let desiredSpeed = npc.motion.desiredSpeedPerFrame;
   if (angleDelta > 120 && angleDelta < 200) desiredSpeed = 5 / zoom;
-  // Combat tests use un-offset target coordinates (:247â€“260). The reviewed
-  // phase order supplies final intent; see the C10b handoff for snapshot timing.
-  // Peaceful arithmetic is retained exactly from the existing port.
+  // Combat uses target coordinates without the navigation offset (:247–260).
+  // The target and alert come from the earlier decision pass in this tick.
   const sourceDelta = worldOffsetToSourceStage(
     { x: target.position.x - position.x, y: target.position.y - position.y },
     zoom
@@ -226,7 +226,7 @@ export function updateNpcMovement(
   speed = Math.max(0, speed);
   const radians = (rotationDegrees * Math.PI) / 180;
   // Combat's stage displacement is inverted through the shared camera helper.
-  // Peaceful world displacement remains the delivered pre-C10b behaviour.
+  // Peaceful movement applies the displacement directly in world coordinates.
   const combatStage = worldToSourceStage(position, position, zoom);
   const movedPosition = fighting
     ? sourceStageToWorld(
@@ -246,7 +246,7 @@ export function updateNpcMovement(
     movement: freezeNpcMovementState({
       rotationDegrees,
       position: movedPosition,
-      motion: Object.freeze({ speedPerFrame: speed, desiredSpeedPerFrame: desiredSpeed }),
+      motion: devFreeze({ speedPerFrame: speed, desiredSpeedPerFrame: desiredSpeed }),
       targetOffset,
     }),
   };

@@ -39,8 +39,8 @@ export function entrySceneAssets(view: EntryView): readonly string[] {
 
 /**
  * Every implemented entry route and selection variant. The whole set (about
- * 16 MB of SVG) is prepared before the first menu reveal by product decision
- * (2026-11-07), so navigation inside the menu never waits or flashes.
+ * 16 MB of SVG) is prepared before the first menu reveal so navigating within
+ * the menu needs no further artwork loads.
  */
 export function entryArtworkAssets(): readonly string[] {
   const views = entryRoutes.flatMap(route => entrySelections.map(selection => ({ route, selection })));

@@ -1,5 +1,5 @@
 /** Station selectors exercise recovered geometry, real activation callbacks,
- * C2 prestige projection and the visibly unavailable C11 Fleet control. */
+ * current system standing and the visibly unavailable Fleet control. */
 import { readFileSync } from 'node:fs';
 import { isValidElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';

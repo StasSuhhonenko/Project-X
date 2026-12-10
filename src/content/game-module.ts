@@ -4,8 +4,9 @@ import {
   GovernmentDeclarationsSchema,
 } from '../features/governments/governments-state';
 import { FleetManagementDeclarationsSchema, FleetOrderDeclarationsSchema } from '../simulation/contracts/fleet-rules';
-import { GAME_RULES_API_VERSION, type GameRules } from '../simulation/contracts/game-rules';
+import type { GameRules } from '../simulation/contracts/game-rules';
 import { SpecialWeaponDefinitionSchema } from '../simulation/contracts/special-weapon-rules';
+import { devFreeze } from '../simulation/dev-checks';
 import { validateStationMembershipState } from '../simulation/features/station-membership';
 import { NoticeMessageSchema } from '../simulation/model/entity-components';
 import { createContentCatalog, type ContentCatalog } from './content-catalog';
@@ -119,7 +120,6 @@ export function createGameModule(input: unknown, rules: GameRules): GameModule {
   if (definition.equipment && typeof rules.evaluateEquipmentPrice !== 'function')
     throw Error('Equipment content requires a pricing policy.');
   if (
-    rules.apiVersion !== GAME_RULES_API_VERSION ||
     rules.moduleId !== definition.id ||
     typeof rules.updatePlayerMovement !== 'function' ||
     typeof rules.createStartingNpc !== 'function' ||
@@ -162,35 +162,35 @@ export function createGameModule(input: unknown, rules: GameRules): GameModule {
   // Every fresh session starts with no overrides. Reject an impossible baseline
   // before exposing either content or rules, rather than on the first save/hit.
   validateStationMembershipState([], definition.lifecycle, rules);
-  return Object.freeze({
+  return devFreeze({
     definition,
     catalog: createContentCatalog(definition.content),
-    rules: Object.freeze({
+    rules: devFreeze({
       ...rules,
       ...(rules.governments
         ? {
-            governments: Object.freeze({
+            governments: devFreeze({
               ...rules.governments,
               classificationIds: classifications!,
               ...(additionalSystems === undefined ? {} : { additionalSystems }),
             }),
           }
         : {}),
-      ...(rules.production ? { production: Object.freeze({ ...rules.production }) } : {}),
-      ...(rules.construction ? { construction: Object.freeze({ ...rules.construction }) } : {}),
+      ...(rules.production ? { production: devFreeze({ ...rules.production }) } : {}),
+      ...(rules.construction ? { construction: devFreeze({ ...rules.construction }) } : {}),
       ...(rules.fleet
         ? {
-            fleet: Object.freeze({
+            fleet: devFreeze({
               ...rules.fleet,
-              ...(orders ? { orders: Object.freeze({ ...orders, ...orderDeclarations }) } : {}),
+              ...(orders ? { orders: devFreeze({ ...orders, ...orderDeclarations }) } : {}),
               ...(management && managementDeclarations
-                ? { management: Object.freeze({ ...management, declarations: managementDeclarations }) }
+                ? { management: devFreeze({ ...management, declarations: managementDeclarations }) }
                 : {}),
             }),
           }
         : {}),
-      ...(rules.boarding ? { boarding: Object.freeze({ ...rules.boarding }) } : {}),
-      ...(rules.missions ? { missions: Object.freeze({ ...rules.missions }) } : {}),
+      ...(rules.boarding ? { boarding: devFreeze({ ...rules.boarding }) } : {}),
+      ...(rules.missions ? { missions: devFreeze({ ...rules.missions }) } : {}),
     }),
   });
 }

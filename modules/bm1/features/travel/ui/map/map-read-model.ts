@@ -1,6 +1,7 @@
 /** Glyph preflight is shared with the authenticated HUD font. No route arithmetic. */
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
 import type { RouteErrorKind, RouteView } from '@engine/features/travel/route-view';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { layoutHudText } from '../../../../shell/hud/hud-glyphs';
 import { sourceNumberText } from '../../../../shell/source-number-text';
 import { governmentLabel } from '../../../../world/government-names';
@@ -74,7 +75,7 @@ export function createMapReadModel(
       sourceMapLabel(destination.systemId, destination.name),
     ])
   );
-  const texts: Readonly<Record<string, string>> = Object.freeze(
+  const texts: Readonly<Record<string, string>> = devFreeze(
     Object.fromEntries(
       mapContent.fields.map(({ field }) => [
         field.variable,
@@ -84,14 +85,14 @@ export function createMapReadModel(
   );
   mapContent.fields.forEach(({ field }) => layoutHudText(field, texts[field.variable] ?? ''));
   const markers = route.governments
-    ? Object.freeze(
+    ? devFreeze(
         mapContent.markers.map(marker =>
-          Object.freeze({
+          devFreeze({
             systemId: marker.systemId,
             classificationId: route.governments!.find(row => row.systemId === marker.systemId)?.classificationId ?? 7,
           })
         )
       )
-    : Object.freeze([]);
-  return Object.freeze({ texts, text, markers });
+    : devFreeze([]);
+  return devFreeze({ texts, text, markers });
 }

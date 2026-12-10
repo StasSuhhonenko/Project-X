@@ -30,7 +30,7 @@ const create = () => {
   return store;
 };
 
-describe('C1h actual fresh Cube and Vex boundaries', () => {
+describe('Fresh Cube and Vex start', () => {
   it.skipIf(!hasRecoveryEvidence)(
     'reproduces source evidence and rejects damaged/truncated/wrong selector records',
     () => {
@@ -240,9 +240,6 @@ describe('C1h actual fresh Cube and Vex boundaries', () => {
     expect(() =>
       store.getState().restoreSaveSnapshot({ ...snapshot, module: { ...snapshot.module, version: '0.12.0' } })
     ).toThrow('incompatible game module or version');
-    expect(() =>
-      store.getState().restoreSaveSnapshot({ ...snapshot, module: { ...snapshot.module, rulesApiVersion: 9 } })
-    ).toThrow();
     [
       (entity: ReturnType<typeof selectPlayerEntity>) => ({
         ...entity,

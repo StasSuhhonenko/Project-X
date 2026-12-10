@@ -1,5 +1,5 @@
 /** UI command dispatch and source writers, exercised through actual component
- * callbacks. Browser raster/focus acceptance remains in the C11 handoff. */
+ * callbacks. Browser acceptance separately covers artwork and focus. */
 import type { ComponentProps, ReactElement } from 'react';
 import { isValidElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -124,7 +124,7 @@ function preview(fleet: FleetView | null = fleetView(), offer = selfOffer) {
   return { props, render };
 }
 
-describe('C11 source Fleet preview', () => {
+describe('Fleet ship purchase preview', () => {
   it.each([undefined, 'entity-20'])('keeps Fleet and Self commands distinct at source %s', stationEntityId => {
     const fleet = fleetView();
     const offer = { ...selfOffer, intent: { ...selfOffer.intent, ...(stationEntityId ? { stationEntityId } : {}) } };
@@ -202,7 +202,7 @@ describe('C11 source Fleet preview', () => {
   });
 });
 
-describe('C11 source Ships sale selectors', () => {
+describe('Fleet ship sale selectors', () => {
   function sale() {
     const props: Mutable<ComponentProps<typeof EquipmentSale>> = {
       definition,
@@ -263,7 +263,7 @@ describe('C11 source Ships sale selectors', () => {
   });
 });
 
-describe('C11 map and statistics', () => {
+describe('Fleet map and statistics', () => {
   it('draws one source blip at each owned system marker after attachment growth and none without capability', () => {
     const controller = createMapController();
     controller.open();

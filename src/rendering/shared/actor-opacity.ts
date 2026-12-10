@@ -1,6 +1,7 @@
 /** View-owned cloak interpolation. Saves retain the cloak flag, while a view
  * restore settles directly at its declared opacity without replaying a fade. */
 import { z } from 'zod';
+import { devFreeze } from '../../simulation/dev-checks';
 import type { WorldState } from '../../simulation/model/world-state';
 
 export const CloakAppearanceSchema = z
@@ -42,7 +43,7 @@ export function createActorOpacity(
     );
     if (reset) previous = current;
   };
-  return Object.freeze({
+  return devFreeze({
     advance: (world: WorldState) => synchronize(world),
     reset: (world: WorldState) => synchronize(world, true),
     sample: (id: string, alpha: number): number => {

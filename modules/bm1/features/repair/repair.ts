@@ -1,8 +1,9 @@
 /** Source-backed BM1 planet repair policy. */
 import type { RepairStartContext, RepairTickContext, RepairTickResult } from '@engine/simulation/contracts/game-rules';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { worldToSourceStage } from '../../world/source-geometry';
 
-const PLANET_PANEL_BOUNDS = Object.freeze({ left: -50, right: 700, top: -50, bottom: 450 });
+const PLANET_PANEL_BOUNDS = devFreeze({ left: -50, right: 700, top: -50, bottom: 450 });
 const REPAIR_PER_FRAME = 5;
 
 function isPlanetPanelAvailable(context: RepairStartContext): boolean {
@@ -27,21 +28,21 @@ export function evaluateRepairStart(context: RepairStartContext) {
   if (!isPlanetPanelAvailable(context)) return null;
   const cost = Math.floor(context.vessel.maximumHull - context.player.hull / 2);
   if ((context.player.resources.latinum ?? -1) < cost) return null;
-  return Object.freeze({ resourceId: 'latinum', cost });
+  return devFreeze({ resourceId: 'latinum', cost });
 }
 
 /** Symbol 2 restores five hull and shield points per authored 13 Hz frame. */
 export function updateRepair(context: RepairTickContext): RepairTickResult {
-  if (!context.player.repairing) return Object.freeze({ ...context.player });
+  if (!context.player.repairing) return devFreeze({ ...context.player });
   const hull = Math.min(context.vessel.maximumHull, context.player.hull + REPAIR_PER_FRAME);
   const shields = Math.min(context.vessel.maximumShields, context.player.shields + REPAIR_PER_FRAME);
   const repairing = hull !== context.vessel.maximumHull || shields !== context.vessel.maximumShields;
   const notice = repairing
     ? context.player.notice
-    : Object.freeze({
+    : devFreeze({
         sequence: (context.player.notice?.sequence ?? 0) + 1,
         code: 'repairs-complete',
         message: 'Repairs complete...',
       });
-  return Object.freeze({ hull, shields, repairing, notice });
+  return devFreeze({ hull, shields, repairing, notice });
 }

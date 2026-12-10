@@ -1,7 +1,9 @@
 /** Source Symbol146 parent/child registrations, in logical stage pixels.
  * Page1:25841 creates the parent at(90,500); scripts1313/2347 move20px toward
  * open410 or closed500. Child registrations are independent of visible bounds. */
-export const TACTICAL_LAYOUT = Object.freeze({
+import { devFreeze } from '@engine/simulation/dev-checks';
+
+export const TACTICAL_LAYOUT = devFreeze({
   stageWidth: 600,
   stageHeight: 450,
   parentX: 90,

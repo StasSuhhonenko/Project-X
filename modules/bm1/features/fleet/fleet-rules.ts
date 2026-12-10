@@ -4,6 +4,7 @@
  * Symbol-3-104666.as:22–40. No Self trade-in or player refit occurs here. */
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import type { FleetManagementRules, FleetRules } from '@engine/simulation/contracts/fleet-rules';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { sourceStageToWorld } from '../../world/source-geometry';
 import { NPC_DEPARTURE_TICKS } from '../combat/npc-combat-rules';
 import { selectRawShipName, type SourceDraw } from '../population/createship';
@@ -18,10 +19,10 @@ const FIRST_FLEET_DESTINATION_SYSTEM_ID = 1;
 const LAST_FLEET_DESTINATION_SYSTEM_ID = 50;
 
 /** Subspace Comm roster policy. The engine authenticates live stations and settles roster changes. */
-export const fleetManagement: FleetManagementRules = Object.freeze<FleetManagementRules>({
-  declarations: Object.freeze({
+export const fleetManagement: FleetManagementRules = devFreeze<FleetManagementRules>({
+  declarations: devFreeze({
     // Keep every source stop, including 33 and 47. The engine checks which stops have spatial systems.
-    destinationSystemIds: Object.freeze(
+    destinationSystemIds: devFreeze(
       Array.from(
         { length: LAST_FLEET_DESTINATION_SYSTEM_ID - FIRST_FLEET_DESTINATION_SYSTEM_ID + 1 },
         (_, index) => FIRST_FLEET_DESTINATION_SYSTEM_ID + index
@@ -62,7 +63,7 @@ function worldDraws(initialState: number) {
   };
 }
 
-export const fleet: FleetRules = Object.freeze<FleetRules>({
+export const fleet: FleetRules = devFreeze<FleetRules>({
   orders: fleetOrders,
   management: fleetManagement,
   ownedGovernmentId: 16,

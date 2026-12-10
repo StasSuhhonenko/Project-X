@@ -3,6 +3,7 @@
  * No generated ActionScript or recovery tool enters the runtime dependency graph.
  */
 import { z } from 'zod';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { SystemStandingSchema } from '@engine/simulation/model/lifecycle-state';
 import data from './lifecycle-data.json';
 import ordinaryData from './ordinary-lifecycle-data.json';
@@ -109,14 +110,14 @@ type DeepReadonly<T> = T extends object ? { readonly [K in keyof T]: DeepReadonl
 function freezeFacts<T>(value: T): DeepReadonly<T> {
   if (value !== null && typeof value === 'object') {
     Object.values(value).forEach(child => freezeFacts(child));
-    Object.freeze(value);
+    devFreeze(value);
   }
   return value as DeepReadonly<T>;
 }
 export const lifecycleMetadata = freezeFacts(LifecycleMetadataSchema.parse(data));
 
-/** One derivation for both C2's authenticated staged fan-out and all current
- * death victims (Symbol-12-23015.as:12–18). The caller declares standing scope. */
+/** Staged defender records and live station deaths use the same standing
+ * groups (Symbol-12-23015.as:12–18). The caller defines which systems qualify. */
 function governmentStandingSystems(
   governmentId: number | null,
   standingIds: readonly number[],
@@ -186,7 +187,7 @@ export const OrdinaryLifecycleMetadataSchema = z
       issue('Mutable records differ from the reviewed ordinary census.');
     const homes = [...new Set(selected.map(row => row.homeSystemId))].sort((a, b) => a - b);
     if (!equalIds(facts.strengthSystemIds, homes))
-      issue('Reviewed C2 defender eligibility must cover exactly the ordinary station homes.');
+      issue('Defender eligibility must cover exactly the ordinary station homes.');
     const governments = [...new Set(homes.map(id => lifecycleMetadata.governments[id - 1]!.governmentId))].sort(
       (a, b) => a - b
     );
@@ -236,17 +237,17 @@ export const OrdinaryLifecycleMetadataSchema = z
   });
 export const ordinaryLifecycleMetadata = freezeFacts(OrdinaryLifecycleMetadataSchema.parse(ordinaryData));
 export const LIFECYCLE_SYSTEM_IDS = ordinaryLifecycleMetadata.ordinarySystemIds;
-/** Preserved C2 eligibility; persistent strength has a wider C10c scope. */
+/** Station defender eligibility uses this list. Strength persists in a wider set of systems. */
 export const C2_DEFENDER_SYSTEM_IDS = ordinaryLifecycleMetadata.strengthSystemIds;
-/** Source systems with no staged system row in this distribution (C16): 33 and
+/** Source systems with no staged system row in this distribution: 33 and
  * 52 (hidden station destinations), 47 and 51 (wormholes); see the reasons in
  * `ordinary-lifecycle-data.json.excludedSystems`. The staged module system list
  * is the authority; npc-death-outcomes.test.ts pins the derived scope to it. */
-const UNSELECTED_SPECIAL_SYSTEM_IDS: readonly number[] = Object.freeze([33, 47, 51, 52]);
+const UNSELECTED_SPECIAL_SYSTEM_IDS: readonly number[] = devFreeze([33, 47, 51, 52]);
 /** All 48 supported ordinary worlds, including the five unowned worlds.
  * Values are initialized by the engine from authored system.initialStrength.
  * No second strength-value table or additional defender profiles are created. */
-export const STRENGTH_SYSTEM_IDS = Object.freeze(
+export const STRENGTH_SYSTEM_IDS = devFreeze(
   lifecycleMetadata.governments
     .filter(row => !UNSELECTED_SPECIAL_SYSTEM_IDS.includes(row.systemId))
     .map(row => row.systemId)
@@ -262,12 +263,12 @@ export function standingFanoutSystemIds(
 export const STANDING_SYSTEM_IDS = ordinaryLifecycleMetadata.systemStandingIds;
 export const MUTABLE_STATION_RECORD_IDS = ordinaryLifecycleMetadata.mutableStationRecordIds;
 export const VULCAN_STATION_RECORD_ID = 'bm1-station-record-055';
-/** Exact globally unique five-record scope reviewed by C2d. */
-export const VULCAN_STATION_RECORD_IDS: readonly string[] = Object.freeze(
+/** These five Vulcan stations have globally unique records. */
+export const VULCAN_STATION_RECORD_IDS: readonly string[] = devFreeze(
   [55, 56, 57, 58, 59].map(id => `bm1-station-record-${String(id).padStart(3, '0')}`)
 );
 /** Local projection for Earth tests/consumers; labels never identify actors. */
-export const EARTH_MUTABLE_STATION_RECORD_IDS: readonly string[] = Object.freeze(
+export const EARTH_MUTABLE_STATION_RECORD_IDS: readonly string[] = devFreeze(
   lifecycleMetadata.stations
     .filter(row => row.homeSystemId === 1 && MUTABLE_STATION_RECORD_IDS.includes(row.id))
     .map(row => row.id)

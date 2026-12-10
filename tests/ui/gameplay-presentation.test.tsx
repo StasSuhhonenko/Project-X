@@ -11,17 +11,13 @@ import { AppStoreProvider } from '../../src/app/app-store-context';
 import { GameSceneErrorBoundary } from '../../src/app/game-scene-error-boundary';
 import { createGameModule } from '../../src/content/game-module';
 import { selectPlayerEntity } from '../../src/simulation/model/world-state';
-import { selectPlanetContactView, selectSelectedContactView } from '../../src/ui/contact-selector';
-import { PlanetContactViewSchema, SelectedContactViewSchema } from '../../src/ui/contact-view';
+import { selectPlanetContactView, selectSelectedContactView } from '../../src/ui/contact-view';
 import { GameplayPresentation as DefaultGameplay } from '../../src/ui/default-gameplay-presentation';
-import { selectGameHudView } from '../../src/ui/game-hud-selector';
-import { GameHudViewSchema } from '../../src/ui/game-hud-view';
+import { selectGameHudView } from '../../src/ui/game-hud-view';
 import type { GameplayPresentationProps } from '../../src/ui/gameplay-presentation';
-import { PlayerSpatialViewSchema } from '../../src/ui/player-spatial-view';
-import { selectPlayerSpatialView, selectRepairView } from '../../src/ui/repair-selector';
-import { RepairViewSchema } from '../../src/ui/repair-view';
-import { selectSelectedTargetView } from '../../src/ui/selected-target-selector';
-import { SelectedTargetViewSchema } from '../../src/ui/selected-target-view';
+import { selectPlayerSpatialView } from '../../src/ui/player-spatial-view';
+import { selectRepairView } from '../../src/ui/repair-view';
+import { selectSelectedTargetView } from '../../src/ui/selected-target-view';
 import { createTestSpatial } from '../fixtures/spatial-presentation';
 
 describe('selected gameplay presentation', () => {
@@ -179,15 +175,9 @@ describe('selected gameplay presentation', () => {
     expect(received!.identity).toEqual(selectPlayerEntity(store.getState().world!).identity);
     expect(Object.isFrozen(received!.identity)).toBe(true);
     expect(Object.isFrozen(received!.hud.resources)).toBe(true);
-    expect(GameHudViewSchema.safeParse(received!.hud).success).toBe(true);
-    expect(SelectedTargetViewSchema.safeParse(received!.target).success).toBe(true);
     expect(Object.isFrozen(received!.target)).toBe(true);
-    expect(PlanetContactViewSchema.safeParse(received!.planetContact).success).toBe(true);
-    expect(SelectedContactViewSchema.safeParse(received!.selectedContact).success).toBe(true);
     expect(Object.isFrozen(received!.planetContact)).toBe(true);
     expect(Object.isFrozen(received!.selectedContact)).toBe(true);
-    expect(RepairViewSchema.safeParse(received!.repair).success).toBe(true);
-    expect(PlayerSpatialViewSchema.safeParse(received!.playerSpatial).success).toBe(true);
     expect(Object.isFrozen(received!.repair)).toBe(true);
     expect(Object.isFrozen(received!.playerSpatial)).toBe(true);
     expect(markup).not.toContain('class="repair-panel"');

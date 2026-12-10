@@ -2,6 +2,7 @@
 import type { ShipDefinition, WeaponDefinition } from '../../content/schemas/game-content';
 import type { LifecycleDefinition } from '../../content/schemas/lifecycle-content';
 import type { GameRules } from '../contracts/game-rules';
+import { devFreeze } from '../dev-checks';
 import { canUseOwnedWeapon } from '../model/equipment-state';
 import { freezePlayerMovementState, type PlayerMovementState } from '../model/player-state';
 import {
@@ -41,7 +42,7 @@ export function updatePrimaryWeapon(
   if (special && weapon)
     return updateSpecialWeapon(world, player, vessel, weapon, fireRequested, zoom, rules, special, lifecycle, armament);
   const countDown = (frames: number): PrimaryWeaponState =>
-    Object.freeze({
+    devFreeze({
       ...armament,
       cooldownRemainingFrames: Math.max(0, frames - 1),
     });
@@ -96,11 +97,11 @@ export function updatePrimaryWeapon(
   return {
     progressionEvent: { kind: 'weapon-fire', weaponDefinitionId: weapon.id, channel: 'primary' },
     playerMovement: freezePlayerMovementState({ ...player, energy: player.energy - weapon.energyCost }),
-    armament: Object.freeze({
+    armament: devFreeze({
       ...armament,
       cooldownRemainingFrames: Math.max(0, cooldownFrames - 1),
       shotSequence: sequence,
-      lastAcceptedShot: Object.freeze({
+      lastAcceptedShot: devFreeze({
         sequence,
         weaponDefinitionId: weapon.id,
         targetEntityId: target?.id ?? null,

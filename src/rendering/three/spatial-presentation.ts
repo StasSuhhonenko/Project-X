@@ -3,6 +3,7 @@
 import { LoadingManager } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { GameModuleDefinition } from '../../content/schemas/game-module';
+import { devFreeze } from '../../simulation/dev-checks';
 import type { SpatialAttachment, SpatialPresentation } from '../contracts/spatial-presentation';
 import type { ThreeSpatialConfiguration } from './configuration';
 import { validateSelfContainedGlb } from './glb-validation';
@@ -15,7 +16,7 @@ export function createThreeSpatialPresentation(
   fetcher: typeof fetch = fetch
 ): SpatialPresentation {
   let disposed = false;
-  return Object.freeze({
+  return devFreeze({
     // This demo uses semantic heading and text rather than a 2D actor overlay.
     prepareScene: async request => {
       if (disposed || request.signal.aborted) throw new Error('Three preparation was cancelled.');
@@ -33,7 +34,7 @@ export function createThreeSpatialPresentation(
         throw new Error('Three preparation was cancelled.');
       }
       let released = false;
-      return Object.freeze({
+      return devFreeze({
         attach: async (context: SpatialAttachment) => {
           if (released || disposed || request.signal.aborted) throw new Error('Prepared model is no longer available.');
           return createThreeGameView(context, game, config, model.scene);

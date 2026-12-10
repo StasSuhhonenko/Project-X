@@ -1,11 +1,9 @@
 /**
- * Test-only S9 fixture: the seeded Independent Danube Runabout with a fixed
+ * Test fixture: the seeded Independent Danube Runabout with a fixed
  * Medical Supplies offer, authored onto the Earth Officer start.
  *
- * The shipped Earth Officer start no longer spawns it (removed 2026-11-14; the
- * source Earth start meets only the recovered visit population). Many player
- * weapon, commerce, replay and save suites were written against this one fixed,
- * reproducible target, so they author it here explicitly. The module rule
+ * The shipped Earth Officer start uses ordinary visit traffic. Weapon,
+ * commerce, replay and save suites use this reproducible target. The module rule
  * `earth-runabout` (rules.ts) still owns its four-draw `createship()` shape;
  * seed 165 places it in view and is not Flash RNG parity.
  */

@@ -1,4 +1,4 @@
-/** C10b source branch/order probes and real BM1 incoming-beam continuation. */
+/** Check source decisions, draw order and BM1 incoming beams across save/restore. */
 import { describe, expect, it } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';
 import { createGameModule } from '@engine/content/game-module';
@@ -81,7 +81,7 @@ function wrap(ctx: NpcDecisionContext): NpcDecisionContext {
   return { ...ctx, self: { ...ctx.self, combat: { ...ctx.self.combat, scanCursor: ctx.slotCount + 1 } } };
 }
 
-describe('C10c source enmity', () => {
+describe('NPC faction hostility', () => {
   const enemyContext = (fighting = false, own = 1, other = 2): NpcDecisionContext => {
     const ctx = context(fighting);
     return {
@@ -188,7 +188,7 @@ describe('C10c source enmity', () => {
   });
 });
 
-describe('C10b source decisions', () => {
+describe('NPC combat decisions', () => {
   it('draws departure before peaceful offset and all four offset operands in source order', () => {
     const { result, bounds } = plan(context(), [1, 1, 400, 100, 300, 50]);
     expect(bounds).toEqual([5000, 50, 500, 500, 500, 500]);
@@ -409,7 +409,7 @@ describe('C10b source decisions', () => {
     const { bounds, result } = plan({ ...ctx, self: { ...ctx.self, weaponDefinitionIds: [6] } });
     expect(bounds).toEqual([50, 100, 10, 20, 200, 20, 20]);
     expect(result.combat.strafing).toBe(true);
-    // C10d: the absent secondary still installs its inert timer and writes x
+    // An absent secondary still installs its inert timer and writes x
     // AFTER the primary torpedo zeroed both offsets (11050:204–211).
     expect(result.targetOffset).toEqual({ x: 4, y: 0 });
     expect(result.beamShots).toEqual([]);
@@ -438,7 +438,7 @@ describe('C10b source decisions', () => {
   });
 });
 
-describe('C10b movement and retaliation', () => {
+describe('NPC movement and retaliation', () => {
   const movement = freezeNpcMovementState({
     position: point,
     rotationDegrees: 0,
@@ -488,7 +488,7 @@ describe('C10b movement and retaliation', () => {
   });
 });
 
-describe('C10b real BM1 world', () => {
+describe('BM1 NPC combat integration', () => {
   // This fixture owns incoming PRIMARY beam overflow. Decline station policy
   // here; their new beams/secondaries have dedicated unmodified-policy tests.
   const beamGame = createGameModule(pack, {
@@ -576,7 +576,7 @@ describe('C10b real BM1 world', () => {
     const { store, shipId } = start();
     const fired = Array.from({ length: 150 }).some(() => {
       store.getState().advanceWorld(idle);
-      // C10d stations may fire earlier; wait for this fixture's actual ship.
+      // Stations may fire first. Wait for the ship's shot.
       return store.getState().world!.npcBeamEvents.some(event => event.emitterEntityId === shipId);
     });
     expect(fired).toBe(true);
@@ -651,7 +651,7 @@ describe('C10b real BM1 world', () => {
       });
     });
   });
-  it('the emission host provokes a C2 generated defender with the BM1 hook', () => {
+  it('the emission host provokes a generated station defender with the BM1 hook', () => {
     const { store, shipId } = start();
     const world = store.getState().world!;
     // Detached engine projection: replace visit identity with the generated

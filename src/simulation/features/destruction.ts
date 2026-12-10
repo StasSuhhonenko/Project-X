@@ -1,12 +1,14 @@
 /** Atomic entity-destruction and player-death transitions. */
+import { devFreeze } from '../dev-checks';
 import { captureActorDeath } from '../model/actor-death-event';
 import { clearActorTarget } from '../model/decision-actor';
 import { DurabilityComponentSchema } from '../model/entity-components';
 import { fleetAfterDeaths } from '../model/fleet-state';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../model/world-state';
+import { commitWorld } from '../model/world-schema';
+import { selectPlayerEntity, type WorldState } from '../model/world-state';
 
 /** Retained fallback wording for modules which decline death outcomes. */
-export const NPC_DESTRUCTION_NOTICE = Object.freeze({
+export const NPC_DESTRUCTION_NOTICE = devFreeze({
   code: 'npc-destroyed',
   message: 'Sensors have detected a large explosion in this system...',
 });
@@ -25,7 +27,7 @@ export function settleNpcDestruction(world: WorldState): WorldState {
   if (destroyedIds.size === 0) return world;
 
   const player = selectPlayerEntity(world);
-  const notice = Object.freeze({
+  const notice = devFreeze({
     sequence: (player.feedback.notice?.sequence ?? 0) + 1,
     ...NPC_DESTRUCTION_NOTICE,
   });
@@ -39,7 +41,7 @@ export function settleNpcDestruction(world: WorldState): WorldState {
       );
     });
 
-  return parseWorldState({
+  return commitWorld({
     ...world,
     ...(world.fleet ? { fleet: fleetAfterDeaths(world.fleet, destroyedIds) } : {}),
     selectedTargetEntityId:
@@ -71,7 +73,7 @@ export function commitPlayerDurability(world: WorldState, input: unknown): World
   }
   if (condition.hull === player.condition.hull && condition.shields === player.condition.shields) return world;
 
-  return parseWorldState({
+  return commitWorld({
     ...world,
     status: condition.hull === 0 ? 'player-destroyed' : 'active',
     selectedTargetEntityId: condition.hull === 0 ? null : world.selectedTargetEntityId,

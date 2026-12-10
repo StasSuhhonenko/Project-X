@@ -1,4 +1,5 @@
 /** Authoritative player sprite sizing/registration shared by spatial adapters. */
+import { devFreeze } from '../../simulation/dev-checks';
 import type { worldToScreen } from './world-camera';
 
 /**
@@ -20,7 +21,7 @@ export function playerGeometry(
   const radians = (headingDegrees * Math.PI) / 180;
   const cosine = Math.abs(Math.cos(radians));
   const sine = Math.abs(Math.sin(radians));
-  return Object.freeze({
+  return devFreeze({
     x: anchor.x,
     y: anchor.y,
     width,

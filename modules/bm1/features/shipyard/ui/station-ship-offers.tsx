@@ -1,4 +1,4 @@
-/** Type-9 station Symbol7 selectors reuse the recovered C3 portraits.
+/** Type-9 station Symbol7 selectors reuse the recovered shipyard portraits.
  * Portrait SVGs contain the type-21 stage transform; undo it before applying
  * the station's authored selector matrix. Hit regions follow the same affine. */
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
@@ -12,7 +12,7 @@ import { SourceControl } from '../../../shell/source-control';
 export const STATION_SHIP_PRESTIGE_REFUSAL =
   'You inquire about this item, but several security guards rush in and stop the transaction. Apparently the government does not want you buying this.';
 
-/** Source Symbol3:99010 inquiry gate. Standing is the C2 current-system view,
+/** Source Symbol3:99010 inquiry gate. Standing is the current-system view,
  * never a second reputation store. The host independently rechecks at commit. */
 export function requestStationShipPreview(
   systemId: number,

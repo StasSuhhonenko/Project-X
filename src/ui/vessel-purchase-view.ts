@@ -1,44 +1,40 @@
 /** Display-only planet and selected-station offers. Nullable approval means currently unavailable;
  * the host always re-quotes before charging and never trusts UI prices. */
-import { z } from 'zod';
 import type { AppStoreState } from '../app/app-store';
 import type { GameModule } from '../content/game-module';
-import { VesselPurchaseApprovalSchema } from '../simulation/contracts/vessel-purchase';
+import type { VesselPurchaseApproval } from '../simulation/contracts/vessel-purchase';
+import { devFreeze } from '../simulation/dev-checks';
 import { effectiveStations } from '../simulation/features/effective-stations';
-import { inspectVesselOffer, VesselPurchaseIntentSchema } from '../simulation/features/vessel-purchase';
+import { inspectVesselOffer, type VesselPurchaseIntent } from '../simulation/features/vessel-purchase';
 import { selectPlayerEntity, selectSelectedWorldTarget, type WorldState } from '../simulation/model/world-state';
 
-export const VesselOfferViewSchema = z
-  .object({
-    intent: VesselPurchaseIntentSchema,
-    approval: VesselPurchaseApprovalSchema.nullable(),
-  })
-  .strict()
-  .readonly();
-export type VesselOfferView = z.infer<typeof VesselOfferViewSchema>;
+export interface VesselOfferView {
+  readonly intent: VesselPurchaseIntent;
+  readonly approval: VesselPurchaseApproval | null;
+}
 
 export function selectVesselOffers(state: AppStoreState, gameModule: GameModule): readonly VesselOfferView[] {
   const world = state.world;
-  if (!world || world.status !== 'active' || !gameModule.rules.evaluateVesselPurchase) return Object.freeze([]);
+  if (!world || world.status !== 'active' || !gameModule.rules.evaluateVesselPurchase) return devFreeze([]);
   const player = selectPlayerEntity(world);
   const system = gameModule.definition.systems.find(system => system.id === player.location.systemId);
   const planet = world.entities.find(entity => entity.kind === 'planet');
-  if (!system || !planet) return Object.freeze([]);
+  if (!system || !planet) return devFreeze([]);
   const sources = selectVesselOfferSources(world, gameModule);
-  return Object.freeze(
+  return devFreeze(
     sources.flatMap(source =>
       [...new Set(source.ids)].flatMap(id => {
         if (id === null || !gameModule.catalog.getShipDefinition(id)) return [];
         return [
-          VesselOfferViewSchema.parse({
-            intent: {
+          devFreeze({
+            intent: devFreeze({
               sessionRevision: state.sessionRevision,
               playerDefinitionId: player.definitionId,
               systemId: system.id,
               planetEntityId: planet.id,
               ...(source.stationEntityId ? { stationEntityId: source.stationEntityId } : {}),
               vesselDefinitionId: id,
-            },
+            }),
             approval: inspectVesselOffer(world, gameModule, id, source.stationEntityId),
           }),
         ];

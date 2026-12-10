@@ -13,6 +13,7 @@
  * flash, beams, effects) are never masked, matching the legacy clip depth.
  */
 import { Graphics, type Container, type Sprite } from 'pixi.js';
+import { devFreeze } from '../../simulation/dev-checks';
 import type { DurabilityComponent } from '../../simulation/model/entity-components';
 import type { WorldState } from '../../simulation/model/world-state';
 import {
@@ -146,7 +147,7 @@ export function createDamageMaskEffects(
   };
 
   advance(initialWorld);
-  return Object.freeze({
+  return devFreeze({
     advance,
     render,
     destroy: () => [...entries.keys()].forEach(release),

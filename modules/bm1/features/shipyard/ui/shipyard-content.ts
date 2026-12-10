@@ -1,8 +1,9 @@
 /** Maintained original type21 geometry. Source offsets identify controls;
  * they never grant authority to charge resources or replace a vessel. */
 import { z } from 'zod';
-import { HudFieldSchema } from '../../../shell/hud/hud-content';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { runtimeAssetUrl } from '../../../shell/artwork/runtime-assets';
+import { HudFieldSchema } from '../../../shell/hud/hud-content';
 import raw from './shipyard-data.json';
 
 const finite = z.number().finite();
@@ -78,4 +79,4 @@ export const ShipyardContentSchema = z
   .readonly();
 export const shipyardContent = ShipyardContentSchema.parse(raw);
 export const shipyardAsset = (file: string) => runtimeAssetUrl(`assets/shipyard/${file}`);
-export const shipyardAssets = Object.freeze([shipyardContent.panel, ...shipyardContent.ships.map(ship => ship.asset)]);
+export const shipyardAssets = devFreeze([shipyardContent.panel, ...shipyardContent.ships.map(ship => ship.asset)]);

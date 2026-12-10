@@ -19,7 +19,7 @@ const create = () => {
   store.getState().startGame('earth-officer');
   return store;
 };
-// The authored Runabout; C10a visit encounter ships are not the fixture target.
+// The authored Runabout; ordinary visit ships are not the fixture target.
 const npcId = (store: ReturnType<typeof create>) => nonEncounterNpcs(store.getState().world!)[0]!.id;
 
 const evaluate = (
@@ -175,7 +175,7 @@ describe('BM1 primary phaser command', () => {
     expect(destroyed.entities.some(entity => entity.id === npc.id)).toBe(false);
     expect(destroyed.selectedTargetEntityId).toBeNull();
     expect(selectPlayerEntity(destroyed).armament).toMatchObject({ shotSequence: 1, resolvedShotSequence: 1 });
-    // C10c now settles the ordinary merchant through the universal death owner.
+    // The shared ship death policy settles the merchant's death.
     // The death is presented (explosion, held hull) in the tick it belongs to.
     expect(destroyed.actorDeathEvents).toEqual([
       expect.objectContaining({ actorEntityId: npc.id, tick: destroyed.tick }),
@@ -319,7 +319,7 @@ describe('BM1 primary phaser command', () => {
 
     store.getState().advanceWorld({ ...idle, firePrimary: true });
 
-    // C10a: every NPC with a live target and working engines steers once, after
+    // Every NPC with a live target and working engines steers once, after
     // the player phase and before the single commit.
     const movers = before.entities.filter(
       entity =>
@@ -329,7 +329,7 @@ describe('BM1 primary phaser command', () => {
         before.entities.some(target => target.id === entity.navigation.targetEntityId)
     ).length;
     expect(movers).toBeGreaterThan(1);
-    // C10b: retaliation fires an incoming beam in this same tick. Damage has
+    // Retaliation fires an incoming beam in this same tick. Damage has
     // one owner, so each player-target NPC beam also calls resolvePrimaryHit.
     const incoming = store
       .getState()

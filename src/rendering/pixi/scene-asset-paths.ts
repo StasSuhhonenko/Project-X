@@ -1,4 +1,5 @@
 /** One asset inventory for scene creation and precommit travel readiness. */
+import { devFreeze } from '../../simulation/dev-checks';
 import { equipmentArmaments } from '../../simulation/model/equipment-state';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import type { PixiSceneDefinition as GameModuleDefinition } from './configuration';
@@ -66,9 +67,8 @@ export function sceneAssetPaths(world: WorldState, definition: GameModuleDefinit
   // Every lifecycle-generated ship, in every system. The engine does not
   // restrict where a death may spawn (a module's replacement rule can fire in
   // a system without authored stations), so gating this on station records
-  // crashed the committed view when such a spawn appeared (2026-11-25: BM1
-  // boarding self-destruct in a station-less system). The set is bounded and
-  // Pixi caches it across scenes.
+  // can leave a newly spawned ship without a visual in the committed scene.
+  // The set is bounded and Pixi caches it across scenes.
   paths.push(...(definition.lifecycle?.spawnShipDefinitionIds.map(entityImage) ?? []));
   // Ships a command can add to this committed scene without remounting it:
   // fleet acquisitions from this system's planet or station offers, and owned
@@ -87,5 +87,5 @@ export function sceneAssetPaths(world: WorldState, definition: GameModuleDefinit
     const visual = definition.visuals.entities.find(candidate => candidate.entityDefinitionId === definitionId);
     if (visual) paths.push(visual.image);
   });
-  return Object.freeze([...new Set(paths)]);
+  return devFreeze([...new Set(paths)]);
 }

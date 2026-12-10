@@ -57,9 +57,6 @@ import type { TextCommandContext, TextCommandResult } from './text-command';
 import type { TransportRules } from './transport-rules';
 import type { VesselPurchaseApprovalInput, VesselPurchaseContext } from './vessel-purchase';
 
-/** The reviewed rule contract version accepted by the shared engine. */
-export const GAME_RULES_API_VERSION = 39 as const;
-
 export interface PlayerVesselCapabilities {
   /** Current owned inventory for module-derived passive capabilities. */
   readonly ownedWeaponIds?: readonly (number | null)[];
@@ -228,7 +225,6 @@ export interface GameRules extends EquipmentTechnologyRules {
    * the lifecycle result, canonicalizes overrides and validates the next state.
    */
   resolveStationMembership?(context: StationMembershipContext): readonly StationMembership[];
-  readonly apiVersion: typeof GAME_RULES_API_VERSION;
   readonly moduleId: string;
   /** Zoom is the validated world denominator selected before this tick's movement. */
   updatePlayerMovement(

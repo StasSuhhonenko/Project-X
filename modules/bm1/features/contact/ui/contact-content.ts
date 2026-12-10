@@ -2,15 +2,16 @@
  * The common (303,110) registration, including its growth transform, belongs
  * to presentation. These records grant no eligibility or economic command. */
 import { z } from 'zod';
-import raw from './contact-data.json';
-import { HudFieldSchema } from '../../../shell/hud/hud-content';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { runtimeAssetUrl } from '../../../shell/artwork/runtime-assets';
+import { HudFieldSchema } from '../../../shell/hud/hud-content';
+import raw from './contact-data.json';
 
 const finite = z.number().finite();
 /** Safe maintained contact filename; staging separately authenticates its bytes. */
 export const ContactAssetSchema = z.string().regex(/^contact-[A-Za-z0-9-]+\.svg$/);
 /** Authenticated source Exit owners, shared by validation and dispatch. */
-export const CONTACT_EXIT_OFFSETS = Object.freeze({
+export const CONTACT_EXIT_OFFSETS = devFreeze({
   'UI-17': 38099,
   'UI-18': 32930,
   'UI-19': 67680,
@@ -98,6 +99,6 @@ export const ContactContentSchema = z
   .readonly();
 export const contactContent = ContactContentSchema.parse(raw);
 export const contactAsset = (file: string) => runtimeAssetUrl(`assets/contact/${file}`);
-export const contactAssets = Object.freeze(
+export const contactAssets = devFreeze(
   [...contactContent.planes, ...contactContent.planets, ...contactContent.stations].map(p => p.asset)
 );

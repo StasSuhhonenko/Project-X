@@ -1,6 +1,7 @@
 /** World ownership, stable identity and atomic-update contracts. */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createStartingWorld } from '../../src/simulation/model/world-construction';
+import { commitWorld, parseWorldState, type WorldState } from '../../src/simulation/model/world-schema';
 import {
   commitWorldTick,
   removeWorldEntity,
@@ -50,6 +51,36 @@ function createArmedWorld() {
 }
 
 describe('world state', () => {
+  it('asserts and freezes the original world candidate in development', () => {
+    const world = createArmedWorld();
+    const candidate = { ...world, date: { ...world.date } };
+    expect(commitWorld(candidate)).toBe(candidate);
+    expect(Object.isFrozen(candidate.date)).toBe(true);
+
+    const { npcBeamEvents, ...missingDefault } = world;
+    expect(parseWorldState(missingDefault).npcBeamEvents).toEqual(npcBeamEvents);
+    expect(() => commitWorld(missingDefault as WorldState)).toThrow('supply all defaults');
+    expect(Object.isFrozen(missingDefault)).toBe(false);
+    expect(() => commitWorld({ ...world, playerEntityId: 'entity-99' })).toThrow();
+  });
+
+  it('returns the original world candidate without parsing or freezing in production', async () => {
+    const candidate = { ...createArmedWorld() };
+    // The development flag is read at module load, so load a production copy.
+    vi.stubEnv('DEV', false);
+    vi.resetModules();
+    try {
+      const production = await import('../../src/simulation/model/world-schema');
+      const parse = vi.spyOn(production.WorldStateSchema, 'parse');
+      expect(production.commitWorld(candidate)).toBe(candidate);
+      expect(parse).not.toHaveBeenCalled();
+      expect(Object.isFrozen(candidate)).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
+  });
+
   it('composes one frozen player entity with runtime identity separate from its definition', () => {
     const world = createStartingWorld({ initialDate, player });
 
@@ -90,6 +121,17 @@ describe('world state', () => {
     expect(nextPlayer.location.systemId).toBe(priorPlayer.location.systemId);
     expect(nextPlayer.condition).toMatchObject({ hull: 20, shields: 10, repairing: false });
     expect(nextPlayer.inventory).toBe(priorPlayer.inventory);
+  });
+
+  it('commits a routine tick without parsing the complete world', () => {
+    const world = createArmedWorld();
+    const parse = vi.spyOn(WorldStateSchema, 'parse');
+    try {
+      commitWorldTick(world, { playerMovement: selectPlayerMovementState(world) });
+      expect(parse).not.toHaveBeenCalled();
+    } finally {
+      parse.mockRestore();
+    }
   });
 
   it('commits a module notice with movement and freezes it in the player component', () => {
@@ -173,7 +215,7 @@ describe('world state', () => {
     expect(Object.isFrozen(published.lastAcceptedShot)).toBe(true);
     expect(published).not.toBe(armament);
     expect(published.lastAcceptedShot).not.toBe(armament.lastAcceptedShot);
-    // Publication owns parsed copies; a retained caller input cannot rewrite it.
+    // Publication owns shot history even when the caller retains its input.
     armament.lastAcceptedShot!.tick = 99;
     expect(published.lastAcceptedShot!.tick).toBe(1);
 

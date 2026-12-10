@@ -1,5 +1,6 @@
 import type { AppStore } from '../../app/app-store';
 import { getCurrentSessionState } from '../../app/session-guard';
+import { devFreeze } from '../../simulation/dev-checks';
 import { selectPlayerEntity } from '../../simulation/model/world-state';
 import type { RouteView } from './route-view';
 
@@ -22,7 +23,7 @@ export function createRouteIntents(
     route !== null &&
     systemId !== route.systemId &&
     route.destinations.some(destination => destination.systemId === systemId);
-  return Object.freeze({
+  return devFreeze({
     onSelectDestination: (systemId: number | null) => {
       const state = currentRouteState();
       if (!state || (systemId !== null && !validDestination(systemId))) return;

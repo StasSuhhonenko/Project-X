@@ -4,6 +4,7 @@ import { NpcSpawnSchema, SystemDefinitionSchema, type SystemDefinition } from '.
 import { LifecycleDefinitionSchema, type LifecycleDefinition } from '../../content/schemas/lifecycle-content';
 import { UInt32Schema } from '../../random/seeded-random';
 import type { GameRules } from '../contracts/game-rules';
+import { devFreeze } from '../dev-checks';
 import { CalendarDateSchema, DurabilityComponentSchema } from './entity-components';
 import {
   createEmptyLifecycle,
@@ -255,11 +256,11 @@ export function createStartingWorld({
     npcSpawn && createStartingNpc
       ? StartingNpcPlacementSchema.parse(
           createStartingNpc(
-            Object.freeze({
+            devFreeze({
               encounterId: npcSpawn.encounterId,
               seed: npcSpawn.seed,
               playerPosition: playerEntity.location.position,
-              targetCandidates: Object.freeze(targetCandidates),
+              targetCandidates: devFreeze(targetCandidates),
             })
           )
         )

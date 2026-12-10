@@ -1,23 +1,18 @@
 /** Source display arithmetic only. No target command or simulation state can
  * be mutated here; NPC strength is hull; station strength uses its supplied scalar. */
-import { z } from 'zod';
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { SelectedTargetView } from '@engine/ui/selected-target-view';
-import { TacticalAssetSchema, tacticalContent } from './tactical-content';
+import { tacticalContent } from './tactical-content';
 
-/** Frozen display-only projection, with finite source transform values. */
-export const TacticalReadModelSchema = z
-  .object({
-    id: z.string(),
-    asset: TacticalAssetSchema,
-    label: z.string(),
-    coverPercent: z.number().finite().nullable(),
-    disabled: z.boolean(),
-    arrowDegrees: z.number().finite(),
-  })
-  .strict()
-  .readonly();
-export type TacticalReadModel = z.infer<typeof TacticalReadModelSchema>;
+export interface TacticalReadModel {
+  readonly id: string;
+  readonly asset: string;
+  readonly label: string;
+  readonly coverPercent: number | null;
+  readonly disabled: boolean;
+  readonly arrowDegrees: number;
+}
 
 /** Projects immutable host data to source display values. Throws for missing
  * definitions, unstaged previews or invalid capacities so readiness can fail
@@ -40,7 +35,7 @@ export function createTacticalReadModel(
       : target.combat
         ? target.combat.strength / target.combat.maximumStrength
         : null;
-  return TacticalReadModelSchema.parse({
+  return devFreeze({
     id: target.id,
     asset: preview.asset,
     label: target.kind === 'npc-ship' ? (target.displayName ?? entity.name) : entity.name,

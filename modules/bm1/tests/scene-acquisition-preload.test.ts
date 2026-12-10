@@ -28,9 +28,8 @@ function relocate(world: WorldState, systemId: number): WorldState {
 }
 
 describe('scene preload covers acquirable ships', () => {
-  // 2026-11-25 browser crash: a boarded ship's self-destruct in a system with no
-  // authored stations (such as Epsilon) spawned a strength replacement whose art
-  // the committed view lacked ("Committed scene actor has no preloaded visual").
+  // A boarding self-destruct can spawn a replacement in a system such as
+  // Epsilon, where there are no authored stations to trigger preloading.
   it('preloads every lifecycle replacement, including in systems without authored stations', () => {
     const store = createAppStore(game);
     store.getState().startGame('earth-officer');

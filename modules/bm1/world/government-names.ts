@@ -1,6 +1,7 @@
 /** Government display names as the original holds them: one name table that
  * every system label reads. */
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { PlayerIdentity } from '@engine/simulation/model/player-identity';
 import { unownedWorldContent } from './unowned-world-content';
 
@@ -24,11 +25,11 @@ export function withPlayerGovernmentName<Definition extends Pick<GameModuleDefin
   if (!identity) return definition;
   const declared = definition.governments.find(row => row.id === PLAYER_GOVERNMENT_ID);
   if (!declared || declared.name === identity.governmentName) return definition;
-  return Object.freeze({
+  return devFreeze({
     ...definition,
-    governments: Object.freeze(
+    governments: devFreeze(
       definition.governments.map(row =>
-        row.id === PLAYER_GOVERNMENT_ID ? Object.freeze({ ...row, name: identity.governmentName }) : row
+        row.id === PLAYER_GOVERNMENT_ID ? devFreeze({ ...row, name: identity.governmentName }) : row
       )
     ),
   });

@@ -1,6 +1,8 @@
 /** Authenticated UI-21 coordinate and source handler owners. Stage pixels;
  * presentation progression is sampled at module FPS, not native Flash playback. */
-export const MAP_LAYOUT = Object.freeze({
+import { devFreeze } from '@engine/simulation/dev-checks';
+
+export const MAP_LAYOUT = devFreeze({
   stageWidth: 600,
   stageHeight: 450,
   parentX: 303,

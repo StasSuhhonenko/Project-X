@@ -10,7 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { readLocalJson } from '../../../../../tests/fixtures/local-evidence';
 import { hasRecoveryEvidence, type HashedFile } from '../../../tests/recovery-evidence';
 import { repairContent, RepairContentSchema } from './repair-content';
-import { createRepairController, RepairClockSchema, repairPose, repairScale } from './repair-controller';
+import { createRepairController, repairPose, repairScale } from './repair-controller';
 import raw from './repair-data.json';
 import { RepairPresentation } from './repair-presentation';
 
@@ -44,8 +44,6 @@ describe('source repair presentation', () => {
     clock.advance();
     expect(Object.isFrozen(clock.getSnapshot())).toBe(true);
     expect(() => Object.assign(clock.getSnapshot(), { frame: 99 })).toThrow(TypeError);
-    expect(() => RepairClockSchema.parse({ frame: 28 })).toThrow();
-    expect(() => RepairClockSchema.parse({ frame: 1.5 })).toThrow();
     expect(createRepairController().getSnapshot().frame).toBe(1);
     expect(() => repairPose(0)).toThrow();
     expect(() => repairPose(1.5)).toThrow();

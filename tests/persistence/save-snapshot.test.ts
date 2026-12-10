@@ -16,25 +16,6 @@ const create = () => {
 };
 
 describe('versioned save snapshots', () => {
-  it('rejects prior module format and pack snapshots without publishing a world', () => {
-    const store = create();
-    const before = store.getState();
-    const current = before.captureSaveSnapshot();
-    let publications = 0;
-    const unsubscribe = store.subscribe(() => {
-      publications += 1;
-    });
-    [
-      { ...current, module: { ...current.module, schemaVersion: 7, version: '0.6.0' } },
-      { ...current, module: { ...current.module, version: '0.6.0' } },
-    ].forEach(input => {
-      expect(() => store.getState().restoreSaveSnapshot(input)).toThrow();
-      expect(store.getState()).toBe(before);
-    });
-    expect(publications).toBe(0);
-    unsubscribe();
-  });
-
   it('accepts a full hold and rejects combined or unsafe excess cargo before publication', () => {
     const store = create();
     const base = store.getState().captureSaveSnapshot();
@@ -161,14 +142,14 @@ describe('versioned save snapshots', () => {
     const original = store.getState();
     const base = JSON.parse(JSON.stringify(store.getState().captureSaveSnapshot()));
     // The only pin of the current save format; a bump should be a deliberate edit here.
-    expect(base.saveSchemaVersion).toBe(24);
+    expect(base.saveSchemaVersion).toBe(25);
+    expect(base.module).toEqual({ id: demo.id, version: demo.version });
     let publications = 0;
     const unsubscribe = store.subscribe(() => {
       publications += 1;
     });
     const rejected = [
-      { ...base, saveSchemaVersion: 0 },
-      { ...base, module: { ...base.module, schemaVersion: 6 } },
+      { ...base, saveSchemaVersion: 24 },
       { ...base, module: { ...base.module, id: 'other-game' } },
       { ...base, module: { ...base.module, version: 'next-release' } },
       { ...base, startId: 'unknown-start' },

@@ -54,7 +54,7 @@ describe('BM1 complete-slice command walkthrough', () => {
 
     uninterrupted.getState().beginRepair();
     expect(selectPlayerEntity(uninterrupted.getState().world!).condition.repairing).toBe(true);
-    // C10b: the merchant retaliates once during this repair. Preserve the
+    // The merchant retaliates once during this repair. Preserve the
     // complete-repair assertion; one more source repair tick restores its hit.
     Array.from({ length: 7 }).forEach(() => uninterrupted.getState().advanceWorld(IDLE_PLAYER_CONTROLS));
     const repaired = selectPlayerEntity(uninterrupted.getState().world!);

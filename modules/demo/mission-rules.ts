@@ -2,8 +2,9 @@
  * Generation deliberately consumes one draw even with fixed authored terms. */
 import type { MissionRules } from '@engine/features/missions/mission-rules';
 import { nextRandomUnit } from '@engine/random/seeded-random';
+import { devFreeze } from '@engine/simulation/dev-checks';
 
-export const missions: MissionRules = Object.freeze<MissionRules>({
+export const missions: MissionRules = devFreeze<MissionRules>({
   paymentResourceId: 'credits',
   createVisitMissions: ({ seed, system, stationIds }) => ({
     planetOffer: {

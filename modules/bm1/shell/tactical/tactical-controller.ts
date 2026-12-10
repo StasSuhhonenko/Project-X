@@ -1,17 +1,15 @@
 /** Isolated presentation clock; source Symbol146 frames1/2 both move20px.
  * Does not own a selected ID: the world alone owns target selection. */
-import { z } from 'zod';
 import { createStore } from 'zustand/vanilla';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { stepToward } from '../frame-step';
 import { TACTICAL_LAYOUT as layout } from './tactical-layout';
 
-const ViewSchema = z
-  .object({
-    parentY: z.number().min(layout.openParentY).max(layout.closedParentY),
-    open: z.boolean(),
-  })
-  .strict()
-  .readonly();
+interface TacticalView {
+  readonly parentY: number;
+  readonly open: boolean;
+}
+
 /** Physical source key189 is Minus even while Shift changes its text to '_'.
  * Old/synthetic events without code use the two produced characters; named
  * other physical codes never gain the binding from their displayed character.
@@ -24,8 +22,8 @@ export function isTacticalDeselectKey(event: Readonly<{ code: string; key: strin
  * positions use stage pixels; select changes exposure without owning selection.
  * advance consumes one source frame; the host owns clock disposal/suspension. */
 export function createTacticalController() {
-  const store = createStore(() => ViewSchema.parse({ parentY: layout.closedParentY, open: false }));
-  const commit = (view: z.input<typeof ViewSchema>) => store.setState(ViewSchema.parse(view), true);
+  const store = createStore<TacticalView>(() => devFreeze({ parentY: layout.closedParentY, open: false }));
+  const commit = (view: TacticalView) => store.setState(devFreeze(view), true);
   return Object.freeze({
     getSnapshot: store.getState,
     subscribe: (listener: () => void) => store.subscribe(listener),

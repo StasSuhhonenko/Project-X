@@ -1,12 +1,13 @@
 /** Pixi-only publication schema. Gameplay parsing never reads this document. */
 import { z } from 'zod';
 import {
+  VisualAssetPathSchema as AssetPath,
   ConstructionSiteVisualSchema,
   NativeVisualSizeSchema as NativeSizeSchema,
-  VisualAssetPathSchema as AssetPath,
   type GameModuleDefinition,
 } from '../../content/schemas/game-module';
 import { StarFieldDefinitionSchema } from '../../content/schemas/star-field';
+import { devFreeze } from '../../simulation/dev-checks';
 import { ActorDepartureAppearanceSchema } from '../shared/actor-departure';
 import { CloakAppearanceSchema } from '../shared/actor-opacity';
 import { DamageMaskAppearanceSchema } from '../shared/damage-mask';
@@ -243,9 +244,6 @@ export const PixiVisualsSchema = z
   .readonly();
 export const PixiSpatialConfigurationSchema = z
   .object({
-    // 2 (2026-11-23): optional construction-site animation and registration (C13 round 2).
-    // 3 (2026-11-25): optional damage-mask `actorShipMeasure`.
-    // 4 (2026-11-27): optional `visuals.selectionMarker`.
     schemaVersion: z.literal(4),
     moduleId: Id,
     moduleVersion: z.string().min(1),
@@ -362,5 +360,5 @@ export function createPixiSceneDefinition(game: GameModuleDefinition, input: unk
     )
       throw new Error('Special effect artwork coverage is incomplete.');
   });
-  return Object.freeze({ ...game, ...config, id: game.id, version: game.version, schemaVersion: game.schemaVersion });
+  return devFreeze({ ...game, ...config, id: game.id, version: game.version });
 }

@@ -1,29 +1,31 @@
 /** Transient builder ownership only. Prices, resources and placement remain host rules. */
-import { z } from 'zod';
 import { createStore } from 'zustand/vanilla';
-import { StartConstructionIntentSchema as DraftSchema } from '@engine/simulation/features/construction';
-import { stepConstructionDestination } from '../construction-rules';
+import { devFreeze } from '@engine/simulation/dev-checks';
+import type { StartConstructionIntent } from '@engine/simulation/features/construction';
 import { stepToward } from '../../../shell/frame-step';
+import { stepConstructionDestination } from '../construction-rules';
 
 /** Symbol 3 frame 15 grows both axes by 20 percentage points per authored frame. */
-export const BUILDER_GROWTH = Object.freeze({ initialScale: 0, maximumScale: 100, growthPerFrame: 20 });
-export type ConstructionDraft = z.infer<typeof DraftSchema>;
-const ViewSchema = z
-  .object({
-    draft: DraftSchema.nullable(),
-    scale: z.number().min(BUILDER_GROWTH.initialScale).max(BUILDER_GROWTH.maximumScale),
-    revision: z.number().int().nonnegative(),
-  })
-  .strict()
-  .readonly();
+export const BUILDER_GROWTH = devFreeze({ initialScale: 0, maximumScale: 100, growthPerFrame: 20 });
+export type ConstructionDraft = StartConstructionIntent;
+
+interface ConstructionControllerView {
+  readonly draft: ConstructionDraft | null;
+  readonly scale: number;
+  readonly revision: number;
+}
+
 export function createConstructionController() {
   const { initialScale, maximumScale, growthPerFrame } = BUILDER_GROWTH;
-  const store = createStore(() => ViewSchema.parse({ draft: null, scale: initialScale, revision: 0 }));
-  const commit = (view: z.input<typeof ViewSchema>) => store.setState(ViewSchema.parse(view), true);
+  const store = createStore<ConstructionControllerView>(() =>
+    devFreeze({ draft: null, scale: initialScale, revision: 0 })
+  );
+  const commit = (view: ConstructionControllerView) => store.setState(devFreeze(view), true);
   return Object.freeze({
     getSnapshot: store.getState,
     subscribe: (listener: () => void) => store.subscribe(listener),
-    open: (draft: ConstructionDraft) => commit({ draft, scale: initialScale, revision: store.getState().revision + 1 }),
+    open: (draft: ConstructionDraft) =>
+      commit({ draft: devFreeze(draft), scale: initialScale, revision: store.getState().revision + 1 }),
     close: () => commit({ ...store.getState(), draft: null, scale: initialScale }),
     advance: () => {
       const view = store.getState();
@@ -37,7 +39,7 @@ export function createConstructionController() {
         view.draft.destinationSystemId === null
           ? 1
           : stepConstructionDestination(view.draft.destinationSystemId, delta);
-      commit({ ...view, draft: { ...view.draft, destinationSystemId } });
+      commit({ ...view, draft: devFreeze({ ...view.draft, destinationSystemId }) });
     },
   });
 }

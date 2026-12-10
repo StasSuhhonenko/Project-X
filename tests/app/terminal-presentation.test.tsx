@@ -17,7 +17,7 @@ import { createGameModule } from '../../src/content/game-module';
 import { createSaveSnapshot } from '../../src/persistence/save-snapshot';
 import { IDLE_PLAYER_CONTROLS } from '../../src/simulation/commands/player-controls';
 import { commitPlayerDurability } from '../../src/simulation/features/destruction';
-import { TerminalViewSchema, type TerminalPresentationProps } from '../../src/ui/terminal-presentation';
+import { type TerminalPresentationProps } from '../../src/ui/terminal-presentation';
 import { createTestSpatial } from '../fixtures/spatial-presentation';
 
 function session() {
@@ -39,7 +39,6 @@ describe('terminal presentation capability', () => {
       100,
       createTestSpatial(gameModule.definition).projectPlayer
     )!;
-    expect(TerminalViewSchema.safeParse(terminal).success).toBe(true);
     expect(Object.isFrozen(terminal)).toBe(true);
     expect(Object.isFrozen(terminal.playerSpatial)).toBe(true);
     expect(Object.keys(terminal)).toEqual([
@@ -58,7 +57,6 @@ describe('terminal presentation capability', () => {
     expect(JSON.stringify(store.getState().captureSaveSnapshot())).not.toContain('startedAtMs');
     store.getState().restartGame();
     expect(selectTerminalView(store.getState(), gameModule, 200)).toBeNull();
-    expect(TerminalViewSchema.safeParse({ ...terminal, startedAtMs: Infinity }).success).toBe(false);
   });
 
   it.each(['restart', 'restore', 'menu'] as const)('rejects stale terminal callbacks after %s', action => {

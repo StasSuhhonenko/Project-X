@@ -10,7 +10,7 @@ import {
   type ProgressionDelta,
   type ProgressionState,
 } from './progression-schema';
-import { parseWorldState, type WorldState } from './world-schema';
+import { commitWorld, type WorldState } from './world-schema';
 
 export * from './progression-schema';
 
@@ -55,8 +55,10 @@ export function createProgressionState(
   return state;
 }
 
-/** Validate the entire additive operation before returning one parsed world.
- * Invalid IDs, increments and overflow throw without changing the input. */
+/** Validate the entire additive operation before returning the next world.
+ * Invalid IDs, increments and overflow throw without changing the input. The
+ * resulting progression is parsed in every build: sums of valid values can
+ * still overflow to Infinity. */
 export function applyProgressionDelta(
   world: WorldState,
   input: ProgressionDelta,
@@ -72,9 +74,9 @@ export function applyProgressionDelta(
     assertDeclaredProgressionIds(delta[key], state[key]);
     return Object.fromEntries(Object.entries(state[key]).map(([id, value]) => [id, value + (delta[key][id] ?? 0)]));
   };
-  return parseWorldState({
+  return commitWorld({
     ...world,
-    progression: { ...state, experience: add('experience'), tallies: add('tallies') },
+    progression: ProgressionStateSchema.parse({ ...state, experience: add('experience'), tallies: add('tallies') }),
   });
 }
 
@@ -83,7 +85,8 @@ export function applyProgressionDelta(
  * The same exact content scope and declared-ID checks apply to both operations.
  * Empty assignments preserve identity. Non-finite/negative values and absent
  * progression refuse by throwing before any input mutation; tallies and every
- * random stream are preserved. One final world parse enforces state invariants. */
+ * random stream are preserved. The resulting progression is parsed in every
+ * build, which enforces the non-negative value invariant. */
 export function applyProgressionAssignment(
   world: WorldState,
   values: Readonly<Record<string, number>>,
@@ -95,9 +98,9 @@ export function applyProgressionAssignment(
   const state = world.progression;
   if (!state) throw new Error('Cannot assign absent progression.');
   assertDeclaredProgressionIds(parsed, state.experience);
-  return parseWorldState({
+  return commitWorld({
     ...world,
-    progression: { ...state, experience: { ...state.experience, ...parsed } },
+    progression: ProgressionStateSchema.parse({ ...state, experience: { ...state.experience, ...parsed } }),
   });
 }
 

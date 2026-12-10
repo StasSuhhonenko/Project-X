@@ -1,4 +1,4 @@
-/** Versioned module boundary, including cross-references needed by navigation. */
+/** Module content boundary, including cross-references needed by navigation. */
 import { z } from 'zod';
 import { UInt32Schema } from '../../random/seeded-random';
 import { CommerceDefinitionSchema } from '../../features/trade/trade-rules';
@@ -15,7 +15,6 @@ import { LifecycleDefinitionSchema, SystemStandingSchema } from './lifecycle-con
 const Id = z.string().regex(/^[a-z][a-z0-9-]*$/);
 const PositiveId = z.number().int().positive();
 const FiniteNumber = z.number().finite();
-export const GAME_MODULE_SCHEMA_VERSION = 25 as const;
 const AudioAssetPath = z.string().regex(/^assets\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:wav|mp3|ogg)$/);
 
 /** Module-owned visual paths are local to its published asset root. */
@@ -205,7 +204,6 @@ export const GameModuleSchema = z
   .object({
     progression: ProgressionDefinitionSchema.optional(),
     commerce: CommerceDefinitionSchema.optional(),
-    schemaVersion: z.literal(GAME_MODULE_SCHEMA_VERSION),
     id: Id,
     version: z.string().min(1),
     title: z.string().min(1),

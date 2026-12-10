@@ -8,8 +8,7 @@ import { createGameModule } from '../../src/content/game-module';
 import { IDLE_PLAYER_CONTROLS } from '../../src/simulation/commands/player-controls';
 import { commitPlayerDurability, settleNpcDestruction } from '../../src/simulation/features/destruction';
 import type { WorldState } from '../../src/simulation/model/world-state';
-import { selectPlanetContactView, selectSelectedContactView } from '../../src/ui/contact-selector';
-import { PlanetContactViewSchema, SelectedContactViewSchema } from '../../src/ui/contact-view';
+import { selectPlanetContactView, selectSelectedContactView } from '../../src/ui/contact-view';
 
 const gameModule = createGameModule(demo, rules);
 
@@ -52,8 +51,6 @@ describe('bounded contact views', () => {
       relativeX: 400,
       relativeY: -210,
     });
-    expect(PlanetContactViewSchema.safeParse(planet).success).toBe(true);
-    expect(SelectedContactViewSchema.safeParse(station).success).toBe(true);
     expect(Object.isFrozen(planet)).toBe(true);
     expect(Object.isFrozen(station)).toBe(true);
     expect(() => Object.assign(planet, { relativeX: 5 })).toThrow();
@@ -84,7 +81,6 @@ describe('bounded contact views', () => {
     store.getState().selectTarget(npc.id);
     const view = selectSelectedContactView(store.getState())!;
     expect(view).toMatchObject({ kind: 'npc-ship', id: npc.id, definitionId: 1 });
-    expect(SelectedContactViewSchema.safeParse(view).success).toBe(true);
     expect(Object.keys(view).sort()).toEqual([
       'definitionId',
       'displayName',
@@ -140,16 +136,5 @@ describe('bounded contact views', () => {
       systemId: 1,
     });
     expect(selectSelectedContactView(store.getState())).toBeNull();
-  });
-
-  it('rejects invalid geometry, unsupported fields and mismatched contact kinds', () => {
-    const planet = { kind: 'planet', id: 'entity-2', systemId: 1, relativeX: 0, relativeY: 0 };
-    expect(PlanetContactViewSchema.safeParse({ ...planet, relativeY: Infinity }).success).toBe(false);
-    expect(PlanetContactViewSchema.safeParse({ ...planet, population: 8 }).success).toBe(false);
-    expect(SelectedContactViewSchema.safeParse(planet).success).toBe(false);
-    const station = { ...planet, kind: 'station', definitionId: 2, stationId: 'quiet-observatory' };
-    expect(SelectedContactViewSchema.safeParse({ ...station, hull: 60 }).success).toBe(false);
-    expect(SelectedContactViewSchema.safeParse({ ...station, stationId: undefined }).success).toBe(false);
-    expect(SelectedContactViewSchema.safeParse({ ...station, kind: 'npc-ship' }).success).toBe(false);
   });
 });

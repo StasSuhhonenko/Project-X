@@ -1,13 +1,11 @@
 /** Validate a module quote against live balances, then publish payment, gain and
  * HUD feedback together. Contact descriptions remain transient UI feedback. */
 import type { GameModule } from '../../content/game-module';
+import { devFreeze } from '../../simulation/dev-checks';
+import { commitWorld } from '../../simulation/model/world-schema';
+import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { selectPopulation } from '../production/production';
-import {
-  ResourcePurchaseIntentSchema,
-  ResourcePurchaseResultSchema,
-  type ResourcePurchaseIntent,
-} from './trade-rules';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
+import { ResourcePurchaseIntentSchema, ResourcePurchaseResultSchema, type ResourcePurchaseIntent } from './trade-rules';
 
 export function purchaseResource(world: WorldState, game: GameModule, input: ResourcePurchaseIntent) {
   const unchanged = { world, result: null };
@@ -20,7 +18,7 @@ export function purchaseResource(world: WorldState, game: GameModule, input: Res
   if (!system || !vessel) return unchanged;
   const parsed = ResourcePurchaseResultSchema.safeParse(
     game.rules.quoteResourcePurchase(
-      Object.freeze({
+      devFreeze({
         ...intent.data,
         resources: player.inventory.resources,
         system,
@@ -50,7 +48,7 @@ export function purchaseResource(world: WorldState, game: GameModule, input: Res
   if (result.quantityUnits === 0 && !result.notice) return { world, result };
   return {
     result,
-    world: parseWorldState({
+    world: commitWorld({
       ...world,
       entities: world.entities.map(entity =>
         entity.id !== player.id

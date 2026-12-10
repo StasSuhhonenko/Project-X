@@ -29,13 +29,13 @@ import { createCargoTradeIntent, createPurchaseIntent } from '../features/trade/
 import { createRouteIntents } from '../features/travel/route-intent';
 import { selectRouteView } from '../features/travel/route-view';
 import { createTravelDismissIntent } from '../features/travel/travel-intent';
-import { TravelPresentationOptionsSchema } from '../features/travel/travel-presentation-view';
 import { createBrowserAudioCue } from '../platform/browser/browser-audio-cue';
 import { createBrowserSimulationLifecycle } from '../platform/browser/browser-simulation-lifecycle';
 import { createKeyboardControls, type KeyboardControls } from '../platform/keyboard/keyboard-controls';
 import { createPresentedFrameSource } from '../rendering/contracts/presented-frame';
 import type { SpatialPresentation, SpatialStill, SpatialView } from '../rendering/contracts/spatial-presentation';
 import { IDLE_PLAYER_CONTROLS } from '../simulation/commands/player-controls';
+import { devFreeze } from '../simulation/dev-checks';
 import type {
   DeletePlanIntent,
   PlanPurchaseIntent,
@@ -46,21 +46,26 @@ import { selectPlayerEntity } from '../simulation/model/world-state';
 import { createActorDeathSource } from '../ui/actor-death-source';
 import { selectCommunicationView } from '../ui/communication-selector';
 import { selectConstructionView } from '../ui/construction-view';
-import { selectPlanetContactView, selectSelectedContactView } from '../ui/contact-selector';
+import { selectPlanetContactView, selectSelectedContactView } from '../ui/contact-view';
 import type { EntryPresentation } from '../ui/entry-presentation';
 import { selectEquipmentView } from '../ui/equipment-view';
 import { selectFleetManagementView } from '../ui/fleet-management-view';
 import { selectFleetInputs, selectFleetView } from '../ui/fleet-view';
-import { selectGameHudView } from '../ui/game-hud-selector';
+import { selectGameHudView } from '../ui/game-hud-view';
 import { GameViewport } from '../ui/game-viewport';
 import type { GameplayPresentation, PresentationReadiness } from '../ui/gameplay-presentation';
-import type { GameplayClient } from '../ui/module-client';
+import {
+  TravelPresentationOptionsSchema,
+  type GameplayClient,
+  type PreparedGameplayClient,
+  type TravelPresentationOptions,
+} from '../ui/module-client';
 import { PlayerDeathScreen } from '../ui/player-death-screen';
 import { selectProgressionView } from '../ui/progression-view';
-import { selectRepairView } from '../ui/repair-selector';
+import { selectRepairView } from '../ui/repair-view';
 import { useSavePanel } from '../ui/save-panel';
-import { selectSelectedTargetView } from '../ui/selected-target-selector';
-import { selectSpatialOverview, WorldActivationSchema, type WorldActivation } from '../ui/spatial-overview-view';
+import { selectSelectedTargetView } from '../ui/selected-target-view';
+import { selectSpatialOverview, type WorldActivation } from '../ui/spatial-overview-view';
 import { selectSystemStandingView } from '../ui/system-standing-view';
 import type { TerminalPresentation } from '../ui/terminal-presentation';
 import { selectVesselOffers } from '../ui/vessel-purchase-view';
@@ -85,7 +90,7 @@ type AppProps = {
   readonly gameModule: GameModule;
   readonly entryPresentation: EntryPresentation;
 } & (
-  | { readonly loadGameplay: () => Promise<GameplayClient> }
+  | { readonly loadGameplay: () => Promise<PreparedGameplayClient> }
   | {
       /** Prepared injection remains useful for embedded hosts and renderer-free tests. */
       readonly spatial: SpatialPresentation;
@@ -98,7 +103,9 @@ type AppProps = {
 export function App(props: AppProps) {
   const { store, gameModule, entryPresentation: Entry } = props;
   const loadGameplay = 'loadGameplay' in props ? props.loadGameplay : null;
-  const [client, setClient] = useState<GameplayClient | null>(() =>
+  const [client, setClient] = useState<
+    (GameplayClient & { readonly travelOptions?: TravelPresentationOptions }) | null
+  >(() =>
     'spatial' in props
       ? {
           spatial: props.spatial,
@@ -248,6 +255,7 @@ export function App(props: AppProps) {
               store={store}
               gameModule={gameModule}
               gameplayPresentation={client.GameplayPresentation}
+              preparedTravelOptions={client.travelOptions}
               spatial={client.spatial}
               saveTools={saveTools}
               saveBlocked={saveBlocked}
@@ -375,6 +383,7 @@ function GameScene({
   store,
   gameModule,
   gameplayPresentation: Presentation,
+  preparedTravelOptions,
   saveTools,
   onTerminalBackdrop,
   saveBlocked,
@@ -387,6 +396,7 @@ function GameScene({
   readonly store: AppStore;
   readonly gameModule: GameModule;
   readonly gameplayPresentation: GameplayPresentation;
+  readonly preparedTravelOptions: TravelPresentationOptions | undefined;
   readonly saveTools: ReactNode;
   readonly saveBlocked: RefObject<() => boolean>;
   readonly onTerminalBackdrop: (backdrop: TerminalBackdrop) => void;
@@ -422,8 +432,10 @@ function GameScene({
   const resetInput = useCallback(() => keyboardRef.current?.reset(), []);
   const scenes = useMemo(() => createScenePreparation(spatial, store.getState), [spatial, store]);
   const travelOptions = useMemo(
-    () => TravelPresentationOptionsSchema.parse(Presentation.travelPresentation ?? { departureDurationMs: 0 }),
-    [Presentation]
+    () =>
+      preparedTravelOptions ??
+      TravelPresentationOptionsSchema.parse(Presentation.travelPresentation ?? { departureDurationMs: 0 }),
+    [Presentation, preparedTravelOptions]
   );
   const travelLifecycle = useMemo(
     () => createTravelLifecycle(store, gameModule, travelOptions, resetInput, scenes),
@@ -513,7 +525,7 @@ function GameScene({
         !world.entities.some(entity => entity.id === contact.id && entity.kind === contact.kind)
       )
         return;
-      setWorldActivation(WorldActivationSchema.parse({ ...contact, sequence: ++activationSequence.current }));
+      setWorldActivation(devFreeze({ ...contact, sequence: ++activationSequence.current }));
     },
     [store, vesselPurchase, travelLifecycle]
   );

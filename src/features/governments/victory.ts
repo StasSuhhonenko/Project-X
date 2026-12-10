@@ -1,5 +1,6 @@
 import type { GameModule } from '../../content/game-module';
 import type { ShipDefinition } from '../../content/schemas/game-content';
+import { devFreeze } from '../../simulation/dev-checks';
 import { replacePlayerVessel } from '../../simulation/features/vessel-replacement';
 import { publishPlayerNotice } from '../../simulation/model/player-feedback';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
@@ -19,18 +20,18 @@ export function settleVictory(world: WorldState, game: GameModule): VictorySettl
   );
   if (!planet) throw Error('Victory requires the active planet.');
   const decision = policy(
-    Object.freeze({
+    devFreeze({
       ...selectGovernmentScanFacts(world, game),
-      player: Object.freeze({
+      player: devFreeze({
         definitionId: player.definitionId,
-        position: Object.freeze({ ...player.location.position }),
+        position: devFreeze({ ...player.location.position }),
         rotationDegrees: player.location.rotationDegrees,
-        motion: Object.freeze({ ...player.motion }),
+        motion: devFreeze({ ...player.motion }),
         cargoTons: totalCargoTons(player.inventory.cargo),
       }),
-      planetPosition: Object.freeze({ ...planet.location.position }),
+      planetPosition: devFreeze({ ...planet.location.position }),
       cameraZoom: world.cameraZoom,
-      vessels: Object.freeze(
+      vessels: devFreeze(
         game.catalog.getEntityDefinitions().filter((row): row is ShipDefinition => row.category === 'ship')
       ),
     })

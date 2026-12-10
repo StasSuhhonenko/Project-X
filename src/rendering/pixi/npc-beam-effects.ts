@@ -4,7 +4,7 @@ import type { WorldState } from '../../simulation/model/world-state';
 import type { PixiSceneDefinition } from './configuration';
 import { createPlayerBeamEffect, type PlayerBeamEffect } from './player-beam-effect';
 
-/** One reused C4 bitmap composition per emitter/weapon. Expired instances are
+/** Reuse one bitmap composition per emitter and weapon. Expired instances are
  * disposed, so replacements cannot grow the scene's sprite inventory forever. */
 export function createNpcBeamEffects(
   initial: WorldState,

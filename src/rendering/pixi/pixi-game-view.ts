@@ -5,6 +5,7 @@
  * It reads state through the store and never mutates simulation values.
  */
 import { Application, Assets, Container, Rectangle, Sprite, UPDATE_PRIORITY } from 'pixi.js';
+import { devFreeze } from '../../simulation/dev-checks';
 import type { Position } from '../../simulation/model/entity-components';
 import {
   selectPlayerEntity,
@@ -345,7 +346,8 @@ export async function createPixiGameView(
         actor.kind === 'station' && actor.construction === 'pending'
           ? definition.visuals.constructionSite?.animation
           : undefined;
-      if (!animation) return { ...binding, rotationDegrees: mapping.rotationDegrees, display: binding.sprite, site: null };
+      if (!animation)
+        return { ...binding, rotationDegrees: mapping.rotationDegrees, display: binding.sprite, site: null };
       // Group the scaffold and overlays at the same world depth. The sprite
       // remains the ordinary fit/picking reference, while the pod art can
       // travel outside its bounds without adding any contact geometry.
@@ -534,16 +536,16 @@ export async function createPixiGameView(
       const { player: drawnCamera, zoom, transforms, planet: drawnPlanet } = presentedFrame;
       const relativePositions: Record<string, Position> = {};
       const recordPosition = ({ x, y }: Position, id: string) => {
-        relativePositions[id] = Object.freeze({ x: x - drawnCamera.x, y: y - drawnCamera.y });
+        relativePositions[id] = devFreeze({ x: x - drawnCamera.x, y: y - drawnCamera.y });
       };
       transforms.forEach(recordPosition);
       if (drawnPlanet) recordPosition(drawnPlanet, planetEntityId);
       // Held until Pixi rasterizes this stage (see the ticker callback); a
       // newer paint before that replaces it, as the canvas would.
-      unpublishedFrame = Object.freeze({
-        camera: Object.freeze({ x: drawnCamera.x, y: drawnCamera.y }),
+      unpublishedFrame = devFreeze({
+        camera: devFreeze({ x: drawnCamera.x, y: drawnCamera.y }),
         zoom,
-        relativePositions: Object.freeze(relativePositions),
+        relativePositions: devFreeze(relativePositions),
       });
     };
     const render: PixiGameView['render'] = (alpha, frame) => paint(alpha, frame);

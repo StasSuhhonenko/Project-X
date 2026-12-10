@@ -82,9 +82,10 @@ The engine supplies scheduling, validated content catalogs, state ownership,
 input commands, and rendering infrastructure. It contains no BM1 start IDs,
 resource names, artwork paths, acceleration thresholds or game title.
 
-Each module has `rules.ts` exporting a `GameRules` object and
-`public/game/module.json` validated by `GameModuleSchema`. Module schema version 25
-contains gameplay definitions, authoritative `combatGeometry`, `gameplayZoomLevels`,
+Each module has `rules.ts` exporting a `GameRules` object checked by TypeScript.
+The engine checks that the rules match the selected module ID and that its content
+has the required capabilities. `GameModuleSchema` validates `public/game/module.json`,
+which contains gameplay definitions, authoritative `combatGeometry`, `gameplayZoomLevels`,
 logical viewport dimensions, government/system records, starting encounters,
 calendar and evidence-qualified map/arrival placements. It permits empty
 positions in the six-slot planet offer tuple. Headless parsing and save validation
@@ -120,18 +121,18 @@ owns their conversion to logical dimensions for rendering, picking, selection
 highlights and active/terminal spatial projections. Pivots are fractions of
 those scaled bounds; no texture resampling or simulation-state change is needed.
 Validation rejects overflowing scaled dimensions before content is published.
-Rules API version24 includes optional NPC combat decisions/emission responses, visit encounters, equipment price/market policies, special-device/scan policies and projectile flight/motion policies alongside planet vessel purchase, focused player navigation, starting-encounter policy,
+The rules contract includes optional NPC combat decisions/emission responses, visit encounters, equipment price/market policies, special-device/scan policies and projectile flight/motion policies alongside planet vessel purchase, focused player navigation, starting-encounter policy,
 seeded NPC movement, primary-weapon eligibility, immediate hit policy, and
 repair eligibility/progress, route estimates and destination-aware departure
-eligibility. Rules API29 adds optional passive player shield recharge
+eligibility. Modules can supply passive player shield recharge
 (`rechargePlayerShields`) and an optional jump-arrival policy
 (`createTravelArrival`, otherwise the authored static system `arrival`); an omitted
 recharge member means shields never regenerate. A
 module may also publish an optional view-only `visuals.shieldFlash` policy in its
 spatial document; omitted, no actor flashes. Likewise an optional `visuals.departure`
 policy draws a departing actor's warp-out; the matching simulation length is the
-`durationTicks` its `decideNpcCombat` departure intent requests (Rules API33; zero
-removes at once). The frozen departure context includes the validated
+`durationTicks` its `decideNpcCombat` departure intent requests. Zero removes the
+actor immediately. The frozen departure context includes the validated
 `destinationSystemId`; module policy owns its interpretation and access message.
 Unimplemented progression must not be inferred from an absent save field.
 `evaluateVesselPurchase` receives immutable current/offered definitions, current
@@ -182,7 +183,7 @@ current offers, size, balances and revision-bound intents. Optional market
 creation/validation policies sample on system entry and validate saved values.
 Three channels share ordered remaining energy and use the same effect consumers;
 each owns cooldown and accepted/resolved history. Module presentation owns its
-loading/sale flow. Save9 captures equipment, active fields/statuses,
+loading/sale flow. Saves capture equipment, active fields/statuses,
 exact scan-span witnesses, canonical actor slots and the launch vessel/policy.
 Content-aware validation rejects a continuation inconsistent with those facts.
 An optional starting NPC merchant offer carries
@@ -228,8 +229,7 @@ the empty fresh state during module activation. Live settlement and save replay
 reuse the same membership rule. The engine's bounded
 [active-visit witness](architecture/ACTIVE_STATION_VISITS.md) validates current actors
 independently from durable membership, without exposing writable worlds or
-implementing game-specific alias/name rules. Save format5 and exact module/pack
-checks reject earlier contracts without migration.
+implementing game-specific alias/name rules.
 Repair entry receives only player durability/resources, vessel maxima, planet
 access facts and zoom; it returns one resource debit or rejection. Repair ticks
 return only durability, active state and notice. Shared orchestration owns
@@ -290,20 +290,10 @@ status and reference integrity are shared engine responsibilities. Optional
 station scalar condition, generated-actor identity and scoped standing compose
 with those components. Module lifecycle policy owns supported death rewards and
 penalties; unrelated progression remains unimplemented.
-Schema version 4 introduced explicit local
-planet placement and its evidence status; version 5 added neutral encounter
-selection. Version 6 introduced calendar/arrival data and evidence-qualified map
-coordinates. Version 7 permits null in each of the six positional planet offer
-slots. Null means empty: retain that slot's position and validate every non-null
-definition reference. Game-specific legacy sentinel conversion belongs to the
-owning module; shared code does not recognize legacy IDs. Older manifests must
-be updated explicitly. See
-[world rendering](architecture/WORLD_RENDERING.md) for ownership and validation.
-Version8 introduced entity artwork scale. Version9 adds the player-only factor;
-both base and player dimensions must remain finite and positive. Only ships can
-declare that factor. `entityVisualSize(visual, 'player')` owns player dimensions;
-the default world role retains base dimensions for NPCs, picking and highlights.
-Current BM1pack0.34.0/demo0.27.0 uses module format23/Rules25 and save envelope15.
+Each of the six positional planet offer slots accepts null for an empty position.
+Preserve the slot order and validate every non-null definition reference.
+Game-specific legacy sentinel conversion belongs to the owning module.
+See [world rendering](architecture/WORLD_RENDERING.md) for ownership and validation.
 Optional `commerce` content declares goods and a position limit. Station
 `commodityMarketSlots` identifies authored commodity-service positions. Module
 `createCargoMarket` and `planCargoTransfer` policies return validated terms and
@@ -313,14 +303,12 @@ cargo/market/resource views and guarded intent callbacks enter the selected
 presentation. BM1's ten-position/all-matching/triangular rules remain module
 code; the demo uses three positions, linear exchange and independent goods.
 Optional authored `start.player.identity` supplies captain, vessel and organization
-labels; omission defaults to null without a module-format bump. The runtime
-player and current saves require the nullable component. Exact pack/module/rules
-compatibility rejects every earlier envelope. Prior save formats also reject
-before publication; no migration or default merging is implemented.
+labels. Omission defaults to null. The runtime player and saves require the
+nullable component.
 
 Optional `lifecycle` content declares neutral station records, mutation/standing/
 strength scope and permitted generated ships. Each start supplies consumed standing
-defaults. Module12 permits declared positive safe-integer standing IDs without a
+defaults. Declared positive safe-integer standing IDs may exist without a
 selected spatial system; they confer no destination, actor, station damage or
 membership mutation permission.
 Strength scopes still resolve to selected spatial systems. Start defaults must
@@ -328,7 +316,7 @@ contain exactly the declared standing keys, with unique IDs and finite signed
 values. BM1 declares nine scopes `[1,2,3,4,5,7,8,9,12]`; the independent demo
 declares `[3,41,82]`, including its own offscreen scopes.
 
-Rules13 replaces the former single `standing` policy input with `systemStanding`,
+`systemStanding` supplies policy with
 a copied array with frozen entries and array. Shared orchestration validates the
 complete exact declared scope before policy execution; it never filters foreign
 keys or fills missing values. Policy reads that one authoritative projection and
@@ -429,8 +417,7 @@ names. This does not grant arbitrary edited-start fields or direct world/store
 mutation. A module owns expressive layout, route names and assets, and places
 `saveTools` deliberately as a browser adaptation. App retains the save-operation
 state across placement changes, including load/import transitions into gameplay.
-The original build-time UI capability did not change versions; the consumed
-identity component remains required by [save format4](architecture/SAVE_SNAPSHOT.md).
+The nullable identity component is required in [saves](architecture/SAVE_SNAPSHOT.md).
 
 Input gestures needed only to choose a preview belong to the module's validated
 presentation controller. Sample release-time modifiers at the actual pointer or
@@ -448,7 +435,7 @@ The browser composition root awaits this preparation inside the same startup
 error boundary as the entry. The independently authored demo explicitly
 implements it.
 
-`GameplayPresentationProps` supplies immutable definitions, a frozen Zod-inferred
+`GameplayPresentationProps` supplies immutable definitions, a read-only
 `GameHudView`, a separate nullable frozen `identity: PlayerIdentity | null`, a
 nullable frozen `SelectedTargetView`, named clear-target and
 return-to-menu intents and three host-owned React slots:
@@ -600,8 +587,7 @@ transient `routeErrorRevision`, including identical repeated refusals, so local
 hover text can observe each source message write. Asset/view errors must remain
 distinct from simulation refusal text. Map controls no longer occur
 in `sliceTools`: authored modules place their supported controls once; demo and
-default place the pure `MapReadout` with their independent route policy. These
-props add no persisted state or rules API version.
+default place the pure `MapReadout` with their independent route policy.
 
 `travel` is a nullable deeply frozen `TravelPresentationView`
 (`src/features/travel/travel-presentation-view.ts`) retained by the host across system-keyed
@@ -677,7 +663,7 @@ it in `shell/terminal/`). Modules without it use the generic terminal fallback;
 the independent demo supplies its own survey outcome.
 
 `TerminalPresentationProps` in `src/ui/terminal-presentation.ts` supplies immutable
-`definition`, frozen Zod-inferred `terminal`, `backdrop`, `onReturnToMenu`, `onRestart` and
+`definition`, read-only `terminal`, `backdrop`, `onReturnToMenu`, `onRestart` and
 `saveTools`. `terminal` contains only `status: 'player-destroyed'`, `startId`,
 `playerDefinitionId`, `systemId`, final `playerSpatial` and `startedAtMs` (host
 `performance.now()` milliseconds at terminal mount). Geometry retains the
@@ -703,7 +689,7 @@ must label browser recovery separately when its source outcome control has
 different semantics. Place host save tools deliberately once; the host disables
 saving a destroyed world while retaining validated load/import recovery. Render
 failures use the same visible host recovery boundary as gameplay, reset on a new
-session. This capability adds no rules, content or save version.
+session.
 
 ## Validation and verification
 
@@ -715,7 +701,7 @@ Tests run from a published clone; those that compare maintained content with
 local-only recovery evidence skip there. Recovery and packaging audits still
 need the development workspace.
 
-The module schema rejects unsupported versions, unknown fields, duplicate IDs,
+The module schema rejects unknown fields, duplicate IDs,
 dangling weapon/entity/government/system references, stations backed by ships,
 invalid starts, undeclared resources, invalid native dimensions or pivots, and
 unsafe asset paths. Map positions may be
@@ -786,7 +772,7 @@ suspension and restart check in
 limit is stated there.
 
 As map/world simulation, weapons, economy and missions enter use, add focused
-engine contracts and versioned schemas in the same change. Put authored maps,
+engine contracts and validated schemas in the same change. Put authored maps,
 quests, dialogue, prices, damage/cooldown values, faction relationships and all
 associated media in the module. Keep original quirks and source-informed rules
 in BM1. Add equivalent original fixtures to ensure the engine can use each new
@@ -802,11 +788,12 @@ fuel follow the source formula (`modules/bm1/features/travel/travel.ts`). Every 
 the same recovered planet placement, as the source has one named planet instance
 (Vulcan's provisional slice origin was superseded 2026-11-14).
 
-The [S18 snapshot](architecture/SAVE_SNAPSHOT.md) includes module ID/version, module and
-rules API versions, save-schema version, start ID and the complete world.
+The [save snapshot](architecture/SAVE_SNAPSHOT.md) contains the save format,
+module ID and version, start ID, and complete world. Restore requires the current
+save format and the exact selected module ID and version. Authors bump the
+module version when changes to content or rules can affect an existing world.
 Restore rejects incompatible or corrupt data before changing active state.
-S19 provides one module-scoped IndexedDB slot using this snapshot. S20 provides
-save/load controls and JSON file transfer. Migrations are not implemented today.
+The host provides one IndexedDB slot per module and JSON file transfer.
 See [browser save storage](architecture/BROWSER_SAVE_STORAGE.md) and
 [save UI and file transfer](architecture/SAVE_UI_FILE_TRANSFER.md).
 
@@ -814,9 +801,8 @@ Historically, the BM1 [fresh neutral-start increment](../archive/docs-2026-11-26
 uses two ordinary immutable start definitions through the same `onStart(startId)`
 contract to preserve different initial resources. Their start IDs survive save/
 restore and restart. It needs no shared schema or arbitrary module-state field.
-BM1 owns its third supported system and all consumed presentation assets;
-demo content remains independent. Exact module-version compatibility remains
-the same exact-version policy now used by save4.
+BM1 owns its third supported system and all consumed presentation assets.
+Demo content remains independent.
 
 The next BM1 priority is [original UI recreation](../modules/bm1/docs/ui/UI_RECREATION_PLAN.md),
 following the accepted U1/U2 screen/state inventory. Recovered BM1 screen layouts,
@@ -844,7 +830,7 @@ and [U.S. Copyright Office overview](https://www.copyright.gov/what-is-copyright
 describe that distinction. Review the actual intended release and relevant
 jurisdiction before making a legal independence claim.
 
-## Optional boarding capability (Rules30 / save17 unchanged)
+## Optional boarding capability
 
 `GameRules.boarding?: BoardingRules` is defined by
 `simulation/contracts/boarding-rules.ts`. Its Zod schemas own all context/result
@@ -870,12 +856,10 @@ owned capture acknowledges success without allocating another record.
 of surface reachability. The app publishes one fully save-validated candidate;
 invalid outcomes roll back both branches. Self-destruction enters the single
 hit/death owner without a weapon hit or new blame. Modules without boarding keep
-the previous surface behavior and consume no boarding draws. No boarding state,
-pending flag, content field or save field is introduced; module schema24 and
-save17 remain unchanged. Existing Transport presentation callback names remain
-compatible.
+surface Transport behavior and consume no boarding draws. Boarding applies its
+effects through the existing world components and Transport callbacks.
 
-## Optional mission capability (Rules22 / save12)
+## Optional mission capability
 
 `GameRules.missions?: MissionRules` is a coherent optional pure capability in
 `src/features/missions/mission-rules.ts`. It declares an existing
@@ -910,11 +894,11 @@ owns texts, formulas, draws and progression awards. `contract-accept`,
 `contract-negotiate`, `contract-delivery` and `surface-mission` events reuse C7.
 No mission content field or module schema bump is needed.
 
-Save12 retains realized visit state, seed/entry context and replay evidence for
+Saves retain realized visit state, seed/entry context and replay evidence for
 successful negotiated prices, plus optional occupied-cargo metadata
 `contract: {destinationSystemId, payout} | null`. Consumed offers/indexes never
 reroll on reload. Destinations must name declared systems; cargo payment uses
-the declared mission resource. Earlier saves reject before session replacement.
+the declared mission resource.
 Views/intents are `MissionView`, `selectMissionView`, `createMissionIntents` and
 presentation props `missions`, `onAcceptContract`, `onNegotiateContract`,
 `onTransportToSurface`. Modules without the capability keep null mission state.
@@ -925,13 +909,12 @@ cameraZoom, playerHeadingDegrees?}`. Missions and government colonisation requir
 this policy at activation. Transport evaluates it once and shares the boolean
 with both branches. Without Transport policy no surface is reachable.
 
-## Optional progression capability (module22 / Rules22 / save12)
+## Optional progression capability
 
 A module may declare `progression: { skills: [{id, label}], tallies: [{id, label}] }`.
 Each namespace has unique IDs. Construction initializes every declared value to
 zero, independent of start eligibility and vessel state; absence means
-`world.progression === null`. Package versions are 0.31.0 for the compatibility
-module and 0.24.0 for the independent demo; older saves reject without migration.
+`world.progression === null`.
 
 Optional `resolveProgression(event): { delta, randomState } | null` receives a
 frozen discriminated union with `kind` of `travel-departure` (origin/destination
@@ -948,7 +931,7 @@ read-only view for route gating, before any award. Consumers can use
 `selectProgression`, `selectExperience` and `selectProgressionTally` without
 receiving writable state. Saves require exact declared skill/tally keys.
 
-## Optional visit encounters (module23 / Rules23 / save13)
+## Optional visit encounters
 
 Content `starts[].npcSpawn` requires `governmentId`: a positive ID declared in
 `governments`, alongside its ship definition, encounter ID and seed. Every live
@@ -992,12 +975,12 @@ LCG permutation of runtime sequence XOR 0x4e504321; distinct uint32 sequences
 produce distinct initial states, consume no world draws and reject exhaustion
 rather than reuse seeds. Every actor's decisions and navigation continue its own
 stream, including authored and lifecycle ships; world randomness stays isolated.
-Save15 captures realized ships, government, identity, navigation, combat history and streams;
+Saves capture realized ships, government, identity, navigation, combat history and streams;
 restore validates definitions/governments, unique runtime IDs, required streams
 and lifecycle witness consistency without rerolling. Leaving discards visit
-actors; re-entry generates them with new IDs/streams. Earlier saves are incompatible.
+actors. Re-entry generates them with new IDs and random streams.
 
-## Optional NPC decisions (Rules24 / save14)
+## Optional NPC decisions
 
 `decideNpcCombat(context): NpcDecision` receives frozen self, ordered nullable
 actor slots, player position/cloak/condition, planet ID and read-only world position, local/opposing governments,
@@ -1049,7 +1032,7 @@ and weapon, expired at the next tick commit before validated repair, then replac
 by that tick's NPC phase, and never replayed as damage. Travel clears this history. Current
 player-specific Pixi/Three beam adapters still need multi-emitter consumers.
 
-## Universal ship hits (Rules25 / save15)
+## Universal ship hits
 
 `prepareLifecycleHit` adapts accepted player history to `prepareActorHit`, the
 single damage/death preparation owner for every NPC ship (including ships with
@@ -1081,7 +1064,7 @@ abort the enclosing transaction before publication.
 Immediate removal clears selection/navigation references, leaves slot holes and
 appends fresh replacement IDs. A result may add `noticeDelayTicks` (0–240, Rules
 API33) so its death notice reaches the player later: the engine saves it in the
-world's `scheduledNotices` (save 19), posts it at the start of the first NPC
+world's `scheduledNotices`, posts it at the start of the first NPC
 phase whose tick reaches its due tick and drops it on travel. Removal and every
 outcome still settle on the death tick. BM1 uses 6 ticks (sprite 868 frame 7 to
 frame 13). The view-only `visuals.destruction.hullTicks` keeps the destroyed
@@ -1089,15 +1072,11 @@ actor's last sprite drawn, unmoving and outside masks/flashes, for that many
 ticks counting the death tick (BM1: 5, frames 7–11). Death events carry
 `rotationDegrees` for it. Player direct-fire deaths settled on the equipped
 draft are dated to the committed tick, so they publish their event too. Tick-entry actor IDs exclude replacements from
-both decisions and movement. Removed/zero-hull beam targets no-op. Earlier saves
-reject without migration before replacing the active session. Module format23
-is unchanged because these are rules/runtime-save changes.
+both decisions and movement. Removed/zero-hull beam targets no-op.
 
-## Shared decision actors (Rules26 / save16)
+## Shared decision actors
 
-This contract supersedes the earlier station write/no-damage limitations.
-Current packages: compatibility0.35.0, independent demo0.28.0; module schema23
-is unchanged. Stations with combat records participate in the same sequential
+Stations with combat records participate in the same sequential
 slot order as ships. self.kind identifies the actor; self.strengthPercent uses
 station scalar durability or combined ship durability, respectively. Stations
 receive their system government, definition field-three scalar, weapon IDs,
@@ -1129,11 +1108,11 @@ Departure contains a module-supplied notice. After complete state/writes/emissio
 the engine removes the mobile actor, clears references and leaves its slot hole
 before movement, without death outcomes or persistent census/strength changes.
 In-flight shots survive. Saves preserve this continuation and allow historical
-allocated emitter IDs. Earlier versions reject without migration. Cloak refuses
+allocated emitter IDs. Cloak refuses
 selection/hail through one shared guard, including the labelled clicked-target
 quirk. The renderer displays saved opacity; policy owns fade timing and floors.
 
-## Optional text command capability (Rules32 / save18 unchanged)
+## Optional text command capability
 
 `GameRules.resolveTextCommand?(context): TextCommandResult | null` is a pure
 optional capability. `simulation/contracts/text-command.ts` owns Zod-derived
@@ -1154,17 +1133,15 @@ module units without clamping. Foreign resource/skill IDs and duplicate/foreign
 standing scopes refuse the whole result. Active repair permits execution; terminal
 worlds refuse. `applyProgressionAssignment` permits lowering experience without
 changing ordinary additive progression. The standing owner performs absolute
-updates. The feature parses one complete world and the store publishes once only
+updates. The feature commits one complete candidate and the store publishes once only
 if values differ. Null, malformed results and identical values preserve identity.
 
 The selected gameplay presentation receives optional `onSubmitTextCommand` only
 with this capability. Absence adds no UI, state, draws or behavior; the independent
-demo verifies that host property is absent. Save18 and module schema24 remain
-unchanged: existing balance, experience and standing fields persist the effects.
-Rules API32 automatically updates the save envelope's existing rules version;
-older Rules31 envelopes reject through the existing compatibility check.
+demo verifies that host property is absent. Balance, experience and standing
+fields persist the effects.
 
-## Optional arrival production capability (Rules38 / save23)
+## Optional arrival production capability
 
 `GameRules.production?: ProductionRules` settles what happens across the galaxy
 during an inter-system trip. `src/features/production/production-rules.ts` owns the
@@ -1223,7 +1200,7 @@ its authored start but must stay finite. Without the capability, `production` is
 absent from the world and save, no production draws happen and arrival notices
 come from construction alone. The demo verifies this absence.
 
-## Optional system government capability (Rules39 / save24)
+## Optional system government capability
 
 `GameRules.governments?: GovernmentRules` owns current local and opposing
 system governments and saved classification observations. Authored system
@@ -1334,7 +1311,7 @@ zoom and the declared ships. It returns null or one of two decisions:
   delivery, colony and draws. Transport then publishes only that notice on the
   original world.
 
-The marker saves from format 24. It is legal only with a `victory` policy and a
+The saved marker is legal only with a `victory` policy and a
 declared government. Restore never re-evaluates victory. Notice order is mission,
 crown, colony, victory, boarding; each later writer replaces only the notice.
 `publishPlayerNotice` (`simulation/model/player-feedback.ts`) is the validated

@@ -1,5 +1,6 @@
 /** Content-aware restore invariants for the consumed station lifecycle capability. */
 import type { GameModule } from '../content/game-module';
+import { devFreeze } from '../simulation/dev-checks';
 import { validateActiveStationVisit } from '../simulation/features/active-station-visit';
 import { hasExactStandingScope } from '../simulation/model/lifecycle-state';
 import type { WorldState } from '../simulation/model/world-state';
@@ -79,7 +80,7 @@ export function validateSavedLifecycle(world: WorldState, startId: string, game:
       !definition.governments.some(government => government.id === generation.governmentId) ||
       (rules.validateGeneratedActor &&
         !rules.validateGeneratedActor(
-          Object.freeze({
+          devFreeze({
             definitionId: actor.definitionId,
             systemId: activeSystemId,
             generation,

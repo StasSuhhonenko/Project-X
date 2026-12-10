@@ -1,9 +1,10 @@
 /** Original type13 receiver/control geometry. All positions are logical stage
  * pixels; maintained derivative provenance is checked separately at staging. */
 import { z } from 'zod';
-import raw from './communication-data.json';
-import { HudFieldSchema } from '../../../shell/hud/hud-content';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { runtimeAssetUrl } from '../../../shell/artwork/runtime-assets';
+import { HudFieldSchema } from '../../../shell/hud/hud-content';
+import raw from './communication-data.json';
 
 const finite = z.number().finite();
 export const CommunicationContentSchema = z
@@ -41,4 +42,4 @@ export const CommunicationContentSchema = z
   .readonly();
 export const communicationContent = CommunicationContentSchema.parse(raw);
 export const communicationAsset = (file: string) => runtimeAssetUrl(`assets/communication/${file}`);
-export const communicationAssets = Object.freeze([communicationContent.asset]);
+export const communicationAssets = devFreeze([communicationContent.asset]);

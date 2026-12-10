@@ -1,8 +1,9 @@
 /** Maintained original selector geometry; simulation never imports these data. */
 import { z } from 'zod';
-import raw from './equipment-data.json';
-import { HudFieldSchema } from '../../../shell/hud/hud-content';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { runtimeAssetUrl } from '../../../shell/artwork/runtime-assets';
+import { HudFieldSchema } from '../../../shell/hud/hud-content';
+import raw from './equipment-data.json';
 
 const finite = z.number().finite();
 const matrix = z.object({ a: finite, b: finite, c: finite, d: finite, tx: finite, ty: finite }).strict().readonly();
@@ -70,7 +71,7 @@ export const equipmentContent = z
   .readonly()
   .parse(raw);
 export const equipmentAsset = (file: string) => runtimeAssetUrl(`assets/equipment/${file}`);
-export const equipmentAssets = Object.freeze([
+export const equipmentAssets = devFreeze([
   ...equipmentContent.icons.map(icon => icon.file),
   ...equipmentContent.shipIcons.map(icon => icon.file),
   equipmentContent.sale.panel,

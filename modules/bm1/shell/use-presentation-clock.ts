@@ -15,7 +15,7 @@ const nextSample = (key: Sample['key'], fraction: number) => (previous: Sample) 
  * A changing attachment key rebases a replacement report on the same cadence
  * as its first mount. Callers keep stable controller methods as `advance`.
  *
- * Display-rate smoothing (2026-11-27): while `animating` is true, the hook also
+ * While `animating` is true, the hook also
  * returns how far display time has progressed toward the next authored frame,
  * as a fraction in [0, 1], refreshed on every display frame. Callers draw
  * between their current authored value and the value the next `advance` will

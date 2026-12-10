@@ -22,7 +22,7 @@ describe('BM1 first inter-system transition', () => {
     input.starts[0].player.resources.antimatter = 6;
     const first = create(input);
     const second = create(input);
-    // C10a: the Earth start also allocates its visit encounter ships, so the
+    // The Earth start allocates its visit encounter ships, so the
     // Vulcan arrival continues from the allocator rather than from entity-20.
     const departureSequence = first.getState().world!.nextEntitySequence;
     [first, second].forEach(store => {

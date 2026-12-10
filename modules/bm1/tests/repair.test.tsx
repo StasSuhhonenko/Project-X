@@ -8,7 +8,7 @@ import { createGameModule } from '@engine/content/game-module';
 import { advancePlayerRepair, quotePlayerRepair } from '@engine/simulation/features/repair';
 import { selectPlayerEntity } from '@engine/simulation/model/world-state';
 import { RepairReadout } from '@engine/ui/repair-panel';
-import { selectRepairView } from '@engine/ui/repair-selector';
+import { selectRepairView } from '@engine/ui/repair-view';
 import { rules } from '../rules';
 import { withoutVisitTraffic } from './isolated-traffic';
 

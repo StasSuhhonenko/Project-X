@@ -4,17 +4,18 @@ import { z } from 'zod';
 import type { GameModule } from '../../content/game-module';
 import { selectPopulation } from '../../features/production/production';
 import { EquipmentMarketSchema, EquipmentPriceSchema } from '../contracts/equipment-rules';
-import { createArmament } from '../model/armament-state';
-import { RuntimeEntityIdSchema } from '../model/entity-components';
+import { devFreeze } from '../dev-checks';
+import { createArmament, type PrimaryWeaponState } from '../model/armament-state';
+import { ResourceBalancesSchema, RuntimeEntityIdSchema } from '../model/entity-components';
 import {
   canonicalTechnologySlots,
   canUseOwnedWeapon,
   createEquipment,
-  equipmentArmaments,
   FiringChannelSchema,
   grantOwnedWeapon,
 } from '../model/equipment-state';
-import { parseWorldState, selectPlayerEntity, type WorldState } from '../model/world-state';
+import { commitWorld } from '../model/world-schema';
+import { selectPlayerEntity, type WorldState } from '../model/world-state';
 import { effectiveStations, effectiveSystem } from './effective-stations';
 
 export const EquipmentIntentSchema = z
@@ -36,11 +37,12 @@ export type EquipmentIntent = z.infer<typeof EquipmentIntentSchema>;
 /** Entering a system samples its price once. Restore/refit never re-sample. */
 export function enterEquipmentMarket(world: WorldState, game: Pick<GameModule, 'definition' | 'rules'>): WorldState {
   const player = selectPlayerEntity(world);
-  if (!player.equipment) return world;
+  const equipment = player.equipment;
+  if (!equipment) return world;
   const declaredSystem = game.definition.systems.find(s => s.id === player.location.systemId)!;
   const system = effectiveSystem(world, game, declaredSystem);
   const market = EquipmentMarketSchema.parse(
-    game.rules.createEquipmentMarket?.(Object.freeze({ system, randomState: world.randomState })) ?? {
+    game.rules.createEquipmentMarket?.(devFreeze({ system, randomState: world.randomState })) ?? {
       marketAdjustment: 0,
       randomState: world.randomState,
     }
@@ -50,13 +52,11 @@ export function enterEquipmentMarket(world: WorldState, game: Pick<GameModule, '
     game.rules.validateEquipmentMarket(system, market.marketAdjustment) !== true
   )
     throw Error('Invalid equipment market policy result.');
-  return parseWorldState({
+  return commitWorld({
     ...world,
     randomState: market.randomState,
     entities: world.entities.map(e =>
-      e.id === player.id
-        ? { ...player, equipment: { ...player.equipment, marketAdjustment: market.marketAdjustment } }
-        : e
+      e.id === player.id ? { ...player, equipment: { ...equipment, marketAdjustment: market.marketAdjustment } } : e
     ),
   });
 }
@@ -67,7 +67,7 @@ export function initializeEquipment(world: WorldState, game: GameModule): WorldS
   if (!config) return world;
   const player = selectPlayerEntity(world),
     vessel = game.catalog.getShipDefinition(player.definitionId)!;
-  return parseWorldState({
+  return commitWorld({
     ...world,
     entities: world.entities.map(e =>
       e.id === player.id
@@ -101,7 +101,7 @@ export function assessEquipment(
   operation: 'purchase' | 'sell'
 ): EquipmentAssessment {
   const refused = (refusal: NonNullable<EquipmentAssessment['refusal']>): EquipmentAssessment =>
-    Object.freeze({ price: null, refusal });
+    devFreeze({ price: null, refusal });
   const player = selectPlayerEntity(world),
     equipment = player.equipment;
   const config = game.definition.equipment,
@@ -142,7 +142,7 @@ export function assessEquipment(
   )
     return refused('unavailable');
   const price = game.rules.evaluateEquipmentPrice?.(
-    Object.freeze({
+    devFreeze({
       operation,
       vessel,
       weapon,
@@ -166,7 +166,7 @@ export function assessEquipment(
       );
     if (!hasSpace) return refused('inventory-full');
   }
-  return Object.freeze({
+  return devFreeze({
     price: parsed,
     refusal: null,
   });
@@ -201,7 +201,10 @@ export function applyEquipmentIntent(
   )
     return world;
   const id = intent.weaponDefinitionId;
-  const channels = [...equipmentArmaments(player)];
+  const channels: [PrimaryWeaponState, ...typeof equipment.additionalArmaments] = [
+    player.armament,
+    ...equipment.additionalArmaments,
+  ];
   let owned = [...equipment.ownedWeaponIds],
     technologies = [...equipment.technologyWeaponIds];
   let resources = player.inventory.resources;
@@ -242,7 +245,12 @@ export function applyEquipmentIntent(
     if (intent.operation === 'sell') {
       const price = quoteEquipment(world, game, id, 'sell');
       if (!price) return world;
-      resources = { ...resources, [price.resourceId]: resources[price.resourceId]! + price.amount };
+      // Two finite values can still sum to Infinity; the parse rejects that in
+      // every build.
+      resources = ResourceBalancesSchema.parse({
+        ...resources,
+        [price.resourceId]: resources[price.resourceId]! + price.amount,
+      });
       // Original sale removes the first owned copy and clears EVERY matching
       // channel even if another owned copy survives.
       owned[owned.indexOf(id)] = null;
@@ -265,7 +273,7 @@ export function applyEquipmentIntent(
     if (channels[intent.channel]!.weaponDefinitionId !== intent.weaponDefinitionId) return world;
     channels[intent.channel] = createArmament(null);
   }
-  return parseWorldState({
+  return commitWorld({
     ...world,
     entities: world.entities.map(e =>
       e.id === player.id
@@ -278,7 +286,7 @@ export function applyEquipmentIntent(
               revision: equipment.revision + 1,
               ownedWeaponIds: owned,
               technologyWeaponIds: canonicalTechnologySlots(technologies),
-              additionalArmaments: channels.slice(1),
+              additionalArmaments: [channels[1], channels[2]],
             },
           }
         : e

@@ -14,7 +14,7 @@ import { IDLE_PLAYER_CONTROLS } from '../../src/simulation/commands/player-contr
 import { PlayerIdentitySchema } from '../../src/simulation/model/player-identity';
 import { selectPlayerEntity } from '../../src/simulation/model/world-state';
 import { GameHudReadout } from '../../src/ui/game-hud-readout';
-import { selectGameHudView } from '../../src/ui/game-hud-selector';
+import { selectGameHudView } from '../../src/ui/game-hud-view';
 
 const gameModule = createGameModule(demo, rules);
 const edited = Object.freeze({

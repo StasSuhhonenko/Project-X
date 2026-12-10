@@ -1,5 +1,6 @@
 import type { AppStore } from '../../app/app-store';
 import { getCurrentSessionState } from '../../app/session-guard';
+import { devFreeze } from '../../simulation/dev-checks';
 import type { ContractOfferRef } from './mission-state';
 import type { MissionView } from './mission-view';
 
@@ -27,7 +28,7 @@ export function createMissionIntents(store: AppStore, view: MissionView | null, 
         shown.kind === ref.kind &&
         shown.stationId === ref.stationId
     );
-  return Object.freeze({
+  return devFreeze({
     acceptContract: (ref: ContractOfferRef) => {
       const state = currentVisitState();
       return state !== null && hasOffer(ref) === true && state.acceptContract(ref);

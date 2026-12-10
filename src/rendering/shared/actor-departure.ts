@@ -19,6 +19,7 @@
  * - `alpha` multiplies the actor's existing opacity (for example a cloak fade).
  */
 import { z } from 'zod';
+import { devFreeze } from '../../simulation/dev-checks';
 import { MAXIMUM_DEPARTURE_TICKS } from '../../simulation/model/npc-state';
 import { RegisteredArtworkSchema } from './shield-flash';
 
@@ -74,7 +75,7 @@ export function sampleActorDeparture(
   const to = appearance.frames[Math.min(last, index + 1)]!;
   const mix = from.kind === to.kind ? position - index : 0;
   const lerp = (a: number, b: number) => a + (b - a) * mix;
-  return Object.freeze({
+  return devFreeze({
     kind: from.kind,
     scaleX: lerp(from.scaleX, to.scaleX),
     scaleY: lerp(from.scaleY, to.scaleY),

@@ -7,7 +7,7 @@ import { assignSystemGovernments } from '../../src/features/governments/governme
 import { pickWorldContact } from '../../src/rendering/pixi/world-hit-test';
 import { worldToScreen } from '../../src/rendering/shared/world-camera';
 import { selectPlayerEntity } from '../../src/simulation/model/world-state';
-import { selectSpatialOverview, SpatialOverviewSchema } from '../../src/ui/spatial-overview-view';
+import { selectSpatialOverview } from '../../src/ui/spatial-overview-view';
 import { withPixi } from '../fixtures/pixi-definition';
 
 describe('independent scene overview and contact picking', () => {
@@ -39,7 +39,6 @@ describe('independent scene overview and contact picking', () => {
     const world = store.getState().world!,
       player = selectPlayerEntity(world);
     const view = selectSpatialOverview(store.getState(), game.definition);
-    expect(SpatialOverviewSchema.safeParse(view).success).toBe(true);
     expect(view.some(entity => entity.id === player.id)).toBe(false);
     expect(view.find(entity => entity.id === 'entity-3')!.selected).toBe(true);
     expect(Object.isFrozen(view)).toBe(true);

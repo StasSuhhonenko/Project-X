@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { GameModuleSchema } from '@engine/content/schemas/game-module';
-import { FleetManagementViewSchema } from '@engine/ui/fleet-management-view';
+import type { FleetManagementView } from '@engine/ui/fleet-management-view';
 import pack from '../../../../public/game/module.json';
 import { usePresentationClock } from '../../../../shell/use-presentation-clock';
 import { createFleetManagementController } from './fleet-management-controller';
@@ -19,7 +19,7 @@ const definition = GameModuleSchema.parse(pack);
 const hull = definition.content.entityDefinitions.find(entity => entity.category === 'ship')!;
 function render(empty = false, authoredFrames = 5) {
   const controller = createFleetManagementController();
-  const view = FleetManagementViewSchema.parse({
+  const view = {
     stationEntityIds: ['entity-10'],
     destinations: [{ systemId: 1, sendable: true }],
     rows: empty
@@ -35,7 +35,7 @@ function render(empty = false, authoredFrames = 5) {
             standing: null,
           },
         ],
-  });
+  } satisfies FleetManagementView;
   controller.open('entity-10', view);
   Array.from({ length: authoredFrames }, controller.advance);
   const markup = renderToStaticMarkup(

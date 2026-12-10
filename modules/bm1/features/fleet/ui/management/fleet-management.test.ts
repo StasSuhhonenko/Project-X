@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { GameModuleSchema } from '@engine/content/schemas/game-module';
 import { FleetManagementIntentSchema } from '@engine/simulation/features/fleet-management';
-import { FleetManagementViewSchema } from '@engine/ui/fleet-management-view';
+import type { FleetManagementView } from '@engine/ui/fleet-management-view';
 import { readLocalJson } from '../../../../../../tests/fixtures/local-evidence';
 import pack from '../../../../public/game/module.json';
 import { layoutHudText } from '../../../../shell/hud/hud-glyphs';
@@ -46,7 +46,7 @@ const destinations = Array.from({ length: 50 }, (_, index) => ({
   sendable: index !== 32 && index !== 46,
 }));
 const view = (...rows: FleetManagementRow[]) =>
-  FleetManagementViewSchema.parse({ stationEntityIds: stations, destinations, rows });
+  ({ stationEntityIds: stations, destinations, rows }) satisfies FleetManagementView;
 const rowAt = (index: number, systemId: number | null): FleetManagementRow => ({
   ...row,
   ownedShipId: `owned-${index}`,

@@ -13,9 +13,9 @@
  *    renderer acknowledges the new vessel, so a view failure can restore the
  *    exact pre-command world. This short pause is a host adaptation.
  */
-import { z } from 'zod';
 import { createStore } from 'zustand/vanilla';
 import type { GameModule } from '../content/game-module';
+import { devFreeze } from '../simulation/dev-checks';
 import {
   acquireFleetShip,
   FleetAcquisitionIntentSchema,
@@ -33,24 +33,22 @@ import {
 import { selectPlayerEntity, type WorldState } from '../simulation/model/world-state';
 import type { AppStore } from './app-store';
 
-const ViewSchema = z
-  .object({
-    busy: z.boolean(),
-    error: z.string().nullable(),
-    fleetBusy: z.boolean(),
-    fleetMessage: z.string().nullable(),
-    viewRevision: z.number().int().nonnegative(),
-  })
-  .strict()
-  .readonly();
+interface VesselPurchaseView {
+  readonly busy: boolean;
+  readonly error: string | null;
+  readonly fleetBusy: boolean;
+  readonly fleetMessage: string | null;
+  readonly viewRevision: number;
+}
+
 export function createVesselPurchaseLifecycle(
   store: AppStore,
   gameModule: GameModule,
   resetInput: () => void,
   load: (world: WorldState) => Promise<void>
 ) {
-  const view = createStore(() =>
-    ViewSchema.parse({ busy: false, error: null, fleetBusy: false, fleetMessage: null, viewRevision: 0 })
+  const view = createStore<VesselPurchaseView>(() =>
+    devFreeze({ busy: false, error: null, fleetBusy: false, fleetMessage: null, viewRevision: 0 })
   );
   let active = true;
   let revision = 0;
@@ -61,7 +59,7 @@ export function createVesselPurchaseLifecycle(
   const pausesWorld = () => replacement !== null;
   const publish = (busy: boolean, error: string | null = null, replaceView = false) => {
     view.setState(
-      ViewSchema.parse({
+      devFreeze({
         busy: kind === 'self' && busy,
         error: kind === 'self' ? error : null,
         fleetBusy: kind === 'fleet' && busy,

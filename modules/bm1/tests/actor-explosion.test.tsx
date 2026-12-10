@@ -6,7 +6,7 @@ import { createGameModule } from '@engine/content/game-module';
 import { createPresentedFrameSource, PresentedFrameSnapshotSchema } from '@engine/rendering/contracts/presented-frame';
 import { createPixiSceneDefinition, type PixiSceneDefinition } from '@engine/rendering/pixi/configuration';
 import { worldToScreen } from '@engine/rendering/shared/world-camera';
-import { selectGameHudView } from '@engine/ui/game-hud-selector';
+import { selectGameHudView } from '@engine/ui/game-hud-view';
 import demo from '../../demo/public/game/module.json';
 import { rules as demoRules } from '../../demo/rules';
 import pack from '../public/game/module.json';

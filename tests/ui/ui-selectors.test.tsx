@@ -10,7 +10,8 @@ import { AppStoreProvider } from '../../src/app/app-store-context';
 import { createGameModule } from '../../src/content/game-module';
 import { IDLE_PLAYER_CONTROLS } from '../../src/simulation/commands/player-controls';
 import { selectPlayerEntity, selectSelectedWorldTarget } from '../../src/simulation/model/world-state';
-import { GameHud, selectGameHudView } from '../../src/ui/game-hud';
+import { GameHudReadout } from '../../src/ui/game-hud-readout';
+import { selectGameHudView } from '../../src/ui/game-hud-view';
 import { selectTargetPanelView, TargetPanel } from '../../src/ui/target-panel';
 
 function observeSelectorRenders<T>(
@@ -60,7 +61,14 @@ describe('focused UI selector renders', () => {
     expect(broad.render).toHaveBeenCalledTimes(4);
     expect(focused.render).toHaveBeenCalledTimes(3);
 
-    const markup = renderWithCurrentState(store, createElement(GameHud, { definition: gameModule.definition }));
+    const state = store.getState();
+    const markup = renderToStaticMarkup(
+      <GameHudReadout
+        definition={gameModule.definition}
+        view={selectGameHudView(state)!}
+        onReturnToMenu={state.returnToMenu}
+      />
+    );
     expect(markup).toContain('<span>Zoom</span><strong>1.5× out</strong>');
     expect(markup).toContain('<span>Speed/frame</span><strong>0.5</strong>');
     expect(markup).toContain('<span>Position</span><strong>0, -1</strong>');

@@ -1,65 +1,54 @@
 /** Frozen construction presentation facts and revision-bound command factories.
  * Plan holes retain their inventory indices; no policy or mutable world escapes. */
-import { z } from 'zod';
 import type { AppStoreState } from '../app/app-store';
 import type { GameModule } from '../content/game-module';
-import { StructureDefinitionSchema, type StructureDefinition } from '../content/schemas/game-content';
-import { SystemDefinitionSchema } from '../content/schemas/game-module';
-import { PlanPurchaseContextSchema, PlanPurchaseDecisionSchema } from '../simulation/contracts/construction-rules';
+import type { StructureDefinition } from '../content/schemas/game-content';
+import type { SystemDefinition } from '../content/schemas/game-module';
 import {
-  DeletePlanIntentSchema,
-  PlanPurchaseIntentSchema,
+  PlanPurchaseContextSchema,
+  PlanPurchaseDecisionSchema,
+  type PlanPurchaseDecision,
+} from '../simulation/contracts/construction-rules';
+import { devFreeze } from '../simulation/dev-checks';
+import {
   StartConstructionIntentSchema,
+  type DeletePlanIntent,
+  type PlanPurchaseIntent,
 } from '../simulation/features/construction';
 import { effectiveStations, effectiveSystem } from '../simulation/features/effective-stations';
 import { selectPlayerEntity } from '../simulation/model/world-state';
 
-const PlanSchema = z
-  .object({
-    structureDefinitionId: z.number().int().positive(),
-    name: z.string(),
-    basePrice: z.number().finite().nonnegative(),
-    constructionScale: z.number().finite().nonnegative(),
-  })
-  .strict();
-export const ConstructionViewSchema = z
-  .object({
-    revision: z.number().int().nonnegative(),
-    sessionRevision: z.number().int().nonnegative(),
-    systemId: z.number().int().positive(),
-    governmentId: SystemDefinitionSchema.unwrap().shape.governmentId,
-    plans: z.array(PlanSchema.extend({ deleteIntent: DeletePlanIntentSchema }).readonly().nullable()).readonly(),
-    sites: z
-      .array(
-        z
-          .object({
-            entityId: z.string(),
-            stationId: z.string(),
-            structureDefinitionId: z.number().int().positive(),
-            name: z.string(),
-            remainingDays: z.number().finite().positive(),
-          })
-          .strict()
-          .readonly()
-      )
-      .readonly(),
-    stationEntityId: z.string().nullable(),
-    offers: z
-      .array(
-        PlanSchema.extend({
-          offerIndex: z.number().int().min(0).max(5),
-          description: StructureDefinitionSchema.unwrap().shape.description,
-          price: PlanPurchaseDecisionSchema.unwrap().shape.price,
-          purchaseIntent: PlanPurchaseIntentSchema,
-        })
-          .readonly()
-          .nullable()
-      )
-      .readonly(),
-  })
-  .strict()
-  .readonly();
-export type ConstructionView = z.infer<typeof ConstructionViewSchema>;
+interface ConstructionPlan {
+  readonly structureDefinitionId: number;
+  readonly name: string;
+  readonly basePrice: number;
+  readonly constructionScale: number;
+}
+
+export interface ConstructionView {
+  readonly revision: number;
+  readonly sessionRevision: number;
+  readonly systemId: number;
+  readonly governmentId: SystemDefinition['governmentId'];
+  readonly plans: readonly ((ConstructionPlan & { readonly deleteIntent: DeletePlanIntent }) | null)[];
+  readonly sites: readonly {
+    readonly entityId: string;
+    readonly stationId: string;
+    readonly structureDefinitionId: number;
+    readonly name: string;
+    readonly remainingDays: number;
+  }[];
+  readonly stationEntityId: string | null;
+  readonly offers: readonly (
+    | (ConstructionPlan & {
+        readonly offerIndex: number;
+        readonly description: StructureDefinition['description'];
+        readonly price: PlanPurchaseDecision['price'];
+        readonly purchaseIntent: PlanPurchaseIntent;
+      })
+    | null
+  )[];
+}
 
 /** Offer prices are policy quotes over the current resource/equipment snapshot,
  * not UI arithmetic or permission to purchase. The command independently checks
@@ -90,49 +79,63 @@ export function selectConstructionView(state: AppStoreState, game: GameModule): 
     ? (effectiveStations(system, construction, rules).find(placement => placement.id === station.stationId)
         ?.planOffers ?? [])
     : [];
-  return ConstructionViewSchema.parse({
+  return devFreeze({
     ...binding,
     systemId: system.id,
     governmentId: system.governmentId,
     stationEntityId: station?.id ?? null,
-    plans: construction.plans.map((id, planIndex) =>
-      id === null
-        ? null
-        : { ...plan(getStructure(id)), deleteIntent: { ...binding, planIndex, structureDefinitionId: id } }
-    ),
-    offers: offers.map((id, offerIndex) => {
-      if (id === null) return null;
-      const structure = getStructure(id);
-      return {
-        ...plan(structure),
-        offerIndex,
-        description: structure.description,
-        price: PlanPurchaseDecisionSchema.parse(
-          rules.evaluatePlanPurchase(
-            PlanPurchaseContextSchema.parse({
-              structure,
-              system,
-              marketAdjustment: player.equipment?.marketAdjustment ?? null,
-              resources: player.inventory.resources,
+    plans: devFreeze(
+      construction.plans.map((id, planIndex) =>
+        id === null
+          ? null
+          : devFreeze({
+              ...plan(getStructure(id)),
+              deleteIntent: devFreeze({ ...binding, planIndex, structureDefinitionId: id }),
             })
-          )
-        ).price,
-        purchaseIntent: { ...binding, stationEntityId: station!.id, offerIndex, structureDefinitionId: id },
-      };
-    }),
-    sites: construction.deployments.flatMap(link => {
-      const site = construction.stations.find(station => station.id === link.stationId);
-      if (!site || site.phase.kind !== 'pending') return [];
-      return [
-        {
-          entityId: link.entityId,
-          stationId: site.id,
-          structureDefinitionId: site.structureDefinitionId,
-          name: site.name,
-          remainingDays: -site.phase.progress,
-        },
-      ];
-    }),
+      )
+    ),
+    offers: devFreeze(
+      offers.map((id, offerIndex) => {
+        if (id === null) return null;
+        const structure = getStructure(id);
+        return devFreeze({
+          ...plan(structure),
+          offerIndex,
+          description: structure.description,
+          price: PlanPurchaseDecisionSchema.parse(
+            rules.evaluatePlanPurchase(
+              PlanPurchaseContextSchema.parse({
+                structure,
+                system,
+                marketAdjustment: player.equipment?.marketAdjustment ?? null,
+                resources: player.inventory.resources,
+              })
+            )
+          ).price,
+          purchaseIntent: devFreeze({
+            ...binding,
+            stationEntityId: station!.id,
+            offerIndex,
+            structureDefinitionId: id,
+          }),
+        });
+      })
+    ),
+    sites: devFreeze(
+      construction.deployments.flatMap(link => {
+        const site = construction.stations.find(station => station.id === link.stationId);
+        if (!site || site.phase.kind !== 'pending') return [];
+        return [
+          devFreeze({
+            entityId: link.entityId,
+            stationId: site.id,
+            structureDefinitionId: site.structureDefinitionId,
+            name: site.name,
+            remainingDays: -site.phase.progress,
+          }),
+        ];
+      })
+    ),
   });
 }
 

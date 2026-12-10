@@ -31,7 +31,8 @@ export function resolveProgression(
   const parsed = ProgressionResultSchema.parse(result);
   const applied = applyProgressionDelta(world, parsed.delta, content);
   if (parsed.randomState === applied.progression!.randomState) return applied;
-  // The delta operation validated the world; the result schema validated this
-  // isolated stream replacement. Avoid parsing the same world a second time.
+  // The delta operation already committed this world and the result schema
+  // validated the stream replacement, so a second commit would only repeat the
+  // development checks.
   return freezeWorld({ ...applied, progression: { ...applied.progression!, randomState: parsed.randomState } });
 }

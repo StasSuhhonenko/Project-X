@@ -9,6 +9,7 @@ import type {
   EquipmentPrice,
   EquipmentPriceContext,
 } from '@engine/simulation/contracts/equipment-rules';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import { worldToSourceStage } from '../../world/source-geometry';
 
 const flagIds = new Set([46, 47, 48, 50, 51, 52, 56, 58, 59]);
@@ -28,12 +29,12 @@ export function evaluateEquipmentPrice({
     const point = worldToSourceStage(system.planet.placement.position, playerPosition, cameraZoom);
     if (point.x < -50 || point.x > 700 || point.y < -50 || point.y > 450) return null;
     const amount = weapon.basePrice - marketAdjustment / 2;
-    return amount < 0 ? null : Object.freeze({ resourceId: 'latinum', amount, minimumBalance: 0 });
+    return amount < 0 ? null : devFreeze({ resourceId: 'latinum', amount, minimumBalance: 0 });
   }
   if (system.governmentId === 16) return null;
   const amount = weapon.basePrice - marketAdjustment / 2;
   if (amount < 0) return null;
-  return Object.freeze({
+  return devFreeze({
     resourceId: 'latinum',
     amount,
     minimumBalance: Math.max(0, weapon.basePrice + marketAdjustment / 2),
@@ -44,7 +45,7 @@ export function createEquipmentMarket({ system, randomState }: EquipmentMarketCo
   const base = nextRandomInteger(randomState, Math.abs(system.priceVariationFactor) + 1);
   const positive = nextRandomInteger(base.state, 50);
   const negative = nextRandomInteger(positive.state, 50);
-  return Object.freeze({
+  return devFreeze({
     marketAdjustment: base.value * Math.sign(system.priceVariationFactor) * 100 + positive.value - negative.value,
     randomState: negative.state,
   });

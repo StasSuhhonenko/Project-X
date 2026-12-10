@@ -1,7 +1,7 @@
 /** One ordered NPC navigation pass shared by ordinary and equipped combat.
  * Every NPC steers with its own saved actor stream (`npc.randomState`), so
  * adding or removing one actor never shifts another actor's draws, and
- * navigation never consumes the world stream (C10a). */
+ * navigation never consumes the world stream. */
 import type { GameRules } from '../contracts/game-rules';
 import { combinedDurabilityPercent, freezeNpcTargetState, NpcTickResultSchema } from '../model/npc-state';
 import { selectNpcMovementState, selectWorldEntity, type NpcWorldUpdate, type WorldState } from '../model/world-state';

@@ -1,6 +1,7 @@
 /** Formatting and display masks derived solely from validated, read-only host
  * values. These are source output writers, never resource/rule mutations. */
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
+import { devFreeze } from '@engine/simulation/dev-checks';
 import type { EquipmentView } from '@engine/ui/equipment-view';
 import type { GameHudView } from '@engine/ui/game-hud-view';
 import { energyCapacity } from '../../features/power/energy-capacity';
@@ -38,18 +39,18 @@ export function createHudReadModel(
     const duration = weapon.cooldownFrames * (channel.hasFired ? Math.max(0, 6 - vessel.sizeClass) : 1);
     return duration > 0 ? (channel.cooldownRemainingFrames / duration) * 100 : 100;
   };
-  const gauges = Object.freeze({
-    hullbar: Object.freeze({ label: 'Hull', current: hud.hull, maximum: vessel.maximumHull }),
-    shieldsbar: Object.freeze({ label: 'Shields', current: hud.shields, maximum: vessel.maximumShields }),
-    energybar: Object.freeze({ label: 'Energy', current: hud.energy, maximum: energyCapacity(vessel.cargoCapacity) }),
-    cargobar: Object.freeze({ label: 'Cargo tons', current: hud.cargoUsed, maximum: vessel.cargoCapacity }),
-    fuelbar: Object.freeze({ label: 'Fuel days', current: fuelDays, maximum: vessel.sizeClass * 100 }),
+  const gauges = devFreeze({
+    hullbar: devFreeze({ label: 'Hull', current: hud.hull, maximum: vessel.maximumHull }),
+    shieldsbar: devFreeze({ label: 'Shields', current: hud.shields, maximum: vessel.maximumShields }),
+    energybar: devFreeze({ label: 'Energy', current: hud.energy, maximum: energyCapacity(vessel.cargoCapacity) }),
+    cargobar: devFreeze({ label: 'Cargo tons', current: hud.cargoUsed, maximum: vessel.cargoCapacity }),
+    fuelbar: devFreeze({ label: 'Fuel days', current: fuelDays, maximum: vessel.sizeClass * 100 }),
   });
-  return Object.freeze({
+  return devFreeze({
     resources: `Latinum: ${resource('latinum')} bars\nDeuranium: ${resource('deuranium')} units\nMatter/Antimatter: ${resource('antimatter')} units\n   ${fuelDays} days of fuel.`,
     cargo: `Cargo hold ${Math.floor((hud.cargoUsed / vessel.cargoCapacity) * 100)}% full with ${vessel.cargoCapacity - hud.cargoUsed} tons remaining.`,
     gauges,
-    masks: Object.freeze({
+    masks: devFreeze({
       hullbar: percentageMask(hud.hull, vessel.maximumHull),
       shieldsbar: percentageMask(hud.shields, vessel.maximumShields),
       energybar: percentageMask(hud.energy, energyCapacity(vessel.cargoCapacity)),
@@ -64,7 +65,7 @@ export function createHudReadModel(
       weapon2bar: channelMask(1),
       weapon3bar: channelMask(2),
       // UI-13 covers: Symbol 6:56602 `_yscale = 100 - ops*`. Allocations are the
-      // fixed source defaults until C17 ports the OPS controls.
+      // fixed source defaults until the power distribution controls are available.
       opsreservesbar: 100 - INITIAL_POWER_ALLOCATION_PERCENT.reserves,
       opsenginesbar: 100 - INITIAL_POWER_ALLOCATION_PERCENT.engines,
       opsweaponsbar: 100 - INITIAL_POWER_ALLOCATION_PERCENT.weapons,

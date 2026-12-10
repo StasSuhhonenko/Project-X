@@ -1,4 +1,4 @@
-/** C10a: every system entry now adds the source's ordinary encounter population
+/** Every system entry adds the source's ordinary encounter population
  * (traders, allied and enemy ships, pirates). Tests about authored starts,
  * lifecycle defenders or station behaviour select the actors they mean with
  * these helpers; the encounter population itself is covered by

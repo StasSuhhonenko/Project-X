@@ -21,6 +21,33 @@ const collect = relative => {
 const files = ['src', 'modules', 'tests', 'tools', 'module.cjs', 'vite.config.ts', 'vitest.config.ts']
   .flatMap(collect)
   .sort();
+// Scan standalone uppercase checkpoint codes. Lowercase SVG path commands,
+// CSS colors, and codes embedded in identifiers are valid source text.
+const checkpointCode = /(?<![#\p{ID_Continue}$])C[1-9]\d?[a-g]?(?![\p{ID_Continue}$])/gu;
+const runtimeFiles = files.filter(
+  file =>
+    /^(?:src|modules\/[^/]+)\//.test(file) &&
+    !/\/(?:tests|recovery|tools|docs|public)\//.test(file) &&
+    !/\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file)
+);
+
+function checkpointDiagnostics() {
+  return runtimeFiles.flatMap(filename =>
+    fs
+      .readFileSync(path.join(root, filename), 'utf8')
+      .split(/\r?\n/)
+      .flatMap((line, index) =>
+        Array.from(line.matchAll(checkpointCode), match => ({
+          filename,
+          severity: 'error',
+          code: 'project-x(checkpoint-code)',
+          message: `Replace ${match[0]} with the feature name or explain the rule in plain language.`,
+          labels: [{ span: { line: index + 1, column: match.index + 1 } }],
+        }))
+      )
+  );
+}
+
 const options = process.argv.slice(2);
 if (options.some(option => option !== '--fix')) throw Error('Supported lint option: --fix.');
 async function lint() {
@@ -45,7 +72,7 @@ async function lint() {
   const warningRules = Object.entries(config.rules)
     .filter(([, rule]) => (Array.isArray(rule) ? rule[0] : rule) === 'warn')
     .flatMap(([name]) => ['-A', name]);
-  const diagnostics = [];
+  const diagnostics = checkpointDiagnostics();
   let failed = false;
   // Sequential batching bounds argv length and keeps safe fixes deterministic.
   for (let offset = 0; offset < files.length; offset += 100) {

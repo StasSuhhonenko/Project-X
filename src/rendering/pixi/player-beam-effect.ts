@@ -1,5 +1,6 @@
-/** Shared C4 bitmap composition for accepted player, NPC and station beams. */
+/** Shared bitmap composition for accepted player, NPC and station beams. */
 import { Matrix, Sprite, type Texture } from 'pixi.js';
+import { devFreeze } from '../../simulation/dev-checks';
 import { equipmentArmaments } from '../../simulation/model/equipment-state';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { triangularOffset } from '../shared/cosmetic-scatter';
@@ -57,7 +58,7 @@ export function createPlayerBeamEffect(
   sprite.anchor.set(visual.pivot.x, visual.pivot.y);
   sprite.visible = false;
   const layerCount = Math.max(1, ...(visual.frames?.map(frame => frame.layers.length) ?? []));
-  const sprites = Object.freeze([
+  const sprites = devFreeze([
     sprite,
     ...Array.from({ length: layerCount - 1 }, () => {
       const extra = new Sprite(texture);
@@ -131,13 +132,13 @@ export function createPlayerBeamEffect(
         return;
       if (!fallbackOrigin || !fallbackTarget) return;
       const scatterLimit = Math.ceil(visual.impactScatterWorldUnits);
-      active = Object.freeze({
+      active = devFreeze({
         targetEntityId: shot.targetEntityId,
         expiresAfterTick: shot.tick + visual.durationFrames - 1,
         startedAtTick: shot.tick,
         fallbackOrigin,
         fallbackTarget,
-        impactOffset: Object.freeze({
+        impactOffset: devFreeze({
           x: triangularOffset(shot.sequence, 0x1b873593, scatterLimit),
           y: triangularOffset(shot.sequence, 0x85ebca6b, scatterLimit),
         }),
