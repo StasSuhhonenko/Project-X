@@ -1,6 +1,5 @@
 /** One browser save slot per selected module, backed by atomic IndexedDB writes. */
 import type { AppStore } from '../../app/app-store';
-import type { GameModule } from '../../content/game-module';
 
 const DATABASE_VERSION = 1;
 const STORE_NAME = 'slots';
@@ -21,8 +20,8 @@ function storageError(context: string, cause: unknown): Error {
  * Open a module-scoped database on demand. Connections close after each
  * operation so a future schema upgrade cannot be held open by an idle scene.
  */
-export function createIndexedDbSaveSlot(gameModule: GameModule, factory?: IDBFactory | null): SaveSlotStorage {
-  const databaseName = `project-x-save-${gameModule.definition.id}`;
+export function createIndexedDbSaveSlot(moduleId: string, factory?: IDBFactory | null): SaveSlotStorage {
+  const databaseName = `project-x-save-${moduleId}`;
   const browserFactory = (): IDBFactory => {
     try {
       const selected = factory === undefined ? globalThis.indexedDB : factory;

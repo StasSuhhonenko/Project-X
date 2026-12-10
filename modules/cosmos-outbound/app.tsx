@@ -1,13 +1,29 @@
-/**
- * Cosmos Outbound composition. This module does not use the shared visit world:
- * it loads its own definition and mounts its own React tree and Three.js scene.
- * The slice adds its world model, store and screens here.
- */
-import type { MountGame } from '@engine/app/module-app';
-import { StrictMode } from 'react';
+import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { loadModuleDefinition } from './module-definition';
-import { PlaceholderScreen } from './shell/placeholder-screen';
+import type { MountGame } from '@engine/app/module-app';
+import { createIndexedDbSaveSlot } from '@engine/platform/browser/indexeddb-save-slot';
+import { EntryScreen } from './shell/entry/entry-screen';
+import { GameStoreContext, useGameSelector } from './shell/game-context';
+import { GameScreen } from './shell/game-screen';
+import { createGameStore } from './shell/game-store';
+import { loadModuleDefinition, MODULE_ID, type GameContent } from './world/content-schema';
+import './shell/cosmos.css';
+
+function SessionScreen({ content }: { readonly content: GameContent }) {
+  const playing = useGameSelector(state => state.game !== null);
+  return playing ? <GameScreen content={content} /> : <EntryScreen title={content.title} />;
+}
+
+function App({ content }: { readonly content: GameContent }) {
+  const [store] = useState(() => createGameStore(content, createIndexedDbSaveSlot(MODULE_ID)));
+  return (
+    <GameStoreContext.Provider value={store}>
+      <div className="cosmos-app">
+        <SessionScreen content={content} />
+      </div>
+    </GameStoreContext.Provider>
+  );
+}
 
 export const mountGame: MountGame = async host => {
   const definition = await loadModuleDefinition();
@@ -15,7 +31,7 @@ export const mountGame: MountGame = async host => {
   const root = createRoot(host);
   root.render(
     <StrictMode>
-      <PlaceholderScreen title={definition.title} />
+      <App content={definition} />
     </StrictMode>
   );
   return () => root.unmount();

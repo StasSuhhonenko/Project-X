@@ -128,9 +128,6 @@ the new game gets its own world model instead.
   scheduler, browser simulation lifecycle, seeded random, development checks,
   UI input ownership and session seed. Anything else moves into the engine only
   when both games need it.
-- Deferred: the shared `module.json` header (id, version, title, tick rate). The
-  host does not need it, so it moves into the engine with the save-slot work in
-  3b, where both games need the module identity.
 
 Verified: typecheck; engine (1,063), BM1 (1,648), demo (18), Cosmos Outbound (2)
 and tool (142) tests; the boundary audit; and all three builds with their
@@ -151,6 +148,31 @@ holds the travel rules. Both are local-only and not published.
 
 **Purpose:** find out which parts of the engine a second real game reuses, and
 grow the shared core only from that.
+
+**Status (2026-12-10):** implemented on branch `feature/cosmos-slice`, reviewed,
+and browser-checked by the lead: entry screen, trade, save and continue,
+cruise, both rail directions with the warp bubble, refusals mid-ride, the chord
+port into the second system, mouse steering, picking and docking. Awaiting the
+user's browser acceptance.
+
+What the slice showed:
+- Reused unchanged: the fixed-step loop and browser simulation lifecycle, the
+  frame scheduler, UI input ownership, the Three.js camera helper, GPU resource
+  ownership and self-contained GLB validation.
+- Moved into the engine: nothing new. The IndexedDB save slot now takes a module
+  id instead of the visit world's module object; its storage location is
+  unchanged, so BM1 and demo saves still load. A shared `module.json` header is
+  not needed, because the slot only needs the id.
+- Stayed BM1 and visit-world only: `WorldState`, the app store and `App`,
+  `GameRules`, the visit-world content schema, the Pixi renderer and the save
+  panel. The new module defines its own world, store, Zod content and save
+  schemas, and React shell.
+- Not used yet: seeded random and session seed (the slice has no randomness),
+  and the engine's world invariant checks (the module freezes its published
+  game in development builds instead).
+- The engine camera helper places the eye close to the target, which suits small
+  scenes. The slice moves the eye back for views hundreds of kilometres wide; if
+  a second caller needs that, the distance becomes a camera option.
 
 **Done when:** the slice plays end to end in the browser, and this plan lists
 what the module reused, what moved into the engine and what stayed BM1-only.

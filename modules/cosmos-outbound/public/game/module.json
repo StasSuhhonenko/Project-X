@@ -1,5 +1,278 @@
 {
   "id": "cosmos-outbound",
   "version": "0.1.0",
-  "title": "Cosmos Outbound"
+  "title": "Cosmos Outbound",
+  "systems": [
+    {
+      "id": "s1",
+      "name": "Ilyr",
+      "star": {
+        "name": "Ilyr",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "radius": 12000
+      },
+      "planet": {
+        "name": "Neral",
+        "position": {
+          "x": 0,
+          "y": 40000
+        },
+        "radius": 6000
+      },
+      "stations": [
+        {
+          "id": "s1-planet-station",
+          "name": "Neral Exchange",
+          "position": {
+            "x": 0,
+            "y": 50000
+          },
+          "dockingRadius": 1800,
+          "exit": {
+            "position": {
+              "x": 1500,
+              "y": 50000
+            },
+            "heading": 90
+          },
+          "buyPrice": 22,
+          "sellPrice": 18
+        },
+        {
+          "id": "s1-outer-station",
+          "name": "Cairn Depot",
+          "position": {
+            "x": 325000,
+            "y": 50000
+          },
+          "dockingRadius": 1800,
+          "exit": {
+            "position": {
+              "x": 323500,
+              "y": 50000
+            },
+            "heading": 270
+          },
+          "buyPrice": 10,
+          "sellPrice": 8
+        }
+      ],
+      "rails": [
+        {
+          "id": "s1-depot-rail",
+          "name": "Ilyr Depot Line",
+          "start": {
+            "x": 12500,
+            "y": 50000
+          },
+          "end": {
+            "x": 312500,
+            "y": 50000
+          },
+          "stationIds": [
+            "s1-depot-rail-0",
+            "s1-depot-rail-1",
+            "s1-depot-rail-2",
+            "s1-depot-rail-3",
+            "s1-depot-rail-4",
+            "s1-depot-rail-5"
+          ]
+        },
+        {
+          "id": "s1-port-rail",
+          "name": "Ilyr Port Line",
+          "start": {
+            "x": -12500,
+            "y": 50000
+          },
+          "end": {
+            "x": -312500,
+            "y": 50000
+          },
+          "stationIds": [
+            "s1-port-rail-0",
+            "s1-port-rail-1",
+            "s1-port-rail-2",
+            "s1-port-rail-3",
+            "s1-port-rail-4",
+            "s1-port-rail-5"
+          ]
+        }
+      ],
+      "port": {
+        "id": "s1-port",
+        "name": "Farwake Port",
+        "position": {
+          "x": -325000,
+          "y": 50000
+        },
+        "pairedPortId": "s2-port",
+        "interactionRadius": 2000,
+        "exit": {
+          "position": {
+            "x": -323500,
+            "y": 50000
+          },
+          "heading": 90
+        }
+      }
+    },
+    {
+      "id": "s2",
+      "name": "Veyra",
+      "star": {
+        "name": "Veyra",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "radius": 12000
+      },
+      "planet": {
+        "name": "Oshen",
+        "position": {
+          "x": 0,
+          "y": 40000
+        },
+        "radius": 6000
+      },
+      "stations": [
+        {
+          "id": "s2-planet-station",
+          "name": "Oshen Exchange",
+          "position": {
+            "x": 0,
+            "y": 50000
+          },
+          "dockingRadius": 1800,
+          "exit": {
+            "position": {
+              "x": -1500,
+              "y": 50000
+            },
+            "heading": 270
+          },
+          "buyPrice": 32,
+          "sellPrice": 28
+        },
+        {
+          "id": "s2-outer-station",
+          "name": "Tern Depot",
+          "position": {
+            "x": -325000,
+            "y": 50000
+          },
+          "dockingRadius": 1800,
+          "exit": {
+            "position": {
+              "x": -323500,
+              "y": 50000
+            },
+            "heading": 90
+          },
+          "buyPrice": 50,
+          "sellPrice": 45
+        }
+      ],
+      "rails": [
+        {
+          "id": "s2-depot-rail",
+          "name": "Veyra Depot Line",
+          "start": {
+            "x": -12500,
+            "y": 50000
+          },
+          "end": {
+            "x": -312500,
+            "y": 50000
+          },
+          "stationIds": [
+            "s2-depot-rail-0",
+            "s2-depot-rail-1",
+            "s2-depot-rail-2",
+            "s2-depot-rail-3",
+            "s2-depot-rail-4",
+            "s2-depot-rail-5"
+          ]
+        },
+        {
+          "id": "s2-port-rail",
+          "name": "Veyra Port Line",
+          "start": {
+            "x": 12500,
+            "y": 50000
+          },
+          "end": {
+            "x": 312500,
+            "y": 50000
+          },
+          "stationIds": [
+            "s2-port-rail-0",
+            "s2-port-rail-1",
+            "s2-port-rail-2",
+            "s2-port-rail-3",
+            "s2-port-rail-4",
+            "s2-port-rail-5"
+          ]
+        }
+      ],
+      "port": {
+        "id": "s2-port",
+        "name": "Stillwater Port",
+        "position": {
+          "x": 325000,
+          "y": 50000
+        },
+        "pairedPortId": "s1-port",
+        "interactionRadius": 2000,
+        "exit": {
+          "position": {
+            "x": 323500,
+            "y": 50000
+          },
+          "heading": 270
+        }
+      }
+    }
+  ],
+  "commodity": {
+    "id": "lattice-ceramic",
+    "name": "Lattice ceramic"
+  },
+  "ship": {
+    "manoeuvreSpeed": 200,
+    "cruiseSpeed": 2000,
+    "railSpeed": 10000,
+    "manoeuvreAcceleration": 100,
+    "cruiseAcceleration": 800,
+    "turnRate": 120,
+    "throttleRate": 0.5,
+    "cargoCapacity": 20
+  },
+  "travelModes": {
+    "manoeuvre": {
+      "speedScale": 1,
+      "clockRate": 1
+    },
+    "cruise": {
+      "speedScale": 10,
+      "clockRate": 10
+    },
+    "rail": {
+      "speedScale": 5995.84916,
+      "clockRate": 83.1667
+    }
+  },
+  "railEngageRadius": 2500,
+  "railLaunchSeconds": 5,
+  "portTransitSeconds": 2,
+  "start": {
+    "systemId": "s1",
+    "stationId": "s1-planet-station",
+    "credits": 1000,
+    "date": "2300-01-01T00:00:00Z"
+  }
 }
