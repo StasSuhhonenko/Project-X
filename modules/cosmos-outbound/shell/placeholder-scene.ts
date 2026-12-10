@@ -25,8 +25,25 @@ const PLANET_RADIUS = 18;
 const ORBIT_RADIUS = 240;
 const ORBIT_PERIOD_MS = 25_000;
 
+export type PlaceholderSceneStart =
+  | { readonly kind: 'running'; readonly dispose: () => void }
+  | { readonly kind: 'failed'; readonly message: string };
+
+/**
+ * Starts the scene, or reports why it could not start. WebGL can be unavailable
+ * or refuse a context. By then `mountGame` has already resolved, so the host's
+ * startup message cannot report the failure; the caller must show it.
+ */
+export function startPlaceholderScene(container: HTMLElement): PlaceholderSceneStart {
+  try {
+    return { kind: 'running', dispose: mountPlaceholderScene(container) };
+  } catch (error) {
+    return { kind: 'failed', message: error instanceof Error ? error.message : String(error) };
+  }
+}
+
 /** Draws into `container` until the returned function releases the GPU resources. */
-export function mountPlaceholderScene(container: HTMLElement): () => void {
+function mountPlaceholderScene(container: HTMLElement): () => void {
   const viewport = { width: Math.max(1, container.clientWidth), height: Math.max(1, container.clientHeight) };
   const renderer = new WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
