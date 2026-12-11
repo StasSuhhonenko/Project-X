@@ -165,4 +165,10 @@ export type PresentationReadiness = 'pending' | 'ready' | 'failed';
 
 export type GameplayPresentation = ComponentType<GameplayPresentationProps> & {
   readonly travelPresentation?: TravelPresentationOptions;
+  /**
+   * `'player-controls'` draws the engine's standard touch layout on touch-first
+   * devices: a d-pad for speed and turning, fire buttons for armed channels and
+   * zoom buttons. Omit it to show no touch controls.
+   */
+  readonly touchControls?: 'player-controls';
 };

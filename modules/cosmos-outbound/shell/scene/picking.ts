@@ -33,6 +33,9 @@ export function attachPicking(
     state.onSelect(pickNearest(state.objects, point.x, point.y, state.docked));
   };
   const move = (event: PointerEvent) => {
+    // A dragging finger is not a cursor: following it would steer the ship
+    // whenever mouse steering is on.
+    if (event.pointerType === 'touch') return;
     const point = coordinates(event);
     if (!point) return;
     screen = { x: point.x, y: point.y, width: point.bounds.width, height: point.bounds.height };

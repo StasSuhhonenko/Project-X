@@ -790,6 +790,18 @@ against actual JavaScript files. Fresh minimal copies build each module with its
 peer physically absent. Installed development dependencies can contain both
 libraries; selected distributions contain only their chosen renderer code.
 
+## Touch input
+
+Touch input mirrors the keyboard. `src/platform/touch/` holds the headless parts:
+coarse-pointer detection, d-pad sector resolution, the per-finger hold tracker
+that guarantees one release per press, and the `PlayerControls` touch source.
+`src/ui/touch-controls/` holds the React overlay and the standard flight layout.
+`combinePlayerControls` in `simulation/commands/player-controls.ts` is the one
+rule for merging input sources: a flag is held when any source holds it. Touch
+never reaches the simulation by another path, and the simulation stays unaware of
+which device produced a command. The module contract and visibility rules are in
+[touch controls](GAME_MODULES.md#touch-controls).
+
 ## Extension and completion criteria
 
 New content using existing mechanics should be added through validated definitions. New mechanics should extend the relevant feature via a small documented contract. Avoid speculative abstractions for multiplayer, mod scripting or other deferred features.

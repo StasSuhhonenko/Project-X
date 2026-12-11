@@ -279,6 +279,17 @@
   color: #b7dcf0;
   overflow-wrap: anywhere;
 }
+/* Touch-first devices get the engine's on-screen controls along the bottom
+ * edge, so the keyboard legend goes and the map moves clear of the buttons.
+ * This rule comes before the narrow-screen rule, which moves the map to the top. */
+@media (pointer: coarse) {
+  .cosmos-legend {
+    display: none;
+  }
+  .cosmos-minimap {
+    bottom: 110px;
+  }
+}
 @media (max-width: 850px) {
   .cosmos-target {
     top: auto;

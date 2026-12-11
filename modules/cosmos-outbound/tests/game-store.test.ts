@@ -3,7 +3,7 @@ import type { SaveSlotStorage } from '@engine/platform/browser/indexeddb-save-sl
 import { captureSave } from '../features/saves/saves';
 import published from '../public/game/module.json';
 import { createGameStore } from '../shell/game-store';
-import { RELEASED_KEYS } from '../shell/input/flight-controls';
+import { RELEASED_INPUT } from '../shell/input/flight-controls';
 import { GameContentSchema } from '../world/content-schema';
 import { createNewGame } from '../world/game-state';
 
@@ -32,7 +32,7 @@ describe('session store actions', () => {
     actions.interact();
     expect(store.getState().game!.travel.mode).toBe('manoeuvre');
     const displayed = store.getState().displayedGame;
-    actions.setHeldKey('KeyW', true);
+    actions.setHeld('keyboard', 'throttleUp', true);
     ticks(actions.tick, 5);
     expect(store.getState().game!.ship.throttle).toBeGreaterThan(0);
     expect(store.getState().displayedGame).toBe(displayed);
@@ -84,16 +84,19 @@ describe('session store actions', () => {
     expect(free.getState().refusal).not.toBeNull();
   });
 
-  it('clears held keys and cursor on focus loss and all transient fields on a new session', () => {
+  it('releases each input source on its own and clears all transient fields on a new session', () => {
     const store = createGameStore(content, slot());
     const actions = store.getState();
     actions.startNewGame();
     actions.toggleMouseSteering();
     actions.setCursorWorld({ x: 1, y: 2 });
-    actions.setHeldKey('KeyW', true);
-    actions.clearHeldKeys();
-    expect(store.getState()).toMatchObject({ heldKeys: RELEASED_KEYS, cursorWorld: null });
-    actions.setHeldKey('KeyD', true);
+    actions.setHeld('keyboard', 'throttleUp', true);
+    actions.setHeld('touch', 'turnLeft', true);
+    actions.releaseHeld('keyboard');
+    expect(store.getState().held).toEqual({ ...RELEASED_INPUT, touch: { ...RELEASED_INPUT.touch, turnLeft: true } });
+    actions.releaseHeld('touch');
+    expect(store.getState().held).toEqual(RELEASED_INPUT);
+    actions.setHeld('keyboard', 'turnRight', true);
     actions.select('anything');
     actions.toggleCruise();
     actions.startNewGame();
@@ -101,7 +104,7 @@ describe('session store actions', () => {
       game: createNewGame(content),
       selectedId: null,
       refusal: null,
-      heldKeys: RELEASED_KEYS,
+      held: RELEASED_INPUT,
       mouseSteering: false,
       cursorWorld: null,
       saveStatus: 'idle',

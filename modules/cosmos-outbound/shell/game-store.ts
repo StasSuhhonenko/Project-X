@@ -8,7 +8,14 @@ import { advanceGame, TICK_SECONDS } from '../world/advance-game';
 import type { GameContent } from '../world/content-schema';
 import { createNewGame, type CommandResult, type GameState } from '../world/game-state';
 import type { Position } from '../world/geometry';
-import { deriveFlightControls, RELEASED_KEYS, type HeldKeys, type MovementKey } from './input/flight-controls';
+import {
+  deriveFlightControls,
+  RELEASED_INPUT,
+  RELEASED_MOVEMENT,
+  type HeldInput,
+  type InputSource,
+  type MovementInput,
+} from './input/flight-controls';
 
 export type SessionState = Readonly<{
   game: GameState | null;
@@ -16,7 +23,7 @@ export type SessionState = Readonly<{
   selectedId: string | null;
   refusal: string | null;
   mouseSteering: boolean;
-  heldKeys: HeldKeys;
+  held: HeldInput;
   cursorWorld: Position | null;
   slotStatus: 'checking' | 'empty' | 'ready' | 'unavailable';
   entryMessage: string | null;
@@ -34,8 +41,9 @@ type GameActions = Readonly<{
   toggleCruise(): void;
   toggleMouseSteering(): void;
   clearSelection(): void;
-  setHeldKey(key: MovementKey, held: boolean): void;
-  clearHeldKeys(): void;
+  setHeld(source: InputSource, input: MovementInput, held: boolean): void;
+  /** Release everything one source holds, for example when the window loses focus. */
+  releaseHeld(source: InputSource): void;
   setCursorWorld(point: Position | null): void;
   buy(quantity: number | 'max'): void;
   sell(quantity: number | 'all'): void;
@@ -99,7 +107,7 @@ export function createGameStore(content: GameContent, slot: SaveSlotStorage) {
         selectedId: null,
         refusal: null,
         mouseSteering: false,
-        heldKeys: RELEASED_KEYS,
+        held: RELEASED_INPUT,
         cursorWorld: null,
         continuing: false,
         entryMessage: null,
@@ -117,7 +125,7 @@ export function createGameStore(content: GameContent, slot: SaveSlotStorage) {
       selectedId: null,
       refusal: null,
       mouseSteering: false,
-      heldKeys: RELEASED_KEYS,
+      held: RELEASED_INPUT,
       cursorWorld: null,
       slotStatus: 'checking',
       entryMessage: null,
@@ -167,11 +175,15 @@ export function createGameStore(content: GameContent, slot: SaveSlotStorage) {
       interact: () => run(game => interact(game, get().selectedId, content)),
       toggleCruise: () => run(toggleCruise),
       toggleMouseSteering: () => set({ mouseSteering: !get().mouseSteering, displayedGame: get().game }),
-      setHeldKey: (key, held) => {
-        if (get().heldKeys[key] === held) return;
-        set({ heldKeys: { ...get().heldKeys, [key]: held } });
+      setHeld: (source, input, held) => {
+        const current = get().held;
+        if (current[source][input] === held) return;
+        set({ held: { ...current, [source]: { ...current[source], [input]: held } } });
       },
-      clearHeldKeys: () => set({ heldKeys: RELEASED_KEYS, cursorWorld: null }),
+      releaseHeld: source => {
+        if (get().held[source] === RELEASED_MOVEMENT) return;
+        set({ held: { ...get().held, [source]: RELEASED_MOVEMENT } });
+      },
       setCursorWorld: cursorWorld => set({ cursorWorld }),
       buy: quantity =>
         run(game => (quantity === 'max' ? buyMax(game, content) : trade(game, 'buy', quantity, content))),
@@ -203,7 +215,7 @@ export function createGameStore(content: GameContent, slot: SaveSlotStorage) {
         const game = published(
           advanceGame(
             current.game,
-            deriveFlightControls(current.game, current.heldKeys, current.mouseSteering, current.cursorWorld),
+            deriveFlightControls(current.game, current.held, current.mouseSteering, current.cursorWorld),
             content
           )
         );

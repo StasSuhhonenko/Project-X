@@ -662,6 +662,40 @@ or simulation field. The selected component remounts on system changes, and the
 scene remounts on session revision after new/restored sessions. Host travel
 rollback, scheduling, audio and viewport disposal keep their existing owners.
 
+### Touch controls
+
+On touch-first devices (primary pointer coarse, `(pointer: coarse)`) the engine
+can draw on-screen controls over the game. Mouse-driven desktops never see them.
+`src/ui/touch-controls/touch-controls.tsx` owns the overlay. A module describes
+its controls with a `TouchLayout` (`touch-layout.ts`):
+
+- a d-pad in the bottom-left corner whose four directions press and release like
+  held keys. One finger can slide between directions, and diagonals hold both
+  neighbouring directions;
+- `hold` buttons (`onPress`/`onRelease`) and `tap` buttons (`onTap`), each placed
+  in the `action` cluster at the bottom right or the small `utility` row at the
+  top right;
+- an optional `TouchGauge` beside the d-pad, a 0–1 fill such as throttle or speed.
+
+The module passes `visible`, which must be true only while manual flight is
+possible: hidden in menus, docked or station panels, terminal screens and timed
+travel. Hiding or unmounting the overlay, window blur and a hidden page release
+every held control through the callback that pressed it. Touches outside the
+controls pass through to the scene, so tap-to-select keeps working. Controls never
+take focus. Modules restyle the overlay through the CSS custom properties listed
+in `touch-controls.css`.
+
+Visit-world modules opt in with `GameplayPresentation.touchControls =
+'player-controls'`. The host then draws the engine's standard layout
+(`player-touch-layout.ts`): the d-pad holds accelerate, decelerate and turning;
+fire buttons appear for armed channels only; the utility row holds zoom; the gauge
+shows speed as a fraction of the vessel's top speed. The host merges the touch
+sample with the keyboard sample once per tick, so a flag counts as held when either
+source holds it, and the existing input gate and resets apply to both. Modules that
+own their app render `TouchControls` with their own layout and keep keyboard and
+touch holds apart in their own state. The demo uses the standard layout, Cosmos
+Outbound its own, and BM1 does not opt in yet.
+
 Render failures replace the whole scene with visible return-to-menu/save recovery,
 unmounting owned services. A new/restored session creates a fresh failure boundary.
 Async artwork failures remain module-owned retry/return flows. Neither capability
