@@ -16,8 +16,8 @@ provide those through validated content and injected capabilities.
 | `rendering/shared/` | Library-free interpolation, timing and appearance helpers. `construction-timeline.ts` prepares display-rate affine sampling for authored construction motion tweens. |
 | `rendering/pixi/` | Explicitly selected image adapter, configuration validation, asset leases and source projection. |
 | `rendering/three/` | Explicitly selected angled-camera adapter, local GLB preparation, scene picking and GPU disposal. |
-| `ui/` | Shared panels, immutable display projections and selected-presentation contracts. |
-| `platform/` | Browser/keyboard/audio/storage adapters with explicit disposal. |
+| `ui/` | Shared panels, immutable display projections and selected-presentation contracts. `touch-controls/` draws on-screen controls for touch-first devices. |
+| `platform/` | Browser/keyboard/touch/audio/storage adapters with explicit disposal. |
 | `persistence/` | Save capture and strict content-consistent restore validation. |
 | `random/` | Neutral deterministic arithmetic; callers own stream state. |
 
@@ -107,7 +107,7 @@ blame, so removal, outcomes and explosions settle once. No boarding state or tic
 work exists. Historical `transportToSurface` app/intent/presentation callback
 names remain the single combined Transport path for existing module clients.
 
-Keyboard adapters construct commands. The browser simulation lifecycle schedules
+Keyboard and touch adapters construct commands; the app merges their samples once per tick. The browser simulation lifecycle schedules
 fixed updates; the store delegates a tick to `advance-world.ts` and publishes
 once. Module policy calculates permitted effects; the model validates ownership
 and invariants. Rendering samples completed snapshots independently of tick rate.

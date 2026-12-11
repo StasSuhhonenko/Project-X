@@ -25,6 +25,21 @@ export const PlayerControlsSchema = z
 
 export type PlayerControls = z.infer<typeof PlayerControlsSchema>;
 
+/** Every held flag name; one list so input sources cannot drift from the schema. */
+export const PLAYER_CONTROL_FLAGS = PlayerControlsSchema.unwrap().keyof().options;
+export type PlayerControlFlag = (typeof PLAYER_CONTROL_FLAGS)[number];
+
+/**
+ * Merge samples from several input sources (keyboard, touch) into one command.
+ * A flag is held when any source holds it, so lifting a key on one device never
+ * cancels a hold on another.
+ */
+export function combinePlayerControls(...sources: readonly PlayerControls[]): PlayerControls {
+  return Object.fromEntries(
+    PLAYER_CONTROL_FLAGS.map(flag => [flag, sources.some(source => source[flag] === true)])
+  ) as PlayerControls;
+}
+
 export const IDLE_PLAYER_CONTROLS: PlayerControls = devFreeze({
   accelerate: false,
   decelerate: false,

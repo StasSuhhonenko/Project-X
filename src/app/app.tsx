@@ -32,9 +32,10 @@ import { createTravelDismissIntent } from '../features/travel/travel-intent';
 import { createBrowserAudioCue } from '../platform/browser/browser-audio-cue';
 import { createBrowserSimulationLifecycle } from '../platform/browser/browser-simulation-lifecycle';
 import { createKeyboardControls, type KeyboardControls } from '../platform/keyboard/keyboard-controls';
+import { createTouchPlayerControls } from '../platform/touch/touch-player-controls';
 import { createPresentedFrameSource } from '../rendering/contracts/presented-frame';
 import type { SpatialPresentation, SpatialStill, SpatialView } from '../rendering/contracts/spatial-presentation';
-import { IDLE_PLAYER_CONTROLS } from '../simulation/commands/player-controls';
+import { combinePlayerControls, IDLE_PLAYER_CONTROLS } from '../simulation/commands/player-controls';
 import { devFreeze } from '../simulation/dev-checks';
 import type {
   DeletePlanIntent,
@@ -68,6 +69,8 @@ import { selectSelectedTargetView } from '../ui/selected-target-view';
 import { selectSpatialOverview, type WorldActivation } from '../ui/spatial-overview-view';
 import { selectSystemStandingView } from '../ui/system-standing-view';
 import type { TerminalPresentation } from '../ui/terminal-presentation';
+import { createPlayerTouchLayout, selectPlayerSpeedGauge } from '../ui/touch-controls/player-touch-layout';
+import { TouchControls } from '../ui/touch-controls/touch-controls';
 import { selectVesselOffers } from '../ui/vessel-purchase-view';
 import type { AppStore } from './app-store';
 import { useAppStore } from './app-store-context';
@@ -409,27 +412,39 @@ function GameScene({
   const viewRef = useRef<SpatialView | null>(null);
   const [presentedFrames] = useState(createPresentedFrameSource);
   const keyboardRef = useRef<KeyboardControls | null>(null);
+  // Touch holds come from the overlay's callbacks and need no listeners, so the
+  // source lives as long as the scene.
+  const [touch] = useState(createTouchPlayerControls);
   // Flight input requires both presentation availability and a revealed scene.
   const inputAvailableRef = useRef(false);
   const presentationInputRef = useRef(false);
+  // The touch overlay renders from this; the frame loop keeps reading the ref.
+  const [presentationInput, setPresentationInput] = useState(false);
   // Read by the frame loop; the latest committed value is the one that counts.
   const revealedRef = useRef(revealed);
   revealedRef.current = revealed;
-  const onInputAvailabilityChange = useCallback((available: boolean) => {
-    presentationInputRef.current = available;
-    inputAvailableRef.current = available && revealedRef.current;
+  const resetInput = useCallback(() => {
     keyboardRef.current?.reset();
-  }, []);
+    touch.reset();
+  }, [touch]);
+  const onInputAvailabilityChange = useCallback(
+    (available: boolean) => {
+      presentationInputRef.current = available;
+      inputAvailableRef.current = available && revealedRef.current;
+      setPresentationInput(available);
+      resetInput();
+    },
+    [resetInput]
+  );
   useEffect(() => {
     inputAvailableRef.current = presentationInputRef.current && revealed;
     // Keys pressed over the previous screen must not steer the revealed ship.
-    keyboardRef.current?.reset();
-  }, [revealed]);
+    resetInput();
+  }, [revealed, resetInput]);
   const onPresentationReadyChange = useCallback(
     (readiness: PresentationReadiness) => revealGate.reportPresentation(readiness),
     [revealGate]
   );
-  const resetInput = useCallback(() => keyboardRef.current?.reset(), []);
   const scenes = useMemo(() => createScenePreparation(spatial, store.getState), [spatial, store]);
   const travelOptions = useMemo(
     () =>
@@ -707,7 +722,9 @@ function GameScene({
         if (!revealedRef.current || travelLifecycle.pausesWorld() || vesselPurchase.pausesWorld()) return;
         const steerable =
           inputAvailableRef.current && viewRef.current && !travelLifecycle.isDeparting() && !vesselPurchase.isBusy();
-        store.getState().advanceWorld(steerable ? keyboard.sample() : IDLE_PLAYER_CONTROLS);
+        store
+          .getState()
+          .advanceWorld(steerable ? combinePlayerControls(keyboard.sample(), touch.sample()) : IDLE_PLAYER_CONTROLS);
       },
       render: alpha => {
         const view = viewRef.current;
@@ -729,6 +746,7 @@ function GameScene({
       },
       resetPresentation: () => {
         keyboard.reset();
+        touch.reset();
         viewRef.current?.reset();
       },
     });
@@ -748,7 +766,17 @@ function GameScene({
       const backdrop = captureTerminalBackdrop(store, sessionRevision, viewRef.current);
       if (backdrop) onTerminalBackdrop(backdrop);
     };
-  }, [store, gameModule, travelLifecycle, vesselPurchase, sessionRevision, onTerminalBackdrop, scenes, revealGate]);
+  }, [
+    store,
+    gameModule,
+    travelLifecycle,
+    vesselPurchase,
+    sessionRevision,
+    onTerminalBackdrop,
+    scenes,
+    revealGate,
+    touch,
+  ]);
 
   if (frameFailure) throw frameFailure.error;
   if (!hud || !repair) return null;
@@ -765,6 +793,18 @@ function GameScene({
       return false;
     return command();
   };
+  // Fire buttons appear only for channels holding a weapon. Without the
+  // equipment capability the single primary weapon is the only channel.
+  const armedChannels = equipment
+    ? equipment.channels.map(channel => channel.weaponDefinitionId !== null)
+    : [hud.weaponDefinitionId !== null];
+  const touchControls = Presentation.touchControls === 'player-controls' && (
+    <TouchControls
+      layout={createPlayerTouchLayout(touch, armedChannels)}
+      visible={presentationInput && revealed && travelPhase === 'ready' && !vesselPurchaseView.busy}
+      gauge={selectPlayerSpeedGauge(hud, gameModule.definition)}
+    />
+  );
   const viewport = (
     <GameViewport
       key={`${viewKey}:${hud.playerDefinitionId}:${vesselPurchaseView.viewRevision}`}
@@ -784,7 +824,7 @@ function GameScene({
       1, 2 and 3 at eligible targets. Open the map to select a destination and view its travel estimate.
     </p>
   );
-  return (
+  const presentation = (
     <Presentation
       key={viewKey}
       definition={presentationDefinition}
@@ -953,5 +993,13 @@ function GameScene({
       revealed={revealed}
       onPresentationReadyChange={onPresentationReadyChange}
     />
+  );
+  // The overlay portals to the page body, so its place in this tree does not
+  // move it on screen; it stays out of the viewport slot that presentations own.
+  return (
+    <>
+      {touchControls}
+      {presentation}
+    </>
   );
 }

@@ -1,8 +1,13 @@
 import { eventHasUiInputOwner } from '@engine/platform/keyboard/ui-input-ownership';
 import type { GameStore } from '../game-store';
-import type { MovementKey } from './flight-controls';
+import type { MovementInput } from './flight-controls';
 
-const isMovementKey = (code: string): code is MovementKey => ['KeyW', 'KeyS', 'KeyA', 'KeyD'].includes(code);
+const MOVEMENT_KEYS: Readonly<Record<string, MovementInput | undefined>> = {
+  KeyW: 'throttleUp',
+  KeyS: 'throttleDown',
+  KeyA: 'turnLeft',
+  KeyD: 'turnRight',
+};
 
 export function attachKeyboardInput(
   store: GameStore,
@@ -12,9 +17,10 @@ export function attachKeyboardInput(
   const keydown = (event: KeyboardEvent): void => {
     if (event.defaultPrevented || eventHasUiInputOwner(event) || event.altKey || event.ctrlKey || event.metaKey) return;
     const actions = store.getState();
-    if (isMovementKey(event.code)) {
+    const movement = MOVEMENT_KEYS[event.code];
+    if (movement) {
       event.preventDefault();
-      actions.setHeldKey(event.code, true);
+      actions.setHeld('keyboard', movement, true);
       return;
     }
     const commands: Readonly<Record<string, (() => void) | undefined>> = {
@@ -29,12 +35,18 @@ export function attachKeyboardInput(
     if (!event.repeat) command();
   };
   const keyup = (event: KeyboardEvent): void => {
-    if (!isMovementKey(event.code)) return;
+    const movement = MOVEMENT_KEYS[event.code];
+    if (!movement) return;
     // Release even when focus moved into a field after the original keydown.
-    store.getState().setHeldKey(event.code, false);
+    store.getState().setHeld('keyboard', movement, false);
     if (!eventHasUiInputOwner(event)) event.preventDefault();
   };
-  const release = (): void => store.getState().clearHeldKeys();
+  // Touch holds are released by the touch overlay itself; the mouse cursor goes
+  // with the keyboard because both belong to the window that lost focus.
+  const release = (): void => {
+    store.getState().releaseHeld('keyboard');
+    store.getState().setCursorWorld(null);
+  };
   const visibility = (): void => {
     if (documentTarget.visibilityState === 'hidden') release();
   };

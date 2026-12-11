@@ -46,21 +46,21 @@ describe('keyboard adapter', () => {
     expect(store.getState().selectedId).toBeNull();
     expect(key('keydown', 'KeyQ').defaultPrevented).toBe(false);
     expect(key('keydown', 'KeyW', { ctrlKey: true }).defaultPrevented).toBe(false);
-    expect(store.getState().heldKeys.KeyW).toBe(false);
+    expect(store.getState().held.keyboard.throttleUp).toBe(false);
     detach();
   });
 
   it('lets fields own typing but releases keys that were pressed before field focus', () => {
     const { key, store, detach } = fixture();
     expect(key('keydown', 'KeyW', { owned: true }).defaultPrevented).toBe(false);
-    expect(store.getState().heldKeys.KeyW).toBe(false);
+    expect(store.getState().held.keyboard.throttleUp).toBe(false);
     key('keydown', 'KeyM', { owned: true });
     expect(store.getState().mouseSteering).toBe(false);
     key('keydown', 'KeyW');
     key('keydown', 'KeyW', { repeat: true });
-    expect(store.getState().heldKeys.KeyW).toBe(true);
+    expect(store.getState().held.keyboard.throttleUp).toBe(true);
     expect(key('keyup', 'KeyW', { owned: true }).defaultPrevented).toBe(false);
-    expect(store.getState().heldKeys.KeyW).toBe(false);
+    expect(store.getState().held.keyboard.throttleUp).toBe(false);
     detach();
   });
 
@@ -69,23 +69,23 @@ describe('keyboard adapter', () => {
     key('keydown', 'KeyD');
     store.getState().setCursorWorld({ x: 1, y: 1 });
     windowTarget.dispatchEvent(new Event('blur'));
-    expect(store.getState().heldKeys.KeyD).toBe(false);
+    expect(store.getState().held.keyboard.turnRight).toBe(false);
     expect(store.getState().cursorWorld).toBeNull();
     key('keydown', 'KeyW');
     documentTarget.visibilityState = 'hidden';
     documentTarget.dispatchEvent(new Event('visibilitychange'));
-    expect(store.getState().heldKeys.KeyW).toBe(false);
+    expect(store.getState().held.keyboard.throttleUp).toBe(false);
     key('keydown', 'KeyW');
     const focus = new Event('focusin');
     Object.defineProperty(focus, 'composedPath', { value: () => [{ closest: () => ({}) }] });
     documentTarget.dispatchEvent(focus);
-    expect(store.getState().heldKeys.KeyW).toBe(false);
+    expect(store.getState().held.keyboard.throttleUp).toBe(false);
     key('keydown', 'KeyW');
     detach();
-    expect(store.getState().heldKeys.KeyW).toBe(false);
+    expect(store.getState().held.keyboard.throttleUp).toBe(false);
     key('keydown', 'KeyW');
     key('keydown', 'KeyM');
-    expect(store.getState().heldKeys.KeyW).toBe(false);
+    expect(store.getState().held.keyboard.throttleUp).toBe(false);
     expect(store.getState().mouseSteering).toBe(false);
   });
 });

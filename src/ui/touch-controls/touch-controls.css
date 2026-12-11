@@ -1,0 +1,182 @@
+/*
+ * Touch controls overlay. Modules restyle it by setting these custom properties
+ * on :root or body:
+ *   --touch-accent   pressed fill and gauge colour
+ *   --touch-surface  idle control fill
+ *   --touch-border   control outline
+ *   --touch-text     label colour
+ *   --touch-dpad-size  d-pad diameter
+ *   --touch-button-size  action button diameter (keep at least 48px)
+ */
+.touch-controls {
+  --touch-accent-default: rgba(120, 200, 255, 0.7);
+  --touch-surface-default: rgba(20, 30, 45, 0.35);
+  --touch-border-default: rgba(200, 220, 240, 0.45);
+  --touch-text-default: rgba(230, 240, 250, 0.9);
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  /* The overlay itself never takes touches; only its controls do. */
+  pointer-events: none;
+  font:
+    600 0.8rem/1.1 system-ui,
+    sans-serif;
+  color: var(--touch-text, var(--touch-text-default));
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.touch-controls__left,
+.touch-controls__slot--action {
+  position: absolute;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.touch-controls__left {
+  left: calc(1rem + env(safe-area-inset-left, 0px));
+}
+
+.touch-controls__dpad,
+.touch-controls__button {
+  pointer-events: auto;
+  /* Holding a control must not scroll, pinch-zoom or double-tap-zoom the page. */
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  background: var(--touch-surface, var(--touch-surface-default));
+  border: 2px solid var(--touch-border, var(--touch-border-default));
+}
+
+.touch-controls__dpad {
+  position: relative;
+  width: var(--touch-dpad-size, 9.5rem);
+  height: var(--touch-dpad-size, 9.5rem);
+  border-radius: 50%;
+}
+
+/* Chevrons pointing outwards; each lights while its direction is held. */
+.touch-controls__arrow {
+  position: absolute;
+  width: 22%;
+  height: 22%;
+  border-top: 0.3rem solid var(--touch-border, var(--touch-border-default));
+  border-left: 0.3rem solid var(--touch-border, var(--touch-border-default));
+}
+
+.touch-controls__arrow.is-pressed {
+  border-color: var(--touch-accent, var(--touch-accent-default));
+}
+
+.touch-controls__arrow--up {
+  top: 12%;
+  left: 39%;
+  transform: rotate(45deg);
+}
+
+.touch-controls__arrow--down {
+  bottom: 12%;
+  left: 39%;
+  transform: rotate(225deg);
+}
+
+.touch-controls__arrow--left {
+  left: 12%;
+  top: 39%;
+  transform: rotate(-45deg);
+}
+
+.touch-controls__arrow--right {
+  right: 12%;
+  top: 39%;
+  transform: rotate(135deg);
+}
+
+.touch-controls__gauge {
+  position: relative;
+  width: 1.5rem;
+  height: var(--touch-dpad-size, 9.5rem);
+  border: 2px solid var(--touch-border, var(--touch-border-default));
+  border-radius: 0.4rem;
+  background: var(--touch-surface, var(--touch-surface-default));
+  overflow: hidden;
+}
+
+.touch-controls__gauge-fill {
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--touch-accent, var(--touch-accent-default));
+}
+
+.touch-controls__gauge-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.touch-controls__slot--action {
+  right: calc(1rem + env(safe-area-inset-right, 0px));
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  max-width: min(17rem, 45vw);
+}
+
+.touch-controls__slot--utility {
+  position: absolute;
+  top: calc(0.75rem + env(safe-area-inset-top, 0px));
+  right: calc(1rem + env(safe-area-inset-right, 0px));
+  display: flex;
+  gap: 0.5rem;
+}
+
+.touch-controls__button {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--touch-button-size, 4.5rem);
+  height: var(--touch-button-size, 4.5rem);
+  padding: 0.35rem;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.touch-controls__slot--utility .touch-controls__button {
+  width: auto;
+  min-width: 3rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+}
+
+.touch-controls__button.is-pressed {
+  background: var(--touch-accent, var(--touch-accent-default));
+}
+
+.touch-controls__rotate-hint {
+  display: none;
+  position: absolute;
+  /* Below the utility row, which shares the top edge on narrow screens. */
+  top: calc(4.5rem + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--touch-surface, var(--touch-surface-default));
+  white-space: nowrap;
+}
+
+@media (orientation: portrait) {
+  .touch-controls__rotate-hint {
+    display: block;
+  }
+}

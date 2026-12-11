@@ -1,13 +1,13 @@
 /** Independently authored gameplay composition using focused reusable controls. */
 import { useEffect, useRef, useState } from 'react';
+import { PurchaseReadout } from '@engine/features/trade/trade-panel';
+import { MapReadout } from '@engine/features/travel/map-panel';
+import { TravelReadout } from '@engine/features/travel/travel-readout';
 import { ContactReadout } from '@engine/ui/contact-readout';
 import { GameHudReadout } from '@engine/ui/game-hud-readout';
 import type { GameplayPresentationProps } from '@engine/ui/gameplay-presentation';
-import { MapReadout } from '@engine/features/travel/map-panel';
 import { RepairReadout } from '@engine/ui/repair-panel';
 import { TargetReadout } from '@engine/ui/target-panel';
-import { PurchaseReadout } from '@engine/features/trade/trade-panel';
-import { TravelReadout } from '@engine/features/travel/travel-readout';
 import { EquipmentPanel } from './equipment-panel';
 
 export { TerminalPresentation } from './terminal-presentation';
@@ -228,3 +228,5 @@ export function GameplayPresentation({
 
 /** Authored demo pacing, independent of other modules' departure artwork. */
 GameplayPresentation.travelPresentation = { departureDurationMs: 120 };
+/** On touch-first devices the demo flies with the engine's standard controls. */
+GameplayPresentation.touchControls = 'player-controls' as const;
