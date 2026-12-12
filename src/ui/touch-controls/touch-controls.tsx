@@ -59,7 +59,8 @@ export function TouchControlsSurface({
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
   const inputRef = useRef<TouchInput | null>(null);
-  // Fingers that went down on the d-pad; only they steer when they move.
+  // Fingers that went down on the d-pad; only they steer when they move. The
+  // touch input decides whether such a finger still holds anything.
   const dpadPointersRef = useRef(new Set<number>());
   const [heldKeys, setHeldKeys] = useState<ReadonlySet<string>>(EMPTY_KEYS);
   useEffect(() => {
@@ -93,6 +94,10 @@ export function TouchControlsSurface({
     if (!isPrimaryPointer(event)) return false;
     // No text selection, focus change or emulated mouse events from a press.
     event.preventDefault();
+    // A pointer ID can be reused (the mouse always has the same one), and a
+    // lift may never arrive after focus loss. Each press starts afresh; the
+    // d-pad marks its own fingers after this.
+    dpadPointersRef.current.delete(event.pointerId);
     // Capture keeps the finger's later moves and lift on this control even when
     // it slides off, so the hold always ends here. Browsers already capture touch
     // pointers implicitly, so a refused capture (the pointer is no longer
@@ -168,7 +173,7 @@ export function TouchControlsSurface({
           }}
           onPointerMove={event => {
             if (!dpadPointersRef.current.has(event.pointerId)) return;
-            inputRef.current?.hold(event.pointerId, dpadHolds(event));
+            inputRef.current?.move(event.pointerId, dpadHolds(event));
           }}
         >
           {DIRECTIONS.map(direction => (
