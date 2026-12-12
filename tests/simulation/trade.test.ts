@@ -4,7 +4,8 @@ import demoDefinition from '../../modules/demo/public/game/module.json';
 import { rules } from '../../modules/demo/rules';
 import { createAppStore } from '../../src/app/app-store';
 import { createGameModule } from '../../src/content/game-module';
-import { commitTradePurchase, quotePurchase } from '../../src/features/trade/trade';
+import { commitTradePurchase, purchaseCargo, quotePurchase } from '../../src/features/trade/trade';
+import { parseWorldState } from '../../src/simulation/model/world-schema';
 import { selectPlayerEntity, selectSelectedWorldTarget } from '../../src/simulation/model/world-state';
 
 function merchantSession(stockTons = 5, pricePerTon = 12, cargoCapacity = 12) {
@@ -25,6 +26,47 @@ function merchantSession(stockTons = 5, pricePerTon = 12, cargoCapacity = 12) {
 }
 
 describe('selected merchant purchase', () => {
+  it('rejects exhausted notice counters before restore, quotation or payment', () => {
+    const { store, vessel } = merchantSession();
+    const before = store.getState().world!;
+    const save = store.getState().captureSaveSnapshot();
+    const world = parseWorldState({
+      ...before,
+      entities: before.entities.map(entity =>
+        entity.kind === 'player-ship'
+          ? {
+              ...entity,
+              feedback: {
+                ...entity.feedback,
+                notice: {
+                  sequence: Number.MAX_SAFE_INTEGER,
+                  code: 'cargo-trade',
+                  message: 'Previous trade',
+                },
+              },
+            }
+          : entity
+      ),
+    });
+    expect(() => store.getState().restoreSaveSnapshot({ ...save, world })).toThrow('notice sequence is exhausted');
+    expect(store.getState().world).toBe(before);
+    expect(quotePurchase(world, vessel, 1)).toBeNull();
+    expect(purchaseCargo(world, vessel, 1)).toBe(world);
+  });
+
+  it('keeps a trade at the last usable notice sequence saveable', () => {
+    const { store } = merchantSession();
+    store.getState().purchaseCargo(1);
+    const snapshot = structuredClone(store.getState().captureSaveSnapshot());
+    const notice = selectPlayerEntity(snapshot.world).feedback.notice!;
+    Object.assign(notice, { sequence: Number.MAX_SAFE_INTEGER - 1 });
+    store.getState().restoreSaveSnapshot(snapshot);
+    store.getState().purchaseCargo(1);
+    const saved = store.getState().captureSaveSnapshot();
+    expect(selectPlayerEntity(saved.world).feedback.notice?.sequence).toBe(1);
+    expect(selectPlayerEntity(saved.world).inventory.cargo[0]?.tons).toBe(2);
+  });
+
   it('rechecks a displayed quote against depleted stock at the commit boundary', () => {
     const { store, vessel } = merchantSession(3);
     const quoted = quotePurchase(store.getState().world!, vessel, 3)!;

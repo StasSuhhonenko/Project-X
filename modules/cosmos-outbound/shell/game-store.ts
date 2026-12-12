@@ -75,6 +75,9 @@ export function createGameStore(content: GameContent, slot: SaveSlotStorage) {
   let refusalSeconds = 0;
   // A new session invalidates asynchronous reads from the old entry screen.
   let session = 0;
+  // Only successful commands change progress while docked. Clock ticks do not
+  // invalidate the confirmation for a snapshot that is still being written.
+  let commandRevision = 0;
   // Writes run one after another, even across sessions, so an older write can
   // never finish after a newer one and leave stale data in the slot.
   let pendingWrite: Promise<void> = Promise.resolve();
@@ -87,6 +90,7 @@ export function createGameStore(content: GameContent, slot: SaveSlotStorage) {
       }
       refusalSeconds = 0;
       const saving = get().saveStatus === 'saving';
+      commandRevision += 1;
       const game = published(result.state);
       set({
         game,
@@ -197,13 +201,20 @@ export function createGameStore(content: GameContent, slot: SaveSlotStorage) {
           return;
         }
         const requestSession = session;
+        const savedRevision = commandRevision;
         set({ saveStatus: 'saving', saveMessage: 'Saving…' });
         try {
           const json = JSON.stringify(captureSave(current.game, content));
           const write = pendingWrite.then(() => slot.write(json));
           pendingWrite = write.catch(() => undefined);
           await write;
-          if (requestSession === session) set({ saveStatus: 'saved', saveMessage: 'Game saved.', slotStatus: 'ready' });
+          if (requestSession !== session) return;
+          const currentSave = savedRevision === commandRevision;
+          set({
+            saveStatus: currentSave ? 'saved' : 'idle',
+            saveMessage: currentSave ? 'Game saved.' : 'Earlier progress saved. You have unsaved changes.',
+            slotStatus: 'ready',
+          });
         } catch (error) {
           if (requestSession === session)
             set({ saveStatus: 'failed', saveMessage: `Could not save: ${errorMessage(error)}` });

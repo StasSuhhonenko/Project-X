@@ -25,6 +25,7 @@ import {
 } from '../model/construction-state';
 import { RuntimeEntityIdSchema, UnsequencedNoticeSchema, type UnsequencedNotice } from '../model/entity-components';
 import { applyStandingDelta } from '../model/lifecycle-state';
+import { nextNoticeSequence } from '../model/player-feedback';
 import { debitResource } from '../model/resource-balances';
 import { commitWorld } from '../model/world-schema';
 import { selectPlayerEntity, type StationEntity, type WorldState } from '../model/world-state';
@@ -143,7 +144,7 @@ function publish(
             ...player,
             inventory: { ...player.inventory, resources },
             feedback: notice
-              ? { ...player.feedback, notice: { ...notice, sequence: (player.feedback.notice?.sequence ?? 0) + 1 } }
+              ? { ...player.feedback, notice: { ...notice, sequence: nextNoticeSequence(player.feedback.notice) } }
               : player.feedback,
           }
     ),

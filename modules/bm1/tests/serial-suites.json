@@ -1,0 +1,10 @@
+[
+  "tests/flag-colonisation.test.ts",
+  "tests/fleet-orders-integration.test.ts",
+  "tests/neutral-world.test.ts",
+  "tests/npc-replay.test.ts",
+  "tests/ordinary-system-command-acceptance.test.ts",
+  "tests/unowned-world.test.ts",
+  "tests/vulcan-station-command-acceptance.test.ts",
+  "features/travel/ui/arrival-report.test.tsx"
+]

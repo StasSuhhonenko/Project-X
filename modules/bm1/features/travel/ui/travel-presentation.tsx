@@ -22,11 +22,12 @@ export function TravelPresentation({ travel, routePhase, onDismissTravel, availa
   const [now, setNow] = useState(() => performance.now());
   const stage = useRef<SVGSVGElement>(null);
   const hadSummary = useRef(false);
+  const operationId = travel?.operationId;
   const summary = travel !== null && routePhase === 'ready';
   const stars = useMemo(createArrivalStarHistory, [travel?.operationId]);
   const [starTime, setStarTime] = useState(0);
   useEffect(() => {
-    if (!travel || !available) return;
+    if (operationId === undefined || !available) return;
     setNow(performance.now());
     setStarTime(0);
     let frame = 0;
@@ -54,12 +55,13 @@ export function TravelPresentation({ travel, routePhase, onDismissTravel, availa
       window.removeEventListener('focus', rebase);
       document.removeEventListener('visibilitychange', rebase);
     };
-  }, [travel?.operationId, summary, available]);
+  }, [operationId, summary, available]);
   useEffect(() => {
     if (summary && available) stage.current?.querySelector<SVGGElement>('[role="button"]')?.focus();
-    if (!summary && hadSummary.current && !travel) overlay?.closest<HTMLElement>('.bm1-game-stage')?.focus();
+    if (!summary && hadSummary.current && operationId === undefined)
+      overlay?.closest<HTMLElement>('.bm1-game-stage')?.focus();
     hadSummary.current = summary;
-  }, [summary, available, travel?.operationId, overlay]);
+  }, [summary, available, operationId, overlay]);
   if (!travel || !available || !overlay) return null;
   const text = travelReport(travel);
   // Preflight authentic glyph coverage before mounting the receiver. HUD's

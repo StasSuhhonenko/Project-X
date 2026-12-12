@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { GameContent } from '../world/content-schema';
 import { useGameSelector, useGameStore } from './game-context';
 import { gameIntent } from './game-intent';
@@ -15,20 +15,32 @@ export function GameScreen({ content }: { readonly content: GameContent }) {
   const selectedId = useGameSelector(state => state.selectedId);
   const docked = useGameSelector(state => state.game?.travel.mode === 'docked');
   const getState = useCallback(() => store.getState().game!, [store]);
-  useEffect(() => startGameLoop(store), [store]);
+  const [ready, setReady] = useState(false);
   return (
     <main className="cosmos-game">
       <SystemViewport
+        onReady={resetCursor => {
+          const stop = startGameLoop(store, resetCursor);
+          setReady(true);
+          return () => {
+            stop();
+            setReady(false);
+          };
+        }}
         content={content}
         getState={getState}
         selectedId={selectedId}
         onSelect={intent.select}
         onCursorWorld={intent.cursorWorld}
       />
-      <Hud content={content} />
-      <Minimap content={content} onSelect={intent.select} />
-      {docked && <StationPanel content={content} />}
-      <GameTouchControls />
+      {ready && (
+        <>
+          <Hud content={content} />
+          <Minimap content={content} onSelect={intent.select} />
+          {docked && <StationPanel content={content} />}
+          <GameTouchControls />
+        </>
+      )}
     </main>
   );
 }

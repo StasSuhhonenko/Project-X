@@ -24,12 +24,19 @@ export function createCameraRig(viewport: { width: number; height: number }, ini
       view.camera.updateMatrixWorld(true);
       return width / viewport.width;
     },
-    project: (position: Position) => {
+    project: (position: Position, radius = 0) => {
       projected.set(position.x, 0, position.y).project(view.camera);
+      const x = ((projected.x + 1) * viewport.width) / 2;
+      const y = ((1 - projected.y) * viewport.height) / 2;
       return {
-        x: ((projected.x + 1) * viewport.width) / 2,
-        y: ((1 - projected.y) * viewport.height) / 2,
-        visible: Math.abs(projected.x) <= 1 && Math.abs(projected.y) <= 1 && Math.abs(projected.z) <= 1,
+        x,
+        y,
+        visible:
+          Math.abs(projected.z) <= 1 &&
+          x >= -radius &&
+          x <= viewport.width + radius &&
+          y >= -radius &&
+          y <= viewport.height + radius,
       };
     },
   };

@@ -6,7 +6,7 @@ import { resolveProgression } from '../../simulation/features/progression';
 import { canReachSurface } from '../../simulation/features/surface-reach';
 import { NoticeMessageSchema } from '../../simulation/model/entity-components';
 import { applyStandingDelta } from '../../simulation/model/lifecycle-state';
-import { publishPlayerNotice } from '../../simulation/model/player-feedback';
+import { canPublishNotice, publishPlayerNotice } from '../../simulation/model/player-feedback';
 import { commitWorld } from '../../simulation/model/world-schema';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { totalCargoTons } from '../cargo/cargo-quantities';
@@ -157,7 +157,7 @@ export function transportToSurface(
   const player = selectPlayerEntity(world),
     policy = game.rules.missions;
   if (!policy || !world.missions || world.status !== 'active' || player.condition.repairing) return world;
-  if (!Number.isSafeInteger((player.feedback.notice?.sequence ?? 0) + 1)) return world;
+  if (!canPublishNotice(player.feedback.notice)) return world;
   const system = game.definition.systems.find(system => system.id === player.location.systemId),
     planet = world.entities.find(entity => entity.kind === 'planet');
   if (!system || !planet) return world;

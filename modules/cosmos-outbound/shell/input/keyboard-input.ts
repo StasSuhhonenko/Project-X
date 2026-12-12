@@ -11,6 +11,7 @@ const MOVEMENT_KEYS: Readonly<Record<string, MovementInput | undefined>> = {
 
 export function attachKeyboardInput(
   store: GameStore,
+  resetCursor: () => void,
   windowTarget: Window = window,
   documentTarget: Document = document
 ): () => void {
@@ -45,7 +46,7 @@ export function attachKeyboardInput(
   // with the keyboard because both belong to the window that lost focus.
   const release = (): void => {
     store.getState().releaseHeld('keyboard');
-    store.getState().setCursorWorld(null);
+    resetCursor();
   };
   const visibility = (): void => {
     if (documentTarget.visibilityState === 'hidden') release();

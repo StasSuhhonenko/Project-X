@@ -54,7 +54,7 @@ export function startSystemScene(
     host.appendChild(renderer.domElement);
     const contextLost = (event: Event) => {
       event.preventDefault();
-      fail(new Error('The graphics context was lost. Reload to restore the view.'));
+      fail(new Error('The graphics context was lost.'));
     };
     renderer.domElement.addEventListener('webglcontextlost', contextLost);
     cleanups.push(() => renderer.domElement.removeEventListener('webglcontextlost', contextLost));
@@ -128,6 +128,7 @@ export function startSystemScene(
       try {
         const current = props();
         const state = current.getState();
+        const firstFrame = previousTime === null;
         const seconds = previousTime === null ? 0 : Math.min(0.1, Math.max(0, (milliseconds - previousTime) / 1000));
         previousTime = milliseconds;
         catchAge += seconds;
@@ -149,7 +150,8 @@ export function startSystemScene(
           screenObjects = [];
         }
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        if (dirty || previousDpr !== dpr) {
+        const resized = dirty || previousDpr !== dpr;
+        if (resized) {
           viewport.width = Math.max(1, host.clientWidth);
           viewport.height = Math.max(1, host.clientHeight);
           renderer.setPixelRatio(dpr);
@@ -159,7 +161,7 @@ export function startSystemScene(
           dirty = false;
         }
         const metresPerPixel = rig.update(state.ship.position, targetViewWidth(state.travel.mode), seconds);
-        picking.reproject();
+        picking.reproject(resized);
         stars.resize(viewport.width * metresPerPixel, viewport.height * metresPerPixel);
         ship.root.position.set(state.ship.position.x, 0, state.ship.position.y);
         ship.root.rotation.y = modelYaw(state.ship.heading);
@@ -182,6 +184,8 @@ export function startSystemScene(
           gridSpacing: metresPerPixel * 48,
           seconds: milliseconds / 1000,
         });
+        if (disposed) return;
+        if (firstFrame) cleanups.push(current.onReady(picking.resetCursor));
         frame = requestAnimationFrame(draw);
       } catch (error) {
         fail(error);

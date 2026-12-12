@@ -11,6 +11,7 @@ import {
 } from '../contracts/fleet-rules';
 import { NoticeMessageSchema, PlayerNoticeSchema, RuntimeEntityIdSchema } from '../model/entity-components';
 import type { OwnedShipId } from '../model/fleet-state';
+import { nextNoticeSequence } from '../model/player-feedback';
 import { commitWorld } from '../model/world-schema';
 import { selectPlayerEntity, type WorldState } from '../model/world-state';
 import { removeMobileActors } from './departure';
@@ -59,7 +60,7 @@ function withNotice(world: WorldState, message: string | undefined | null): Worl
   const notice = PlayerNoticeSchema.parse({
     code: 'fleet-command',
     message,
-    sequence: (player.feedback.notice?.sequence ?? 0) + 1,
+    sequence: nextNoticeSequence(player.feedback.notice),
   });
   return commitWorld({
     ...world,

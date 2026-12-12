@@ -10,7 +10,12 @@ function fixture() {
   const documentTarget = Object.assign(new EventTarget(), { visibilityState: 'visible' });
   const store = createGameStore(content, { read: async () => null, write: async () => {} });
   store.getState().startNewGame();
-  const detach = attachKeyboardInput(store, windowTarget as unknown as Window, documentTarget as unknown as Document);
+  const detach = attachKeyboardInput(
+    store,
+    () => store.getState().setCursorWorld(null),
+    windowTarget as unknown as Window,
+    documentTarget as unknown as Document
+  );
   const key = (
     type: 'keydown' | 'keyup',
     code: string,

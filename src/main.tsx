@@ -2,6 +2,7 @@
  * Browser host. It owns the page's root element and lifetime and nothing else:
  * the build-selected module mounts its own content, store, UI and renderer.
  */
+import { disposeOnPageExit } from './platform/browser/page-lifetime';
 import './styles.css';
 
 async function bootstrap(): Promise<void> {
@@ -11,7 +12,7 @@ async function bootstrap(): Promise<void> {
   // failed mount reaches the visible startup failure below.
   const { mountGame } = await import('selected-game-app');
   const dispose = await mountGame(host);
-  window.addEventListener('pagehide', dispose, { once: true });
+  disposeOnPageExit(window, dispose);
 }
 
 void bootstrap().catch(error => {

@@ -58,6 +58,23 @@ interface ResourceSaleRow {
 
 export type ResourceSalesView = readonly ResourceSaleRow[];
 
+export function selectResourceSaleInputs(state: AppStoreState) {
+  const world = state.world;
+  if (!world) return null;
+  const player = selectPlayerEntity(world);
+  return {
+    status: world.status,
+    systemId: player.location.systemId,
+    x: player.location.position.x,
+    y: player.location.position.y,
+    zoom: world.cameraZoom,
+    resources: player.inventory.resources,
+    repairing: player.condition.repairing,
+    population: world.production?.population,
+    noticeSequence: player.feedback.notice?.sequence,
+  };
+}
+
 export function selectResourceSalesView(state: AppStoreState, game: GameModule): ResourceSalesView | null {
   if (!state.world || !game.rules.quoteResourceSale) return null;
   const world = state.world,
@@ -93,6 +110,7 @@ export function selectCommerceInputs(state: AppStoreState) {
     resources: player.inventory.resources,
     vesselId: player.definitionId,
     repairing: player.condition.repairing,
+    noticeSequence: player.feedback.notice?.sequence,
   };
 }
 

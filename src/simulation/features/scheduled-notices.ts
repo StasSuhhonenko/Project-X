@@ -8,6 +8,7 @@
  * pending entry with the system it belonged to.
  */
 import { PlayerNoticeSchema } from '../model/entity-components';
+import { nextNoticeSequence } from '../model/player-feedback';
 import { commitWorld } from '../model/world-schema';
 import { selectPlayerEntity, type WorldState } from '../model/world-state';
 
@@ -18,8 +19,8 @@ export function publishDueNotices(world: WorldState): WorldState {
   const due = world.scheduledNotices.filter(entry => entry.dueTick <= world.tick);
   if (due.length === 0) return world;
   const player = selectPlayerEntity(world);
-  const first = (player.feedback.notice?.sequence ?? 0) + 1;
-  const notice = PlayerNoticeSchema.parse({ ...due.at(-1)!.notice, sequence: first + due.length - 1 });
+  const sequence = nextNoticeSequence(player.feedback.notice, due.length);
+  const notice = PlayerNoticeSchema.parse({ ...due.at(-1)!.notice, sequence });
   return commitWorld({
     ...world,
     scheduledNotices: world.scheduledNotices.filter(entry => entry.dueTick > world.tick),

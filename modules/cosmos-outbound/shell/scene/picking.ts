@@ -18,7 +18,7 @@ export function attachPicking(
   const hit = new Vector3();
   // The camera follows the ship, so a still cursor points at a moving world
   // spot. Keep the last screen point and reproject it after every camera move.
-  let screen: Readonly<{ x: number; y: number; width: number; height: number }> | null = null;
+  let screen: Readonly<{ clientX: number; clientY: number; bounds: DOMRect }> | null = null;
   const coordinates = (event: PointerEvent) => {
     if (event.target !== canvas) return null;
     const bounds = canvas.getBoundingClientRect();
@@ -38,13 +38,18 @@ export function attachPicking(
     if (event.pointerType === 'touch') return;
     const point = coordinates(event);
     if (!point) return;
-    screen = { x: point.x, y: point.y, width: point.bounds.width, height: point.bounds.height };
+    screen = { clientX: event.clientX, clientY: event.clientY, bounds: point.bounds };
     reproject();
   };
   /** Report the flight-plane point under the last cursor position, in world metres. */
-  const reproject = () => {
+  const reproject = (resized = false) => {
     if (!screen) return;
-    cursor.set((screen.x / screen.width) * 2 - 1, 1 - (screen.y / screen.height) * 2);
+    if (resized) screen = { ...screen, bounds: canvas.getBoundingClientRect() };
+    const { left, top, width, height } = screen.bounds;
+    const x = screen.clientX - left;
+    const y = screen.clientY - top;
+    if (width <= 0 || height <= 0 || x < 0 || y < 0 || x > width || y > height) return leave();
+    cursor.set((x / width) * 2 - 1, 1 - (y / height) * 2);
     raycaster.setFromCamera(cursor, camera);
     const intersection = raycaster.ray.intersectPlane(plane, hit);
     source().onCursorWorld(intersection ? { x: hit.x, y: hit.z } : null);
@@ -58,6 +63,7 @@ export function attachPicking(
   canvas.addEventListener('pointerleave', leave);
   return {
     reproject,
+    resetCursor: leave,
     dispose: () => {
       canvas.removeEventListener('pointerdown', select);
       canvas.removeEventListener('pointermove', move);

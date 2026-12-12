@@ -2,9 +2,19 @@ import { Plane, Raycaster, Vector2, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { modelYaw } from '@engine/rendering/three/camera';
 import { createCameraRig } from '../shell/scene/camera-rig';
+import { pickNearest } from '../shell/scene/scene-math';
 import { headingTowards, railStationPosition } from '../world/geometry';
 
 describe('system camera and model axes', () => {
+  it('picks the visible edge of a station while its center is offscreen', () => {
+    const rig = createCameraRig({ width: 1000, height: 600 }, 5000);
+    rig.update({ x: 2510, y: 0 }, 5000, 0);
+    const station = { id: 'station', radius: 20, ...rig.project({ x: 0, y: 0 }, 20) };
+    expect(station.x).toBeCloseTo(-2);
+    expect(pickNearest([station], 5, 282)).toBe('station');
+    expect(rig.project({ x: -100, y: 0 }, 20).visible).toBe(false);
+    expect(rig.project({ x: 2510, y: 3_000_000 }, 1_000_000).visible).toBe(false);
+  });
   it('follows distant ship positions, keeps horizontal width exact and resizes its projection', () => {
     const viewport = { width: 1000, height: 600 };
     const rig = createCameraRig(viewport, 250_000);

@@ -82,4 +82,6 @@ Content adapters validate prepared data before use. The complete development
 workspace also includes recovery tools, source assets, provenance and tests.
 Its [documentation index](docs/README.md) and [code navigation](docs/CODE_NAVIGATION.md)
 cover those private inputs, which are
-optional for normal builds. Module tests use `tests/` and colocated UI tests.
+optional for normal builds. Module tests use the tests folder and colocated UI tests.
+The module test command runs the [expensive suites](tests/serial-suites.json)
+in their own single-worker group. Other suites retain normal parallelism.
