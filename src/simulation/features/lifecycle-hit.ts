@@ -20,6 +20,7 @@ import { fleetAfterDeaths } from '../model/fleet-state';
 import { applyStandingUpdates, hasExactStandingScope, isValidStationSpawnSlots } from '../model/lifecycle-state';
 import type { StationMembership } from '../model/lifecycle-state';
 import { createNpcCombatState, deriveNpcRandomState } from '../model/npc-state';
+import { nextNoticeSequence } from '../model/player-feedback';
 import { applyProgressionDelta, type ProgressionDefinition } from '../model/progression-state';
 import { commitWorld } from '../model/world-schema';
 import {
@@ -384,7 +385,7 @@ export function applyLifecycleHit(
   // everything else about the death settles now.
   const delayed = result.notice !== null && (result.noticeDelayTicks ?? 0) > 0;
   const notice =
-    result.notice && !delayed ? { ...result.notice, sequence: (player.feedback.notice?.sequence ?? 0) + 1 } : null;
+    result.notice && !delayed ? { ...result.notice, sequence: nextNoticeSequence(player.feedback.notice) } : null;
   const communicationSequence = (player.feedback.communication?.sequence ?? 0) + 1;
   if (result.communication && !Number.isSafeInteger(communicationSequence))
     throw new Error('Communication sequence overflow.');

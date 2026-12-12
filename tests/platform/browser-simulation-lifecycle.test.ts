@@ -5,6 +5,7 @@ import { createKeyboardControls } from '../../src/platform/keyboard/keyboard-con
 import type { FixedStepLoop } from '../../src/simulation/fixed-step-loop';
 
 class LifecycleTarget {
+  hasFocus = () => true;
   visibilityState: DocumentVisibilityState = 'visible';
   private readonly listeners = new Map<string, Set<EventListenerOrEventListenerObject>>();
 
@@ -43,6 +44,25 @@ function createLoopSpy() {
 }
 
 describe('createBrowserSimulationLifecycle', () => {
+  it('waits for focus when starting in an already blurred visible window', () => {
+    const target = new LifecycleTarget();
+    target.hasFocus = () => false;
+    const loop = createLoopSpy();
+    const lifecycle = createBrowserSimulationLifecycle({
+      framesPerSecond: 60,
+      update: vi.fn(),
+      loop,
+      windowTarget: target as unknown as Window,
+      documentTarget: target as unknown as Document,
+    });
+    lifecycle.start();
+    expect(loop.suspend).toHaveBeenCalledOnce();
+    target.dispatch('visibilitychange');
+    expect(loop.resume).not.toHaveBeenCalled();
+    target.dispatch('focus');
+    expect(loop.resume).toHaveBeenCalledOnce();
+    lifecycle.stop();
+  });
   it('releases native listeners before reporting an actual scheduled frame failure', () => {
     const windowTarget = new LifecycleTarget();
     const documentTarget = new LifecycleTarget();

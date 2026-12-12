@@ -271,7 +271,9 @@ Rules may publish a bounded, sequence-numbered player notice with a module-owned
 message. The world freezes it with the same movement/condition commit; the
 shared HUD displays it without embedding module-specific wording. The latest
 notice persists until a later rule replaces it or a new game starts. This is
-the current concrete feedback path, not an unrestricted event bus.
+the current concrete feedback path. Compare notice sequences for equality.
+The engine wraps to 1 after the last usable value, one below the largest
+safe integer. Saves with an exhausted counter are rejected before restore.
 There is a current exception: shared NPC destruction authors source-specific
 prose in `src/simulation/features/destruction.ts`. Do not copy that pattern into
 new shared outcomes. Follow the [neutral notification requirement](ARCHITECTURE.md#components-and-ownership);

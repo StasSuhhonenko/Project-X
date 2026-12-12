@@ -68,6 +68,18 @@ test('normal build needs no tools, preserves selected environment and stops on f
   assert.throws(() => runModule('example', 'check-artifacts', [], { root }), /development workspace/);
   assert.throws(() => runModule('example', 'dev', [], { root }), /public\/game\/module.json/);
 });
+test('Vite receives flags after an optional leading separator', t => {
+  const { root } = fixture(t);
+  const calls = [];
+  const spawn = (_exe, args) => {
+    calls.push(args.slice(1));
+    return { status: 0 };
+  };
+  runModule('example', 'dev', ['--', '--port', '5174'], { root, spawn });
+  runModule('example', 'preview', ['--', '--port', '4174'], { root, spawn });
+  runModule('example', 'build', ['--', '--emptyOutDir'], { root, spawn });
+  assert.deepEqual(calls, [['--port', '5174'], ['preview', '--port', '4174'], ['-b'], ['build', '--emptyOutDir']]);
+});
 test('normal build and preview never invoke staging or development auditors', t => {
   const { root } = fixture(t, `throw Error('must not run');`),
     calls = [];

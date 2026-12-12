@@ -13,7 +13,10 @@ export interface SimulationLifecycle {
 }
 
 type WindowLifecycleTarget = Pick<Window, 'addEventListener' | 'removeEventListener'>;
-type DocumentLifecycleTarget = Pick<Document, 'addEventListener' | 'removeEventListener' | 'visibilityState'>;
+type DocumentLifecycleTarget = Pick<
+  Document,
+  'addEventListener' | 'removeEventListener' | 'visibilityState' | 'hasFocus'
+>;
 
 interface BrowserSimulationLifecycleOptions {
   readonly framesPerSecond: number;
@@ -99,6 +102,7 @@ export function createBrowserSimulationLifecycle(options: BrowserSimulationLifec
       started = true;
       suspensionReasons.clear();
       if (documentTarget.visibilityState === 'hidden') suspensionReasons.add('hidden');
+      if (!documentTarget.hasFocus()) suspensionReasons.add('blurred');
       windowTarget.addEventListener('blur', handleBlur);
       windowTarget.addEventListener('focus', handleFocus);
       documentTarget.addEventListener('visibilitychange', handleVisibilityChange);

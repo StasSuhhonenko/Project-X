@@ -22,6 +22,7 @@ import {
   selectCargoHoldView,
   selectCommerceInputs,
   selectCommodityMarketView,
+  selectResourceSaleInputs,
   selectResourceSalesView,
 } from '../features/trade/cargo-trade-view';
 import { selectPurchaseView } from '../features/trade/purchase-view';
@@ -353,7 +354,13 @@ function TerminalScene({
   const world = useAppStore(state => state.world);
   const sessionRevision = useAppStore(state => state.sessionRevision);
   const terminal = useMemo(
-    () => selectTerminalView(store.getState(), gameModule, startedAtMs, spatial.projectPlayer),
+    () =>
+      selectTerminalView(
+        { ...store.getState(), world, sessionRevision },
+        gameModule,
+        startedAtMs,
+        spatial.projectPlayer
+      ),
     [store, gameModule, startedAtMs, world, sessionRevision, spatial]
   );
   const intents = useMemo(
@@ -500,18 +507,10 @@ function GameScene({
     if (travelPhase !== 'ready') setWorldActivation(null);
   }, [travelPhase]);
   const overviewWorld = useAppStore(state => state.world);
-  const vesselOffers = useMemo(
-    () => selectVesselOffers(store.getState(), gameModule),
-    [store, gameModule, overviewWorld]
-  );
-  const construction = useMemo(
-    () => selectConstructionView({ ...store.getState(), world: overviewWorld }, gameModule),
-    [store, gameModule, overviewWorld]
-  );
-  const equipment = useMemo(
-    () => selectEquipmentView(store.getState(), gameModule),
-    [store, gameModule, overviewWorld]
-  );
+  const overviewState = useMemo(() => ({ ...store.getState(), world: overviewWorld }), [store, overviewWorld]);
+  const vesselOffers = useMemo(() => selectVesselOffers(overviewState, gameModule), [gameModule, overviewState]);
+  const construction = useMemo(() => selectConstructionView(overviewState, gameModule), [gameModule, overviewState]);
+  const equipment = useMemo(() => selectEquipmentView(overviewState, gameModule), [gameModule, overviewState]);
   const constructionState = overviewWorld?.construction;
   const governmentState = overviewWorld?.governments;
   const presentationDefinition = useMemo(
@@ -519,8 +518,8 @@ function GameScene({
     [constructionState, gameModule, governmentState]
   );
   const spatialOverview = useMemo(
-    () => selectSpatialOverview(store.getState(), gameModule.definition),
-    [store, gameModule, overviewWorld]
+    () => selectSpatialOverview(overviewState, gameModule.definition),
+    [gameModule, overviewState]
   );
   const onWorldActivate = useCallback(
     (
@@ -565,6 +564,7 @@ function GameScene({
     [store, vesselPurchase, travelLifecycle]
   );
   const hud = useAppStore(useShallow(selectGameHudView));
+  const playerDefinitionId = hud?.playerDefinitionId;
   const identity = useAppStore(state => (state.world ? selectPlayerEntity(state.world).identity : null));
   const target = useAppStore(useShallow(selectSelectedTargetView));
   const standing = useAppStore(useShallow(selectSystemStandingView));
@@ -576,17 +576,18 @@ function GameScene({
   const purchase = useAppStore(useShallow(state => selectPurchaseView(state, gameModule)));
   const commerceInputs = useAppStore(useShallow(selectCommerceInputs));
   const commodityMarket = useMemo(
-    () => selectCommodityMarketView(store.getState(), gameModule),
+    () => (commerceInputs ? selectCommodityMarketView(store.getState(), gameModule) : null),
     [store, gameModule, commerceInputs]
   );
   const cargoPods = useAppStore(state => (state.world ? selectPlayerEntity(state.world).inventory.cargo : null));
   const cargoHold = useMemo(
-    () => selectCargoHoldView(store.getState(), gameModule),
-    [store, gameModule, cargoPods, hud?.playerDefinitionId]
+    () => (cargoPods && playerDefinitionId !== undefined ? selectCargoHoldView(store.getState(), gameModule) : null),
+    [store, gameModule, cargoPods, playerDefinitionId]
   );
+  const resourceInputs = useAppStore(useShallow(selectResourceSaleInputs));
   const resourceSales = useMemo(
-    () => selectResourceSalesView(store.getState(), gameModule),
-    [store, gameModule, hud?.systemId, hud?.positionX, hud?.positionY, hud?.zoom, hud?.resources, hud?.repairing]
+    () => (resourceInputs ? selectResourceSalesView(store.getState(), gameModule) : null),
+    [store, gameModule, resourceInputs]
   );
   const route = useAppStore(state => selectRouteView(state, gameModule));
   const sessionRevision = useAppStore(state => state.sessionRevision);
@@ -648,21 +649,21 @@ function GameScene({
       resetInput();
       if (view) {
         travelLifecycle.onViewReady(viewKey);
-        if (hud) vesselPurchase.onViewReady(hud.playerDefinitionId);
+        if (playerDefinitionId !== undefined) vesselPurchase.onViewReady(playerDefinitionId);
       }
     },
-    [travelLifecycle, vesselPurchase, hud?.playerDefinitionId, viewKey, resetInput]
+    [travelLifecycle, vesselPurchase, playerDefinitionId, viewKey, resetInput]
   );
   const onViewError = useCallback(
     (error: Error) => {
       if (!revealedRef.current) revealGate.reportFailure(error);
-      if (vesselPurchase.isBusy() && hud) {
-        vesselPurchase.onViewError(error, hud.playerDefinitionId);
+      if (vesselPurchase.isBusy() && playerDefinitionId !== undefined) {
+        vesselPurchase.onViewError(error, playerDefinitionId);
         return;
       }
       travelLifecycle.onViewError(error, viewKey);
     },
-    [travelLifecycle, vesselPurchase, hud?.playerDefinitionId, viewKey, revealGate]
+    [travelLifecycle, vesselPurchase, playerDefinitionId, viewKey, revealGate]
   );
   // Capture a still synchronously when a replacement session is published while
   // the game screen stays up, so the cover is complete in the very first commit.

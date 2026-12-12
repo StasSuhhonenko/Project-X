@@ -19,6 +19,8 @@ function runModule(moduleId, command, extra = [], { root = __dirname, spawn = sp
   )
     throw Error(`Selected module ${moduleId} needs app.tsx and public/game/module.json.`);
   const environment = { ...process.env, GAME_MODULE: moduleId };
+  // npm may leave one separator before Vite's flags. Preserve later separators.
+  const viteArgs = extra[0] === '--' ? extra.slice(1) : extra;
   const run = (script, args = []) => {
     const result = spawn(process.execPath, [path.join(root, script), ...args], {
       cwd: root,
@@ -31,10 +33,10 @@ function runModule(moduleId, command, extra = [], { root = __dirname, spawn = sp
   if (command === 'build') {
     const status = run('node_modules/typescript/bin/tsc', ['-b']);
     if (status !== 0) return status;
-    return run('node_modules/vite/bin/vite.js', ['build', ...extra]);
+    return run('node_modules/vite/bin/vite.js', ['build', ...viteArgs]);
   }
-  if (command === 'dev') return run('node_modules/vite/bin/vite.js', extra);
-  if (command === 'preview') return run('node_modules/vite/bin/vite.js', ['preview', ...extra]);
+  if (command === 'dev') return run('node_modules/vite/bin/vite.js', viteArgs);
+  if (command === 'preview') return run('node_modules/vite/bin/vite.js', ['preview', ...viteArgs]);
   const developmentRunner = 'tools/run-module.cjs';
   if (!fs.existsSync(path.join(root, developmentRunner)))
     throw Error(

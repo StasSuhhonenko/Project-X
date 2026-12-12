@@ -11,6 +11,7 @@ import {
 import { NoticeMessageSchema, ResourceBalancesSchema } from '../model/entity-components';
 import { grantOwnedWeapon } from '../model/equipment-state';
 import { applyStandingDelta } from '../model/lifecycle-state';
+import { nextNoticeSequence } from '../model/player-feedback';
 import { commitWorld } from '../model/world-schema';
 import { selectPlayerEntity, type WorldState } from '../model/world-state';
 import { captureFleetShip } from './fleet';
@@ -30,7 +31,7 @@ function publishNotice(world: WorldState, message: string): WorldState {
             feedback: {
               ...player.feedback,
               notice: {
-                sequence: (player.feedback.notice?.sequence ?? 0) + 1,
+                sequence: nextNoticeSequence(player.feedback.notice),
                 code: 'ship-boarded',
                 message: NoticeMessageSchema.parse(message),
               },

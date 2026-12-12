@@ -31,6 +31,7 @@ import {
 } from '../model/decision-actor';
 import { PlayerNoticeSchema } from '../model/entity-components';
 import { combinedDurabilityPercent } from '../model/npc-state';
+import { nextNoticeSequence } from '../model/player-feedback';
 import type { SpecialEffectState } from '../model/special-effect-state';
 import { freezeWorld } from '../model/world-schema';
 import {
@@ -286,7 +287,7 @@ function validateDecision(state: WorldState, npc: DecisionActor, decision: NpcDe
 function applyDecisionState(state: WorldState, npc: DecisionActor, decision: NpcDecision): WorldState {
   const player = selectPlayerEntity(state);
   const notice = decision.notice
-    ? PlayerNoticeSchema.parse({ ...decision.notice, sequence: (player.feedback.notice?.sequence ?? 0) + 1 })
+    ? PlayerNoticeSchema.parse({ ...decision.notice, sequence: nextNoticeSequence(player.feedback.notice) })
     : null;
   return freezeWorld({
     ...state,

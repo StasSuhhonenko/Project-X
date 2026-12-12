@@ -4,6 +4,7 @@ import { captureActorDeath } from '../model/actor-death-event';
 import { clearActorTarget } from '../model/decision-actor';
 import { DurabilityComponentSchema } from '../model/entity-components';
 import { fleetAfterDeaths } from '../model/fleet-state';
+import { nextNoticeSequence } from '../model/player-feedback';
 import { commitWorld } from '../model/world-schema';
 import { selectPlayerEntity, type WorldState } from '../model/world-state';
 
@@ -28,7 +29,7 @@ export function settleNpcDestruction(world: WorldState): WorldState {
 
   const player = selectPlayerEntity(world);
   const notice = devFreeze({
-    sequence: (player.feedback.notice?.sequence ?? 0) + 1,
+    sequence: nextNoticeSequence(player.feedback.notice),
     ...NPC_DESTRUCTION_NOTICE,
   });
   const entities = world.entities

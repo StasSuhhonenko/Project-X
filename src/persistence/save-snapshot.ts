@@ -8,6 +8,7 @@ import { validateSavedCommerce } from '../features/trade/commerce';
 import { ProjectileFlightDefinitionSchema } from '../simulation/contracts/projectile-rules';
 import { devFreeze } from '../simulation/dev-checks';
 import { isEarlierRuntimeEntityId } from '../simulation/model/entity-components';
+import { canPublishNotice } from '../simulation/model/player-feedback';
 import { validateProgressionState } from '../simulation/model/progression-state';
 import {
   parseWorldState,
@@ -111,6 +112,7 @@ export function parseSaveSnapshot(input: unknown, gameModule: GameModule): SaveS
   validateSavedSpecialEffects(world, gameModule);
   const expectedStationIds = validateSavedLifecycle(world, parsed.startId, gameModule);
   const player = selectPlayerEntity(world);
+  if (!canPublishNotice(player.feedback.notice)) throw Error('Saved player notice sequence is exhausted.');
   if (Object.hasOwn(world, 'production') !== Boolean(rules.production) || (rules.production && !world.production))
     throw Error('Saved production state differs from the selected capability.');
   if (world.production) {

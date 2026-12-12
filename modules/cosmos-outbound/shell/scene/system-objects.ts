@@ -128,20 +128,21 @@ export function createSystemObjects(system: SystemContent, models: ModelBank, ov
     update: (
       metresPerPixel: number,
       selectedId: string | null,
-      project: (point: Position) => Omit<ScreenObject, 'id' | 'radius'>
+      project: (point: Position, radius: number) => Omit<ScreenObject, 'id' | 'radius'>
     ): readonly ScreenObject[] =>
       objects.map(object => {
         const scale = minimumSizeScale(object.diameter, 32, metresPerPixel);
         object.root.scale.setScalar(scale);
         object.highlight.visible = selectedId === object.id;
-        const point = project(object.position);
+        // Use the same CSS pixel radius for viewport clipping and selection.
+        const radius = (object.diameter * scale) / 2 / metresPerPixel;
+        const point = project(object.position, radius);
         if (object.label) {
           object.label.hidden = !point.visible;
           object.label.style.transform = `translate(${point.x}px, ${point.y + 26}px) translateX(-50%)`;
           object.label.style.color = selectedId === object.id ? '#ffda8b' : '#cfdeeb';
         }
-        // Half the displayed diameter, so clicks anywhere on the drawn model select it.
-        return { id: object.id, ...point, radius: (object.diameter * scale) / 2 / metresPerPixel };
+        return { id: object.id, ...point, radius };
       }),
     dispose: () => {
       objects.forEach(object => object.label?.remove());

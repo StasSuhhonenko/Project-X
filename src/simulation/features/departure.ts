@@ -26,6 +26,7 @@ import type { NpcDecision } from '../contracts/npc-decision-rules';
 import { clearActorTarget } from '../model/decision-actor';
 import { PlayerNoticeSchema, type UnsequencedNotice } from '../model/entity-components';
 import { NpcDepartureStateSchema, type NpcDepartureState } from '../model/npc-state';
+import { nextNoticeSequence } from '../model/player-feedback';
 import { commitWorld } from '../model/world-schema';
 import { selectPlayerEntity, selectWorldEntity, type NpcShipEntity, type WorldState } from '../model/world-state';
 
@@ -38,7 +39,7 @@ export function departActor(world: WorldState, id: string, notice: UnsequencedNo
   const removed = removeMobileActors(world, [id]);
   if (notice === null) return removed;
   const player = selectPlayerEntity(world);
-  const published = PlayerNoticeSchema.parse({ ...notice, sequence: (player.feedback.notice?.sequence ?? 0) + 1 });
+  const published = PlayerNoticeSchema.parse({ ...notice, sequence: nextNoticeSequence(player.feedback.notice) });
   return commitWorld({
     ...removed,
     entities: removed.entities.map(entity =>

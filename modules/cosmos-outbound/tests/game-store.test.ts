@@ -17,6 +17,26 @@ const ticks = (tick: () => void, count: number): void => {
 };
 
 describe('session store actions', () => {
+  it('distinguishes trades after capture from clock ticks during a pending save', async () => {
+    const storage = slot();
+    const store = createGameStore(content, storage);
+    const actions = store.getState();
+    actions.startNewGame();
+    const pending = actions.save();
+    actions.buy(1);
+    await pending;
+    expect(JSON.parse(vi.mocked(storage.write).mock.calls[0]![0]).state.cargo).toBe(0);
+    expect(store.getState().game?.cargo).toBe(1);
+    expect(store.getState().saveStatus).toBe('idle');
+    expect(store.getState().saveMessage).toContain('unsaved changes');
+    const next = actions.save();
+    actions.tick();
+    actions.sell(2);
+    await next;
+    expect(store.getState().saveStatus).toBe('saved');
+    expect(JSON.parse(vi.mocked(storage.write).mock.calls[1]![0]).state.cargo).toBe(1);
+  });
+
   it('starts docked, delegates trade and interaction, and samples the same state every sixth tick', () => {
     const store = createGameStore(content, slot());
     const actions = store.getState();
@@ -166,7 +186,8 @@ describe('entry and station persistence', () => {
     expect(storage.write).toHaveBeenCalledTimes(1);
     finishWrite();
     await saving;
-    expect(store.getState().saveStatus).toBe('saved');
+    expect(store.getState().saveStatus).toBe('idle');
+    expect(store.getState().saveMessage).toContain('unsaved changes');
   });
   it('finishes an earlier session write before starting a newer one', async () => {
     const finishers: (() => void)[] = [];

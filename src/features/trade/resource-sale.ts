@@ -2,6 +2,7 @@
  * and units; shared settlement prevents underflow, overflow and stale payment. */
 import type { GameModule } from '../../content/game-module';
 import { devFreeze } from '../../simulation/dev-checks';
+import { canPublishNotice, nextNoticeSequence } from '../../simulation/model/player-feedback';
 import { commitWorld } from '../../simulation/model/world-schema';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { selectPopulation } from '../production/production';
@@ -31,6 +32,7 @@ export function quoteResourceSale(world: WorldState, game: GameModule, input: Re
     balance = player.inventory.resources[quote.resourceId],
     currency = player.inventory.resources[quote.currencyId];
   if (
+    (quote.feedback && !canPublishNotice(player.feedback.notice)) ||
     quote.resourceId !== intent.data.resourceId ||
     quote.resourceId === quote.currencyId ||
     balance === undefined ||
@@ -46,8 +48,6 @@ export function quoteResourceSale(world: WorldState, game: GameModule, input: Re
 export function sellResource(world: WorldState, game: GameModule, intent: ResourceSaleIntent): WorldState {
   const quote = quoteResourceSale(world, game, intent);
   if (!quote) return world;
-  const sequence = (selectPlayerEntity(world).feedback.notice?.sequence ?? 0) + 1;
-  if (quote.feedback && !Number.isSafeInteger(sequence)) return world;
   const player = selectPlayerEntity(world),
     resources = {
       ...player.inventory.resources,
@@ -61,7 +61,14 @@ export function sellResource(world: WorldState, game: GameModule, intent: Resour
         ? {
             ...player,
             feedback: quote.feedback
-              ? { ...player.feedback, notice: { sequence, code: 'resource-sale', message: quote.feedback } }
+              ? {
+                  ...player.feedback,
+                  notice: {
+                    sequence: nextNoticeSequence(player.feedback.notice),
+                    code: 'resource-sale',
+                    message: quote.feedback,
+                  },
+                }
               : player.feedback,
             inventory: { ...player.inventory, resources },
           }

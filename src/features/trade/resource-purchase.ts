@@ -2,6 +2,7 @@
  * HUD feedback together. Contact descriptions remain transient UI feedback. */
 import type { GameModule } from '../../content/game-module';
 import { devFreeze } from '../../simulation/dev-checks';
+import { canPublishNotice, nextNoticeSequence } from '../../simulation/model/player-feedback';
 import { commitWorld } from '../../simulation/model/world-schema';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { selectPopulation } from '../production/production';
@@ -33,7 +34,6 @@ export function purchaseResource(world: WorldState, game: GameModule, input: Res
   const result = parsed.data;
   const balance = player.inventory.resources[result.resourceId];
   const currency = player.inventory.resources[result.currencyId];
-  const sequence = (player.feedback.notice?.sequence ?? 0) + 1;
   if (
     result.resourceId !== intent.data.resourceId ||
     result.resourceId === result.currencyId ||
@@ -42,7 +42,7 @@ export function purchaseResource(world: WorldState, game: GameModule, input: Res
     result.amount > currency ||
     balance + result.quantityUnits > Number.MAX_SAFE_INTEGER ||
     (result.quantityUnits === 0) !== (result.amount === 0) ||
-    (result.notice && !Number.isSafeInteger(sequence))
+    (result.notice && !canPublishNotice(player.feedback.notice))
   )
     return unchanged;
   if (result.quantityUnits === 0 && !result.notice) return { world, result };
@@ -64,7 +64,14 @@ export function purchaseResource(world: WorldState, game: GameModule, input: Res
                 },
               },
               feedback: result.notice
-                ? { ...player.feedback, notice: { sequence, code: 'resource-purchase', message: result.notice } }
+                ? {
+                    ...player.feedback,
+                    notice: {
+                      sequence: nextNoticeSequence(player.feedback.notice),
+                      code: 'resource-purchase',
+                      message: result.notice,
+                    },
+                  }
                 : player.feedback,
             }
       ),

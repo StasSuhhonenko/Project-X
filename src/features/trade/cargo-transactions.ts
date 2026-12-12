@@ -5,6 +5,7 @@ import { z } from 'zod';
 import type { GameModule } from '../../content/game-module';
 import { devFreeze } from '../../simulation/dev-checks';
 import { RuntimeEntityIdSchema, SystemIdSchema } from '../../simulation/model/entity-components';
+import { canPublishNotice, nextNoticeSequence } from '../../simulation/model/player-feedback';
 import { commitWorld, type WorldState } from '../../simulation/model/world-schema';
 import { selectPlayerEntity, selectSelectedWorldTarget } from '../../simulation/model/world-selectors';
 import { totalCargoTons } from '../cargo/cargo-quantities';
@@ -86,6 +87,7 @@ export function assessCargoTrade(
     player.location.systemId !== intent.systemId
   )
     return refuse('unavailable');
+  if (!canPublishNotice(player.feedback.notice)) return refuse('overflow');
   const raw =
     target.kind === 'station'
       ? target.commodityMarket?.rows[intent.row]
@@ -182,8 +184,7 @@ export function settleCargoTrade(
     ...player.inventory.resources,
     [quote.terms.currencyId]: player.inventory.resources[quote.terms.currencyId]! - sign * quote.amount,
   };
-  const sequence = (player.feedback.notice?.sequence ?? 0) + 1;
-  if (!Number.isSafeInteger(sequence)) return { world, refusal: 'overflow' };
+  const sequence = nextNoticeSequence(player.feedback.notice);
   const next = commitWorld({
     ...world,
     entities: world.entities.map(entity => {
