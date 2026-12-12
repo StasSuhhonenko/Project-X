@@ -81,6 +81,24 @@ describe('touch input', () => {
     expect(log).toEqual(['press old', 'press zoom', 'release old']);
   });
 
+  it('ignores a slide from a finger released by focus loss or a lift until it presses again', () => {
+    const { windowTarget, input, log, hold, held } = fixture();
+    input.hold(1, [hold('up')]);
+    input.move(1, [hold('up'), hold('left')]);
+    // The window loses focus and the browser never reports this finger's lift.
+    windowTarget.dispatchEvent(new Event('blur'));
+    input.move(1, [hold('left')]);
+    expect(held()).toEqual([]);
+    input.hold(2, [hold('down')]);
+    input.releasePointer(2);
+    input.move(2, [hold('down')]);
+    expect(log).toEqual(['press up', 'press left', 'release up', 'release left', 'press down', 'release down']);
+    // A fresh press makes the finger steer again.
+    input.hold(1, [hold('right')]);
+    input.move(1, [hold('down')]);
+    expect(held()).toEqual(['down']);
+  });
+
   it('releases everything on focus loss, a hidden page and disposal', () => {
     const { windowTarget, documentTarget, input, log, hold } = fixture();
     input.hold(1, [hold('up')]);

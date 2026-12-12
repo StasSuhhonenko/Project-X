@@ -25,6 +25,12 @@ export interface TouchInput {
    * another finger still holds them); newly held controls press.
    */
   readonly hold: (pointerId: number, holds: readonly TouchHold[]) => void;
+  /**
+   * Like `hold`, but only for a finger that is still holding: one whose press
+   * has not ended or been released by focus loss or a hidden page. A slide
+   * reported after such a release must not press anything without a new touch.
+   */
+  readonly move: (pointerId: number, holds: readonly TouchHold[]) => void;
   readonly releasePointer: (pointerId: number) => void;
   /** Release every held control whose key is not in `keys`. */
   readonly retainKeys: (keys: ReadonlySet<string>) => void;
@@ -94,6 +100,10 @@ export function createTouchInput({
       });
     if (released.some(Boolean) || pressed.some(Boolean)) notify();
   };
+  const move = (pointerId: number, holds: readonly TouchHold[]): void => {
+    if (!pointerKeys.has(pointerId)) return;
+    hold(pointerId, holds);
+  };
   const retainKeys = (keys: ReadonlySet<string>): void => {
     const dropped = [...held.keys()].filter(key => !keys.has(key));
     if (dropped.length === 0) return;
@@ -123,6 +133,7 @@ export function createTouchInput({
 
   return Object.freeze({
     hold,
+    move,
     releasePointer,
     retainKeys,
     releaseAll,
