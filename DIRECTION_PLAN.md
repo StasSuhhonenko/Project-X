@@ -91,7 +91,7 @@ before, and every later feature folder follows the same layout.
 
 **Done when:** the root has no logs, every remaining tool runs, and the plan fits on one screen.
 
-## 3. Second-game vertical slice (next)
+## 3. Second-game vertical slice (done; moved out)
 
 **Why the current engine does not fit:** the engine's core is BM1's visit world.
 A system has one planet at the local origin with stations placed around it and
@@ -110,50 +110,18 @@ the new game gets its own world model instead.
 - The engine changes through a small seam first (3a). A full shared session
   contract and save wrapper wait until both games actually need the same thing.
 
-**3a. Small seam (done and browser-accepted 2026-12-10).**
-- `src/main.tsx` is a thin host. It imports the selected module's `app.tsx`
-  through the `selected-game-app` alias and calls its `mountGame`
-  (`src/app/module-app.ts`) with the root element.
-- BM1 and the demo call `mountVisitWorldApp` (`src/app/visit-world-app.tsx`),
-  which holds the previous startup code unchanged around `App`, the app store,
-  `GameRules` and the content schema.
-- The build and module runner require `app.tsx` and `public/game/module.json`,
-  and the build also requires `renderer-policy.json`. The boundary checker lets
-  only the host import the selected module, and the packaging check finds
-  modules by their `app.tsx`.
-- `modules/cosmos-outbound` is a placeholder that validates its own
-  `module.json` and draws a Three.js scene with the engine's camera and GPU
-  resource helpers.
-- The new module reuses the generic parts as they are: the fixed-step loop, frame
-  scheduler, browser simulation lifecycle, seeded random, development checks,
-  UI input ownership and session seed. Anything else moves into the engine only
-  when both games need it.
+**Outcome.** A small engine seam came first (done 2026-12-10): `src/main.tsx`
+is a thin host that imports the selected module's `app.tsx` through the
+`selected-game-app` alias and calls its `mountGame` (`src/app/module-app.ts`).
+BM1 and the demo call `mountVisitWorldApp` (`src/app/visit-world-app.tsx`). The
+build and module runner require `app.tsx`, `public/game/module.json` and
+`renderer-policy.json`.
 
-Verified: typecheck; engine (1,063), BM1 (1,648), demo (18), Cosmos Outbound (2)
-and tool (142) tests; the boundary audit; and all three builds with their
-distribution checks. The BM1 build's chunk-size warning predates the change: the
-old 832 KB entry chunk is now a small host chunk plus a 741 KB app chunk.
-
-Done when BM1 and the demo build, pass their tests and a browser smoke check
-with no behavior change, and a placeholder module starts through the same host.
-
-**3b. Slice content.** The module is `modules/cosmos-outbound/`. Two systems,
-each with a star, a planet with a trading station, a second trading station, and
-two warp rails starting near the planet station: one to the second station and
-one to a placeholder chord port that links the systems. The player flies, rides
-the rails, docks, trades one commodity and saves. The
-[slice plan](modules/cosmos-outbound/docs/SLICE_PLAN.md) holds the full spec and
-acceptance, and the [travel model](modules/cosmos-outbound/docs/TRAVEL_MODEL.md)
-holds the travel rules. Both are local-only and not published.
-
-**Purpose:** find out which parts of the engine a second real game reuses, and
-grow the shared core only from that.
-
-**Status (2026-12-10):** implemented on branch `feature/cosmos-slice`, reviewed,
-and browser-checked by the lead: entry screen, trade, save and continue,
-cruise, both rail directions with the warp bubble, refusals mid-ride, the chord
-port into the second system, mouse steering, picking and docking. Awaiting the
-user's browser acceptance.
+The slice, Cosmos Outbound, then built two systems with warp rails, docking,
+one commodity and save/reload. It was merged in PR #8. On 2026-12-12 the user
+moved it to its own standalone repository, with the few engine utilities it used
+copied in, because the two games shared little engine code. Project-X no longer
+contains it.
 
 What the slice showed:
 - Reused unchanged: the fixed-step loop and browser simulation lifecycle, the
@@ -174,8 +142,8 @@ What the slice showed:
   scenes. The slice moves the eye back for views hundreds of kilometres wide; if
   a second caller needs that, the distance becomes a camera option.
 
-**Done when:** the slice plays end to end in the browser, and this plan lists
-what the module reused, what moved into the engine and what stayed BM1-only.
+Steps 4 and 6 below were written while the new game lived in this repository.
+Review them with the user before acting on them.
 
 ## 4. Reshape engine contracts (driven by step 3)
 
