@@ -242,14 +242,13 @@ export function planLifecycleHit(
   // Symbol-12-23015.as:3–19 updates standing when the station targeted the
   // player, or when the player was blamed outside a player-owned system.
   if (actor.targetsPlayer || (blameDeath && system.governmentId !== 16)) {
-    if (actor.governmentId === 12 || (system.governmentId !== null && actor.governmentId === system.governmentId))
+    // A null allegiance is source government 0, so it matches a null owner and
+    // a null opponent: Kardon's station takes both branches (Symbol-12-23015.as:4–9).
+    if (actor.governmentId === 12 || actor.governmentId === system.governmentId)
       addStanding(system.id, -actor.sizeClass * draw(5));
     // Independent `if`: overlapping governments take BOTH random(5) draws.
-    if (
-      (system.opposingGovernmentId !== null && actor.governmentId === system.opposingGovernmentId) ||
-      actor.governmentId === 15
-    ) {
-      tallyDelta = { mercenary: 1 }; // rep[4], Page-3-88826.as:52â€“53.
+    if (actor.governmentId === system.opposingGovernmentId || actor.governmentId === 15) {
+      tallyDelta = { mercenary: 1 }; // rep[4], Page-3-88826.as:52–53.
       addStanding(system.id, actor.sizeClass * draw(5));
     }
     standingFanoutSystemIds(actor.governmentId, context.systemGovernments).forEach(systemId =>

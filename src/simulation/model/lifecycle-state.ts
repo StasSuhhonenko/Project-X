@@ -6,6 +6,8 @@ import { NpcNavigationIntentSchema, RuntimeEntityIdSchema, SystemIdSchema } from
 import { NpcCombatStateSchema } from './npc-state';
 
 export const LifecycleRecordIdSchema = z.string().regex(/^[a-z][a-z0-9-]*$/);
+/** Pending hit intent is distinct from damage for both ships and stations. */
+export const ActorHitFlagSchema = z.number().int().nonnegative().max(100000);
 export const SystemStandingSchema = z
   .object({
     systemId: SystemIdSchema,
@@ -30,6 +32,17 @@ export function applyStandingDelta(
   if (!prior) throw new Error('Standing delta requires an existing declared scope.');
   const next = SystemStandingSchema.parse({ systemId, value: prior.value + delta });
   return applyStandingUpdates(entries, [next]);
+}
+
+/** A local command's standing change. A system may declare no standing at all;
+ * a command there changes none and never declares a scope implicitly. */
+export function applyCommandStandingDelta(
+  entries: readonly SystemStanding[],
+  systemId: number,
+  delta: number
+): readonly SystemStanding[] {
+  if (delta === 0 || !entries.some(entry => entry.systemId === systemId)) return entries;
+  return applyStandingDelta(entries, systemId, delta);
 }
 
 /** Absolute lifecycle policy output and signed deltas share one validated
@@ -87,6 +100,7 @@ export const ActiveStationVisitSchema = z
 export const StationCombatSchema = z
   .object({
     recordId: LifecycleRecordIdSchema,
+    hitFlag: ActorHitFlagSchema,
     strength: z.number().finite().positive(),
     maximumStrength: z.number().finite().positive(),
     /** Same decision history schema as mobile actors. */

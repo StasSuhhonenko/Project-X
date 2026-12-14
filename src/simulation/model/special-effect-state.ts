@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { PulsePolicySchema, SpecialWeaponDefinitionSchema } from '../contracts/special-weapon-rules';
 import { PositionSchema, PositiveDefinitionIdSchema, RuntimeEntityIdSchema, SystemIdSchema } from './entity-components';
+import { ActorHitFlagSchema } from './lifecycle-state';
 
 export const ActorSpecialStatusSchema = z
   .object({
@@ -9,7 +10,7 @@ export const ActorSpecialStatusSchema = z
     cloaked: z.boolean().default(false),
     /** A legacy hit intent is distinct from damage strength. The supported cloud
      * supplies no new strength, so this flag alone never reduces durability. */
-    hitFlag: z.number().int().nonnegative().max(100000).default(0),
+    hitFlag: ActorHitFlagSchema,
     /** Remaining skipped movement ticks; heading and stored speed are retained. */
     engineDisabledFrames: z.number().int().nonnegative().max(100000).default(0),
   })

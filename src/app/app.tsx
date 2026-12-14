@@ -27,7 +27,8 @@ import {
 } from '../features/trade/cargo-trade-view';
 import { selectPurchaseView } from '../features/trade/purchase-view';
 import { createCargoTradeIntent, createPurchaseIntent } from '../features/trade/trade-intent';
-import { createRouteIntents } from '../features/travel/route-intent';
+import { selectLocalRouteObjects } from '../features/travel/local-routes';
+import { createLocalRouteIntents, createRouteIntents } from '../features/travel/route-intent';
 import { selectRouteView } from '../features/travel/route-view';
 import { createTravelDismissIntent } from '../features/travel/travel-intent';
 import { createBrowserAudioCue } from '../platform/browser/browser-audio-cue';
@@ -501,6 +502,10 @@ function GameScene({
   // A failed departure clears the payload while the same consumer stays
   // mounted. Its next accepted click still needs a new sequence number.
   const activationSequence = useRef(0);
+  const [spatialHint, setSpatialHint] = useState('');
+  useEffect(() => {
+    if (travelPhase !== 'ready') setSpatialHint('');
+  }, [travelPhase]);
   // Pointer navigation belongs to the scene that received it. A preload, failed
   // arrival or rollback must not replay the old click in a replacement view.
   useEffect(() => {
@@ -692,6 +697,22 @@ function GameScene({
       ),
     [travel, store, sessionRevision, travelLifecycle]
   );
+  const localRouteObjects = useMemo(
+    () => (overviewWorld ? selectLocalRouteObjects(overviewWorld, gameModule.rules) : null),
+    [overviewWorld, gameModule]
+  );
+  const localPlanetId = overviewWorld?.entities.find(entity => entity.kind === 'planet')?.id;
+  useEffect(() => setSpatialHint(''), [localPlanetId]);
+  const localRouteIntents = useMemo(
+    () =>
+      createLocalRouteIntents(
+        store,
+        sessionRevision,
+        travelLifecycle.depart,
+        () => !inputAvailableRef.current || travelLifecycle.isBusy() || vesselPurchase.isBusy()
+      ),
+    [store, sessionRevision, localPlanetId, travelLifecycle, vesselPurchase]
+  );
   const routeIntents = useMemo(
     () =>
       createRouteIntents(
@@ -816,6 +837,8 @@ function GameScene({
       onViewError={onViewError}
       scenes={scenes}
       onActivate={onWorldActivate}
+      onReleaseLocalObject={gameModule.rules.localRoutes ? localRouteIntents.onReleaseObject : undefined}
+      onHint={setSpatialHint}
       publishPresentedFrame={presentedFrames.publish}
     />
   );
@@ -841,6 +864,9 @@ function GameScene({
       selectedContact={selectedContact}
       worldActivation={travelPhase === 'ready' ? worldActivation : null}
       spatialOverview={spatialOverview}
+      localRouteObjects={localRouteObjects}
+      onHailLocalStation={gameModule.rules.localRoutes ? localRouteIntents.onHailStation : undefined}
+      spatialHint={presentationInput && revealed && travelPhase === 'ready' ? spatialHint : ''}
       presentedFrameSource={presentedFrames.source}
       actorDeathSource={actorDeathSource}
       repair={repair}

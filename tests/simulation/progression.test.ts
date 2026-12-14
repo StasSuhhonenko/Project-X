@@ -300,6 +300,7 @@ describe('progression host publication', () => {
   it('unlocks the independent demo route at its exact threshold', () => {
     const world = setup().store.getState().world!;
     const context = {
+      routeKind: 'map' as const,
       origin: { x: 0, y: 0 },
       destination: { x: 1, y: 1 },
       destinationSystemId: 4,

@@ -16,7 +16,9 @@ function setup() {
   const game = createGameModule(pack, rules);
   const store = createAppStore(game);
   store.getState().startGame('earth-officer');
-  const slots = [...game.definition.systems, ...game.rules.governments!.additionalSystems!]
+  // Since C16 every source slot 1–50, including Kardon and Bajora, is a spatial system.
+  expect(game.rules.governments!.additionalSystems).toBeUndefined();
+  const slots = [...game.definition.systems]
     .filter(row => row.id <= 50)
     .sort((a, b) => a.id - b.id);
   expect(slots.map(row => row.id)).toEqual(Array.from({ length: 50 }, (_, index) => index + 1));

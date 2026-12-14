@@ -399,10 +399,6 @@ export const GameModuleSchema = z
       unique(lifecycle.spawnShipDefinitionIds, 'lifecycle.spawnShipDefinitionIds');
       lifecycle.stationRecords.forEach((record, index) => {
         const system = module.systems.find(candidate => candidate.id === record.homeSystemId);
-        // The current lifecycle rule context requires an owning government.
-        // Stationless unowned worlds grant no combat or generation capability.
-        if (system?.governmentId === null)
-          fail(['lifecycle', 'stationRecords', index], 'Station lifecycle requires an owned home system.');
         if (
           !system?.stations.some(
             station =>

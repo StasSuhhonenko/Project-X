@@ -9,15 +9,15 @@ import { applyProgressionDelta, createProgressionState } from '@engine/simulatio
 import { selectPlayerEntity } from '@engine/simulation/model/world-state';
 import { selectProgressionView } from '@engine/ui/progression-view';
 import { selectSystemStandingView } from '@engine/ui/system-standing-view';
+import { createCommunicationController } from '../features/communication/ui/communication-controller';
+import { canAccessHail, planetHailRefusal, requestContactHail } from '../features/contact/ui/hail-access';
+import { resolveProgression } from '../features/progression/progression-rules';
+import { getTravelRestriction } from '../features/travel/travel-restrictions';
+import { isSourceMapFuelRefusal } from '../features/travel/ui/map/map-read-model';
 import pack from '../public/game/module.json';
 import spatial from '../public/game/spatial.json';
 import { rules } from '../rules';
 import { createStatusReadModel, galacticPrestige, statusTitle } from '../shell/hud/status-read-model';
-import { createCommunicationController } from '../features/communication/ui/communication-controller';
-import { canAccessHail, planetHailRefusal, requestContactHail } from '../features/contact/ui/hail-access';
-import { getTravelRestriction } from '../features/travel/travel-restrictions';
-import { isSourceMapFuelRefusal } from '../features/travel/ui/map/map-read-model';
-import { resolveProgression } from '../features/progression/progression-rules';
 
 const game = createGameModule(pack, rules);
 const definition = game.definition.progression!;
@@ -123,6 +123,7 @@ describe('Progression displays and access checks', () => {
   it.each([32, 33, 34, 12])('shares nebula threshold with presentation for system %s', destinationSystemId => {
     [99.999, 100].forEach(navigation => {
       const context = {
+        routeKind: 'map' as const,
         destinationSystemId,
         progression: { ...captain, experience: { ...captain.experience, navigation } },
         origin: { x: 0, y: 0 },

@@ -29,6 +29,7 @@ const constructionAnimationProvenance = readLocalJson(
 const shipyardProvenance = readLocalJson('modules/bm1/recovery/ui/shipyard-provenance.json');
 const hudProvenance = readLocalJson('modules/bm1/recovery/ui/hud-provenance.json');
 const terminalProvenance = readLocalJson('modules/bm1/recovery/ui/terminal-provenance.json');
+const tacticalProvenance = readLocalJson('modules/bm1/recovery/ui/tactical-provenance.json');
 
 const spatial = PixiSpatialConfigurationSchema.parse(spatialData);
 
@@ -36,6 +37,9 @@ const { planAssetLayout } = requireLocal('modules/bm1/recovery/stage-asset-layou
 const root = path.resolve('modules/bm1/public/game');
 /** Victory reward hulls staged after the historical layout snapshot. */
 const REWARD_HULL_IDS = [60, 61, 62, 63, 64, 65, 66];
+// C16 special systems and the structures first staged with them.
+const SPECIAL_SYSTEM_IDS = [33, 47, 51, 52];
+const SPECIAL_STRUCTURE_IDS = [82, 85];
 const hash = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
 describe('descriptive publication layout', () => {
@@ -53,6 +57,8 @@ describe('descriptive publication layout', () => {
     // tools/hud-panel-composition.test.cjs against the compiled reference.
     hudProvenance.files.forEach((file: HashedFile) => originals.set(`assets/hud/${file.file}`, file.sha256));
     commerceProvenance.files.forEach((file: HashedFile) => originals.set(`assets/commerce/${file.file}`, file.sha256));
+    // Target pictures added after the move-only snapshot (the Sphere and the generator).
+    tacticalProvenance.files.forEach((file: HashedFile) => originals.set(`assets/tactical/${file.file}`, file.sha256));
     // Reviewed artwork corrections supersede the historical move-only snapshot;
     // retain that snapshot and authenticate the current source-derived bytes.
     contactProvenance.files.forEach((file: HashedFile) => originals.set(`assets/contact/${file.file}`, file.sha256));
@@ -94,6 +100,16 @@ describe('descriptive publication layout', () => {
         ).sourceSha256
       )
     );
+    // Special locations publish two wormhole layers and the opening sound as original
+    // bytes, and convert the station frames and the nebula shape to SVG. Their
+    // provenance already records published paths, so key them by source path.
+    const sourceOf = new Map(Object.entries(paths).map(([source, target]) => [target, source]));
+    const special = provenance.specialLocations;
+    [
+      ...special.wormhole.layers.map(({ image, sha256 }: { image: string; sha256: string }) => ({ file: image, sha256 })),
+      { file: special.sound.image, sha256: special.sound.sha256 },
+      ...special.generatedImages,
+    ].forEach(({ file, sha256 }: HashedFile) => originals.set(sourceOf.get(file)!, sha256));
     Object.entries(paths).forEach(([source, target]) =>
       expect(hash(path.join(root, target))).toBe(originals.get(source))
     );
@@ -141,12 +157,21 @@ describe('descriptive publication layout', () => {
       ...originalVisuals
     } = spatial.visuals;
     const { version: oldVersion, ...old } = remap(before) as typeof staged;
+    // C16 adds the special systems, their station records and the type 82/85 art;
+    // the archived layout evidence predates them.
+    const specialRecordIds = new Set(
+      current.lifecycle.stationRecords
+        .filter(record => SPECIAL_SYSTEM_IDS.includes(record.homeSystemId))
+        .map(record => record.id)
+    );
     expect({
       ...current,
       // Strength and replacement declarations have separate policy coverage.
       // This comparison pins the station records and artwork.
       lifecycle: {
         ...current.lifecycle,
+        mutableStationRecordIds: current.lifecycle.mutableStationRecordIds.filter(id => !specialRecordIds.has(id)),
+        stationRecords: current.lifecycle.stationRecords.filter(record => !specialRecordIds.has(record.id)),
         strengthSystemIds: old.lifecycle.strengthSystemIds,
         spawnShipDefinitionIds: old.lifecycle.spawnShipDefinitionIds,
       },
@@ -165,7 +190,7 @@ describe('descriptive publication layout', () => {
       }),
       starField: spatial.starField,
       viewport: { ...spatial.viewport, zoom: { ...spatial.viewport.zoom, levels: gameplayZoomLevels } },
-      systems: systems.map(system => ({
+      systems: systems.filter(system => !SPECIAL_SYSTEM_IDS.includes(system.id)).map(system => ({
         ...system,
         // Compare Vulcan against the archived provisional planet origin.
         planet:
@@ -179,7 +204,11 @@ describe('descriptive publication layout', () => {
       schemaVersion: before.schemaVersion,
       visuals: {
         ...originalVisuals,
-        entities: originalVisuals.entities.filter(visual => !REWARD_HULL_IDS.includes(visual.entityDefinitionId)),
+        entities: originalVisuals.entities.filter(
+          visual =>
+            !REWARD_HULL_IDS.includes(visual.entityDefinitionId) &&
+            !SPECIAL_STRUCTURE_IDS.includes(visual.entityDefinitionId)
+        ),
         weaponBeams: originalVisuals.weaponBeams
           .filter(visual => visual.weaponDefinitionId === 1)
           .map(visual => ({ ...visual, durationFrames: 4 })),

@@ -68,7 +68,8 @@ describe('bounded original map presentation', () => {
     expect(hover.texts.planet1).toBe('Earth');
     expect(hover.texts.planet12).toBe('Vulcan');
     expect(hover.texts.planet37).toBe('Worf');
-    expect(hover.texts.planet47).toBe('');
+    // Bajora has been a spatial system since C16, so its marker is named.
+    expect(hover.texts.planet47).toBe('Bajora');
     expect(createMapReadModel(route, null, 'current').text).toBe('You are currently in the Earth system.');
     expect(createMapReadModel(route, 1, 'current', 0, gameModule.definition.governments).text).toContain(
       'You are currently in this system. Government:'

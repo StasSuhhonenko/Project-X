@@ -144,7 +144,11 @@ export function settlePlanetEvents(facts: ArrivalFacts, pass: ArrivalPass): Arri
       ];
       notify('government-collapsed', messages[variant]!);
       [...stations]
-        .filter(row => row.systemId === systemId)
+        // Collapse preserves the original Sphere row, regardless of its current owner.
+        .filter(
+          row =>
+            row.systemId === systemId && !(row.rowRef.kind === 'authored' && row.rowRef.id === 'bm1-station-record-001')
+        )
         .forEach(station => {
           if (stations.includes(station)) destroy(station);
         });

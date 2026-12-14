@@ -103,11 +103,8 @@ describe('BM1 surface crowning policy', () => {
     ).toBeNull();
   });
 
-  it('binds both nonspatial source defaults and checks Bajora standing for its government', () => {
-    expect(governments.additionalSystems).toEqual([
-      { id: 33, governmentId: null, opposingGovernmentId: null },
-      { id: 47, governmentId: 4, opposingGovernmentId: 3 },
-    ]);
+  it('checks Bajora standing for its government now that Kardon and Bajora are spatial', () => {
+    expect(governments.additionalSystems).toBeUndefined();
     const input = facts();
     const systems = input.systems.map(row => ({ ...row, governmentId: 4 }));
     expect(crown({ ...input, systems })?.assignment).toBeDefined();

@@ -4,42 +4,47 @@
 import type { ComponentProps } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
+import type { ContractOfferRef } from '@engine/features/missions/mission-state';
+import type { MissionView } from '@engine/features/missions/mission-view';
+import type { CommodityMarketView, ResourceSalesView } from '@engine/features/trade/cargo-trade-view';
+import type { CargoTradeIntent, CargoTradeRefusal } from '@engine/features/trade/cargo-transactions';
+import type { PurchaseView } from '@engine/features/trade/purchase-view';
+import type {
+  ResourcePurchaseIntent,
+  ResourcePurchaseResult,
+  ResourceSaleIntent,
+} from '@engine/features/trade/trade-rules';
 import { eventHasUiInputOwner } from '@engine/platform/keyboard/ui-input-ownership';
 import type { PixiSceneDefinition as GameModuleDefinition } from '@engine/rendering/pixi/configuration';
-import type { ResourcePurchaseIntent, ResourcePurchaseResult, ResourceSaleIntent } from '@engine/features/trade/trade-rules';
 import type { EquipmentIntent } from '@engine/simulation/features/equipment';
 import type { FleetAcquisitionIntent, FleetReleaseIntent } from '@engine/simulation/features/fleet';
 import type { VesselPurchaseIntent } from '@engine/simulation/features/vessel-purchase';
-import type { CargoTradeIntent, CargoTradeRefusal } from '@engine/features/trade/cargo-transactions';
-import type { ContractOfferRef } from '@engine/features/missions/mission-state';
-import type { CommodityMarketView, ResourceSalesView } from '@engine/features/trade/cargo-trade-view';
 import type { PlanetContactView, SelectedContactView } from '@engine/ui/contact-view';
 import type { EquipmentView } from '@engine/ui/equipment-view';
 import type { FleetView } from '@engine/ui/fleet-view';
-import type { MissionView } from '@engine/features/missions/mission-view';
 import type { PlayerSpatialView } from '@engine/ui/player-spatial-view';
-import type { PurchaseView } from '@engine/features/trade/purchase-view';
 import type { RepairView } from '@engine/ui/repair-view';
 import type { WorldActivation } from '@engine/ui/spatial-overview-view';
 import type { SystemStandingView } from '@engine/ui/system-standing-view';
 import type { VesselOfferView } from '@engine/ui/vessel-purchase-view';
-import { worldToSourceStage } from '../../../world/source-geometry';
-import { commerceAsset, commerceIcon } from '../../trade/ui/commerce-content';
-import type { ContactConstructionProps } from '../../construction/ui/plan-offers';
 import { DeferredPanel, type PanelBusyChange } from '../../../shell/deferred-panel';
-import { equipmentAsset, equipmentContent } from '../../equipment/ui/equipment-content';
 import { displayedStep } from '../../../shell/frame-step';
 import { equipmentSalePanel, merchantPanel, shipyardPanel } from '../../../shell/panel-loaders';
-import { shipyardAsset, shipyardContent } from '../../shipyard/ui/shipyard-content';
 import { usePresentationClock } from '../../../shell/use-presentation-clock';
+import { worldToSourceStage } from '../../../world/source-geometry';
+import { isWormholeGenerator } from '../../construction/construction-rules';
+import type { ContactConstructionProps } from '../../construction/ui/plan-offers';
+import { equipmentAsset, equipmentContent } from '../../equipment/ui/equipment-content';
+import { MissionPanel, missionPanelAssets } from '../../missions/ui/mission-panel';
+import { shipyardAsset, shipyardContent } from '../../shipyard/ui/shipyard-content';
+import { requestStationShipPreview } from '../../shipyard/ui/station-ship-offers';
+import { commerceAsset, commerceIcon } from '../../trade/ui/commerce-content';
 import { ContactArtwork } from './contact-artwork';
 import { contactAsset, contactContent } from './contact-content';
 import { createContactController } from './contact-controller';
 import { CONTACT_LAYOUT as layout } from './contact-layout';
 import { createContactReadModel } from './contact-read-model';
 import { fleetHailDeployment, requestContactHail } from './hail-access';
-import { MissionPanel, missionPanelAssets } from '../../missions/ui/mission-panel';
-import { requestStationShipPreview } from '../../shipyard/ui/station-ship-offers';
 
 /** Merchant quotes, trade feedback and optional planet resource exchange. */
 export interface ContactCommerceProps {
@@ -177,6 +182,12 @@ export function ContactPresentation({
       if (contact.kind === 'npc-ship' && fleetHailDeployment(contact.id, fleet)) {
         controller.close();
         onHailOwnedShip?.(contact.id);
+        return;
+      }
+      // Page-1-25841.as:988-994 routes type 85 before ordinary station access.
+      if (contact.kind === 'station' && isWormholeGenerator(contact.definitionId)) {
+        controller.close();
+        onHailStation?.(contact);
         return;
       }
       requestContactHail(
@@ -492,9 +503,7 @@ export function ContactPresentation({
                   : undefined
               }
               onOpenEquipmentSale={
-                model.kind === 'planet' &&
-                equipment &&
-                (planetContact?.populationBillions ?? 0) > 0
+                model.kind === 'planet' && equipment && (planetContact?.populationBillions ?? 0) > 0
                   ? () => setSaleOpen(true)
                   : undefined
               }

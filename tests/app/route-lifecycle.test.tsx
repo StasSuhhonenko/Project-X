@@ -59,6 +59,14 @@ const flush = async () => {
 };
 
 describe('module route intents through host travel lifecycle', () => {
+  it('omits local route inputs and facts when the selected module has no capability', () => {
+    const { props } = mount();
+    expect(props.localRouteObjects).toBeNull();
+    expect(props.onHailLocalStation).toBeUndefined();
+    expect(
+      (props.viewport as ReactElement<{ onReleaseLocalObject?: unknown }>).props.onReleaseLocalObject
+    ).toBeUndefined();
+  });
   it('shows committed destination player paint before any Continue acknowledgment', async () => {
     let finish!: () => void;
     prepare.mockImplementation(

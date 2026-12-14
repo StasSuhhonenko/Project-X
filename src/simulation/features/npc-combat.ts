@@ -410,10 +410,32 @@ function decideActor(
     (candidate, shot) => settleBeam(candidate, npc, vessel, shot, input),
     emitted
   );
-  if (settled.status !== 'active' || !decision.departure) return settled;
+  if (settled.status !== 'active') return settled;
   // A beam settled above may already have destroyed this actor in crossfire.
-  if (!selectWorldEntity(settled, npc.id)) return settled;
-  return beginActorDeparture(settled, npc.id, decision.departure);
+  const actor = selectWorldEntity(settled, id);
+  if (!actor || !isDecisionActor(actor)) return settled;
+  if (decision.departure) return beginActorDeparture(settled, id, decision.departure);
+  if (actorCombat(npc).alert !== 'combat') return settled;
+  const flag = actor.kind === 'npc-ship' ? actor.specialStatus.hitFlag : actor.combat.hitFlag;
+  if (flag <= 0) return settled;
+  // Movement runs in a later shared pass. Settle now so the next actor's
+  // targeting writes and beams cannot change this turn's attribution or draw.
+  const catalog = createLifecycleDefinitions(input.definitions);
+  const hit = prepareActorHit(
+    settled,
+    id,
+    { kind: 'player' },
+    0,
+    null,
+    selectPlayerEntity(settled).location.position,
+    settled.cameraZoom,
+    input.rules,
+    catalog,
+    input.systems ?? [],
+    input.lifecycle,
+    'hit-only'
+  );
+  return applyLifecycleHit(settled, hit, catalog, input.progression);
 }
 
 /** Apply the movement pass and the deferred engine-disable countdown. */
@@ -440,7 +462,6 @@ function applyNpcMovement(
         navigation: { ...actor.navigation, targetOffset: update.movement.targetOffset },
         specialStatus: {
           ...actor.specialStatus,
-          hitFlag: 0,
           engineDisabledFrames: Math.max(0, actor.specialStatus.engineDisabledFrames - 1),
         },
       };

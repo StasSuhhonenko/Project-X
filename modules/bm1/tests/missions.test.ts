@@ -75,10 +75,6 @@ describe('Mission generation and source index joins', () => {
         });
         expect(result.randomState).toBe(state);
         expect(result.surfaceMissionIndex).toBe(index);
-        if ([33, 47].includes(destination)) {
-          expect(result.planetOffer).toBeNull();
-          return;
-        }
         expect(result.planetOffer).toEqual({
           tons,
           goodsId: game.definition.commerce!.goods[goodsIndex]!.id,
@@ -90,8 +86,8 @@ describe('Mission generation and source index joins', () => {
       });
     }
   );
-  it('authenticates all50 destination joins, preserves Konae ID26 and explicitly excludes unavailable33/47', () => {
-    expect(missionData.destinations.filter(d => d.systemId === null).map(d => d.sourceIndex)).toEqual([33, 47]);
+  it('authenticates all50 destination joins, including Kardon and Bajora, and preserves Konae ID26', () => {
+    expect(missionData.destinations.filter(d => d.systemId === null)).toEqual([]);
     expect(missionData.destinations[25]).toEqual({ sourceIndex: 26, sourceName: 'Konael', systemId: 26 });
     [1, 29, 32, 34].forEach(id => expect(missionData.destinations[id - 1]!.systemId).toBe(id));
     [33, 47].forEach(destination => {
@@ -101,7 +97,7 @@ describe('Mission generation and source index joins', () => {
         return nextRandomInteger(state, 50).value + 1 === destination;
       })!;
       expect(seed).toBeDefined();
-      expect(missions.createVisitMissions(context(seed)).planetOffer).toBeNull();
+      expect(missions.createVisitMissions(context(seed)).planetOffer?.destinationSystemId).toBe(destination);
     });
   });
   it.each([1, 99, 0xffffffff])(

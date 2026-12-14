@@ -20,6 +20,8 @@ import { sellResource } from '../features/trade/resource-sale';
 import { purchaseCargo } from '../features/trade/trade';
 import type { ResourcePurchaseIntent, ResourcePurchaseResult, ResourceSaleIntent } from '../features/trade/trade-rules';
 import { travelToSelectedDestination } from '../features/travel/travel';
+import type { AcceptedLocalRoute } from '../features/travel/travel';
+import { LocalRouteIntentSchema, type LocalRouteIntent } from '../features/travel/travel-request';
 import { assertSaveable, createSaveSnapshot, parseSaveSnapshot, type SaveSnapshot } from '../persistence/save-snapshot';
 import type { DestinationSelectionIntent } from '../simulation/commands/destination-selection';
 import type { PlayerControls } from '../simulation/commands/player-controls';
@@ -111,7 +113,7 @@ export interface AppActions {
   advanceWorld(controls: Readonly<PlayerControls>): void;
   selectTarget(targetId: string | null): void;
   selectDestination(intent: DestinationSelectionIntent): void;
-  travelToSelectedDestination(): WorldState | null;
+  travelToSelectedDestination(intent?: LocalRouteIntent, accepted?: AcceptedLocalRoute): WorldState | null;
   /** Revert only the exact arrival published by the last travel command. */
   rollbackFailedTravel(arrival: WorldState): void;
   finishTravel(arrival: WorldState): void;
@@ -366,22 +368,36 @@ export function createAppStore(gameModule: GameModule, options: AppStoreOptions 
       set({ world: next });
       return true;
     },
-    travelToSelectedDestination: () => {
+    travelToSelectedDestination: (intent, accepted) => {
       const world = activeWorld(get);
       if (!world) return null;
+      if (intent) {
+        const parsed = LocalRouteIntentSchema.safeParse(intent);
+        if (!parsed.success || parsed.data.sessionRevision !== get().sessionRevision) return null;
+        intent = parsed.data;
+      }
       const vessel = requireActiveVessel(world, 'Active travel vessel definition is unavailable.');
-      let next = travelToSelectedDestination(world, {
-        content: definition.content,
-        governments: definition.governments,
-        systems: definition.systems,
-        progression: definition.progression,
-        vessel,
-        rules,
-        resourceIds: definition.resources.map(resource => resource.id),
-        daysPerMajor: definition.calendar.daysPerMajor,
-        lifecycle: definition.lifecycle,
-      });
+      let next = travelToSelectedDestination(
+        world,
+        {
+          content: definition.content,
+          governments: definition.governments,
+          systems: definition.systems,
+          progression: definition.progression,
+          vessel,
+          rules,
+          resourceIds: definition.resources.map(resource => resource.id),
+          daysPerMajor: definition.calendar.daysPerMajor,
+          lifecycle: definition.lifecycle,
+        },
+        intent ?? { kind: 'selected-map' },
+        accepted
+      );
       if (next === world) return null;
+      if (intent && next.entities.find(entity => entity.kind === 'planet')?.id === intent.originPlanetEntityId) {
+        set({ world: next });
+        return null;
+      }
       next = initializeSystemVisit(next, gameModule, get().activeStartId);
       if (rules.production) assertSaveable(next, get().activeStartId!, gameModule);
       publishTransition({ kind: 'arrival', before: world, after: next }, get, set);

@@ -1,0 +1,85 @@
+{
+  "sourceSha256": "6a9bb2cd1a4ed50c7e3a59dc3395c9f254e789247eb584752fbdfcbd17b163b0",
+  "wormhole": {
+    "bounds": {
+      "left": -156.5,
+      "top": -157,
+      "right": 156.45,
+      "bottom": 157
+    },
+    "layers": [
+      {
+        "image": "assets/wormhole-outer.png",
+        "nativeSize": {
+          "width": 312,
+          "height": 312
+        },
+        "pivot": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "transform": {
+          "a": 1,
+          "b": 0,
+          "c": 0,
+          "d": 1,
+          "tx": 0.45,
+          "ty": 1
+        },
+        "rotationDegreesPerTick": -5
+      },
+      {
+        "image": "assets/wormhole-outer.png",
+        "nativeSize": {
+          "width": 312,
+          "height": 312
+        },
+        "pivot": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "transform": {
+          "a": 1,
+          "b": 0,
+          "c": 0,
+          "d": 1,
+          "tx": -0.5,
+          "ty": -1
+        },
+        "rotationDegreesPerTick": 2
+      },
+      {
+        "image": "assets/wormhole-inner.png",
+        "nativeSize": {
+          "width": 116,
+          "height": 116
+        },
+        "pivot": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "transform": {
+          "a": 0.6536865234375,
+          "b": 0,
+          "c": 0,
+          "d": 0.6536865234375,
+          "tx": -1.5,
+          "ty": 0
+        },
+        "rotationDegreesPerTick": 8,
+        "interactive": true
+      }
+    ],
+    "openingSound": "assets/wormhole-open.wav"
+  },
+  "nebula": {
+    "image": "assets/screen-nebula.svg",
+    "bounds": {
+      "left": -0.3,
+      "top": -112.7,
+      "right": 602.35,
+      "bottom": 452.3
+    },
+    "opacity": 0.25
+  }
+}

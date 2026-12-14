@@ -2,6 +2,41 @@
 
 ## Boundary and ownership
 
+Special locations use `tools/recover-bm1-special-locations.cjs` and
+`recovery/stage-special-locations.cjs`. They add systems 33, 47, 51 and 52 and
+authored station rows 1, 2, 152–154, 165 and 166 without changing earlier placement
+identities. The distribution contains all 52 systems and 166 station rows.
+Systems 51 and 52 have no map geometry. Mission and fleet destinations remain
+the source domain 1–50. The earlier ordinary-batch exclusion lists are preserved
+as historical recovery evidence, not current runtime exclusions.
+
+`features/population/special-lifecycle-data.json` extends the existing lifecycle
+census. Kardon's station retains null allegiance, representing source government
+zero. The authenticated compiled death fixture confirms two independent standing
+draws, the mercenary tally, standing fan-out to current government-zero slots,
+local blame clamping, signed strength loss and ten fallback defender requests.
+Fallback draws use the absent government-zero roster and emit Independent ships.
+The original standing scope remains 1–51: hidden system 52 gains no fabricated
+standing default. Collapse alone exempts authored row 1, The Sphere; ordinary
+attacks and other type-82 stations retain their destruction behavior.
+
+Symbol 10 frames 82 and 85 are authenticated against their selector enclosures
+and complete bitmap matrices. Frame 82 uses Media 194. Frame 85 combines Media
+148 with a nonuniform scale and Media 284; its staged SVG preserves both children.
+Symbol 145's rotating children use Media 148/149, with recovered child transforms,
+registrations and bounds. `world/special-location-art.json` is the maintained
+runtime projection, verified during staging. Full source joins and hashes live
+under `recovery/provenance.json.specialLocations`.
+
+The `nebula` linkage belongs to Symbol 96 (`screennebula`), whose vector contours
+are staged as `assets/backgrounds/screen-nebula.svg`, with source opacity 25%.
+Media 28 (`nebula.gif`) is a separate unused bitmap and stays in the preserved
+analysis evidence. Media 281's authenticated `wormholeopen` linkage is published
+as `assets/audio/wormhole-open.wav`. The original `BROKENMIRROR.swf` header is
+SWF version 6, so an undefined map name for station destination 52 produces an
+empty scan label. Its local system name remains Pirates Haven. Source geometry
+and content recovery do not establish native rendering or playback parity.
+
 The seven interstellar system-marker selections are prepared from Symbol 4's
 complete source timeline, preserving radial gradients and registrations. The
 [map artwork note](ui/UI_TARGET_MAP_ARTWORK_RECOVERY.md#prepared-system-marker-selections)

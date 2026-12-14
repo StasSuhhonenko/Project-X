@@ -3,9 +3,9 @@
 import { useId } from 'react';
 import { worldToScreen } from '@engine/rendering/shared/world-camera';
 import { usePresentedFrame } from '@engine/ui/use-presented-frame';
-import type { GameplayPresentationProps } from '../presentation-contract';
 import { EquippedIcons } from '../../features/equipment/ui/equipment-hud';
 import { HudGlyphField } from '../hud/hud-glyphs';
+import type { GameplayPresentationProps } from '../presentation-contract';
 import { MinimapMarker } from './minimap-marker';
 import { viewportAsset, viewportContent } from './viewport-content';
 
@@ -15,9 +15,13 @@ export function ViewportPresentation({
   hud,
   definition,
   spatialOverview = [],
+  localRouteObjects = [],
   presentedFrameSource,
   equipment = null,
-}: Pick<GameplayPresentationProps, 'hud' | 'definition' | 'spatialOverview' | 'presentedFrameSource' | 'equipment'>) {
+}: Pick<
+  GameplayPresentationProps,
+  'hud' | 'definition' | 'spatialOverview' | 'localRouteObjects' | 'presentedFrameSource' | 'equipment'
+>) {
   const clip = useId();
   const resources: Readonly<Record<string, number>> = {
     hudlatinum: hud.resources.latinum ?? 0,
@@ -53,6 +57,7 @@ export function ViewportPresentation({
         <MinimapMarkers
           definition={definition}
           spatialOverview={spatialOverview}
+          localRouteObjects={localRouteObjects}
           presentedFrameSource={presentedFrameSource}
           zoom={hud.zoom}
         />
@@ -67,22 +72,40 @@ export function ViewportPresentation({
 function MinimapMarkers({
   definition,
   spatialOverview,
+  localRouteObjects,
   presentedFrameSource,
   zoom,
-}: Pick<GameplayPresentationProps, 'definition' | 'presentedFrameSource'> &
+}: Pick<GameplayPresentationProps, 'definition' | 'presentedFrameSource' | 'localRouteObjects'> &
   Required<Pick<GameplayPresentationProps, 'spatialOverview'>> & { readonly zoom: number }) {
   const frame = usePresentedFrame(presentedFrameSource);
-  return spatialOverview.map(entity => {
-    const position = frame?.relativePositions[entity.id] ?? { x: entity.relativeX, y: entity.relativeY };
-    const screen = worldToScreen(position, { x: 0, y: 0 }, definition.viewport, frame?.zoom ?? zoom);
+  const localMarkers = (localRouteObjects ?? []).map(({ object, position, playerPosition }) => {
+    const screen = worldToScreen(position, frame?.camera ?? playerPosition, definition.viewport, frame?.zoom ?? zoom);
     return (
       <MinimapMarker
-        key={`${entity.id}-${entity.selected}`}
-        entity={entity}
+        key={'local-' + object.id}
+        entity={{ id: object.id, kind: 'local-object', selected: false }}
         x={screen.x}
         y={screen.y}
         framesPerSecond={definition.framesPerSecond}
       />
     );
   });
+  return (
+    <>
+      {localMarkers}
+      {spatialOverview.map(entity => {
+        const position = frame?.relativePositions[entity.id] ?? { x: entity.relativeX, y: entity.relativeY };
+        const screen = worldToScreen(position, { x: 0, y: 0 }, definition.viewport, frame?.zoom ?? zoom);
+        return (
+          <MinimapMarker
+            key={`${entity.id}-${entity.selected}`}
+            entity={entity}
+            x={screen.x}
+            y={screen.y}
+            framesPerSecond={definition.framesPerSecond}
+          />
+        );
+      })}
+    </>
+  );
 }

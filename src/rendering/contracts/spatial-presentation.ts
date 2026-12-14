@@ -28,6 +28,8 @@ export interface SpatialStateSource {
 export interface SpatialIntents {
   selectTarget(id: string | null): void;
   activate(contact: SpatialActivation | null): void;
+  releaseLocalObject?(objectId: string): void;
+  hint?(text: string): void;
 }
 /** A synchronous copy of the displayed frame and where it was on screen. */
 export interface SpatialStill {

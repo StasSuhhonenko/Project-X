@@ -6,7 +6,7 @@ export const crown: NonNullable<GovernmentRules['crown']> = facts => {
   const active = facts.systems.find(row => row.systemId === facts.systemId);
   if (!active) throw Error('Crowning requires the active system government.');
   const standing = facts.standing.find(row => row.systemId === facts.systemId);
-  if (!standing) throw Error('Crowning requires declared system standing.');
+  if (!standing) return null;
   if (standing.value <= 100) return null;
   const systems = facts.systems.filter(row => row.systemId >= 1 && row.systemId <= 50);
   if (

@@ -7,6 +7,7 @@ import type { CargoHoldView, CommodityMarketView, ResourceSalesView } from '../f
 import type { CargoTradeIntent, CargoTradeRefusal } from '../features/trade/cargo-transactions';
 import type { PurchaseView } from '../features/trade/purchase-view';
 import type { ResourcePurchaseIntent, ResourcePurchaseResult, ResourceSaleIntent } from '../features/trade/trade-rules';
+import type { LocalRouteObjectFacts } from '../features/travel/local-route-rules';
 import type { RouteErrorKind, RoutePhase, RouteView } from '../features/travel/route-view';
 import type { TravelPresentationView } from '../features/travel/travel-presentation-view';
 import type { PresentedFrameSource } from '../rendering/contracts/presented-frame';
@@ -100,6 +101,9 @@ export interface GameplayPresentationProps {
   /** One validated pointer activation; sequence distinguishes repeated clicks. */
   readonly worldActivation?: WorldActivation | null;
   readonly spatialOverview?: SpatialOverview;
+  readonly localRouteObjects?: readonly LocalRouteObjectFacts[] | null | undefined;
+  readonly onHailLocalStation?: ((stationEntityId: string) => void) | undefined;
+  readonly spatialHint?: string;
   /** Optional display-rate geometry. Subscribe only in overlays that need it. */
   readonly presentedFrameSource?: PresentedFrameSource | undefined;
   /** Every completed publication, for optional module death artwork. */

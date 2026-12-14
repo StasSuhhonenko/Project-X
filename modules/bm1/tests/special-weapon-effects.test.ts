@@ -176,6 +176,38 @@ describe('Primary-channel special weapon effects', () => {
     expect(test.world().specialEffects[0]).toMatchObject({ cursor: 10, scalePercent: 20.5 });
   });
 
+  it('coalesces overlapping Thaleron clouds into a saved station flag without direct retaliation or damage', () => {
+    const test = fixture(26, 5000);
+    const snapshot = test.store.getState().captureSaveSnapshot();
+    const station = snapshot.world.entities.find(entity => entity.kind === 'station' && entity.combat)!;
+    test.store.getState().restoreSaveSnapshot({
+      ...snapshot,
+      world: parseWorldState({
+        ...snapshot.world,
+        entities: snapshot.world.entities.map(entity =>
+          entity.kind === 'player-ship'
+            ? { ...entity, location: { ...entity.location, position: station.location.position } }
+            : entity
+        ),
+      }),
+    });
+    test.fire();
+    test.step();
+    const first = test.world().entities.find(entity => entity.id === station.id)!;
+    expect(first).toMatchObject({ combat: { hitFlag: 100 } });
+    test.fire();
+    test.step();
+    const overlapping = test.world().entities.find(entity => entity.id === station.id)!;
+    expect(overlapping).toMatchObject({ combat: { hitFlag: 100 } });
+    if (station.kind !== 'station' || first.kind !== 'station' || overlapping.kind !== 'station')
+      throw Error('Expected station');
+    expect(overlapping.combat!.strength).toBe(station.combat!.strength);
+    expect(overlapping.combat!.state).toEqual(station.combat!.state);
+    expect(overlapping.combat!.navigation).toEqual(station.combat!.navigation);
+    test.store.getState().restoreSaveSnapshot(test.store.getState().captureSaveSnapshot());
+    expect(test.world().entities.find(entity => entity.id === station.id)).toEqual(overlapping);
+  });
+
   it('starts tractor resetting atage2, persists its target and ends atage62', () => {
     const test = fixture(25);
     test.store.getState().selectTarget(test.npcId);

@@ -34,7 +34,12 @@ export function createScenePreparation(
   const entries: Record<Slot, Entry | null> = { visit: null, destination: null };
   // Retain the seed across remounts/refits. Preflight has its own entry and
   // lease so a failed departure leaves the origin view and its input usable.
-  let visit: { readonly sessionRevision: number; readonly systemId: number; readonly seed: number } | null = null;
+  let visit: {
+    readonly sessionRevision: number;
+    readonly systemId: number;
+    readonly planetEntityId: string;
+    readonly seed: number;
+  } | null = null;
   const releaseUnused = (entry: Entry) => {
     if (!entry.owner || entry.references > 0 || entry.released) return;
     entry.released = true;
@@ -61,9 +66,15 @@ export function createScenePreparation(
     const systemId = player.location.systemId;
     if (visit?.sessionRevision !== sessionRevision) {
       if (visit) cancel();
-      visit = { sessionRevision, systemId: selectPlayerEntity(live ?? world).location.systemId, seed: cosmeticSeed() };
+      visit = {
+        sessionRevision,
+        systemId: selectPlayerEntity(live ?? world).location.systemId,
+        planetEntityId: (live ?? world).entities.find(entity => entity.kind === 'planet')!.id,
+        seed: cosmeticSeed(),
+      };
     }
-    const slot: Slot = systemId === visit.systemId ? 'visit' : 'destination';
+    const planetEntityId = world.entities.find(entity => entity.kind === 'planet')!.id;
+    const slot: Slot = systemId === visit.systemId && planetEntityId === visit.planetEntityId ? 'visit' : 'destination';
     const key = `${sessionRevision}:${systemId}:${player.definitionId}`;
     return { slot, key, systemId, world, visit };
   };
@@ -123,14 +134,15 @@ export function createScenePreparation(
       visit = {
         sessionRevision: destination.sessionRevision,
         systemId,
+        planetEntityId: world.entities.find(entity => entity.kind === 'planet')!.id,
         seed: destination.cosmeticSeed,
       };
     },
     projectPlayer: (world: WorldState) => spatial.projectPlayer?.(world) ?? null,
     /** Explicit preflight always creates a new operation, including same-hull refit. */
-    prepare: async (world: WorldState): Promise<void> => {
+    prepare: async (world: WorldState, purpose: 'replacement' | 'travel' = 'replacement'): Promise<void> => {
       const identity = identify(world);
-      const entry = begin(identity);
+      const entry = begin(purpose === 'travel' ? { ...identity, slot: 'destination' } : identity);
       await entry.pending;
       if (entry.obsolete || snapshot().sessionRevision !== entry.sessionRevision)
         throw new Error('Scene preparation was superseded.');

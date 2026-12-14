@@ -3,6 +3,7 @@ import type { GameModule } from '../../content/game-module';
 import { coloniseSystem } from '../../features/governments/colonisation';
 import { transportToSurface } from '../../features/missions/missions';
 import { selectPopulation } from '../../features/production/production';
+import { selectLocalRouteObjects } from '../../features/travel/local-routes';
 import { publishPlayerNotice } from '../model/player-feedback';
 import { selectPlayerEntity, type WorldState } from '../model/world-state';
 import { boardSelectedShip } from './boarding';
@@ -17,8 +18,15 @@ export function transport(world: WorldState, game: GameModule): WorldState {
     surface !== world && selectPlayerEntity(surface).inventory.cargo.length < player.inventory.cargo.length;
   const system = game.definition.systems.find(row => row.id === player.location.systemId);
   const disposition = !delivered ? 'none' : system && selectPopulation(world, system) < 0 ? 'orbital' : 'surface';
-  // Wormhole surface effects run here when that capability is implemented.
-  const colony = coloniseSystem(surface, game, reachable, disposition);
+  const interact = game.rules.transport?.interactWithLocalObject;
+  const local =
+    interact && world.status === 'active'
+      ? (selectLocalRouteObjects(surface, game.rules) ?? []).reduce((candidate, facts) => {
+          const notice = interact(facts);
+          return notice ? publishPlayerNotice(candidate, notice) : candidate;
+        }, surface)
+      : surface;
+  const colony = coloniseSystem(local, game, reachable, disposition);
   if (colony.refusal !== null) return publishPlayerNotice(world, { code: 'surface-mission', message: colony.refusal });
   return boardSelectedShip(colony.world, game);
 }

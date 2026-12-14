@@ -4,6 +4,7 @@ import type { CalendarDate, UnsequencedNotice } from '../../simulation/model/ent
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import type { PlayerSpatialView } from '../../ui/player-spatial-view';
 import { quoteSelectedTravel } from './travel-quote';
+import type { TravelRequest } from './travel-request';
 
 /** The host supplies these journey facts across system remounts. */
 export interface TravelPresentationView {
@@ -29,18 +30,25 @@ export function createTravelPresentation(
   gameModule: GameModule,
   originSpatial: PlayerSpatialView | null,
   operationId: number,
-  departureStartedAtMs: number
+  departureStartedAtMs: number,
+  request: TravelRequest = { kind: 'selected-map' },
+  acceptedAperture?: number
 ): TravelPresentationView {
   const player = selectPlayerEntity(source);
   const arrivedPlayer = selectPlayerEntity(arrival);
   const vessel = gameModule.catalog.getShipDefinition(player.definitionId);
   if (!vessel) throw new Error('Travel presentation vessel is unavailable.');
-  const quote = quoteSelectedTravel(source, {
-    vessel,
-    systems: gameModule.definition.systems,
-    rules: gameModule.rules,
-    resourceIds: gameModule.definition.resources.map(resource => resource.id),
-  });
+  const quote = quoteSelectedTravel(
+    source,
+    {
+      vessel,
+      systems: gameModule.definition.systems,
+      rules: gameModule.rules,
+      resourceIds: gameModule.definition.resources.map(resource => resource.id),
+    },
+    request,
+    acceptedAperture
+  );
   if (quote?.status !== 'estimated') throw new Error('Travel presentation requires an estimated route.');
   const notices = arrival.arrivalNotices;
   return devFreeze({

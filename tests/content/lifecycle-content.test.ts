@@ -7,6 +7,15 @@ import { createGameModule } from '../../src/content/game-module';
 import { GameModuleSchema } from '../../src/content/schemas/game-module';
 
 describe('lifecycle module boundary', () => {
+  it('accepts an authored lifecycle station in a system without a government', () => {
+    const example = structuredClone(GameModuleSchema.parse(demo));
+    const home = example.systems.find(system => system.id === example.lifecycle!.stationRecords[0]!.homeSystemId)!;
+    const unowned = {
+      ...example,
+      systems: example.systems.map(system => (system === home ? { ...system, governmentId: null } : system)),
+    };
+    expect(GameModuleSchema.safeParse(unowned).success).toBe(true);
+  });
   it('declares offscreen standing without creating spatial destinations or mutable strength', () => {
     const parsed = GameModuleSchema.parse(demo);
     expect(parsed.lifecycle!.standingSystemIds).toEqual([3, 41, 82]);

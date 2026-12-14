@@ -47,6 +47,7 @@ describe('read-only departure assessment', () => {
             'fuelEfficiency',
             'origin',
             'progression',
+            'routeKind',
           ]);
           seen.push(context.destinationSystemId);
           return context.destinationSystemId === 2;

@@ -117,6 +117,9 @@ describe('selected gameplay presentation', () => {
       'selectedContact',
       'worldActivation',
       'spatialOverview',
+      'localRouteObjects',
+      'onHailLocalStation',
+      'spatialHint',
       'presentedFrameSource',
       'actorDeathSource',
       'repair',
@@ -171,6 +174,8 @@ describe('selected gameplay presentation', () => {
       'onPresentationReadyChange',
     ]);
     expect(received!.fleet).toBeNull();
+    expect(received!.localRouteObjects).toBeNull();
+    expect(received!.onHailLocalStation).toBeUndefined();
     expect(Object.isFrozen(received!.hud)).toBe(true);
     expect(received!.identity).toEqual(selectPlayerEntity(store.getState().world!).identity);
     expect(Object.isFrozen(received!.identity)).toBe(true);

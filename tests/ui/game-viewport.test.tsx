@@ -183,3 +183,42 @@ describe('game viewport async ownership', () => {
     expect(onViewError).not.toHaveBeenCalled();
   });
 });
+
+describe('local spatial intents', () => {
+  it('forwards live releases and hints and refuses both after attachment retirement', async () => {
+    const live = createAppStore(game);
+    live.getState().startGame('surveyor');
+    const scenes = createScenePreparation(spatial, live.getState, () => 1);
+    let attachment!: SpatialAttachment;
+    lifecycle.createView.mockImplementation(async (context: SpatialAttachment) => {
+      attachment = context;
+      return { render: vi.fn(), reset: vi.fn(), dispose: vi.fn() };
+    });
+    lifecycle.host = {} as HTMLDivElement;
+    const release = vi.fn(),
+      hint = vi.fn();
+    GameViewport({
+      ...callbacks,
+      store: live,
+      definition,
+      scenes,
+      onViewReady: vi.fn(),
+      onReleaseLocalObject: release,
+      onHint: hint,
+    });
+    await flushPromises();
+    attachment.intents.releaseLocalObject?.('relay');
+    attachment.intents.hint?.('Local hint');
+    expect(release).toHaveBeenCalledExactlyOnceWith('relay');
+    expect(hint).toHaveBeenCalledExactlyOnceWith('Local hint');
+    live.getState().restartGame();
+    attachment.intents.releaseLocalObject?.('relay');
+    attachment.intents.hint?.('Stale hint');
+    expect(release).toHaveBeenCalledOnce();
+    expect(hint).toHaveBeenCalledOnce();
+    lifecycle.cleanup?.();
+    attachment.intents.releaseLocalObject?.('relay');
+    expect(release).toHaveBeenCalledOnce();
+    scenes.cancel();
+  });
+});

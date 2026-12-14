@@ -8,11 +8,6 @@ export const governments: GovernmentRules = devFreeze<GovernmentRules>({
   colonise,
   crown,
   victory,
-  // Source start literal planetData: Kardon (33) is unowned; Bajora (47) opposes Cardassia.
-  additionalSystems: devFreeze([
-    devFreeze({ id: 33, governmentId: null, opposingGovernmentId: null }),
-    devFreeze({ id: 47, governmentId: 4, opposingGovernmentId: 3 }),
-  ]),
   classificationIds: devFreeze([1, 2, 3, 4, 5, 6, 7]),
   classifyEntry: facts => {
     if (facts.governmentId === 16) return 3;

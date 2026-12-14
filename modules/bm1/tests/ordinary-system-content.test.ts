@@ -32,11 +32,12 @@ describe('Ordinary system content and source records', () => {
       ).toEqual(excluded);
       expect(
         module.definition.systems
+          .filter(system => ![33,47,51,52].includes(system.id))
           .filter(system => system.governmentId !== null)
           .map(system => system.id)
           .sort((a, b) => a - b)
       ).toEqual(Array.from({ length: 52 }, (_, index) => index + 1).filter(id => !excluded.includes(id)));
-      expect(module.definition.systems.flatMap(system => system.stations)).toHaveLength(159);
+      expect(module.definition.systems.filter(system => ![33,47,51,52].includes(system.id)).flatMap(system => system.stations)).toHaveLength(159);
       expect(evidence.audit.find((system: { id: number }) => system.id === 26)).toMatchObject({
         name: 'Konae',
         mapName: 'Konael',
@@ -62,7 +63,7 @@ describe('Ordinary system content and source records', () => {
   it.skipIf(!hasRecoveryEvidence)(
     'preserves complete station order, source geometry and every original map marker',
     () => {
-      module.definition.systems.forEach(system => {
+      module.definition.systems.filter(system => ![33,47,51,52].includes(system.id)).forEach(system => {
         const rows = evidence.selectedStations.filter(
           (row: { fields: string[] }) => Number(row.fields[0]) === system.id
         );

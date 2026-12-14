@@ -1,0 +1,31 @@
+{
+  "sourceSha256": "6a9bb2cd1a4ed50c7e3a59dc3395c9f254e789247eb584752fbdfcbd17b163b0",
+  "systemIds": [
+    33,
+    47,
+    51,
+    52
+  ],
+  "mutableStationRecordIds": [
+    "bm1-station-record-001",
+    "bm1-station-record-002",
+    "bm1-station-record-152",
+    "bm1-station-record-153",
+    "bm1-station-record-154",
+    "bm1-station-record-165",
+    "bm1-station-record-166"
+  ],
+  "nullGovernmentStandingFanoutSystemIds": [
+    10,
+    17,
+    24,
+    26,
+    32,
+    33
+  ],
+  "nullGovernmentDeathRandomBounds": [
+    5,
+    5
+  ],
+  "nullGovernmentDefenderRequests": 10
+}

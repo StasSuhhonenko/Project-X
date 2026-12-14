@@ -3,6 +3,7 @@ import type { ArrivalFacts } from '@engine/features/production/production-rules'
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import type { ArrivalPass } from '../features/production/arrival-pass';
 import { settleFleetEvents } from '../features/production/fleet-events';
+import pack from '../public/game/module.json';
 
 type Ship = ArrivalFacts['fleet'][number];
 type Want = readonly (readonly [bound: number, value: number | null])[];
@@ -258,6 +259,135 @@ describe('BM1 arrival fleet events', () => {
     const { seed, end } = scripted([[10, MISS]]);
     const result = settleFleetEvents(facts({ fleet: [ship({ missionId: '2' })] }), pass(seed));
     expect(result.effects).toEqual([]);
+    expect(result.randomState).toBe(end);
+  });
+
+  it.each([
+    [null, 4],
+    [-1, 1],
+    [100, 2],
+  ])('initializes Patrol discovery from its own authored row with standing %s', (standing, classificationId) => {
+    const { seed, end } = scripted([
+      [10, 1],
+      [50, 1],
+    ]);
+    const input = facts({ fleet: [ship({ missionId: '2' })] });
+    const authored = pack.systems.find(row => row.id === 2)!;
+    const result = settleFleetEvents(
+      {
+        ...input,
+        systems: input.systems.map(row =>
+          row.systemId === 2
+            ? { ...row, entered: false, populationBillions: null, governmentId: 16, opposingGovernmentId: null }
+            : row
+        ),
+        standingAt: standing === null ? [] : [{ systemId: 2, value: standing }],
+      },
+      pass(seed)
+    );
+    expect(result.effects.slice(0, 2)).toEqual([
+      { kind: 'initializePopulation', systemId: 2 },
+      {
+        kind: 'assignGovernment',
+        assignment: {
+          systemId: 2,
+          governmentId: authored.governmentId,
+          opposingGovernmentId: authored.opposingGovernmentId,
+          classificationId,
+        },
+      },
+    ]);
+    expect(result.effects.some(effect => effect.kind === 'setStrength')).toBe(false);
+    expect(result.randomState).toBe(end);
+  });
+
+  it('initializes only once when two Patrol ships discover the same system', () => {
+    const { seed, end } = scripted([
+      [10, 1],
+      [50, 1],
+      [10, 1],
+      [50, 1],
+    ]);
+    const input = facts({ fleet: [ship({ missionId: '2' }), ship({ shipId: 'owned-2', missionId: '2' })] });
+    const result = settleFleetEvents(
+      {
+        ...input,
+        systems: input.systems.map(row =>
+          row.systemId === 2 ? { ...row, entered: false, populationBillions: null } : row
+        ),
+      },
+      pass(seed)
+    );
+    expect(result.effects.filter(effect => effect.kind === 'initializePopulation')).toHaveLength(1);
+    expect(result.effects.filter(effect => effect.kind === 'assignGovernment')).toHaveLength(1);
+    expect(result.effects.filter(effect => effect.kind === 'relocateShip')).toHaveLength(2);
+    expect(result.randomState).toBe(end);
+  });
+
+  it('classifies barren discovery after earlier strength writes without assigning the source comparison colour', () => {
+    const { seed, end } = scripted([
+      [10, 1],
+      [50, 31],
+    ]);
+    const input = facts({ fleet: [ship({ missionId: '2' })] });
+    const earlier: ArrivalPass['effects'] = [
+      { kind: 'setStrength', systemId: 32, value: 1 },
+      { kind: 'adjustStrength', systemId: 32, amount: -1 },
+      { kind: 'adjustStrength', systemId: 2, amount: 100 },
+    ];
+    const result = settleFleetEvents(
+      {
+        ...input,
+        systems: [{ ...input.systems[0]!, systemId: 32, entered: false, populationBillions: null }],
+      },
+      pass(seed, { effects: earlier })
+    );
+    expect(result.effects).toContainEqual({
+      kind: 'assignGovernment',
+      assignment: { systemId: 32, governmentId: null, opposingGovernmentId: null, classificationId: 6 },
+    });
+    expect(result.effects.filter(effect => effect.kind === 'setStrength' || effect.kind === 'adjustStrength')).toEqual(
+      earlier
+    );
+    expect(result.randomState).toBe(end);
+  });
+
+  it('preserves already initialized zero population and government observations', () => {
+    const { seed } = scripted([
+      [10, 1],
+      [50, 1],
+    ]);
+    const input = facts({ fleet: [ship({ missionId: '2' })] });
+    const result = settleFleetEvents(
+      {
+        ...input,
+        systems: input.systems.map(row => ({ ...row, populationBillions: 0, classificationId: 3 })),
+      },
+      pass(seed)
+    );
+    expect(
+      result.effects.some(effect => effect.kind === 'initializePopulation' || effect.kind === 'assignGovernment')
+    ).toBe(false);
+  });
+
+  it('never initializes a Trade destination', () => {
+    const { seed, end } = scripted([
+      [10, 1],
+      [40, null],
+      [10, null],
+      [50, 1],
+    ]);
+    const input = facts({ fleet: [ship({ missionId: '1' })] });
+    const result = settleFleetEvents(
+      {
+        ...input,
+        systems: input.systems.map(row => ({ ...row, entered: false, populationBillions: null })),
+      },
+      pass(seed)
+    );
+    expect(
+      result.effects.some(effect => effect.kind === 'initializePopulation' || effect.kind === 'assignGovernment')
+    ).toBe(false);
     expect(result.randomState).toBe(end);
   });
 });

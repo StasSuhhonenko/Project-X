@@ -109,7 +109,7 @@ describe('optional current system governments', () => {
 
   it('establishes population before classifying and only reclassifies at entry', () => {
     const { game, world } = setup();
-    const productionEntry = vi.spyOn(populationOwner, 'enterProductionSystem');
+    const productionEntry = vi.spyOn(populationOwner, 'initializePopulation');
     const classifyEntry = vi.fn(facts => {
       expect(productionEntry).toHaveBeenCalledTimes(1);
       expect(facts.populationBillions).toBe(game.definition.systems[0]!.initialPopulationBillions);

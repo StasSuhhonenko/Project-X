@@ -346,7 +346,7 @@
     {
       "sourceIndex": 33,
       "sourceName": "Kardon",
-      "systemId": null
+      "systemId": 33
     },
     {
       "sourceIndex": 34,
@@ -416,7 +416,7 @@
     {
       "sourceIndex": 47,
       "sourceName": "Bajora",
-      "systemId": null
+      "systemId": 47
     },
     {
       "sourceIndex": 48,
@@ -1118,6 +1118,36 @@
     {
       "stationId": "ordinary-49-155",
       "slots": []
+    },
+    {
+      "stationId": "special-33-165",
+      "slots": []
+    },
+    {
+      "stationId": "special-47-152",
+      "slots": []
+    },
+    {
+      "stationId": "special-47-153",
+      "slots": [
+        0
+      ]
+    },
+    {
+      "stationId": "special-47-154",
+      "slots": []
+    },
+    {
+      "stationId": "special-51-1",
+      "slots": []
+    },
+    {
+      "stationId": "special-51-2",
+      "slots": []
+    },
+    {
+      "stationId": "special-52-166",
+      "slots": []
     }
   ],
   "entities": [
@@ -1515,6 +1545,16 @@
       "id": 77,
       "width": 80,
       "height": 80
+    },
+    {
+      "id": 82,
+      "width": 938,
+      "height": 944
+    },
+    {
+      "id": 85,
+      "width": 93,
+      "height": 124
     },
     {
       "id": 26,

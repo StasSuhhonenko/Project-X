@@ -75,6 +75,54 @@ const step = (world: WorldState, game: GameModule, fire = false) =>
   });
 
 describe('NPC combat state boundary', () => {
+  it('settles a harmless hit through the injected lifecycle policy without invoking damage or retaliation', () => {
+    const damage = vi.fn(() => {
+      throw Error('A flag cannot request damage.');
+    });
+    const response = vi.fn(() => {
+      throw Error('A flag cannot provoke retaliation.');
+    });
+    const attribution = vi.fn((context: Parameters<NonNullable<GameRules['resolveLifecycleHit']>>[0]) => ({
+      playerAttributed: context.actor.targetsPlayer,
+      blameDeath: true,
+      randomState: context.randomState + 1,
+      stationMembershipUpdates: [],
+      standingUpdates: [],
+      strengthUpdates: [],
+      communication: null,
+      spawns: [],
+      notice: null,
+    }));
+    const { world, game } = setup({
+      decideNpcCombat: unchanged,
+      resolvePrimaryHit: damage,
+      respondToPlayerShot: response,
+      resolveLifecycleHit: attribution,
+    });
+    const id = actors(world)[0]!.id;
+    const pending = parseWorldState({
+      ...world,
+      entities: world.entities.map(entity =>
+        entity.id === id && entity.kind === 'npc-ship'
+          ? {
+              ...entity,
+              combat: { ...entity.combat, alert: 'combat' },
+              specialStatus: { ...entity.specialStatus, hitFlag: 4, engineDisabledFrames: 3 },
+            }
+          : entity
+      ),
+    });
+    const next = phase(pending, game, new Set([id]));
+    expect(attribution).toHaveBeenCalledTimes(1);
+    expect(damage).not.toHaveBeenCalled();
+    expect(response).not.toHaveBeenCalled();
+    expect(actors(next)[0]!.condition).toEqual(actors(pending)[0]!.condition);
+    expect(actors(next)[0]!.specialStatus).toEqual({ hitFlag: 0, engineDisabledFrames: 2 });
+    expect(actors(next)[0]!.combat.blameDeath).toBe(true);
+    expect(next.randomState).toBe(pending.randomState + 1);
+    expect(phase(next, game, new Set([id])).randomState).toBe(next.randomState);
+  });
+
   it('keeps the read-only player selection constant through sequential removal', () => {
     const observed: NpcDecisionContext[] = [];
     const { world, game } = setup({

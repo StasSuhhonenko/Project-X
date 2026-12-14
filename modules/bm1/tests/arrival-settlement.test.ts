@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';
 import { createGameModule } from '@engine/content/game-module';
+import { selectSystemGovernments } from '@engine/features/governments/governments';
+import { settleProductionArrival } from '@engine/features/production/production';
 import { purchaseResource } from '@engine/features/trade/resource-purchase';
 import { sellResource } from '@engine/features/trade/resource-sale';
+import { selectRouteView } from '@engine/features/travel/route-view';
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import { selectPlayerEntity } from '@engine/simulation/model/world-state';
 import { selectPlanetContactView } from '@engine/ui/contact-view';
@@ -89,6 +92,99 @@ function setup(latinum: number, trade = false) {
 }
 
 describe('BM1 complete arrival settlement', () => {
+  it('reveals Patrol map facts remotely, persists discovery and uses it on later arrivals and first entry', () => {
+    const { store, world, setSeed, jump, reload } = setup(10000);
+    const saved = store.getState().captureSaveSnapshot();
+    const authored = game.definition.systems.find(row => row.id === 2)!;
+    store.getState().restoreSaveSnapshot({
+      ...saved,
+      world: {
+        ...saved.world,
+        governments: [...saved.world.governments!, { systemId: 2, governmentId: 16, classificationId: 3 }],
+        lifecycle: {
+          ...saved.world.lifecycle,
+          systemStanding: saved.world.lifecycle.systemStanding.map(row =>
+            row.systemId === 2 ? { ...row, value: 100 } : row
+          ),
+        },
+        fleet: {
+          ...saved.world.fleet!,
+          ships: saved.world.fleet!.ships.map((row, index) => (index === 0 ? { ...row, missionId: '2' } : row)),
+        },
+      },
+    });
+    expect(selectRouteView(store.getState(), game)!.governments!.find(row => row.systemId === 2)).toMatchObject({
+      populationBillions: null,
+      strength: null,
+    });
+    setSeed(
+      fleetSeed(state => {
+        const roll = nextRandomInteger(state, 10);
+        return roll.value === 1 && nextRandomInteger(roll.state, 50).value === 1;
+      })
+    );
+    const before = world();
+    jump(12);
+    expect(world().production!.population.find(row => row.systemId === 2)?.populationBillions).toBe(
+      authored.initialPopulationBillions
+    );
+    expect(selectSystemGovernments(world(), authored)).toEqual({
+      governmentId: authored.governmentId,
+      opposingGovernmentId: authored.opposingGovernmentId,
+    });
+    expect(world().lifecycle.systemStrength.find(row => row.systemId === 2)).toEqual(
+      before.lifecycle.systemStrength.find(row => row.systemId === 2)
+    );
+    expect(selectPlayerEntity(world()).location.systemId).toBe(12);
+    expect(selectRouteView(store.getState(), game)!.governments!.find(row => row.systemId === 2)).toMatchObject({
+      populationBillions: authored.initialPopulationBillions,
+      strength: authored.initialStrength,
+      classificationId: 2,
+    });
+    reload();
+
+    // On the next arrival Orion is eligible for attacks although the player has
+    // never entered it. Pin its attack draw without changing the saved world.
+    let attackSeed = 1;
+    while (
+      nextRandomInteger(attackSeed, 20).value === 1 ||
+      nextRandomInteger(nextRandomInteger(attackSeed, 20).state, 20).value !== 1
+    )
+      attackSeed++;
+    const next = settleProductionArrival({ ...world(), randomState: attackSeed }, game, {
+      originSystemId: 12,
+      destinationSystemId: 1,
+      durationDays: 0,
+      advanceDays: 0,
+    });
+    expect(
+      next.arrivalNotices!.some(row => row.code === 'planet-attacked' && row.message.includes(authored.name))
+    ).toBe(true);
+
+    // A changed population distinguishes preservation from resetting to defaults.
+    const discovered = store.getState().captureSaveSnapshot();
+    store.getState().restoreSaveSnapshot({
+      ...discovered,
+      world: {
+        ...discovered.world,
+        production: {
+          ...discovered.world.production!,
+          population: discovered.world.production!.population.map(row =>
+            row.systemId === 2 ? { ...row, populationBillions: 1.25 } : row
+          ),
+        },
+        fleet: {
+          ...discovered.world.fleet!,
+          ships: discovered.world.fleet!.ships.map(row => ({ ...row, missionId: null })),
+        },
+      },
+    });
+    jump(2);
+    expect(world().production!.population.find(row => row.systemId === 2)?.populationBillions).toBe(1.25);
+    expect(world().governments!.find(row => row.systemId === 2)?.classificationId).toBe(2);
+    reload();
+  });
+
   it('collects and reports only the available 21 bars despite much larger assessed upkeep', () => {
     const { world, balance, setSeed, jump, reload } = setup(21);
     setSeed(fleetSeed(() => true));

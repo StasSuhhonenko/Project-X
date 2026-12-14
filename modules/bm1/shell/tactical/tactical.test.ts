@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GameModuleSchema } from '@engine/content/schemas/game-module';
 import type { SelectedTargetView } from '@engine/ui/selected-target-view';
+import constructionData from '../../features/construction/construction-data.json';
 import moduleData from '../../public/game/module.json';
 import { TacticalContentSchema } from './tactical-content';
 import { createTacticalController, isTacticalDeselectKey } from './tactical-controller';
@@ -51,6 +52,15 @@ describe('UI-10 source target presentation', () => {
     controller.advance();
     expect(controller.getSnapshot()).toBe(settled);
     unsubscribe();
+  });
+  it('has a target picture for every authored and buildable station, including the Sphere and generator', () => {
+    const stationIds = new Set([
+      ...definition.systems.flatMap(system => system.stations.map(station => station.structureDefinitionId)),
+      ...constructionData.stations.map(station => station.structureId),
+    ]);
+    const previewIds = new Set(raw.previews.map(preview => preview.definitionId));
+    expect([...stationIds].filter(id => !previewIds.has(id))).toEqual([]);
+    expect(previewIds.has(82) && previewIds.has(85)).toBe(true);
   });
   it('resolves actual Galor selector31 separately from Minion16', () => {
     expect(

@@ -1,6 +1,6 @@
 {
   "id": "bm1",
-  "version": "0.48.0",
+  "version": "0.49.0",
   "title": "Flash Trek: Broken Mirror",
   "subtitle": "Browser port | recovery build",
   "notice": "Early playable slice. Saves, broader trade, and travel animation are still in development.",
@@ -10403,6 +10403,448 @@
         ]
       },
       "stations": []
+    },
+    {
+      "id": 33,
+      "name": "Kardon",
+      "governmentId": null,
+      "opposingGovernmentId": null,
+      "initialStrength": 0,
+      "initialPopulationBillions": 0,
+      "priceVariationFactor": 0,
+      "mapPosition": {
+        "x": 130.85,
+        "y": 229.6,
+        "status": "verified"
+      },
+      "arrival": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "rotationDegrees": 0,
+        "speedPerFrame": 0,
+        "flightMode": "impulse",
+        "status": "provisional"
+      },
+      "planet": {
+        "placement": {
+          "position": {
+            "x": -6.800000000000011,
+            "y": 14.349999999999994
+          },
+          "status": "authored"
+        },
+        "visualTypeId": 8,
+        "surfaceTypeId": 1,
+        "description": "All communication was lost with Kardon shortly after the Vexxian homeworld was destroyed by a spacial anomaly. Some brave souls have ventured to this system, often with the intent to explore the Vex system. But after seeing that the entire surface of Kardon has been burned away, and knowing no ship has ever returned from the Vex system, everyone turns back at this point.",
+        "displayScalePercent": 100,
+        "hasNebula": true,
+        "hasAsteroids": true,
+        "offeredEntityDefinitionIds": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "stations": [
+        {
+          "id": "special-33-165",
+          "name": "X-8",
+          "structureDefinitionId": 85,
+          "positionOffset": {
+            "x": 5000,
+            "y": -5000
+          },
+          "rotationDegrees": 0,
+          "destinationSystemId": 52,
+          "shipOffers": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "equipmentOffers": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "planOffers": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "commodityMarketSlots": []
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "name": "Bajora",
+      "governmentId": 4,
+      "opposingGovernmentId": 3,
+      "initialStrength": 3000,
+      "initialPopulationBillions": 8,
+      "priceVariationFactor": 0,
+      "mapPosition": {
+        "x": -118.25,
+        "y": -77.5,
+        "status": "verified"
+      },
+      "arrival": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "rotationDegrees": 0,
+        "speedPerFrame": 0,
+        "flightMode": "impulse",
+        "status": "provisional"
+      },
+      "planet": {
+        "placement": {
+          "position": {
+            "x": -6.800000000000011,
+            "y": 14.349999999999994
+          },
+          "status": "authored"
+        },
+        "visualTypeId": 3,
+        "surfaceTypeId": 5,
+        "description": "Home to a peaceful race called the Bajorans, this planet is the ecological center of the galaxy. It is a beautiful planet with one of the cleanest atmospheres, as the Bajorans produce no pollution with their technology. Even their ships use no dilithium or deuterium to operate.",
+        "displayScalePercent": 45,
+        "hasNebula": false,
+        "hasAsteroids": false,
+        "offeredEntityDefinitionIds": [
+          23,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "stations": [
+        {
+          "id": "special-47-152",
+          "name": "Borj",
+          "structureDefinitionId": 84,
+          "positionOffset": {
+            "x": 212,
+            "y": -113
+          },
+          "rotationDegrees": 0,
+          "destinationSystemId": null,
+          "shipOffers": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "equipmentOffers": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "planOffers": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "commodityMarketSlots": []
+        },
+        {
+          "id": "special-47-153",
+          "name": "Tempe",
+          "structureDefinitionId": 75,
+          "positionOffset": {
+            "x": 3,
+            "y": -240
+          },
+          "rotationDegrees": 0,
+          "destinationSystemId": null,
+          "shipOffers": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "equipmentOffers": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "planOffers": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "commodityMarketSlots": [
+            1
+          ]
+        },
+        {
+          "id": "special-47-154",
+          "name": "Terok Nor",
+          "structureDefinitionId": 88,
+          "positionOffset": {
+            "x": -465,
+            "y": 284
+          },
+          "rotationDegrees": 0,
+          "destinationSystemId": null,
+          "shipOffers": [
+            null,
+            23,
+            null,
+            null,
+            null,
+            null
+          ],
+          "equipmentOffers": [
+            20,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "planOffers": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "commodityMarketSlots": []
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "name": "Dyson",
+      "governmentId": 12,
+      "opposingGovernmentId": null,
+      "initialStrength": 15000,
+      "initialPopulationBillions": 0,
+      "priceVariationFactor": 8,
+      "mapPosition": null,
+      "arrival": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "rotationDegrees": 0,
+        "speedPerFrame": 0,
+        "flightMode": "impulse",
+        "status": "provisional"
+      },
+      "planet": {
+        "placement": {
+          "position": {
+            "x": -6.800000000000011,
+            "y": 14.349999999999994
+          },
+          "status": "authored"
+        },
+        "visualTypeId": 8,
+        "surfaceTypeId": 5,
+        "description": "The original inhabitants of Dyson left their home after their population became too large. Their government, rich and advanced beyond all others, constructed a large sphere around their sun which now houses the entire population. It is rumored that the people of Dyson are related to humans.",
+        "displayScalePercent": 25,
+        "hasNebula": false,
+        "hasAsteroids": false,
+        "offeredEntityDefinitionIds": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "stations": [
+        {
+          "id": "special-51-1",
+          "name": "The Sphere",
+          "structureDefinitionId": 82,
+          "positionOffset": {
+            "x": -4000,
+            "y": 0
+          },
+          "rotationDegrees": 0,
+          "destinationSystemId": null,
+          "shipOffers": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "equipmentOffers": [
+            null,
+            null,
+            5,
+            null,
+            null,
+            null
+          ],
+          "planOffers": [
+            82,
+            85,
+            null,
+            null,
+            null,
+            null
+          ],
+          "commodityMarketSlots": []
+        },
+        {
+          "id": "special-51-2",
+          "name": "FHG-293-A",
+          "structureDefinitionId": 85,
+          "positionOffset": {
+            "x": 4000,
+            "y": -2300
+          },
+          "rotationDegrees": 0,
+          "destinationSystemId": 34,
+          "shipOffers": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "equipmentOffers": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "planOffers": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "commodityMarketSlots": []
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "name": "Pirates Haven",
+      "governmentId": 15,
+      "opposingGovernmentId": null,
+      "initialStrength": 1500,
+      "initialPopulationBillions": 9,
+      "priceVariationFactor": -5,
+      "mapPosition": null,
+      "arrival": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "rotationDegrees": 0,
+        "speedPerFrame": 0,
+        "flightMode": "impulse",
+        "status": "provisional"
+      },
+      "planet": {
+        "placement": {
+          "position": {
+            "x": -6.800000000000011,
+            "y": 14.349999999999994
+          },
+          "status": "authored"
+        },
+        "visualTypeId": 5,
+        "surfaceTypeId": 4,
+        "description": "Arrrg...beware matey, we pirates aren't all sunshine and pixie dust. But buy what ye wish and get out before we skin ye alive. There be nothing here but the rotting corpses of the poor traders caught in our little haven. ",
+        "displayScalePercent": 100,
+        "hasNebula": false,
+        "hasAsteroids": false,
+        "offeredEntityDefinitionIds": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "stations": [
+        {
+          "id": "special-52-166",
+          "name": "The Slip",
+          "structureDefinitionId": 85,
+          "positionOffset": {
+            "x": 500,
+            "y": -500
+          },
+          "rotationDegrees": 0,
+          "destinationSystemId": 33,
+          "shipOffers": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "equipmentOffers": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "planOffers": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "commodityMarketSlots": []
+        }
+      ]
     }
   ],
   "starts": [
@@ -13219,6 +13661,24 @@
     "policyId": "bm1-station-lifecycle",
     "stationRecords": [
       {
+        "id": "bm1-station-record-001",
+        "homeSystemId": 51,
+        "stationPlacementId": "special-51-1",
+        "structureDefinitionId": 82,
+        "initialPresence": true,
+        "initialStrength": 199998,
+        "maximumStrength": 199998
+      },
+      {
+        "id": "bm1-station-record-002",
+        "homeSystemId": 51,
+        "stationPlacementId": "special-51-2",
+        "structureDefinitionId": 85,
+        "initialPresence": true,
+        "initialStrength": 1000,
+        "maximumStrength": 1000
+      },
+      {
         "id": "bm1-station-record-003",
         "homeSystemId": 1,
         "stationPlacementId": "earth-stardock-alpha",
@@ -14560,6 +15020,33 @@
         "maximumStrength": 3500
       },
       {
+        "id": "bm1-station-record-152",
+        "homeSystemId": 47,
+        "stationPlacementId": "special-47-152",
+        "structureDefinitionId": 84,
+        "initialPresence": true,
+        "initialStrength": 300,
+        "maximumStrength": 300
+      },
+      {
+        "id": "bm1-station-record-153",
+        "homeSystemId": 47,
+        "stationPlacementId": "special-47-153",
+        "structureDefinitionId": 75,
+        "initialPresence": true,
+        "initialStrength": 600,
+        "maximumStrength": 600
+      },
+      {
+        "id": "bm1-station-record-154",
+        "homeSystemId": 47,
+        "stationPlacementId": "special-47-154",
+        "structureDefinitionId": 88,
+        "initialPresence": true,
+        "initialStrength": 4000,
+        "maximumStrength": 4000
+      },
+      {
         "id": "bm1-station-record-155",
         "homeSystemId": 49,
         "stationPlacementId": "ordinary-49-155",
@@ -14648,9 +15135,29 @@
         "initialPresence": true,
         "initialStrength": 3000,
         "maximumStrength": 3000
+      },
+      {
+        "id": "bm1-station-record-165",
+        "homeSystemId": 33,
+        "stationPlacementId": "special-33-165",
+        "structureDefinitionId": 85,
+        "initialPresence": true,
+        "initialStrength": 1000,
+        "maximumStrength": 1000
+      },
+      {
+        "id": "bm1-station-record-166",
+        "homeSystemId": 52,
+        "stationPlacementId": "special-52-166",
+        "structureDefinitionId": 85,
+        "initialPresence": true,
+        "initialStrength": 1000,
+        "maximumStrength": 1000
       }
     ],
     "mutableStationRecordIds": [
+      "bm1-station-record-001",
+      "bm1-station-record-002",
       "bm1-station-record-003",
       "bm1-station-record-004",
       "bm1-station-record-005",
@@ -14800,6 +15307,9 @@
       "bm1-station-record-149",
       "bm1-station-record-150",
       "bm1-station-record-151",
+      "bm1-station-record-152",
+      "bm1-station-record-153",
+      "bm1-station-record-154",
       "bm1-station-record-155",
       "bm1-station-record-156",
       "bm1-station-record-157",
@@ -14809,7 +15319,9 @@
       "bm1-station-record-161",
       "bm1-station-record-162",
       "bm1-station-record-163",
-      "bm1-station-record-164"
+      "bm1-station-record-164",
+      "bm1-station-record-165",
+      "bm1-station-record-166"
     ],
     "standingSystemIds": [
       1,
@@ -14897,6 +15409,7 @@
       30,
       31,
       32,
+      33,
       34,
       35,
       36,
@@ -14910,9 +15423,12 @@
       44,
       45,
       46,
+      47,
       48,
       49,
-      50
+      50,
+      51,
+      52
     ],
     "spawnShipDefinitionIds": [
       1,
@@ -16140,6 +16656,28 @@
         "pivot": {
           "x": 0.45187499999999997,
           "y": 0.564375
+        }
+      },
+      {
+        "entityDefinitionId": 82,
+        "size": {
+          "width": 938,
+          "height": 944
+        },
+        "pivot": {
+          "x": 0.4946695095948827,
+          "y": 0.4894067796610169
+        }
+      },
+      {
+        "entityDefinitionId": 85,
+        "size": {
+          "width": 93,
+          "height": 124
+        },
+        "pivot": {
+          "x": 0.6021505376344086,
+          "y": 0.5161290322580645
         }
       },
       {

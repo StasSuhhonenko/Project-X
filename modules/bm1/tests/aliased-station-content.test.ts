@@ -21,8 +21,8 @@ describe('Source content for systems with aliased stations', () => {
     'keeps all original ordinary rows in source order and distinct stable placements',
     () => {
       const evidence = recover();
-      expect(module.definition.systems).toHaveLength(48);
-      expect(module.definition.systems.flatMap(system => system.stations)).toHaveLength(159);
+      expect(module.definition.systems).toHaveLength(52);
+      expect(module.definition.systems.flatMap(system => system.stations)).toHaveLength(166);
       [4, 38, 45].forEach(id => {
         const system = module.definition.systems.find(system => system.id === id)!;
         const rows = evidence.stations.filter((row: { fields: string[] }) => Number(row.fields[0]) === id);

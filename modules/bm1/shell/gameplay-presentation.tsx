@@ -12,6 +12,7 @@ import {
   constructionDestinationNames,
   initialConstructionDestination,
   isConstructionDestinationHidden,
+  isWormholeGenerator,
   proposeStationName,
 } from '../features/construction/construction-rules';
 import {
@@ -28,6 +29,7 @@ import { dispatchFleetCommand, dispatchFleetControl } from '../features/fleet/ui
 import { fleetReadModel } from '../features/fleet/ui/fleet-read-model';
 import { createFleetSelection } from '../features/fleet/ui/fleet-selection';
 import { createFleetManagementController } from '../features/fleet/ui/management/fleet-management-controller';
+import { getTravelRestriction } from '../features/travel/travel-restrictions';
 import { TRAVEL_DEPARTURE_DURATION_MS } from '../features/travel/ui/departure-policy';
 import { createMapController } from '../features/travel/ui/map/map-controller';
 import { withPlayerGovernmentName } from '../world/government-names';
@@ -65,6 +67,7 @@ import { isTacticalDeselectKey } from './tactical/tactical-controller';
 import { TacticalPresentation } from './tactical/tactical-presentation';
 import { createTacticalReadModel } from './tactical/tactical-read-model';
 import { createTransportInput, fleetInputCode } from './transport-input';
+import { createLocalRouteAudio } from './viewport/local-route-audio';
 import { useFullscreen } from './viewport/use-fullscreen';
 import { ViewportPresentation } from './viewport/viewport-presentation';
 import './hud/hud.css';
@@ -146,6 +149,9 @@ export function GameplayPresentation({
   onReturnToMenu,
   worldActivation,
   spatialOverview,
+  localRouteObjects,
+  onHailLocalStation,
+  spatialHint = '',
   presentedFrameSource,
   actorDeathSource,
   onInputAvailabilityChange,
@@ -165,6 +171,17 @@ export function GameplayPresentation({
     [contentDefinition, identity]
   );
   const controller = useMemo(createHudController, []);
+  const [localRouteAudio] = useState(() => createLocalRouteAudio(localRouteObjects, planetContact?.id ?? null));
+  useEffect(() => {
+    localRouteAudio.observe(localRouteObjects, planetContact?.id ?? null, revealed && !travel);
+  }, [localRouteAudio, localRouteObjects, planetContact?.id, revealed, travel]);
+  useEffect(() => () => localRouteAudio.dispose(), [localRouteAudio]);
+  const lastSpatialHint = useRef('');
+  useEffect(() => {
+    if (spatialHint || (lastSpatialHint.current && controller.getSnapshot().hint === lastSpatialHint.current))
+      controller.hint(spatialHint);
+    lastSpatialHint.current = spatialHint;
+  }, [spatialHint, controller]);
   const cheatController = useMemo(createCheatController, []);
   const cheatView = useSyncExternalStore(cheatController.subscribe, cheatController.getSnapshot);
   const openTextCommand = useRef<(() => boolean) | undefined>(undefined);
@@ -303,12 +320,13 @@ export function GameplayPresentation({
   );
   useEffect(() => () => transportCue.stop(), [transportCue]);
   // Notice sequence is authoritative. Restoration seeds the baseline, so saved
-  // delivery/away-team reports do not replay when a scene mounts.
+  // delivery/away-team reports do not replay when a scene mounts. A refused
+  // local route opens the same report without the Transport beam.
   useEffect(() => {
     if (
       !revealed ||
       vesselPurchaseBusy ||
-      !['surface-mission', 'ship-boarded'].includes(hud.noticeCode ?? '') ||
+      !['surface-mission', 'ship-boarded', 'local-route-refused'].includes(hud.noticeCode ?? '') ||
       !hud.noticeMessage ||
       observedSurfaceNotice.current === hud.noticeSequence
     )
@@ -601,6 +619,7 @@ export function GameplayPresentation({
     // surface. A successful summary dismissal leaves the navigation closed.
     if (
       !travelling &&
+      hud.systemId <= 50 &&
       routeError &&
       (priorTravel.current || routeErrorKind === 'view' || routeErrorKind === 'assets')
     ) {
@@ -608,7 +627,16 @@ export function GameplayPresentation({
       mapController.open();
     }
     priorTravel.current = travelling;
-  }, [travelOperationId, routeError, routeErrorKind, controller, mapController, cheatController, closeFleetManagement]);
+  }, [
+    travelOperationId,
+    routeError,
+    routeErrorKind,
+    controller,
+    mapController,
+    cheatController,
+    closeFleetManagement,
+    hud.systemId,
+  ]);
 
   return (
     <main ref={gameFrame} className="bm1-gameplay" aria-label="Broken Mirror game">
@@ -628,6 +656,7 @@ export function GameplayPresentation({
             hud={hud}
             definition={definition}
             spatialOverview={spatialOverview ?? []}
+            localRouteObjects={localRouteObjects}
             presentedFrameSource={presentedFrameSource}
           />
         )}
@@ -758,6 +787,8 @@ export function GameplayPresentation({
                     return;
                   }
                   if (action === 'map') {
+                    // Page-1-25841.as:712-729 leaves all panels alone outside the mapped systems.
+                    if (hud.systemId > 50) return;
                     communicationController.close();
                     closeFleetManagement();
                     controller.dismiss();
@@ -825,6 +856,23 @@ export function GameplayPresentation({
             showScan(message);
           },
           onHailStation: station => {
+            if (isWormholeGenerator(station.definitionId)) {
+              const placement = definition.systems
+                .find(system => system.id === station.systemId)
+                ?.stations.find(row => row.id === station.stationId);
+              const destination = placement?.destinationSystemId;
+              const refusal =
+                destination == null
+                  ? null
+                  : getTravelRestriction(destination, progression?.captain?.experience.navigation ?? 0);
+              // mapclick reports the nebula refusal in a type-13 window (Page-1-25841.as:514-518).
+              if (refusal) {
+                showScan(refusal.message);
+                return true;
+              }
+              onHailLocalStation?.(station.id);
+              return true;
+            }
             if (!fleetManagement || !fleetManagementController.open(station.id, fleetManagement)) return false;
             playLocalCommunicationCue();
             return true;

@@ -24,7 +24,7 @@ function setup() {
 }
 
 describe('BM1 current government census consumers', () => {
-  it('restores saved colours for both nonspatial map markers without creating destinations', () => {
+  it('restores saved colours for both newly spatial map destinations', () => {
     const { game, store, world } = setup();
     const assigned = assignSystemGovernments(world, game, [
       { systemId: 33, classificationId: 4 },
@@ -35,7 +35,7 @@ describe('BM1 current government census consumers', () => {
     const map = createMapReadModel(route, null, 'current');
     expect(map.markers.find(row => row.systemId === 33)?.classificationId).toBe(4);
     expect(map.markers.find(row => row.systemId === 47)?.classificationId).toBe(1);
-    expect(route.destinations.some(row => row.systemId === 33 || row.systemId === 47)).toBe(false);
+    [33,47].forEach(id => expect(route.destinations.some(row => row.systemId === id)).toBe(true));
   });
 
   it('keeps unsurveyed hover data hidden when a cheat writes its colour', () => {

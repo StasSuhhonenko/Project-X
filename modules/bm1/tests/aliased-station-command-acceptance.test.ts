@@ -188,7 +188,8 @@ describe('Government 2 generation boundary', () => {
           // A transferred system can hold defenders born under this government.
           expect(validateGeneratedActor({ ...context, systemId: 4 })).toBe(true);
           expect(validateGeneratedActor({ ...context, generation: { ...generation, governmentId: 44 } })).toBe(false);
-          expect(validateGeneratedActor({ ...context, systemId: 47 })).toBe(false);
+          // An undeclared system cannot hold generated defenders.
+          expect(validateGeneratedActor({ ...context, systemId: 99 })).toBe(false);
           expect(validateGeneratedActor({ ...context, generation: { ...generation, raceId: 2 } })).toBe(false);
           expect(
             validateGeneratedActor({

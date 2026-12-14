@@ -3,6 +3,7 @@ import {
   AdditionalGovernmentSystemsSchema,
   GovernmentDeclarationsSchema,
 } from '../features/governments/governments-state';
+import { validateLocalRouteDeclarations } from '../features/travel/local-routes';
 import { FleetManagementDeclarationsSchema, FleetOrderDeclarationsSchema } from '../simulation/contracts/fleet-rules';
 import type { GameRules } from '../simulation/contracts/game-rules';
 import { SpecialWeaponDefinitionSchema } from '../simulation/contracts/special-weapon-rules';
@@ -21,6 +22,7 @@ export interface GameModule {
 /** Only reviewed local code may supply rules; JSON cannot name/import executable code. */
 export function createGameModule(input: unknown, rules: GameRules): GameModule {
   const definition = GameModuleSchema.parse(input);
+  validateLocalRouteDeclarations(rules, definition.systems);
   if (
     rules.construction &&
     (!Number.isSafeInteger(rules.construction.planCapacity) ||

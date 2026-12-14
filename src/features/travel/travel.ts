@@ -7,13 +7,17 @@ import { advanceConstruction, composeConstructionPresence } from '../../simulati
 import { effectiveStations } from '../../simulation/features/effective-stations';
 import { resolveProgression } from '../../simulation/features/progression';
 import { CalendarDateSchema, type CalendarDate, type Position } from '../../simulation/model/entity-components';
+import type { UnsequencedNotice } from '../../simulation/model/entity-components';
+import { publishPlayerNotice } from '../../simulation/model/player-feedback';
 import type { ProgressionDefinition } from '../../simulation/model/progression-state';
 import { createSystemSpatialEntities } from '../../simulation/model/world-construction';
 import { commitWorld } from '../../simulation/model/world-schema';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { settleProductionArrival } from '../production/production';
 import { assessSelectedDeparture } from './departure-readiness';
+import { createLocalRouteState, resolveLocalRoute, selectLocalRouteObjects } from './local-routes';
 import type { TravelQuoteEnvironment } from './travel-quote';
+import { LocalRouteIntentSchema, type LocalRouteIntent, type TravelRequest } from './travel-request';
 import { TravelArrivalContextSchema, TravelArrivalResultSchema, type TravelArrivalResult } from './travel-rules';
 
 export interface TravelEnvironment extends TravelQuoteEnvironment {
@@ -23,6 +27,57 @@ export interface TravelEnvironment extends TravelQuoteEnvironment {
   /** Calendar days in one major unit, validated by the selected module schema. */
   readonly daysPerMajor: number;
   readonly lifecycle?: LifecycleDefinition | undefined;
+}
+
+declare const acceptedLocalRouteBrand: unique symbol;
+export type AcceptedLocalRoute = Readonly<{ [acceptedLocalRouteBrand]: true }>;
+const acceptedRoutes = new WeakMap<
+  AcceptedLocalRoute,
+  Readonly<{
+    intent: LocalRouteIntent;
+    destinationSystemId: number;
+    playerEntityId: string;
+    vesselDefinitionId: number;
+    aperture: number | undefined;
+  }>
+>();
+export type LocalRoutePreparation =
+  | Readonly<{ kind: 'unavailable' }>
+  | Readonly<{ kind: 'refused'; notice: UnsequencedNotice }>
+  | Readonly<{ kind: 'accepted'; route: AcceptedLocalRoute }>;
+
+/** Hold only aperture authorization while the live departure world keeps ticking. */
+export function prepareLocalRoute(
+  world: WorldState,
+  environment: TravelQuoteEnvironment,
+  input: LocalRouteIntent
+): LocalRoutePreparation {
+  const parsed = LocalRouteIntentSchema.safeParse(input);
+  if (!parsed.success) return { kind: 'unavailable' };
+  const intent = parsed.data;
+  const decision = resolveLocalRoute(world, environment, intent);
+  if (decision.kind !== 'route') return decision;
+  if (assessSelectedDeparture(world, environment, intent).status !== 'ready') return { kind: 'unavailable' };
+  const player = selectPlayerEntity(world);
+  const aperture =
+    intent.kind === 'object-release'
+      ? selectLocalRouteObjects(world, environment.rules)?.find(row => row.object.id === intent.objectId)?.object
+          .aperturePercent
+      : undefined;
+  const route = Object.freeze({}) as AcceptedLocalRoute;
+  acceptedRoutes.set(route, {
+    intent,
+    destinationSystemId: decision.destinationSystemId,
+    playerEntityId: player.id,
+    vesselDefinitionId: player.definitionId,
+    aperture,
+  });
+  return { kind: 'accepted', route };
+}
+
+/** Used for read-only quotes; a fabricated or expired handle provides no authority. */
+export function acceptedLocalAperture(route: AcceptedLocalRoute | undefined): number | undefined {
+  return route ? acceptedRoutes.get(route)?.aperture : undefined;
 }
 
 /** Normalize calendar carry for any nonnegative trip length. Minor is one-based. */
@@ -61,8 +116,38 @@ function resolveArrival(
 }
 
 /** Invalid/unavailable departure preserves the exact input world reference. */
-export function travelToSelectedDestination(world: WorldState, environment: TravelEnvironment): WorldState {
-  const assessment = assessSelectedDeparture(world, environment);
+export function travelToSelectedDestination(
+  world: WorldState,
+  environment: TravelEnvironment,
+  request: TravelRequest = { kind: 'selected-map' },
+  accepted?: AcceptedLocalRoute,
+  preview = false
+): WorldState {
+  let aperture: number | undefined;
+  if (request.kind !== 'selected-map') {
+    const record = accepted ? acceptedRoutes.get(accepted) : undefined;
+    if (accepted && !preview) acceptedRoutes.delete(accepted);
+    const player = selectPlayerEntity(world);
+    // Intents are flat records, so field-by-field equality identifies the same request.
+    const sameIntent =
+      record &&
+      Object.keys(record.intent).length === Object.keys(request).length &&
+      Object.entries(record.intent).every(([key, value]) => request[key as keyof typeof request] === value);
+    if (
+      accepted &&
+      (!record ||
+        !sameIntent ||
+        record.playerEntityId !== player.id ||
+        record.vesselDefinitionId !== player.definitionId)
+    )
+      return world;
+    aperture = record?.aperture;
+    const decision = resolveLocalRoute(world, environment, request, aperture);
+    if (decision.kind === 'refused') return publishPlayerNotice(world, decision.notice);
+    if (decision.kind !== 'route' || (record && record.destinationSystemId !== decision.destinationSystemId))
+      return world;
+  }
+  const assessment = assessSelectedDeparture(world, environment, request, aperture);
   const { quote, fuelBalance: balance } = assessment;
   if (assessment.status !== 'ready' || !quote || quote.status !== 'estimated' || balance === null) return world;
   const player = selectPlayerEntity(world);
@@ -178,6 +263,9 @@ export function travelToSelectedDestination(world: WorldState, environment: Trav
         activeStationVisit: spatial.activeStationVisit,
       },
       entities: [arrivedPlayer, spatial.planet, ...spatial.stations],
+      ...(environment.rules.localRoutes
+        ? { localRoutes: createLocalRouteState(world, destination.id, environment.rules, environment.systems)! }
+        : {}),
     })
   );
 }

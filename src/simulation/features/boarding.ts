@@ -10,7 +10,7 @@ import {
 } from '../contracts/boarding-rules';
 import { NoticeMessageSchema, ResourceBalancesSchema } from '../model/entity-components';
 import { grantOwnedWeapon } from '../model/equipment-state';
-import { applyStandingDelta } from '../model/lifecycle-state';
+import { applyCommandStandingDelta } from '../model/lifecycle-state';
 import { nextNoticeSequence } from '../model/player-feedback';
 import { commitWorld } from '../model/world-schema';
 import { selectPlayerEntity, type WorldState } from '../model/world-state';
@@ -121,10 +121,7 @@ export function boardSelectedShip(world: WorldState, game: GameModule): WorldSta
     ...world,
     lifecycle: {
       ...world.lifecycle,
-      systemStanding:
-        result.standingDelta === 0
-          ? world.lifecycle.systemStanding
-          : applyStandingDelta(world.lifecycle.systemStanding, system.id, result.standingDelta),
+      systemStanding: applyCommandStandingDelta(world.lifecycle.systemStanding, system.id, result.standingDelta),
     },
     entities: world.entities.map(entity => {
       if (entity.id === player.id) return { ...player, equipment, inventory: { ...player.inventory, resources } };
