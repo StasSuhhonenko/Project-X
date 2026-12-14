@@ -17,7 +17,8 @@ import type {
   ResourceSaleContext,
   ResourceSaleQuote,
 } from '../../features/trade/trade-rules';
-import type { TravelArrivalRule, TravelEstimate } from '../../features/travel/travel-rules';
+import type { LocalRouteRules } from '../../features/travel/local-route-rules';
+import type { TravelArrivalRule, TravelEstimate, TravelRouteGeometry } from '../../features/travel/travel-rules';
 import type { PlayerControls } from '../commands/player-controls';
 import type { DurabilityComponent, FlightMode, PlayerNotice, Position } from '../model/entity-components';
 import type { NpcGeneration, StationMembership, WorldLifecycle } from '../model/lifecycle-state';
@@ -147,25 +148,22 @@ export interface RepairTickResult extends DurabilityComponent {
 }
 
 /** Focused authored route inputs; positions are map units, not world positions. */
-export interface TravelEstimateContext {
-  readonly origin: Position;
-  readonly destination: Position;
+export type TravelEstimateContext = TravelRouteGeometry & {
   readonly vessel: Readonly<{ fuelEfficiency: number }>;
-}
+};
 
 /** A module may reject source-specific route conditions after shared checks. */
-export interface TravelDepartureContext {
+export type TravelDepartureContext = TravelRouteGeometry & {
   readonly progression: ProgressionState | null;
   /** Validated immutable destination definition ID; module policy owns its meaning. */
   readonly destinationSystemId: number;
-  readonly origin: Position;
-  readonly destination: Position;
   readonly estimate: TravelEstimate;
   readonly fuelBalance: number;
   readonly fuelEfficiency: number;
-}
+};
 
 export interface GameRules extends EquipmentTechnologyRules {
+  readonly localRoutes?: LocalRouteRules | undefined;
   readonly transport?: TransportRules | undefined;
   /** Optional immediate boarding; absence performs no work or random draws. */
   readonly boarding?: BoardingRules | undefined;

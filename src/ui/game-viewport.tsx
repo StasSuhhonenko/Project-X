@@ -15,6 +15,8 @@ export function GameViewport({
   onSelectTarget,
   onActivate,
   publishPresentedFrame,
+  onReleaseLocalObject,
+  onHint,
 }: {
   readonly store: SpatialStateSource;
   readonly definition: GameModuleDefinition;
@@ -23,6 +25,8 @@ export function GameViewport({
   readonly scenes: ScenePreparation;
   readonly onSelectTarget: (id: string | null) => void;
   readonly onActivate: (contact: SpatialActivation | null) => void;
+  readonly onReleaseLocalObject?: ((id: string) => void) | undefined;
+  readonly onHint?: ((text: string) => void) | undefined;
   readonly publishPresentedFrame?: PublishPresentedFrame;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -66,6 +70,12 @@ export function GameViewport({
               if (!disposed) publishPresentedFrame(frame);
             }),
           intents: {
+            releaseLocalObject: id => {
+              if (current()) onReleaseLocalObject?.(id);
+            },
+            hint: text => {
+              if (current()) onHint?.(text);
+            },
             selectTarget: id => {
               if (current()) onSelectTarget(id);
             },
@@ -104,7 +114,17 @@ export function GameViewport({
         }
       }
     };
-  }, [store, scenes, onViewReady, onViewError, onSelectTarget, onActivate, publishPresentedFrame]);
+  }, [
+    store,
+    scenes,
+    onViewReady,
+    onViewError,
+    onSelectTarget,
+    onActivate,
+    publishPresentedFrame,
+    onReleaseLocalObject,
+    onHint,
+  ]);
 
   return (
     <div

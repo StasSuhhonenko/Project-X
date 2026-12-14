@@ -1,7 +1,7 @@
 /** Each selected marker owns a cosmetic frame clock. It never advances the
  * world, consumes RNG or survives unmount; deselection restores full alpha. */
 import { useEffect, useState } from 'react';
-import type { SpatialOverview } from '@engine/ui/spatial-overview-view';
+import type { MinimapEntity } from './minimap-model';
 import { minimapAlpha, minimapContent, minimapMarker } from './minimap-model';
 
 export function MinimapMarker({
@@ -10,7 +10,7 @@ export function MinimapMarker({
   y,
   framesPerSecond,
 }: {
-  entity: SpatialOverview[number];
+  entity: MinimapEntity;
   x: number;
   y: number;
   framesPerSecond: number;

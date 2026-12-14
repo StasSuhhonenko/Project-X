@@ -24,7 +24,7 @@ import {
   type ConstructionState,
 } from '../model/construction-state';
 import { RuntimeEntityIdSchema, UnsequencedNoticeSchema, type UnsequencedNotice } from '../model/entity-components';
-import { applyStandingDelta } from '../model/lifecycle-state';
+import { applyCommandStandingDelta } from '../model/lifecycle-state';
 import { nextNoticeSequence } from '../model/player-feedback';
 import { debitResource } from '../model/resource-balances';
 import { commitWorld } from '../model/world-schema';
@@ -282,17 +282,14 @@ export function startConstruction(
       ...world,
       randomState: placement.randomState,
       nextEntitySequence: world.nextEntitySequence + 1,
-      lifecycle:
-        decision.standingDelta === 0
-          ? world.lifecycle
-          : {
-              ...world.lifecycle,
-              systemStanding: applyStandingDelta(
-                world.lifecycle.systemStanding,
-                facts.system.id,
-                decision.standingDelta
-              ),
-            },
+      lifecycle: {
+        ...world.lifecycle,
+        systemStanding: applyCommandStandingDelta(
+          world.lifecycle.systemStanding,
+          facts.system.id,
+          decision.standingDelta
+        ),
+      },
       entities: [...world.entities, actor],
     },
     {

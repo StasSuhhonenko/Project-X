@@ -43,16 +43,16 @@ describe('replaceable game modules', () => {
     expect(GameModuleSchema.safeParse(zeroGovernment).success).toBe(false);
   });
 
-  it('refuses owned lifecycle capabilities on a world with no government', () => {
+  it('still requires lifecycle placements to resolve in a world with no government', () => {
     const candidate = {
       ...demo,
-      systems: demo.systems.map(system => (system.id === 3 ? { ...system, governmentId: null } : system)),
+      systems: demo.systems.map(system => (system.id === 3 ? { ...system, governmentId: null, stations: [] } : system)),
     };
     const result = GameModuleSchema.safeParse(candidate);
     expect(result.success).toBe(false);
     if (!result.success)
       expect(
-        result.error.issues.some(issue => issue.message === 'Station lifecycle requires an owned home system.')
+        result.error.issues.some(issue => issue.message === 'Lifecycle record must resolve to its authored station.')
       ).toBe(true);
   });
   it('preserves independent empty offer slots and still rejects unknown definitions', () => {

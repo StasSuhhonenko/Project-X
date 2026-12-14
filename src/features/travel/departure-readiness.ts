@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { devFreeze } from '../../simulation/dev-checks';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { quoteSelectedTravel, type TravelQuote, type TravelQuoteEnvironment } from './travel-quote';
+import type { TravelRequest } from './travel-request';
 
 export type DepartureStatus =
   | Extract<TravelQuote, { status: 'unavailable' }>['reason']
@@ -16,7 +17,9 @@ export type DepartureStatus =
 /** Does not advance calendars, allocate entities or create an arrival world. */
 export function assessSelectedDeparture(
   world: WorldState,
-  environment: TravelQuoteEnvironment
+  environment: TravelQuoteEnvironment,
+  request: TravelRequest = { kind: 'selected-map' },
+  acceptedAperture?: number
 ): Readonly<{
   status: DepartureStatus;
   quote: TravelQuote | null;
@@ -25,7 +28,7 @@ export function assessSelectedDeparture(
   if (world.status !== 'active') return devFreeze({ status: 'no-destination', quote: null, fuelBalance: null });
   const player = selectPlayerEntity(world);
   if (player.condition.repairing) return devFreeze({ status: 'repairing', quote: null, fuelBalance: null });
-  const quote = quoteSelectedTravel(world, environment);
+  const quote = quoteSelectedTravel(world, environment, request, acceptedAperture);
   const result = (status: DepartureStatus, fuelBalance: number | null = null) =>
     devFreeze({ status, quote, fuelBalance });
   if (!quote) return result('no-destination');
@@ -35,14 +38,17 @@ export function assessSelectedDeparture(
   if (balance < quote.fuelUnits) return result('insufficient-fuel', balance);
   const origin = environment.systems.find(system => system.id === player.location.systemId);
   const destination = environment.systems.find(system => system.id === quote.destinationSystemId);
-  if (!origin?.mapPosition || !destination?.mapPosition) throw new Error('Quoted route geometry disappeared.');
+  if (!origin || !destination) throw new Error('Quoted route definitions disappeared.');
+  if (request.kind === 'selected-map' && (!origin.mapPosition || !destination.mapPosition))
+    throw new Error('Quoted route geometry disappeared.');
   const approved = z.boolean().parse(
     environment.rules.canDepart(
       devFreeze({
         progression: world.progression,
         destinationSystemId: destination.id,
-        origin: origin.mapPosition,
-        destination: destination.mapPosition,
+        ...(request.kind === 'selected-map'
+          ? { routeKind: 'map' as const, origin: origin.mapPosition!, destination: destination.mapPosition! }
+          : { routeKind: 'local' as const, origin: null, destination: null }),
         estimate: devFreeze({
           durationDays: quote.durationDays,
           advanceDays: quote.advanceDays,

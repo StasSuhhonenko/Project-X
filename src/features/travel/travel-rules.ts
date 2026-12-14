@@ -15,6 +15,15 @@ import { z } from 'zod';
 import { UInt32Schema } from '../../random/seeded-random';
 import { FlightModeSchema, PositionSchema, RotationDegreesSchema } from '../../simulation/model/entity-components';
 
+export type TravelRouteKind = 'map' | 'local';
+export type TravelRouteGeometry = {
+  [Kind in TravelRouteKind]: Readonly<{
+    routeKind: Kind;
+    origin: Kind extends 'map' ? z.infer<typeof PositionSchema> : null;
+    destination: Kind extends 'map' ? z.infer<typeof PositionSchema> : null;
+  }>;
+}[TravelRouteKind];
+
 export const TravelEstimateSchema = z
   .object({
     durationDays: z.number().finite().nonnegative(),

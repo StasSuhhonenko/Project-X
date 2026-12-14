@@ -424,6 +424,7 @@
   "assets/romulus.png": "assets/planets/romulus.png",
   "assets/runabout.png": "assets/ships/danube-runabout.png",
   "assets/saber.png": "assets/ships/saber-class.png",
+  "assets/screen-nebula.svg": "assets/backgrounds/screen-nebula.svg",
   "assets/shield-flash-50.png": "assets/effects/shields/sentient-lifeform.png",
   "assets/shipyard/shipyard-preview.svg": "assets/ui/shipyard/purchase-preview.svg",
   "assets/shipyard/shipyard-ship-1.svg": "assets/ui/shipyard/ships/steamrunner-class.svg",
@@ -492,6 +493,8 @@
   "assets/shipyard/shipyard-ship-7.svg": "assets/ui/shipyard/ships/danube-runabout.svg",
   "assets/shipyard/shipyard-ship-8.svg": "assets/ui/shipyard/ships/deforest-class.svg",
   "assets/shipyard/shipyard-ship-9.svg": "assets/ui/shipyard/ships/kingston-class.svg",
+  "assets/special-station-82.svg": "assets/stations/dyson-sphere.svg",
+  "assets/special-station-85.svg": "assets/stations/wormhole-generator.svg",
   "assets/specials/shockwave.svg": "assets/effects/weapons/shockwave.svg",
   "assets/specials/tachyon.svg": "assets/effects/weapons/tachyon.svg",
   "assets/specials/thaleron-layer-1.svg": "assets/effects/weapons/thaleron-layer-1.svg",
@@ -567,8 +570,10 @@
   "assets/tactical/target-pic-8.svg": "assets/ui/tactical/ships/deforest-class.svg",
   "assets/tactical/target-pic-80.svg": "assets/ui/tactical/stations/klingon-shipyard.svg",
   "assets/tactical/target-pic-81.svg": "assets/ui/tactical/stations/klingon-heavy-shipyard.svg",
+  "assets/tactical/target-pic-82.svg": "assets/ui/tactical/stations/dyson-sphere.svg",
   "assets/tactical/target-pic-83.svg": "assets/ui/tactical/stations/maintenance-station.svg",
   "assets/tactical/target-pic-84.svg": "assets/ui/tactical/stations/habitat-station.svg",
+  "assets/tactical/target-pic-85.svg": "assets/ui/tactical/stations/wormhole-generator.svg",
   "assets/tactical/target-pic-86.svg": "assets/ui/tactical/stations/defense-platform.svg",
   "assets/tactical/target-pic-87.svg": "assets/ui/tactical/stations/advanced-defense-platform.svg",
   "assets/tactical/target-pic-88.svg": "assets/ui/tactical/stations/cardassian-starbase.svg",
@@ -627,5 +632,8 @@
   "assets/viewport/viewport-weapon-9.svg": "assets/ui/hud/weapons/dual-pulse-phasers.svg",
   "assets/vulcan-planet.png": "assets/planets/vulcan.png",
   "assets/vulcan-university.png": "assets/stations/vulcan-university.png",
-  "assets/vulcan-warpship.png": "assets/ships/vulcan-warpship.png"
+  "assets/vulcan-warpship.png": "assets/ships/vulcan-warpship.png",
+  "assets/wormhole-inner.png": "assets/effects/wormhole/inner.png",
+  "assets/wormhole-open.wav": "assets/audio/wormhole-open.wav",
+  "assets/wormhole-outer.png": "assets/effects/wormhole/outer.png"
 }

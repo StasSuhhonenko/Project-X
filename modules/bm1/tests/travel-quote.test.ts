@@ -59,7 +59,12 @@ describe('BM1 first map route', () => {
 
   it('uses the recovered Manhattan duration and departure fuel formula when positions are known', () => {
     expect(
-      rules.estimateTravel({ origin: { x: 10, y: 20 }, destination: { x: 40, y: 60 }, vessel: { fuelEfficiency: 2 } })
+      rules.estimateTravel({
+        routeKind: 'map',
+        origin: { x: 10, y: 20 },
+        destination: { x: 40, y: 60 },
+        vessel: { fuelEfficiency: 2 },
+      })
     ).toEqual({ durationDays: 14, advanceDays: 14, fuelResourceId: 'antimatter', fuelUnits: 2 });
   });
 });

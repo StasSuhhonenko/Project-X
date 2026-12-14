@@ -41,7 +41,7 @@ export function canAccessHail(
   contact: PlanetContactView | SelectedContactView,
   standing: SystemStandingView | null
 ): boolean {
-  // Page-1-25841.as:988-993,1020: type 85 opens travel in the original game.
+  // Type 85 is intercepted by the route hail before ordinary contact access.
   if (contact.kind === 'station') return !isWormholeGenerator(contact.definitionId);
   if (contact.kind !== 'planet') return true;
   return standing?.systemId === contact.systemId && standing.value > 0;

@@ -5,7 +5,7 @@ import { devFreeze } from '../../simulation/dev-checks';
 import { resolveProgression } from '../../simulation/features/progression';
 import { canReachSurface } from '../../simulation/features/surface-reach';
 import { NoticeMessageSchema } from '../../simulation/model/entity-components';
-import { applyStandingDelta } from '../../simulation/model/lifecycle-state';
+import { applyCommandStandingDelta } from '../../simulation/model/lifecycle-state';
 import { canPublishNotice, publishPlayerNotice } from '../../simulation/model/player-feedback';
 import { commitWorld } from '../../simulation/model/world-schema';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
@@ -201,10 +201,7 @@ export function transportToSurface(
       ...consumed,
       lifecycle: {
         ...consumed.lifecycle,
-        systemStanding:
-          result.standingDelta === 0
-            ? consumed.lifecycle.systemStanding
-            : applyStandingDelta(consumed.lifecycle.systemStanding, system.id, result.standingDelta),
+        systemStanding: applyCommandStandingDelta(consumed.lifecycle.systemStanding, system.id, result.standingDelta),
       },
     }),
     result.message,

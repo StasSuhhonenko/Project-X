@@ -23,12 +23,12 @@ function travel(store: AppStore, systemId: number) {
 }
 
 describe('unowned ordinary systems', () => {
-  it('completes ordinary spatial coverage without generating stations on unowned worlds or exposing special systems', () => {
+  it('keeps the ordinary unowned worlds stationless within the complete source census', () => {
     expect(game.definition.systems.map(system => system.id).sort((a, b) => a - b)).toEqual(
-      Array.from({ length: 52 }, (_, index) => index + 1).filter(id => ![33, 47, 51, 52].includes(id))
+      Array.from({ length: 52 }, (_, index) => index + 1)
     );
     expect(game.definition.governments.some(government => government.id === 0)).toBe(false);
-    expect(game.definition.lifecycle!.stationRecords).toHaveLength(159);
+    expect(game.definition.lifecycle!.stationRecords).toHaveLength(166);
     // System strength persists on every supported world. Station
     // records and initial populations stay unchanged; no defenders are added.
     expect(ids.every(id => game.definition.lifecycle!.strengthSystemIds.includes(id))).toBe(true);

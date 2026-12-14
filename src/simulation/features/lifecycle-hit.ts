@@ -57,6 +57,7 @@ export interface PreparedLifecycleHit {
   readonly priorCondition: DurabilityComponent | null;
   readonly priorStrength: number | null;
   readonly priorBlameDeath: boolean;
+  readonly priorHitFlag: number;
   readonly priorTargetEntityId: string | null;
   readonly priorRandomState: number;
   readonly remainingStrength: number;
@@ -119,7 +120,7 @@ export function prepareActorHit(
   definitions: LifecycleDefinitions,
   systems: readonly SystemDefinition[],
   lifecycle?: LifecycleDefinition,
-  cause: 'weapon' | 'self-destruct' = 'weapon'
+  cause: 'weapon' | 'self-destruct' | 'hit-only' = 'weapon'
 ): PreparedLifecycleHit | null {
   LifecycleHitAttackerSchema.parse(attacker);
   if (attacker.kind === 'npc' && attacker.sizeClass !== attackerSizeClass)
@@ -133,6 +134,8 @@ export function prepareActorHit(
   // A warping-out ship no longer runs the source damage frames: the shot or
   // beam is consumed (it still drew), but nothing settles. See departure.ts.
   if (actor.kind === 'npc-ship' && actor.departure !== null) return null;
+  const hitFlag = actor.kind === 'npc-ship' ? actor.specialStatus.hitFlag : actor.combat.hitFlag;
+  if (cause === 'hit-only' && hitFlag === 0) return null;
   if (cause === 'self-destruct' && actor.kind !== 'npc-ship') throw new Error('Only mobile actors can self-destruct.');
   if (cause === 'weapon' && !weapon) throw new Error('Hit weapon is unavailable.');
   if (actor.kind === 'station' && !constructed && (!lifecycle || !rules.resolveLifecycleHit))
@@ -150,9 +153,12 @@ export function prepareActorHit(
   if (lifecycle && !hasExactStandingScope(world.lifecycle.systemStanding, lifecycle.standingSystemIds))
     throw new Error('Lifecycle standing differs from the declared consumed scope.');
 
-  let condition: DurabilityComponent | null = null;
-  let remainingStrength: number;
-  if (actor.kind === 'station') {
+  // A pending intent enters attribution with the original durability. Damage
+  // policies run only for real weapon hits or mobile self-destruction.
+  let condition: DurabilityComponent | null = actor.kind === 'npc-ship' ? actor.condition : null;
+  let remainingStrength =
+    actor.kind === 'npc-ship' ? actor.condition.hull + actor.condition.shields : actor.combat.strength;
+  if (cause !== 'hit-only' && actor.kind === 'station') {
     if (!rules.resolveStationHit) throw new Error('Station damage capability is unavailable.');
     remainingStrength = rules.resolveStationHit(
       devFreeze({
@@ -163,7 +169,8 @@ export function prepareActorHit(
     );
     if (!Number.isFinite(remainingStrength) || remainingStrength < 0 || remainingStrength > actor.combat.strength)
       throw new Error('Station hit returned invalid or increasing strength.');
-  } else {
+  }
+  if (cause !== 'hit-only' && actor.kind === 'npc-ship') {
     // Self-destruction enters this same death owner without fabricating a weapon
     // hit or changing sticky blame. All outcome validation/settlement below is
     // shared with ordinary hits, including fleet removal and one explosion.
@@ -338,6 +345,7 @@ export function prepareActorHit(
     priorCondition: actor.kind === 'npc-ship' ? actor.condition : null,
     priorStrength: actor.kind === 'station' ? actor.combat!.strength : null,
     priorBlameDeath: attribution.blameDeath,
+    priorHitFlag: hitFlag,
     priorTargetEntityId: actorNavigation(actor).targetEntityId,
     priorRandomState: world.randomState,
     remainingStrength,
@@ -373,9 +381,11 @@ export function applyLifecycleHit(
     (current.kind === 'npc-ship' &&
       (current.condition.hull !== prepared.priorCondition?.hull ||
         current.condition.shields !== prepared.priorCondition.shields ||
+        current.specialStatus.hitFlag !== prepared.priorHitFlag ||
         current.combat.blameDeath !== prepared.priorBlameDeath)) ||
     (current.kind === 'station' &&
       (current.combat?.strength !== prepared.priorStrength ||
+        current.combat.hitFlag !== prepared.priorHitFlag ||
         current.combat.state.blameDeath !== prepared.priorBlameDeath))
   )
     throw new Error('Prepared hit facts changed before settlement.');
@@ -403,6 +413,7 @@ export function applyLifecycleHit(
           combat: {
             ...entity.combat,
             strength: remainingStrength,
+            hitFlag: 0,
             state: { ...entity.combat.state, blameDeath: result.blameDeath },
           },
         };
@@ -412,6 +423,7 @@ export function applyLifecycleHit(
         return {
           ...entity,
           condition: prepared.condition!,
+          specialStatus: { ...entity.specialStatus, hitFlag: 0 },
           combat: { ...entity.combat, blameDeath: result.blameDeath },
           // Emission response owns retaliation for every ship. Impact settlement
           // updates durability/attribution only and must not replay or overwrite it.

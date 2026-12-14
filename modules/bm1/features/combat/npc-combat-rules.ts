@@ -143,12 +143,13 @@ export function planNpcCombat(context: NpcDecisionContext, draw: SourceDraw): Om
     const other = candidate.governmentId;
     const local = context.localGovernmentId;
     const opposing = context.opposingGovernmentId;
+    // A null allegiance or government is source government 0, so null equals
+    // null here: in Kardon, two government-0 actors count as owner and opponent.
     const enemy =
-      other !== null &&
-      ((opposing !== null && local !== null && other === opposing && own === local) ||
-        (opposing !== null && local !== null && other === local && own === opposing) ||
-        (candidate.targetEntityId === player.id && other !== 16 && own === 16) ||
-        (other === 15 && own !== 15));
+      (other === opposing && own === local) ||
+      (other === local && own === opposing) ||
+      (candidate.targetEntityId === player.id && other !== 16 && own === 16) ||
+      (other === 15 && own !== 15);
     // Peaceful :50 deliberately omits /zoom; combat :36 includes it. `near`
     // already divides its bound, so multiply only the peaceful bound back.
     if (enemy && near(candidate.position, peaceful ? 800 * zoom : 800)) {

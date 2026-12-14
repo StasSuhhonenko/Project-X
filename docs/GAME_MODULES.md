@@ -1188,6 +1188,31 @@ with this capability. Absence adds no UI, state, draws or behavior; the independ
 demo verifies that host property is absent. Balance, experience and standing
 fields persist the effects.
 
+## Optional local routes capability
+
+`GameRules.localRoutes` declares travel that starts from an object or a station in
+the current system instead of from the map. A module lists its local `objects`,
+each with an `id`, a `systemId`, a position offset from that system's planet, an
+initial aperture, and aperture bounds `{ minimumPercent, stepPercent }`. It also
+lists the `stationStructureDefinitionIds` whose completed stations take the player
+to their stored destination when hailed.
+
+Per object, the world saves its aperture percent and an opening sequence that
+counts openings. `updateAperture` runs after player movement in both tick paths.
+`resolveRelease` decides an object release: a route, `unavailable`, or a refusal
+with a player notice. A local route is ordinary travel with route kind `'local'`.
+The module estimates its cost, and arrival runs the same transaction as map travel:
+draws, rewards, production, escorts and visit entry, each applied once. Station hails are checked against the live station, its
+stored destination, the session and the origin visit. Restore rejects unknown
+objects and apertures outside the declared bounds.
+
+The presentation draws objects through the optional Pixi scene layer
+(`PixiSceneDecoration.sceneLayer`) and reports releases and hover text through
+`SpatialIntents.releaseLocalObject` and `hint`. Local objects are never entities,
+contacts or combat targets. Without the capability, `localRoutes` is absent from
+the world and save, no layer is created, and a local estimate is rejected. The demo
+verifies this absence.
+
 ## Optional arrival production capability
 
 `GameRules.production?: ProductionRules` settles what happens across the galaxy
@@ -1218,7 +1243,10 @@ the engine holds no player-government number.
 Effects form one ordered discriminated union: `completeStation`,
 `assignGovernment`, `setPopulation`, `generateStation`, `adjustPopulation`,
 `setStrength`, `adjustStrength`, `destroyStation`, `setOreYield`,
-`adjustResource`, `relocateShip`, `removeShip` and `notice`. The engine applies
+`adjustResource`, `relocateShip`, `removeShip`, `initializePopulation` and
+`notice`. `initializePopulation {systemId}` creates a system's population entry
+from its authored value, as first entry does, and is a no-op when the entry
+exists; it lets a remote discovery initialise a system the player never entered. The engine applies
 them in order to one detached candidate world through the existing owners:
 governments through `assignSystemGovernments` (absent capability rejects),
 construction completion, generation and destruction through the construction
@@ -1239,8 +1267,8 @@ Completion is applied only inside a pending-to-complete transition, so a save an
 reload never repeat it. Sites that were already complete before the capability
 existed are never settled.
 
-Population is a sparse saved list. First entry to a system creates its entry
-from `initialPopulationBillions`. Restore never enters a system and never settles
+Population is a sparse saved list. First entry to a system, or an
+`initializePopulation` effect, creates its entry from `initialPopulationBillions`. Restore never enters a system and never settles
 an arrival. Every current-population reader uses `selectPopulation`, which falls
 back to the authored value. With production enabled, restored strength may exceed
 its authored start but must stay finite. Without the capability, `production` is
@@ -1300,8 +1328,9 @@ held nonempty technology IDs in position order, the shared overlap result and
 transient delivery disposition (none, surface, orbital). Facts also carry the
 world random state, declared government names and buildable structure scales.
 The policy owns draws and returns the continued state; the host never draws.
-Surface delivery/missions precede the reserved wormhole slot, colonisation
-and boarding; the last notice wins. A negative-population orbital delivery is
+Surface delivery/missions precede the optional local-object Transport notice
+(`TransportRules.interactWithLocalObject`), colonisation and boarding; the last
+notice wins. A negative-population orbital delivery is
 represented only for that command, never saved.
 
 Effects are ordered government assignments, population/strength/standing absolute

@@ -293,7 +293,7 @@ describe('Fleet acquisition contact lifecycle', () => {
     expect(accepted).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps type 9 as the station fallback and excludes pending scans and type 85 from successful hail', () => {
+  it('keeps type 9 as the station fallback and routes type 85 after excluding pending scans', () => {
     const harness = setup();
     const ordinary = definition.systems
       .find(system => system.id === 1)!
@@ -324,7 +324,12 @@ describe('Fleet acquisition contact lifecycle', () => {
     harness.props.selectedContact = { ...selected, definitionId: 85 };
     harness.props.hailRequest = 1;
     harness.render();
-    expect(accept).toHaveBeenCalledOnce();
+    expect(accept).toHaveBeenCalledTimes(2);
+    expect(accept).toHaveBeenLastCalledWith(harness.props.selectedContact);
+    expect(harness.controller.getSnapshot().route).toBeNull();
+    harness.props.worldActivation = { id: selected.id, kind: 'station', selectedBefore: true, sequence: 3 };
+    harness.render();
+    expect(accept).toHaveBeenCalledTimes(3);
     expect(harness.controller.getSnapshot().route).toBeNull();
   });
 

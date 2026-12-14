@@ -5,6 +5,7 @@ import { totalCargoTons } from '../features/cargo/cargo-quantities';
 import { validateGovernmentsState } from '../features/governments/governments';
 import { validateSavedMissions } from '../features/missions/visit-missions';
 import { validateSavedCommerce } from '../features/trade/commerce';
+import { validateLocalRouteState } from '../features/travel/local-routes';
 import { ProjectileFlightDefinitionSchema } from '../simulation/contracts/projectile-rules';
 import { devFreeze } from '../simulation/dev-checks';
 import { isEarlierRuntimeEntityId } from '../simulation/model/entity-components';
@@ -23,7 +24,7 @@ import { validateSavedFleet } from './fleet-validation';
 import { validateSavedLifecycle } from './lifecycle-validation';
 import { validateSavedSpecialEffects } from './special-effect-validation';
 
-export const SAVE_SCHEMA_VERSION = 25 as const;
+export const SAVE_SCHEMA_VERSION = 26 as const;
 
 export const SaveSnapshotSchema = z
   .object({
@@ -83,6 +84,7 @@ export function parseSaveSnapshot(input: unknown, gameModule: GameModule): SaveS
   // Deaths are presentation-only. Validate their shape at the JSON boundary,
   // then discard even a supplied event: restoring must never animate old deaths.
   const world = parseWorldState({ ...parsed.world, actorDeathEvents: [] });
+  validateLocalRouteState(world, gameModule);
   if (
     world.entities.some(
       entity =>

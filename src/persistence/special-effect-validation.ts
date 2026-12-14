@@ -1,6 +1,7 @@
 /** Content-aware save validation for captured effects and their continuations. */
 import type { GameModule } from '../content/game-module';
 import { getSpecialWeapon, selectSpecialScanSlots } from '../simulation/features/special-weapons';
+import { isAttackableStation } from '../simulation/features/station-attackability';
 import { isEarlierRuntimeEntityId } from '../simulation/model/entity-components';
 import { pulseProgressAtAge } from '../simulation/model/pulse-progression';
 import { pulseResetSlot, replayPulseCursor } from '../simulation/model/pulse-scan';
@@ -29,6 +30,11 @@ export function validateSavedSpecialEffects(world: WorldState, gameModule: GameM
   const maximumNpcHitFlag = Math.max(0, ...pulses.map(device => device.policy.hitFlagAmount));
   const maximumPlayerHitFlag = Math.max(0, ...pulses.map(device => device.policy.playerHitFlagAmount));
   world.entities.forEach(entity => {
+    if (entity.kind === 'station' && entity.combat) {
+      const maximum = isAttackableStation(world, entity, definition.lifecycle) ? maximumNpcHitFlag : 0;
+      if (entity.combat.hitFlag > maximum) throw Error('Saved station hit flag exceeds available module capabilities.');
+      return;
+    }
     if (entity.kind !== 'npc-ship' && entity.kind !== 'player-ship') return;
     if (
       entity.specialStatus.engineDisabledFrames > maximumDisable ||

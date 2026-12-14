@@ -108,6 +108,7 @@ export function createSystemSpatialEntities(
         if (!(strength > 0)) throw Error('Constructed station requires positive durability.');
         return {
           recordId: station.id,
+          hitFlag: 0,
           strength,
           maximumStrength: strength,
           state: createNpcCombatState(),
@@ -118,6 +119,7 @@ export function createSystemSpatialEntities(
       return record
         ? {
             recordId: record.id,
+            hitFlag: 0,
             strength: record.initialStrength,
             maximumStrength: record.maximumStrength,
             state: createNpcCombatState(),

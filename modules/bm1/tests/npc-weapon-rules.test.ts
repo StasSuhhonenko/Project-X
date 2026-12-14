@@ -1,14 +1,18 @@
 /** Probe original NPC combat scripts. Every draw is checked as it occurs, including
  * draws whose effects a later source assignment overwrites. */
 import { describe, expect, it } from 'vitest';
+import { createAppStore } from '@engine/app/app-store';
 import { createGameModule } from '@engine/content/game-module';
 import type { NpcDecisionContext } from '@engine/simulation/contracts/npc-decision-rules';
+import { quoteFleetAcquisition } from '@engine/simulation/features/fleet';
+import { authenticateVesselOffer } from '@engine/simulation/features/vessel-offer';
 import { createNpcCombatState } from '@engine/simulation/model/npc-state';
-import pack from '../public/game/module.json';
-import { rules } from '../rules';
+import { parseWorldState } from '@engine/simulation/model/world-state';
+import { planNpcCombat } from '../features/combat/npc-combat-rules';
 import { selectRosterShip } from '../features/population/createship';
 import rosters from '../features/population/encounter-data.json';
-import { planNpcCombat } from '../features/combat/npc-combat-rules';
+import pack from '../public/game/module.json';
+import { rules } from '../rules';
 
 const game = createGameModule(pack, rules);
 const origin = { x: 0, y: 0 };
@@ -212,6 +216,9 @@ describe('NPC station and ship weapons', () => {
     const ctx = context('npc-ship');
     const ship = game.catalog.getShipDefinition(53)!;
     expect(ship.startingWeaponIds).toEqual([26, 12, 22]);
+    expect(
+      pack.content.entityDefinitions.filter(entity => entity.startingWeaponIds[0] === 26).map(entity => entity.id)
+    ).toEqual([53]);
     const result = run({ ...ctx, self: { ...ctx.self, definitionId: 53, weaponDefinitionIds: [26] } }, [
       ...combatDraws,
       [200, 0],
@@ -231,6 +238,31 @@ describe('NPC station and ship weapons', () => {
     });
     // No shipped start authors an extra NPC (the slice Runabout was removed).
     expect(pack.starts.some(start => 'npcSpawn' in start)).toBe(false);
+    const sellers = game.definition.systems.flatMap(system =>
+      system.stations
+        .filter(station => station.shipOffers?.includes(53))
+        .map(station => ({ systemId: system.id, stationId: station.id }))
+    );
+    expect(sellers).toEqual([{ systemId: 30, stationId: 'ordinary-30-164' }]);
+    expect(game.definition.systems.some(system => system.planet.offeredEntityDefinitionIds.includes(53))).toBe(false);
+    expect(
+      game.definition.combatGeometry.entities.some(entity => entity.entityDefinitionId === 53),
+      'NPC weapon 26 becomes reachable through fleet purchase when hull 53 gains combat geometry; resolve its undefined-frame torpedo behaviour first.'
+    ).toBe(false);
+  });
+  it('blocks the authored Reman Starbase fleet offer at the missing hull geometry boundary', () => {
+    const content = structuredClone(pack);
+    content.starts.find(start => start.id === 'earth-officer')!.player.systemId = 30;
+    const remus = createGameModule(content, rules);
+    const store = createAppStore(remus);
+    store.getState().startGame('earth-officer');
+    const original = store.getState().world!;
+    const station = original.entities.find(
+      entity => entity.kind === 'station' && entity.stationId === 'ordinary-30-164'
+    )!;
+    const world = parseWorldState({ ...original, selectedTargetEntityId: station.id });
+    expect(authenticateVesselOffer(world, remus, 53, station.id)).toBeNull();
+    expect(quoteFleetAcquisition(world, remus, 53, station.id)).toBeNull();
   });
 });
 

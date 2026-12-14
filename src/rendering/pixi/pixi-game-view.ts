@@ -14,6 +14,7 @@ import {
   type WorldState,
 } from '../../simulation/model/world-state';
 import type { PresentedFrameSnapshot, PublishPresentedFrame } from '../contracts/presented-frame';
+import type { SpatialActivation, SpatialIntents, SpatialStateSource } from '../contracts/spatial-presentation';
 import { entityVisualSize } from '../pixi/entity-visual-size';
 import { createActorOpacity } from '../shared/actor-opacity';
 import { ParallaxLayerSchema, type ParallaxLayer } from '../shared/parallax-layer';
@@ -75,7 +76,36 @@ export interface StarFieldHandoff {
 }
 
 /** Optional host presentation hooks; no module identity or mechanics enter Pixi. */
+export interface PixiSceneLayer {
+  /** display=false paints a capture; it must not replace the last drawn hit geometry. */
+  render(frame: {
+    readonly world: WorldState;
+    readonly alpha: number;
+    readonly camera: Position;
+    readonly zoom: number;
+    readonly display: boolean;
+  }): void;
+  reset(world: WorldState): void;
+  dispose(): void;
+  /** Logical viewport pixels. Consuming pointerdown bypasses combat picking. */
+  pointer?(
+    kind: 'pointerdown' | 'pointerup' | 'pointermove' | 'pointerleave' | 'pointercancel',
+    point: Position,
+    event: PointerEvent
+  ): boolean;
+}
+export interface PixiSceneLayerPreparation {
+  readonly assets: readonly string[];
+  create(context: {
+    readonly container: Container;
+    readonly source: SpatialStateSource;
+    readonly intents: SpatialIntents;
+  }): PixiSceneLayer;
+}
+
 export interface GameViewOptions {
+  readonly sceneLayer?: PixiSceneLayerPreparation;
+  readonly intents?: SpatialIntents;
   readonly publishPresentedFrame?: PublishPresentedFrame | undefined;
   /** Trusted selected-module artwork in logical viewport coordinates. Loaded
    * before allocating Pixi; owned by the same scene and backdrop capture. */
@@ -84,14 +114,7 @@ export interface GameViewOptions {
   /** Continues the star field (and so the scroll that places parallax layers)
    * across a view replacement in the same scene, such as a purchase remount. */
   readonly starFieldHandoff?: StarFieldHandoff;
-  readonly onActivate?: (
-    contact: {
-      readonly id: string;
-      readonly kind: 'planet' | 'station' | 'npc-ship';
-      readonly selectedBefore: boolean;
-      readonly construction?: 'pending';
-    } | null
-  ) => void;
+  readonly onActivate?: (contact: SpatialActivation | null) => void;
 }
 
 export async function createPixiGameView(
@@ -153,12 +176,15 @@ export async function createPixiGameView(
     ...paths.map(path => Assets.load(`/game/${path}`)),
     ...(options.backgroundImage ? [Assets.load(options.backgroundImage)] : []),
     ...parallaxLayers.map(layer => Assets.load(layer.image)),
+    ...(options.sceneLayer?.assets.map(path => Assets.load(path)) ?? []),
   ]);
   const backgroundTexture = options.backgroundImage ? loadedTextures[paths.length]! : null;
   const textures = new Map(paths.map((path, index) => [path, loadedTextures[index]!]));
   const texture = textures.get(visual.image)!;
   const planetTexture = textures.get(planetVisual.image)!;
   const application = new Application();
+  let moduleLayer: PixiSceneLayer | undefined;
+  const layerListeners: Array<readonly [string, EventListener]> = [];
   let initialized = false;
   let canvas: HTMLCanvasElement | null = null;
   let unsubscribe: (() => void) | null = null;
@@ -209,6 +235,8 @@ export async function createPixiGameView(
       const ownedPointerDown = onPointerDown;
       attempt(() => ownedCanvas.removeEventListener('pointerdown', ownedPointerDown));
     }
+    layerListeners.forEach(([kind, listener]) => attempt(() => canvas?.removeEventListener(kind, listener)));
+    if (moduleLayer) attempt(() => moduleLayer!.dispose());
     if (releaseStarField) attempt(releaseStarField);
     unpublishedFrame = null;
     attempt(() => options.publishPresentedFrame?.(null));
@@ -432,6 +460,18 @@ export async function createPixiGameView(
     let cameraZoom = currentWorld.cameraZoom;
     let selectedTargetEntityId = currentWorld.selectedTargetEntityId;
     let presentedFrame: PresentedTargetFrame;
+    if (options.sceneLayer) {
+      const container = new Container();
+      scene.addChild(container);
+      moduleLayer = options.sceneLayer.create({
+        container,
+        source: store,
+        intents: options.intents ?? {
+          selectTarget: id => store.getState().selectTarget(id),
+          activate: contact => options.onActivate?.(contact),
+        },
+      });
+    }
     const timing = createPresentationTiming();
     const paint = (alpha: number, frame?: PresentationFrame, display = true): void => {
       if (destroyed) return;
@@ -448,7 +488,10 @@ export async function createPixiGameView(
       const sample = timing.sample(alpha, frame);
       if (sample.rebaseHistory) {
         const world = store.getState().world;
-        if (world) history.reset(world);
+        if (world) {
+          history.reset(world);
+          moduleLayer?.reset(world);
+        }
       }
       // A locked world has no new interval to interpolate. Reusing the running
       // fixed-loop alpha here would replay its last movement every source tick.
@@ -521,6 +564,8 @@ export async function createPixiGameView(
       parallaxSprites.forEach(({ sprite, layer }) =>
         sprite.position.set(layer.x + scroll.x * layer.parallax, layer.y + scroll.y * layer.parallax)
       );
+      const world = store.getState().world;
+      if (world) moduleLayer?.render({ world, alpha, camera, zoom: cameraZoom, display });
       // Offscreen extraction updates the stage without replacing the display sample.
       if (!display) return;
       timing.didDraw(alpha);
@@ -579,6 +624,7 @@ export async function createPixiGameView(
         x: ((event.clientX - bounds.left) * width) / bounds.width,
         y: ((event.clientY - bounds.top) * height) / bounds.height,
       };
+      if (moduleLayer?.pointer?.('pointerdown', point, event)) return;
       const contact = pickWorldContact(point, world, definition, presentedFrame);
       if (!contact?.construction)
         store.getState().selectTarget(contact?.kind === 'planet' ? null : (contact?.id ?? null));
@@ -587,6 +633,24 @@ export async function createPixiGameView(
       );
     };
     canvas.addEventListener('pointerdown', onPointerDown);
+    (['pointerup', 'pointermove', 'pointerleave', 'pointercancel'] as const).forEach(kind => {
+      if (!moduleLayer?.pointer) return;
+      const listener = (event: PointerEvent) => {
+        if (!ownsState(store.getState())) return;
+        const bounds = canvas!.getBoundingClientRect();
+        if (bounds.width <= 0 || bounds.height <= 0) return;
+        moduleLayer?.pointer?.(
+          kind,
+          {
+            x: ((event.clientX - bounds.left) * width) / bounds.width,
+            y: ((event.clientY - bounds.top) * height) / bounds.height,
+          },
+          event
+        );
+      };
+      canvas!.addEventListener(kind, listener);
+      layerListeners.push([kind, listener as EventListener]);
+    });
 
     return {
       render,
@@ -639,6 +703,7 @@ export async function createPixiGameView(
         cameraZoom = world.cameraZoom;
         wrecks?.clear();
         history.reset(world);
+        moduleLayer?.reset(world);
         stars?.reset(world);
         beamEffects.forEach(beam => beam.reset(world));
         npcBeams.reset(world);

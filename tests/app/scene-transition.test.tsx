@@ -159,3 +159,98 @@ describe('hidden scene preparation', () => {
     expect(harness.gate.reportPresentation).toHaveBeenCalledWith('ready');
   });
 });
+
+describe('local route host binding', () => {
+  it('shares one guarded departure for local station hails and object releases and rejects a replaced session', async () => {
+    harness.gate.getSnapshot.mockReturnValue({ phase: 'revealed', error: null });
+    const gameModule = createGameModule(
+      {
+        ...demo,
+        systems: demo.systems.map((system, index) =>
+          index
+            ? system
+            : {
+                ...system,
+                stations: system.stations.map(station => ({ ...station, destinationSystemId: 2 })),
+              }
+        ),
+      },
+      {
+        ...rules,
+        estimateTravel: context =>
+          context.routeKind === 'local'
+            ? { durationDays: 0, advanceDays: 0, fuelUnits: 0, fuelResourceId: 'fuel' }
+            : rules.estimateTravel(context),
+        localRoutes: {
+          objects: [
+            {
+              id: 'relay',
+              systemId: 1,
+              positionOffset: { x: 30, y: 40 },
+              initialAperturePercent: 60,
+              aperture: { minimumPercent: 15, stepPercent: 5 },
+            },
+          ],
+          stationStructureDefinitionIds: [2],
+          updateAperture: ({ object }) => ({ aperturePercent: object.aperturePercent, opened: false }),
+          resolveRelease: () => ({ kind: 'route', destinationSystemId: 2 }),
+        },
+      }
+    );
+    const live = createAppStore(gameModule);
+    live.getState().startGame('surveyor');
+    const store: AppStore = { ...live, getInitialState: live.getState };
+    let finish!: (prepared: PreparedSpatialScene) => void;
+    const spatial = {
+      ...createTestSpatial(gameModule.definition),
+      prepareScene: vi.fn(
+        () =>
+          new Promise<PreparedSpatialScene>(resolve => {
+            finish = resolve;
+          })
+      ),
+    };
+    let props!: GameplayPresentationProps;
+    function Selected(received: GameplayPresentationProps) {
+      props = received;
+      return null;
+    }
+    renderToStaticMarkup(
+      <AppStoreProvider store={store}>
+        <App
+          store={store}
+          gameModule={gameModule}
+          spatial={spatial}
+          entryPresentation={EntryPresentation}
+          gameplayPresentation={Selected}
+        />
+      </AppStoreProvider>
+    );
+    const cleanups = harness.effects.map(effect => effect());
+    const viewport = props.viewport as ReactElement<{ onReleaseLocalObject: (id: string) => void }>;
+    const source = store.getState().world!;
+    const station = source.entities.find(entity => entity.kind === 'station')!;
+    props.onHailLocalStation?.(station.id);
+    expect(spatial.prepareScene).not.toHaveBeenCalled();
+    props.onInputAvailabilityChange(true);
+    props.onHailLocalStation?.(station.id);
+    viewport.props.onReleaseLocalObject('relay');
+    await Promise.resolve();
+    expect(spatial.prepareScene).toHaveBeenCalledOnce();
+    expect(store.getState().world).toBe(source);
+    expect(props.localRouteObjects?.[0]?.object.id).toBe('relay');
+    store.getState().restartGame();
+    const replaced = store.getState().world;
+    finish({ attach: async () => ({ render() {}, reset() {}, dispose() {} }), dispose() {} });
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    props.onHailLocalStation?.(station.id);
+    viewport.props.onReleaseLocalObject('relay');
+    expect(spatial.prepareScene).toHaveBeenCalledOnce();
+    expect(store.getState().world).toBe(replaced);
+    cleanups.reverse().forEach(cleanup => {
+      if (typeof cleanup === 'function') cleanup();
+    });
+  });
+});

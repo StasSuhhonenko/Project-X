@@ -1,5 +1,5 @@
 /** Adapter contract tests use a small Pixi double; actual GPU appearance is a browser review. */
-import type { Sprite, Texture } from 'pixi.js';
+import { Sprite, type Texture } from 'pixi.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { rules as bm1Rules } from '../../modules/bm1/rules';
 import { withSeededRunabout } from '../../modules/bm1/tests/seeded-runabout';
@@ -13,6 +13,8 @@ import {
 import { createPixiSceneDefinition } from '../../src/rendering/pixi/configuration';
 import { createConstructionSiteAnimation } from '../../src/rendering/pixi/construction-site-visual';
 import { createPixiGameView, type GameViewStateSource } from '../../src/rendering/pixi/pixi-game-view';
+import type { PixiSceneLayerPreparation } from '../../src/rendering/pixi/pixi-game-view';
+import { createPixiSpatialPresentation } from '../../src/rendering/pixi/spatial-presentation';
 import { worldToScreen } from '../../src/rendering/shared/world-camera';
 import { createStartConstructionIntent, selectConstructionView } from '../../src/ui/construction-view';
 import { createConstructionFixture } from '../fixtures/construction-module';
@@ -27,6 +29,7 @@ const pixi = vi.hoisted(() => ({
   applications: [] as any[],
   sprites: [] as any[],
   load: vi.fn(),
+  unload: vi.fn(async () => {}),
   init: vi.fn(),
   extract: vi.fn(),
   /** Pixi ticker callbacks registered by views; one call per rasterized frame. */
@@ -140,7 +143,7 @@ vi.mock('pixi.js', () => {
     Rectangle,
     ColorMatrixFilter,
     UPDATE_PRIORITY: { UTILITY: -50 },
-    Assets: { load: pixi.load },
+    Assets: { load: pixi.load, unload: pixi.unload },
   };
 });
 
@@ -150,6 +153,7 @@ afterEach(() => {
   pixi.sprites.length = 0;
   pixi.ticks.length = 0;
   pixi.load.mockReset();
+  pixi.unload.mockClear();
   pixi.init.mockReset();
   pixi.extract.mockReset();
 });
@@ -1278,4 +1282,78 @@ describe('planet scene adapter', () => {
       expect(canvas.removeEventListener).toHaveBeenCalledWith('pointerdown', handler);
     }
   );
+});
+
+describe('module scene layer attachment', () => {
+  it('leases neutral art and owns layer input before combat picking, captures and teardown', async () => {
+    vi.stubGlobal('window', { devicePixelRatio: 1 });
+    pixi.load.mockImplementation(async (url: string) => ({ url, orig: { width: 10, height: 10 } }));
+    const game = createRenderingFixture(demo, rules);
+    const store = createAppStore(game);
+    store.getState().startGame('surveyor');
+    const world = store.getState().world!;
+    const draw = vi.fn(),
+      reset = vi.fn(),
+      dispose = vi.fn();
+    const pointer = vi.fn(() => true);
+    let decoration!: Parameters<PixiSceneLayerPreparation['create']>[0]['container'];
+    const create = vi.fn<PixiSceneLayerPreparation['create']>(({ container }) => {
+      decoration = container;
+      container.addChild(new Sprite({} as Texture));
+      return { render: draw, reset, dispose, pointer };
+    });
+    const presentation = createPixiSpatialPresentation(game.definition, {
+      backgroundImageForSystem: () => '/neutral-background.png',
+      sceneLayer: () => ({ assets: ['/neutral-emblem.png'], create }),
+    });
+    const prepared = await presentation.prepareScene({
+      world,
+      sessionRevision: store.getState().sessionRevision,
+      generation: 1,
+      cosmeticSeed: 1,
+      signal: new AbortController().signal,
+    });
+    expect(pixi.load).toHaveBeenCalledWith('/neutral-emblem.png');
+    const selectTarget = vi.fn(),
+      activate = vi.fn();
+    const view = await prepared.attach({
+      host: { appendChild: vi.fn() } as unknown as HTMLElement,
+      source: store,
+      intents: { selectTarget, activate },
+    });
+    expect(create).toHaveBeenCalledOnce();
+    expect(draw).toHaveBeenLastCalledWith(expect.objectContaining({ world, alpha: 1, display: true }));
+    const application = pixi.applications.at(-1);
+    const down = application.canvas.addEventListener.mock.calls.find(([kind]: [string]) => kind === 'pointerdown')[1];
+    const event = { button: 0, pointerId: 1, clientX: 360, clientY: 240 };
+    down(event);
+    expect(pointer).toHaveBeenLastCalledWith('pointerdown', { x: 360, y: 240 }, event);
+    expect(selectTarget).not.toHaveBeenCalled();
+    expect(activate).not.toHaveBeenCalled();
+    pointer.mockReturnValue(false);
+    down(event);
+    expect(selectTarget).toHaveBeenCalledOnce();
+    expect(pointer.mock.invocationCallOrder[0]).toBeLessThan(selectTarget.mock.invocationCallOrder[0]!);
+    view.render(0.35);
+    view.render(0.9, { worldFrozen: true });
+    expect(draw.mock.lastCall?.[0].alpha).toBe(0.35);
+    view.render(0.2, { worldFrozen: false });
+    expect(reset).toHaveBeenCalledWith(world);
+    pixi.extract.mockImplementation(({ target }) => {
+      expect(target.children[0].children).toContain(decoration);
+      expect(draw.mock.lastCall?.[0].display).toBe(false);
+      return { toDataURL: () => 'data:image/png;base64,neutral' };
+    });
+    expect(view.captureBackdrop?.()).toBe('data:image/png;base64,neutral');
+    expect(view.captureStill?.()).not.toBeNull();
+    view.dispose();
+    view.dispose();
+    expect(dispose).toHaveBeenCalledOnce();
+    expect(application.canvas.removeEventListener).toHaveBeenCalledTimes(5);
+    prepared.dispose();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(pixi.unload).toHaveBeenCalledWith('/neutral-emblem.png');
+    presentation.dispose();
+  });
 });

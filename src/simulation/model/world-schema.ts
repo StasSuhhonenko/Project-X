@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { GovernmentsStateSchema, GovernmentVictorySchema } from '../../features/governments/governments-state';
 import { VisitMissionStateSchema } from '../../features/missions/mission-state';
 import { ProductionStateSchema } from '../../features/production/production-state';
+import { LocalRouteStateSchema } from '../../features/travel/local-route-state';
 import { StationCommodityMarketSchema, TradeDemandSchema, TradeOfferSchema } from '../../features/trade/trade-state';
 import { UInt32Schema } from '../../random/seeded-random';
 import { EncounterNameSchema } from '../contracts/encounter-rules';
@@ -193,6 +194,7 @@ export const WorldStateSchema = z
   .object({
     /** Visit-owned realized offers; null means no module mission capability. */
     fleet: FleetStateSchema.optional(),
+    localRoutes: LocalRouteStateSchema.optional(),
     construction: ConstructionStateSchema.optional(),
     /** Last accepted travel's ordered completion report, never replayed as effects. */
     production: ProductionStateSchema.optional(),
@@ -644,6 +646,11 @@ function freezeEntity(entity: WorldState['entities'][number]): WorldState['entit
 /** Freeze the components that focused transitions may rebuild. Untouched branches retain their references. */
 export function freezeWorld(world: WorldState): WorldState {
   if (!isDevelopmentChecks()) return world;
+  if (world.localRoutes) {
+    world.localRoutes.objects.forEach(Object.freeze);
+    Object.freeze(world.localRoutes.objects);
+    Object.freeze(world.localRoutes);
+  }
   if (world.governments) {
     world.governments.forEach(Object.freeze);
     Object.freeze(world.governments);

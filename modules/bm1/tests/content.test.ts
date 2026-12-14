@@ -336,7 +336,7 @@ describe('staged BM1 base content', () => {
         { id: 14, name: 'Borg' },
       ])
     );
-    expect(definition.systems).toHaveLength(48);
+    expect(definition.systems).toHaveLength(52);
     expect(definition.systems[0]).toMatchObject({
       id: 1,
       name: 'Earth',
@@ -390,9 +390,7 @@ describe('staged BM1 base content', () => {
     const provenance = JSON.parse(
       await readFile(path.join(process.cwd(), 'modules/bm1/recovery/provenance.json'), 'utf8')
     );
-    const ordinaryIds = Array.from({ length: 52 }, (_, index) => index + 1).filter(
-      id => ![33, 47, 51, 52].includes(id)
-    );
+    const ordinaryIds = Array.from({ length: 52 }, (_, index) => index + 1);
     expect([...provenance.selectedSystemIds].sort((left, right) => left - right)).toEqual(ordinaryIds);
     expect([...provenance.selectedStationRecordNumbers].sort((left: number, right: number) => left - right)).toEqual(
       lifecycleMetadata.stations
@@ -473,7 +471,7 @@ describe('staged BM1 base content', () => {
     ).toEqual([
       // Ships 1-66 (60-66 are conquest reward hulls) and stations 70-90; the rest lack recovered art.
       ...Array.from({ length: 66 }, (_, index) => index + 1).filter(id => ![23, 48, 49, 53].includes(id)),
-      ...Array.from({ length: 21 }, (_, index) => index + 70).filter(id => ![82, 85].includes(id)),
+      ...Array.from({ length: 21 }, (_, index) => index + 70),
     ]);
     expect(spatial.visuals.planets.every(visual => visual.pivot.status === 'verified')).toBe(true);
 
@@ -481,7 +479,7 @@ describe('staged BM1 base content', () => {
       await readFile(path.join(process.cwd(), 'modules/bm1/recovery/provenance.json'), 'utf8')
     );
     // Includes the seven conquest reward hulls (60-66).
-    expect(provenance.assetMappings).toHaveLength(94);
+    expect(provenance.assetMappings).toHaveLength(96);
     expect(
       provenance.assetMappings.find((mapping: { role: string }) => mapping.role === 'starting-station')
     ).toMatchObject({

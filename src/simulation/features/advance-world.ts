@@ -2,6 +2,7 @@
 import type { EntityDefinition, ShipDefinition, WeaponDefinition } from '../../content/schemas/game-content';
 import type { GameModuleDefinition, SystemDefinition } from '../../content/schemas/game-module';
 import type { LifecycleDefinition } from '../../content/schemas/lifecycle-content';
+import { advanceLocalRoutes } from '../../features/travel/local-routes';
 import { PlayerControlsSchema } from '../commands/player-controls';
 import type { GameRules } from '../contracts/game-rules';
 import { devFreeze } from '../dev-checks';
@@ -175,7 +176,12 @@ export function advanceWorld({
   });
   // Immediate player hits remove victims before NPC decisions; replacements
   // are excluded by the tick-entry ID snapshot below.
-  const settled = applyLifecycleHit(committed, lifecycleHit, lifecycleDefinitions, progression);
+  const settled = applyLifecycleHit(
+    advanceLocalRoutes(committed, rules),
+    lifecycleHit,
+    lifecycleDefinitions,
+    progression
+  );
   const progressed = weaponTick.progressionEvent
     ? resolveProgression(settled, rules, progression, weaponTick.progressionEvent)
     : settled;

@@ -65,7 +65,7 @@ describe('Ordinary system initialization and saved identity', () => {
     expect(snapshot.world.lifecycle.systemStanding.map(entry => entry.systemId)).toEqual(
       Array.from({ length: 51 }, (_, index) => index + 1)
     );
-    // Authored strength persists in all 48 supported systems, including
+    // Authored strength persists in all supported systems, including
     // stationless and unowned worlds. Station membership and authored profiles stay exact.
     expect(snapshot.world.lifecycle.systemStrength).toEqual(
       game.definition.systems
@@ -90,16 +90,17 @@ describe('Ordinary system initialization and saved identity', () => {
     expect(visit?.settledStationRecordIds ?? []).toEqual([]);
   });
 
-  it('keeps special station rows and missing system52 prestige outside the active capability', () => {
+  it('keeps the historical ordinary batch and missing system52 prestige distinct from special lifecycle activation', () => {
     expect(
       game.definition.systems
+        .filter(system => ![33,47,51,52].includes(system.id))
         .filter(system => system.governmentId !== null)
         .map(system => system.id)
         .sort((a, b) => a - b)
     ).toEqual(ORDINARY_SYSTEM_IDS);
     const records = game.definition.lifecycle!.mutableStationRecordIds;
-    expect(records).toHaveLength(159);
-    [1, 2, 152, 153, 154, 165, 166].forEach(record => expect(records).not.toContain(recordId(record)));
+    expect(records).toHaveLength(166);
+    [1, 2, 152, 153, 154, 165, 166].forEach(record => expect(records).toContain(recordId(record)));
     expect(lifecycleMetadata.stations.filter(row => row.sourceState === 10).map(row => row.sourceRecordNumber)).toEqual(
       [37, 38, 39, 70, 84, 102, 163]
     );

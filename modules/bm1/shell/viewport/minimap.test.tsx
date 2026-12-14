@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';
 import { createGameModule } from '@engine/content/game-module';
+import { selectLocalRouteObjects } from '@engine/features/travel/local-routes';
 import { createPresentedFrameSource, PresentedFrameSnapshotSchema } from '@engine/rendering/contracts/presented-frame';
 import { worldToScreen } from '@engine/rendering/shared/world-camera';
 import { selectGameHudView } from '@engine/ui/game-hud-view';
@@ -31,6 +32,47 @@ const entity: SpatialOverview[number] = {
 };
 const planet = { ...entity, kind: 'planet' as const };
 describe('original minimap markers', () => {
+  it('projects the wormhole from its world position and the drawn camera/zoom with frame 10', () => {
+    const data = structuredClone(pack);
+    data.starts.find(row => row.id === 'earth-officer')!.player.systemId = 47;
+    const game = createGameModule(data, rules);
+    const store = createAppStore(game);
+    store.getState().startGame('earth-officer');
+    const objects = selectLocalRouteObjects(store.getState().world!, rules)!;
+    const { source, publish } = createPresentedFrameSource();
+    const position = objects[0]!.position;
+    const definition = withPixi(game.definition);
+    const hud = selectGameHudView(store.getState())!;
+    const markup = () =>
+      renderToStaticMarkup(
+        <ViewportPresentation
+          hud={hud}
+          definition={definition}
+          localRouteObjects={objects}
+          presentedFrameSource={source}
+        />
+      );
+    publish({ camera: { x: position.x - 100, y: position.y }, zoom: 2, relativePositions: {} });
+    const screen = worldToScreen(position, { x: position.x - 100, y: position.y }, definition.viewport, 2);
+    const point = minimapPoint(screen.x, screen.y);
+    expect(markup()).toContain(
+      'transform="translate(' +
+        point.x +
+        ' ' +
+        point.y +
+        ')" opacity="1" data-minimap-frame="10" data-minimap-entity="wormhole"'
+    );
+    publish({ camera: { x: position.x + 100000, y: position.y }, zoom: 1, relativePositions: {} });
+    expect(markup()).not.toContain('data-minimap-entity="wormhole"');
+  });
+  it.each([
+    [10000, 403],
+    [-10000, 403],
+    [544, 10000],
+    [544, -10000],
+  ])('clips wormhole marker off screen at %s,%s', (x, y) => {
+    expect(minimapMarker({ id: 'wormhole', kind: 'local-object', selected: false }, x!, y!)).toBeNull();
+  });
   it('uses drawn geometry for edge rules and committed facts for membership, styling and missing positions', () => {
     const game = createGameModule(pack, rules);
     const definition = withPixi(game.definition);

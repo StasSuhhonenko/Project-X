@@ -30,13 +30,12 @@ type Environment = {
   readonly lifecycle?: LifecycleDefinition | undefined;
 };
 
-/** Entry alone establishes the mutable population scope. Restore bypasses entry. */
-export function enterProductionSystem(world: WorldState, game: GameModule): WorldState {
+/** Entry and remote discovery establish population once; neither resets saved changes. */
+export function initializePopulation(world: WorldState, game: Environment, systemId: number): WorldState {
   if (!game.rules.production) return world;
-  const systemId = selectPlayerEntity(world).location.systemId;
-  if (world.production?.population.some(entry => entry.systemId === systemId)) return world;
   const system = game.definition.systems.find(row => row.id === systemId);
-  if (!system) throw Error('Production entry requires a declared system.');
+  if (!system) throw Error('Population initialization requires a declared system.');
+  if (world.production?.population.some(entry => entry.systemId === systemId)) return world;
   return {
     ...world,
     production: ProductionStateSchema.parse({
@@ -191,6 +190,9 @@ export function settleProductionArrival(
       case 'assignGovernment':
         candidate = assignSystemGovernments(candidate, game, [effect.assignment]);
         break;
+      case 'initializePopulation':
+        candidate = initializePopulation(candidate, game, effect.systemId);
+        break;
       case 'setPopulation':
         candidate = {
           ...candidate,
@@ -283,10 +285,10 @@ function generateArrivalStation(
   increment: number
 ) {
   const { kind: _kind, systemId, ref: _ref, ...request } = effect;
-  // A site needs the population scope that only entry creates; otherwise the
-  // arrival would commit a station that restore cannot attribute to a visit.
+  // A site needs an initialized population scope so completion can apply its
+  // population changes, including in systems discovered by remote exploration.
   if (!world.production?.population.some(row => row.systemId === systemId))
-    throw Error('Arrival-generated stations require an entered system.');
+    throw Error('Arrival-generated stations require an initialized system.');
   const appended = appendGeneratedStation(world, game, systemId, request);
   const station = appended.construction!.stations.at(-1)!;
   const advanced = advancePendingStation(station, increment);

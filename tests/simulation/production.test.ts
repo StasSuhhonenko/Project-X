@@ -4,7 +4,11 @@ import { describe, expect, it, vi } from 'vitest';
 import data from '../../modules/demo/public/game/module.json';
 import { createAppStore } from '../../src/app/app-store';
 import { createGameModule } from '../../src/content/game-module';
-import { selectPopulation } from '../../src/features/production/production';
+import {
+  initializePopulation,
+  selectPopulation,
+  settleProductionArrival,
+} from '../../src/features/production/production';
 import type { ArrivalEffect, ProductionRules } from '../../src/features/production/production-rules';
 import { createTravelPresentation } from '../../src/features/travel/travel-presentation-view';
 import { TravelReadout } from '../../src/features/travel/travel-readout';
@@ -68,6 +72,45 @@ function fixture(settleArrival: ProductionRules['settleArrival']) {
 }
 
 describe('optional production on travel', () => {
+  it('initializes remote research population without entry and preserves it on the first visit and restore', () => {
+    const settle = vi.fn<ProductionRules['settleArrival']>(facts => ({
+      randomState: facts.randomState,
+      effects: facts.systems.find(row => row.systemId === 2)!.entered
+        ? []
+        : [
+            { kind: 'initializePopulation', systemId: 2 },
+            { kind: 'adjustPopulation', systemId: 2, amount: 0.75 },
+          ],
+    }));
+    const { game, store, world, snapshot, encounter, jump } = fixture(settle);
+    const before = world();
+    const population = game.definition.systems[1]!.initialPopulationBillions + 0.75;
+    encounter.mockClear();
+    const discovered = settleProductionArrival(before, game, {
+      originSystemId: 1,
+      destinationSystemId: 3,
+      durationDays: 0,
+      advanceDays: 0,
+    });
+    expect(discovered.production?.population.find(row => row.systemId === 2)?.populationBillions).toBe(population);
+    expect(discovered.entities).toBe(before.entities);
+    expect(discovered.lifecycle).toBe(before.lifecycle);
+    expect(discovered.missions).toBe(before.missions);
+    expect(discovered.randomState).toBe(before.randomState);
+    expect(encounter).not.toHaveBeenCalled();
+    expect(initializePopulation(discovered, game, 2)).toBe(discovered);
+    const saved = snapshot();
+    store.getState().restoreSaveSnapshot(JSON.parse(JSON.stringify({ ...saved, world: discovered })));
+    expect(world()).toEqual(discovered);
+    jump(2);
+    expect(settle.mock.calls.at(-1)![0].systems.find(row => row.systemId === 2)).toMatchObject({
+      entered: true,
+      populationBillions: population,
+    });
+    expect(selectPopulation(world(), game.definition.systems[1]!)).toBe(population);
+    expect(encounter).toHaveBeenLastCalledWith(expect.objectContaining({ population }));
+  });
+
   it('uses the existing owners for every effect and preserves transition and draw order', () => {
     const settle = vi.fn<ProductionRules['settleArrival']>(facts => {
       if (!facts.completions.length) return { effects: [], randomState: facts.randomState };
@@ -213,6 +256,8 @@ describe('optional production on travel', () => {
     { kind: 'adjustResource', resourceId: 'credits', amount: -1e6 },
     { kind: 'adjustResource', resourceId: 'missing', amount: 1 },
     { kind: 'adjustPopulation', systemId: 2, amount: 1 },
+    { kind: 'setPopulation', systemId: 2, value: 1 },
+    { kind: 'initializePopulation', systemId: 999 },
     { kind: 'adjustStrength', systemId: 2, amount: 1 },
     { kind: 'setOreYield', tons: -1 },
     {
@@ -261,6 +306,21 @@ describe('optional production on travel', () => {
     }
   });
 
+  it('rolls back remote population creation when a later effect fails', () => {
+    const { store, world, select } = fixture(facts => ({
+      randomState: nextRandomInteger(facts.randomState, 3).state,
+      effects: [
+        { kind: 'initializePopulation', systemId: 2 },
+        { kind: 'adjustResource', resourceId: 'credits', amount: -1e9 },
+      ],
+    }));
+    select(2);
+    const before = world();
+    expect(() => store.getState().travelToSelectedDestination()).toThrow();
+    expect(world()).toBe(before);
+    expect(world().production?.population.some(row => row.systemId === 2)).toBe(false);
+  });
+
   it('keeps production absent from the demo world, saves and draw stream', () => {
     const game = createGameModule(data, rules);
     const store = createAppStore(game);
@@ -268,6 +328,7 @@ describe('optional production on travel', () => {
     const before = store.getState().captureSaveSnapshot();
     store.getState().selectDestination({ destinationSystemId: 2 });
     const departure = store.getState().world!;
+    expect(initializePopulation(departure, game, 2)).toBe(departure);
     const arrived = store.getState().travelToSelectedDestination()!;
     store.getState().finishTravel(arrived);
     const after = store.getState().captureSaveSnapshot();

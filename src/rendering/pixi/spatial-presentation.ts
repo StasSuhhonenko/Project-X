@@ -3,16 +3,21 @@
 import { Assets } from 'pixi.js';
 import { devFreeze } from '../../simulation/dev-checks';
 import { selectPlayerEntity } from '../../simulation/model/world-state';
-import type { SpatialAttachment, SpatialPresentation } from '../contracts/spatial-presentation';
+import type {
+  ScenePreparationRequest,
+  SpatialAttachment,
+  SpatialPresentation,
+} from '../contracts/spatial-presentation';
 import { entityVisualSize } from '../pixi/entity-visual-size';
 import type { ParallaxLayer } from '../shared/parallax-layer';
 import { playerGeometry } from '../shared/player-geometry';
 import type { PixiSceneDefinition as GameModuleDefinition } from './configuration';
-import { createPixiGameView } from './pixi-game-view';
+import { createPixiGameView, type PixiSceneLayerPreparation } from './pixi-game-view';
 import { sceneAssetPaths } from './scene-asset-paths';
 import { createStarFieldHandoff } from './star-field-history';
 
 export interface PixiSceneDecoration {
+  sceneLayer?(request: ScenePreparationRequest): PixiSceneLayerPreparation;
   backgroundImageForSystem(systemId: number): string;
   parallaxLayersForSystem?(systemId: number, seed: number): readonly ParallaxLayer[];
 }
@@ -59,11 +64,13 @@ export function createPixiSpatialPresentation(
       const systemId = selectPlayerEntity(request.world).location.systemId;
       const backgroundImage = decoration?.backgroundImageForSystem(systemId);
       const parallaxLayers = decoration?.parallaxLayersForSystem?.(systemId, request.cosmeticSeed);
+      const sceneLayer = decoration?.sceneLayer?.(request);
       const paths = [
         ...new Set([
           ...sceneAssetPaths(request.world, definition).map(path => `/game/${path}`),
           ...(backgroundImage ? [backgroundImage] : []),
           ...(parallaxLayers?.map(layer => layer.image) ?? []),
+          ...(sceneLayer?.assets ?? []),
         ]),
       ];
       paths.forEach(path => {
@@ -96,6 +103,7 @@ export function createPixiSpatialPresentation(
               ...(backgroundImage ? { backgroundImage } : {}),
               ...(parallaxLayers ? { parallaxLayers } : {}),
               onActivate: intents.activate,
+              ...(sceneLayer ? { sceneLayer, intents } : {}),
               publishPresentedFrame,
               starFieldHandoff,
             }

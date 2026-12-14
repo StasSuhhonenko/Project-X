@@ -14,8 +14,14 @@
 import { createStore } from 'zustand/vanilla';
 import type { GameModule } from '../content/game-module';
 import type { RouteErrorKind, RoutePhase } from '../features/travel/route-view';
-import { travelToSelectedDestination } from '../features/travel/travel';
+import {
+  acceptedLocalAperture,
+  prepareLocalRoute,
+  travelToSelectedDestination,
+  type AcceptedLocalRoute,
+} from '../features/travel/travel';
 import { createTravelPresentation, type TravelPresentationView } from '../features/travel/travel-presentation-view';
+import type { LocalRouteIntent } from '../features/travel/travel-request';
 import { createBrowserAudioCue } from '../platform/browser/browser-audio-cue';
 import { devFreeze } from '../simulation/dev-checks';
 import { selectPlayerEntity, type WorldState } from '../simulation/model/world-state';
@@ -41,6 +47,8 @@ type Operation =
       readonly sessionRevision: number;
       readonly originSystemId: number;
       readonly destinationSystemId: number;
+      readonly localIntent: LocalRouteIntent | undefined;
+      readonly acceptedLocalRoute: AcceptedLocalRoute | undefined;
       readonly hold: ReturnType<typeof createDepartureHold>;
     }
   | { readonly kind: 'arriving'; readonly arrival: WorldState };
@@ -92,16 +100,17 @@ export function createTravelLifecycle(
     }
   };
 
-  const depart = () => {
+  const depart = (localIntent?: LocalRouteIntent) => {
     if (!active || isBusy()) return;
     const source = store.getState().world;
     if (!source || source.status !== 'active') return;
+    if (localIntent && localIntent.sessionRevision !== store.getState().sessionRevision) return;
     const player = selectPlayerEntity(source);
     const vessel = gameModule.catalog.getShipDefinition(player.definitionId);
     const request = ++revision;
     try {
       if (!vessel) throw new Error('Active travel vessel definition is unavailable.');
-      const preview = travelToSelectedDestination(source, {
+      const environment = {
         content: gameModule.definition.content,
         governments: gameModule.definition.governments,
         systems: gameModule.definition.systems,
@@ -111,19 +120,45 @@ export function createTravelLifecycle(
         lifecycle: gameModule.definition.lifecycle,
         resourceIds: gameModule.definition.resources.map(resource => resource.id),
         daysPerMajor: gameModule.definition.calendar.daysPerMajor,
-      });
+      };
+      const prepared = localIntent ? prepareLocalRoute(source, environment, localIntent) : null;
+      if (prepared && prepared.kind !== 'accepted') {
+        if (prepared.kind === 'refused') store.getState().travelToSelectedDestination(localIntent);
+        return;
+      }
+      const accepted = prepared?.kind === 'accepted' ? prepared.route : undefined;
+      const aperture = acceptedLocalAperture(accepted);
+      const routeRequest = localIntent ?? { kind: 'selected-map' as const };
+      const preview = travelToSelectedDestination(source, environment, routeRequest, accepted, true);
       if (preview === source) {
         reportError('Departure is unavailable with the current route or fuel reserve.');
         return;
       }
       const spatial = scenes.projectPlayer(source);
       const startedAt = performance.now();
-      const travel = createTravelPresentation(source, preview, gameModule, spatial, request, startedAt);
+      const travel = createTravelPresentation(
+        source,
+        preview,
+        gameModule,
+        spatial,
+        request,
+        startedAt,
+        routeRequest,
+        aperture
+      );
       const hold = createDepartureHold(options.departureDurationMs);
       const sessionRevision = store.getState().sessionRevision;
       const originSystemId = player.location.systemId;
       const destinationSystemId = selectPlayerEntity(preview).location.systemId;
-      operation = { kind: 'preparing', sessionRevision, originSystemId, destinationSystemId, hold };
+      operation = {
+        kind: 'preparing',
+        sessionRevision,
+        originSystemId,
+        destinationSystemId,
+        hold,
+        localIntent,
+        acceptedLocalRoute: accepted,
+      };
       publish({ phase: 'loading', travel, error: null, errorKind: null });
       // The cue accompanies accepted departure, not the later paid arrival.
       // Play within the input turn; preload/hold never postpone it. Cancellation
@@ -144,7 +179,7 @@ export function createTravelLifecycle(
           selectPlayerEntity(state.world).location.systemId === operation.originSystemId
         );
       };
-      void Promise.all([scenes.prepare(preview).then(isCurrent), hold.done])
+      void Promise.all([scenes.prepare(preview, 'travel').then(isCurrent), hold.done])
         .then(([prepared]) => {
           if (!prepared || !isCurrent()) {
             if (active && revision === request) {
@@ -156,7 +191,7 @@ export function createTravelLifecycle(
           const departed = store.getState().world!;
           // The store rolls back any failure during its own publication. This
           // lifecycle takes ownership only after receiving the arrival handle.
-          const arrival = store.getState().travelToSelectedDestination();
+          const arrival = store.getState().travelToSelectedDestination(localIntent, accepted);
           if (!arrival) {
             cancelOperation();
             publish({ phase: 'ready', travel: null });
@@ -176,7 +211,16 @@ export function createTravelLifecycle(
           // The report describes the world actually committed, not the preview.
           publish({
             phase: 'arriving',
-            travel: createTravelPresentation(departed, arrival, gameModule, spatial, request, startedAt),
+            travel: createTravelPresentation(
+              departed,
+              arrival,
+              gameModule,
+              spatial,
+              request,
+              startedAt,
+              routeRequest,
+              aperture
+            ),
           });
         })
         .catch(error => {

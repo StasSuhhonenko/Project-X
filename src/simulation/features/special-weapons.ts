@@ -8,6 +8,7 @@ import type { ProgressionEvent } from '../contracts/progression-rules';
 import {
   SpecialEffectSlotsSchema,
   SpecialWeaponDefinitionSchema,
+  type PulsePolicy,
   type SpecialWeaponDefinition,
 } from '../contracts/special-weapon-rules';
 import { devFreeze } from '../dev-checks';
@@ -211,6 +212,27 @@ function overlaps(
   );
 }
 
+/** An overlap marks the actor without damaging it. Mobile actors also receive
+ * the reveal and engine-disable statuses; stations, which run the same source
+ * clip, only receive the pending hit flag that their next combat turn consumes. */
+function applyOverlapStatus(
+  entity: WorldState['entities'][number],
+  policy: PulsePolicy
+): WorldState['entities'][number] {
+  if (entity.kind === 'station' && entity.combat)
+    return { ...entity, combat: { ...entity.combat, hitFlag: policy.hitFlagAmount || entity.combat.hitFlag } };
+  if (entity.kind !== 'npc-ship') return entity;
+  return {
+    ...entity,
+    combat: { ...entity.combat, cloaked: policy.reveal ? false : entity.combat.cloaked },
+    specialStatus: {
+      ...entity.specialStatus,
+      engineDisabledFrames: policy.engineDisableFrames || entity.specialStatus.engineDisabledFrames,
+      hitFlag: policy.hitFlagAmount || entity.specialStatus.hitFlag,
+    },
+  };
+}
+
 /** Sequential reduction preserves allocation-order overlaps/standing updates.
  * New emissions wait one tick; movement decrements statuses before this refresh. */
 export function advanceSpecialEffects(
@@ -287,17 +309,7 @@ export function advanceSpecialEffects(
         candidate = {
           ...candidate,
           entities: candidate.entities.map(entity =>
-            entity.id === target.id && entity.kind === 'npc-ship'
-              ? {
-                  ...entity,
-                  combat: { ...entity.combat, cloaked: policy.reveal ? false : entity.combat.cloaked },
-                  specialStatus: {
-                    ...entity.specialStatus,
-                    engineDisabledFrames: policy.engineDisableFrames || entity.specialStatus.engineDisabledFrames,
-                    hitFlag: policy.hitFlagAmount || entity.specialStatus.hitFlag,
-                  },
-                }
-              : entity
+            entity.id === target.id ? applyOverlapStatus(entity, policy) : entity
           ),
           lifecycle: {
             ...candidate.lifecycle,

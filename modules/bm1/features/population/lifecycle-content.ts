@@ -7,6 +7,7 @@ import { devFreeze } from '@engine/simulation/dev-checks';
 import { SystemStandingSchema } from '@engine/simulation/model/lifecycle-state';
 import data from './lifecycle-data.json';
 import ordinaryData from './ordinary-lifecycle-data.json';
+import specialData from './special-lifecycle-data.json';
 
 const positiveId = z.number().int().positive();
 export const StationCensusRowSchema = z.strictObject({
@@ -123,10 +124,13 @@ function governmentStandingSystems(
   standingIds: readonly number[],
   systems: readonly Readonly<{ systemId: number; governmentId: number | null }>[] = lifecycleMetadata.governments
 ): readonly number[] {
-  if (governmentId === null || governmentId === 12 || governmentId === 16) return [];
-  return systems
-    .filter(row => row.governmentId === governmentId && standingIds.includes(row.systemId))
-    .map(row => row.systemId);
+  if (governmentId === 12 || governmentId === 16) return [];
+  return (
+    systems
+      // Null represents the source government-zero slot, including its fan-out.
+      .filter(row => (row.governmentId ?? 0) === (governmentId ?? 0) && standingIds.includes(row.systemId))
+      .map(row => row.systemId)
+  );
 }
 /** Complete consumed ordinary projection. Earlier partial metadata remains
  * preserved evidence; these defaults have one current runtime owner. System52
@@ -236,22 +240,34 @@ export const OrdinaryLifecycleMetadataSchema = z
     });
   });
 export const ordinaryLifecycleMetadata = freezeFacts(OrdinaryLifecycleMetadataSchema.parse(ordinaryData));
-export const LIFECYCLE_SYSTEM_IDS = ordinaryLifecycleMetadata.ordinarySystemIds;
+const SpecialLifecycleMetadataSchema = z
+  .strictObject({
+    sourceSha256: z.string().regex(/^[a-f0-9]{64}$/),
+    systemIds: z.array(positiveId.max(52)).length(4),
+    mutableStationRecordIds: z.array(StationCensusRowSchema.shape.id).length(7),
+    nullGovernmentStandingFanoutSystemIds: z.array(positiveId.max(52)).length(6),
+    nullGovernmentDeathRandomBounds: z.tuple([z.literal(5), z.literal(5)]),
+    nullGovernmentDefenderRequests: z.literal(10),
+  })
+  .superRefine((facts, context) => {
+    const selected = lifecycleMetadata.stations.filter(row => facts.systemIds.includes(row.homeSystemId));
+    if (
+      facts.sourceSha256 !== lifecycleMetadata.sourceSha256 ||
+      facts.systemIds.join(',') !== '33,47,51,52' ||
+      selected.map(row => row.id).join(',') !== facts.mutableStationRecordIds.join(',')
+    )
+      context.addIssue({ code: 'custom', message: 'Special lifecycle census differs from the source.' });
+  });
+export const specialLifecycleMetadata = freezeFacts(SpecialLifecycleMetadataSchema.parse(specialData));
+export const LIFECYCLE_SYSTEM_IDS = devFreeze(
+  [...ordinaryLifecycleMetadata.ordinarySystemIds, ...specialLifecycleMetadata.systemIds].sort((a, b) => a - b)
+);
 /** Station defender eligibility uses this list. Strength persists in a wider set of systems. */
 export const C2_DEFENDER_SYSTEM_IDS = ordinaryLifecycleMetadata.strengthSystemIds;
-/** Source systems with no staged system row in this distribution: 33 and
- * 52 (hidden station destinations), 47 and 51 (wormholes); see the reasons in
- * `ordinary-lifecycle-data.json.excludedSystems`. The staged module system list
- * is the authority; npc-death-outcomes.test.ts pins the derived scope to it. */
-const UNSELECTED_SPECIAL_SYSTEM_IDS: readonly number[] = devFreeze([33, 47, 51, 52]);
-/** All 48 supported ordinary worlds, including the five unowned worlds.
+/** All source worlds, including unowned and locally reachable worlds.
  * Values are initialized by the engine from authored system.initialStrength.
  * No second strength-value table or additional defender profiles are created. */
-export const STRENGTH_SYSTEM_IDS = devFreeze(
-  lifecycleMetadata.governments
-    .filter(row => !UNSELECTED_SPECIAL_SYSTEM_IDS.includes(row.systemId))
-    .map(row => row.systemId)
-);
+export const STRENGTH_SYSTEM_IDS = devFreeze(lifecycleMetadata.governments.map(row => row.systemId));
 
 /** Only declared current slots can emit standing updates. */
 export function standingFanoutSystemIds(
@@ -261,7 +277,9 @@ export function standingFanoutSystemIds(
   return governmentStandingSystems(governmentId, STANDING_SYSTEM_IDS, systems);
 }
 export const STANDING_SYSTEM_IDS = ordinaryLifecycleMetadata.systemStandingIds;
-export const MUTABLE_STATION_RECORD_IDS = ordinaryLifecycleMetadata.mutableStationRecordIds;
+export const MUTABLE_STATION_RECORD_IDS = devFreeze(
+  [...ordinaryLifecycleMetadata.mutableStationRecordIds, ...specialLifecycleMetadata.mutableStationRecordIds].sort()
+);
 export const VULCAN_STATION_RECORD_ID = 'bm1-station-record-055';
 /** These five Vulcan stations have globally unique records. */
 export const VULCAN_STATION_RECORD_IDS: readonly string[] = devFreeze(

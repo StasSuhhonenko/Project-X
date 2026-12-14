@@ -1,7 +1,9 @@
 import type { SystemDefinition } from '../../content/schemas/game-module';
-import type { Position } from '../model/entity-components';
+import type { LocalRouteObjectFacts } from '../../features/travel/local-route-rules';
+import type { Position, UnsequencedNotice } from '../model/entity-components';
 
 export interface TransportRules {
+  interactWithLocalObject?(facts: LocalRouteObjectFacts): UnsequencedNotice | null;
   canReachSurface(
     context: Readonly<{
       system: SystemDefinition;

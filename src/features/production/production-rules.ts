@@ -38,6 +38,7 @@ export const ArrivalEffectSchema = z
       })
       .strict(),
     z.object({ kind: z.literal('assignGovernment'), assignment: GovernmentAssignmentSchema }).strict(),
+    z.object({ kind: z.literal('initializePopulation'), systemId: SystemIdSchema }).strict(),
     z.object({ kind: z.literal('setPopulation'), systemId: SystemIdSchema, value: Finite }).strict(),
     GeneratedStationSchema.unwrap()
       .extend({ kind: z.literal('generateStation'), systemId: SystemIdSchema, ref: z.string().min(1) })
@@ -78,6 +79,7 @@ export interface ArrivalFacts {
   readonly systems: readonly Readonly<{
     systemId: number;
     name: string;
+    /** Population has been initialized by entry or remote discovery. */
     entered: boolean;
     populationBillions: number | null;
     strength: number | null;

@@ -67,6 +67,7 @@ describe('BM1 first inter-system transition', () => {
     expect(store.getState().world).toBe(selected);
     expect(
       rules.canDepart({
+        routeKind: 'map',
         progression: null,
         destinationSystemId: 12,
         origin: { x: 0, y: 0 },

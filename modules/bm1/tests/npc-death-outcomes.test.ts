@@ -76,7 +76,7 @@ const standing = (ctx: LifecycleHitContext, id: number) => ctx.systemStanding.fi
 describe('Ship death outcomes', () => {
   it('persists all ordinary strength without widening the station defender eligibility list', () => {
     expect(STRENGTH_SYSTEM_IDS).toEqual(game.definition.lifecycle!.strengthSystemIds);
-    expect(STRENGTH_SYSTEM_IDS).toHaveLength(48);
+    expect(STRENGTH_SYSTEM_IDS).toHaveLength(52);
     expect(C2_DEFENDER_SYSTEM_IDS).toHaveLength(32);
     expect(C2_DEFENDER_SYSTEM_IDS.includes(8)).toBe(false);
   });
@@ -179,7 +179,7 @@ describe('Ship death outcomes', () => {
     const original = context();
     const ctx = {
       ...original,
-      system: { id: 52, governmentId: 15, opposingGovernmentId: null, strength: null, initialStrength: 1500 },
+      system: { id: 999, governmentId: 15, opposingGovernmentId: null, strength: null, initialStrength: 1500 },
       actor: { ...original.actor, governmentId: 15 },
     };
     const { result, bounds } = plan(ctx, [0, 2]);

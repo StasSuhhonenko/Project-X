@@ -34,12 +34,14 @@ import { evaluateRepairStart, updateRepair } from './features/repair/repair';
 import { evaluateVesselPurchase } from './features/shipyard/vessel-purchase';
 import { createCargoMarket, planCargoTransfer, quoteResourceSale } from './features/trade/cargo-rules';
 import { quoteResourcePurchase } from './features/trade/resource-purchase';
+import { localRoutes } from './features/travel/local-travel';
 import { transport } from './features/travel/transport-rules';
 import { canDepart, estimateTravel } from './features/travel/travel';
 import { createTravelArrival } from './features/travel/travel-arrival';
 
 /** Trusted compatibility implementation; only the BM1 build imports this. */
 export const rules: GameRules = devFreeze({
+  localRoutes,
   resolveTextCommand,
   boarding,
   decideNpcCombat,

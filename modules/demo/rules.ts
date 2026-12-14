@@ -223,7 +223,9 @@ export const rules: GameRules = devFreeze<GameRules>({
   evaluateRepairStart,
   updateRepair,
   // Independent circular route metric, unlike BM1's Manhattan distance.
-  estimateTravel: ({ origin, destination, vessel }) => {
+  estimateTravel: context => {
+    if (context.routeKind === 'local') throw Error('The demo declares no local routes.');
+    const { origin, destination, vessel } = context;
     const distance = Math.hypot(destination.x - origin.x, destination.y - origin.y);
     return devFreeze({
       durationDays: Math.ceil(distance / 12),
