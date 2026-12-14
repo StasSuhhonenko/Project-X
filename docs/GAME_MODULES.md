@@ -86,7 +86,7 @@ Every module provides `app.tsx` exporting `mountGame` (`src/app/module-app.ts`).
 The browser host, `src/main.tsx`, imports it through the `selected-game-app`
 alias and owns only the root element and page lifetime; the module mounts its own
 content, store, UI and renderer and returns a disposer. A module may build its
-own world model this way (Cosmos Outbound does). BM1 and the demo share the
+own world model this way. BM1 and the demo share the
 visit world: their `app.tsx` calls `mountVisitWorldApp`
 (`src/app/visit-world-app.tsx`) with their rules and a lazy `client.tsx` import.
 The rest of this section describes that shared visit world.
@@ -384,7 +384,7 @@ record](../modules/bm1/docs/presentation/STAR_ZOOM_RECOVERY.md).
 Copy `modules/demo` to `modules/my-game`. Set `id` in the JSON and `moduleId` in
 `rules.ts` to `my-game`. A game with a different world model instead starts from
 `app.tsx`, `public/game/module.json` and `renderer-policy.json`, the files every
-module needs; see `modules/cosmos-outbound`. Supply your own names, descriptions, balance, resources,
+module needs. Supply your own names, descriptions, balance, resources,
 starts and assets; change rules for different mechanics. Use, in PowerShell:
 
 ```powershell
@@ -695,8 +695,8 @@ shows speed as a fraction of the vessel's top speed. The host merges the touch
 sample with the keyboard sample once per tick, so a flag counts as held when either
 source holds it, and the existing input gate and resets apply to both. Modules that
 own their app render `TouchControls` with their own layout and keep keyboard and
-touch holds apart in their own state. The demo uses the standard layout, Cosmos
-Outbound its own, and BM1 does not opt in yet.
+touch holds apart in their own state. The demo uses the standard layout, and BM1
+does not opt in yet.
 
 Render failures replace the whole scene with visible return-to-menu/save recovery,
 unmounting owned services. A new/restored session creates a fresh failure boundary.
