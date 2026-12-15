@@ -138,6 +138,7 @@ describe('Dominion consumed presentation', () => {
     expect(system.planet.offeredEntityDefinitionIds).toEqual([30, 48, null, null, null, null]);
     const target = {
       kind: 'npc-ship' as const,
+      raceId: null,
       displayName: null,
       id: 'external-fighter',
       definitionId: 30,

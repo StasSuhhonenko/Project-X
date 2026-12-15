@@ -4,6 +4,7 @@
  * One call advances one module-defined tick and must return a frozen snapshot.
  * This is a code extension contract, not a sandbox for untrusted downloads.
  */
+import type { CargoDiscardFacts } from '../../features/cargo/cargo-discard';
 import type { GovernmentRules } from '../../features/governments/governments-rules';
 import type { MissionRules } from '../../features/missions/mission-rules';
 import type { ProductionRules } from '../../features/production/production-rules';
@@ -60,6 +61,7 @@ import type { VesselPurchaseApprovalInput, VesselPurchaseContext } from './vesse
 
 export interface PlayerVesselCapabilities {
   /** Current owned inventory for module-derived passive capabilities. */
+  readonly powerAllocation?: import('../../features/power/power-state').PowerAllocationState;
   readonly ownedWeaponIds?: readonly (number | null)[];
   readonly maximumSpeedPerFrame: number;
   readonly turnDegreesPerFrame: number;
@@ -163,6 +165,11 @@ export type TravelDepartureContext = TravelRouteGeometry & {
 };
 
 export interface GameRules extends EquipmentTechnologyRules {
+  /** Optional pure assistance, invoked only when requested by sampled controls. */
+  readonly selectFireTarget?:
+    | ((context: import('../features/fire-target').FireTargetContext) => string | null)
+    | undefined;
+  readonly power?: import('../../features/power/power-rules').PowerRules;
   readonly localRoutes?: LocalRouteRules | undefined;
   readonly transport?: TransportRules | undefined;
   /** Optional immediate boarding; absence performs no work or random draws. */
@@ -185,6 +192,8 @@ export interface GameRules extends EquipmentTechnologyRules {
   resolveTextCommand?(context: TextCommandContext): TextCommandResult | null;
   createCargoMarket?(context: CargoMarketContext): CargoMarketResult;
   planCargoTransfer?(context: CargoTransferContext): CargoTransferPlan | null;
+  /** Optional cosmetic indication, evaluated before positions are removed. */
+  cargoDiscardEffect?(facts: CargoDiscardFacts): boolean;
   quoteResourceSale?(context: ResourceSaleContext): ResourceSaleQuote | null;
   /** Optional additive planet service; absent modules expose no purchase action. */
   quoteResourcePurchase?(context: ResourcePurchaseContext): ResourcePurchaseResult | null;

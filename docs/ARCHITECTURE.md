@@ -202,7 +202,7 @@ what membership means for their markers.
 
 An optional selected-presentation callback chooses a trusted background image
 for a system. The shared spatial view owns preload, placement below stars and
-actors, failure cleanup and inclusion in terminal captures. Source-specific
+actors, failure cleanup and inclusion in replacement canvas covers. Source-specific
 selection ranges and image transforms remain module-owned.
 
 Scene attachment supplies an independent cosmetic uint32 seed to the optional
@@ -440,13 +440,16 @@ appear. Existing gameplay panels remain the shared slice presentation until
 their concrete replacement.
 
 Editable identity is a concrete optional extension of that start intent, defined
-by `PlayerIdentitySchema`: three single-line strings for captain, vessel and
-organization labels. Empty, whitespace, Unicode and long names are retained;
+by `PlayerIdentityNamesSchema`: three single-line strings for captain, vessel and
+organization labels. Saved `PlayerIdentitySchema` additionally requires a positive
+integer or null `raceId`, supplied by the authored start and preserved when names
+are edited. Null means no race insignia. Save format 28 requires this field and
+rejects format 27 without migration. Empty, whitespace, Unicode and long names are retained;
 line separators and extra fields reject. These labels confer no faction,
 ownership or progression rights. Module content may supply authored identity
 defaults; omission normalizes to null. Preview drafts remain module-local, and
 editable display text for resources never becomes a balance override. The host
-validates the complete identity before constructing or publishing a world and
+validates the complete name edit before constructing or publishing a world and
 copies it into the player's frozen component. The entry callback binds the
 current menu session; a retained callback cannot replace another live session.
 Restart reconstructs the authored start defaults, while restore keeps the saved
@@ -574,7 +577,7 @@ No spatial UI value feeds back into simulation or saves.
 
 Terminal presentation is an optional named `TerminalPresentation` export from
 the existing selected gameplay capability. The host replaces the active scene
-subtree on authoritative `player-destroyed` status, disposing its keyboard,
+subtree after the optional hold on authoritative `player-destroyed` status, disposing its keyboard,
 scheduler, pending travel interval/preload, audio and Pixi view through their
 normal cleanup paths. Terminal artwork uses no live viewport or simulation clock.
 The module receives a read-only view of the final vessel, system and start keys, copied
@@ -587,13 +590,17 @@ error boundary exposes host recovery if terminal rendering fails. Presentation
 state and epochs are transient and absent from saves; restoring a terminal world
 mounts a new presentation without constructing active gameplay services.
 
-Before the child viewport is disposed, active-scene cleanup may capture one
-logical-viewport PNG with only the player sprite hidden. The renderer restores
-its visibility in `finally`; extraction never changes the authoritative world.
-The host passes the resulting immutable image as a React backdrop slot, keyed to
-the exact terminal world/session. No live renderer is retained. Capture failure
-is cosmetic and cannot block cleanup; terminal restores have no previous scene
-image and receive a null slot. New sessions/menu release the transient snapshot.
+An optional module-declared `GameplayPresentation.deathHoldDurationMs` retains
+an existing gameplay scene briefly after death (default zero, bounded to 60 s).
+The world cannot advance, host and module input are inert, and the renderer
+receives a frozen-world frame. On expiry the ordinary scene cleanup releases
+input, audio and rendering resources before the terminal mounts. A restored
+dead world goes directly to the terminal. The hold and its cancellable timer
+never enter saves. The independent demo retains immediate disposal.
+
+The terminal has no frozen-world image slot or renderer capture. In-game scene
+replacement keeps its synchronous canvas `captureStill` cover and original
+viewport bounds; removing terminal capture does not change that ownership.
 
 Keep public module interfaces small. Enforce these boundaries with lint/import restrictions when the TypeScript project is created. Strict TypeScript checking, including unchecked-index handling, is required. Do not disable checks globally to accommodate legacy data.
 
@@ -768,11 +775,11 @@ retains its preparation until late completion can be disposed safely. View-owned
 nodes/listeners/GPU objects are released before preparation-owned assets.
 
 Committed player projection is optional and synchronous, requiring no active GPU
-for terminal restore. Modules requiring actor overlays validate and bind their
+for terminal display. Modules requiring actor overlays validate and bind their
 own projection; absent optional geometry never suppresses the generic gameplay
-frame. Screen projection remains distinct from semantic world heading. Backdrop
-capture is optional, synchronous and best-effort, with temporary visibility
-restored in `finally`. Terminal restore starts no active flight services.
+frame. Screen projection remains distinct from semantic world heading. Replacement
+canvas capture is optional, synchronous and best-effort, includes the player and
+preserves the displayed viewport bounds. Terminal restore starts no active flight services.
 
 `simulation/geometry/` owns numeric rectangles, affine transforms and the single
 age-dependent effect evaluator. Source-specific preparation compiles geometry
@@ -936,3 +943,19 @@ random values or advancing the tick. The store publishes only actual differences
 provides `onSubmitTextCommand` only when the optional policy exists, guarding
 session/system identity and pending transitions. Existing persistence validation
 covers all assigned values.
+
+## Optional firing assistance
+
+The selected presentation may sample private session preferences into controls
+through `GameplayPresentation.sampleControls`. These preferences never become
+world or save state. The host supplies session and successful player-vessel
+replacement revisions; travel, fleet acquisition and failed refits do not reset
+that player-vessel revision.
+
+With `assistedTargeting` requested, the optional pure `selectFireTarget` policy
+chooses from frozen eligible actor-slot facts immediately before each ready
+firing channel. The engine validates the returned identity and commits selection
+through its existing owner before weapon evaluation. Null retains selection.
+Modules own target ranking and coordinate conventions. Without the policy,
+neither tick-time candidate scans nor the optional presentation projection exist.
+See the [module contract](GAME_MODULES.md#optional-targeting-assistance).

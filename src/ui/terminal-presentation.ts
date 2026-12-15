@@ -19,8 +19,6 @@ export interface TerminalView {
 export interface TerminalPresentationProps {
   readonly definition: GameModuleDefinition;
   readonly terminal: TerminalView;
-  /** Frozen source-world image slot; null after restore or unavailable capture. */
-  readonly backdrop: ReactNode;
   readonly onReturnToMenu: () => void;
   /** Explicit browser recovery reconstructs the original selected start. */
   readonly onRestart: () => void;

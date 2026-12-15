@@ -2,8 +2,13 @@
  * session/offer/owned-copy identity and publishes payment and slot changes once. */
 import { z } from 'zod';
 import type { GameModule } from '../../content/game-module';
+import { selectGovernmentCensus } from '../../features/governments/governments';
 import { selectPopulation } from '../../features/production/production';
-import { EquipmentMarketSchema, EquipmentPriceSchema } from '../contracts/equipment-rules';
+import {
+  EquipmentMarketSchema,
+  EquipmentPriceSchema,
+  EquipmentPurchaseResultSchema,
+} from '../contracts/equipment-rules';
 import { devFreeze } from '../dev-checks';
 import { createArmament, type PrimaryWeaponState } from '../model/armament-state';
 import { ResourceBalancesSchema, RuntimeEntityIdSchema } from '../model/entity-components';
@@ -14,6 +19,8 @@ import {
   FiringChannelSchema,
   grantOwnedWeapon,
 } from '../model/equipment-state';
+import { applyStandingUpdates } from '../model/lifecycle-state';
+import { applyProgressionDelta } from '../model/progression-state';
 import { commitWorld } from '../model/world-schema';
 import { selectPlayerEntity, type WorldState } from '../model/world-state';
 import { effectiveStations, effectiveSystem } from './effective-stations';
@@ -85,6 +92,24 @@ export function initializeEquipment(world: WorldState, game: GameModule): WorldS
   });
 }
 
+/** Policy sees declared facts only; ownership and all effects settle together. */
+export function resolveEquipmentPurchase(world: WorldState, game: GameModule, weaponDefinitionId: number) {
+  const policy = game.rules.resolveEquipmentPurchase;
+  if (!policy) return null;
+  const result = policy(
+    devFreeze({
+      weaponDefinitionId,
+      systems: selectGovernmentCensus(world, game),
+      standingSystemIds: game.definition.lifecycle?.standingSystemIds ?? [],
+    })
+  );
+  if (result === null) return null;
+  const parsed = EquipmentPurchaseResultSchema.parse(result);
+  if ((parsed.kind === 'technology') !== game.definition.equipment!.technologyWeaponIds.includes(weaponDefinitionId))
+    throw Error('Purchase kind differs from declared technology ownership.');
+  return parsed;
+}
+
 /** Assessment and commit share this sole eligibility/price implementation. */
 export const EquipmentAssessmentSchema = z
   .object({
@@ -130,7 +155,11 @@ export function assessEquipment(
     )
       return refused('unavailable');
     if (vessel.sizeClass < weapon.minimumSizeClass) return refused('ship-too-small');
-    if (!config.technologyWeaponIds.includes(weaponId) && !equipment.ownedWeaponIds.includes(null))
+    if (
+      !config.technologyWeaponIds.includes(weaponId) &&
+      resolveEquipmentPurchase(world, game, weaponId)?.kind !== 'service' &&
+      !equipment.ownedWeaponIds.includes(null)
+    )
       return refused('inventory-full');
   }
   if (operation === 'sell' && (!equipment.ownedWeaponIds.includes(weaponId) || selectPopulation(world, system) <= 0))
@@ -208,6 +237,7 @@ export function applyEquipmentIntent(
   let owned = [...equipment.ownedWeaponIds],
     technologies = [...equipment.technologyWeaponIds];
   let resources = player.inventory.resources;
+  let candidate = world;
   if (intent.operation === 'purchase') {
     if (id === null || intent.stationEntityId !== world.selectedTargetEntityId) return world;
     const price = quoteEquipment(world, game, id, 'purchase');
@@ -223,7 +253,19 @@ export function applyEquipmentIntent(
       if (empty >= 0) technologies[empty] = id;
       if (empty < 0) technologies.push(id);
     }
-    if (!config.technologyWeaponIds.includes(id)) owned = [...grantOwnedWeapon(equipment, id).ownedWeaponIds];
+    const effect = resolveEquipmentPurchase(world, game, id);
+    if (!config.technologyWeaponIds.includes(id) && effect?.kind !== 'service')
+      owned = [...grantOwnedWeapon(equipment, id).ownedWeaponIds];
+    if (effect) {
+      candidate = {
+        ...world,
+        lifecycle: {
+          ...world.lifecycle,
+          systemStanding: applyStandingUpdates(world.lifecycle.systemStanding, effect.standing),
+        },
+      };
+      candidate = applyProgressionDelta(candidate, effect.progression, game.definition.progression);
+    }
   }
   if (intent.operation === 'load' || intent.operation === 'sell') {
     if (id === null || owned[intent.inventoryIndex] !== id) return world;
@@ -274,7 +316,7 @@ export function applyEquipmentIntent(
     channels[intent.channel] = createArmament(null);
   }
   return commitWorld({
-    ...world,
+    ...candidate,
     entities: world.entities.map(e =>
       e.id === player.id
         ? {

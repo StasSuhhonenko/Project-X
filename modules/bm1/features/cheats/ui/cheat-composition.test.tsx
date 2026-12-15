@@ -10,16 +10,21 @@ import { createGameModule } from '@engine/content/game-module';
 import { createSaveSnapshot } from '@engine/persistence/save-snapshot';
 import { createPixiSceneDefinition } from '@engine/rendering/pixi/configuration';
 import { parseWorldState, selectPlayerEntity } from '@engine/simulation/model/world-state';
+import { selectSelectedContactView } from '@engine/ui/contact-view';
 import { selectFleetView } from '@engine/ui/fleet-view';
 import { selectGameHudView } from '@engine/ui/game-hud-view';
 import { selectRepairView } from '@engine/ui/repair-view';
+import { selectSelectedTargetView } from '@engine/ui/selected-target-view';
 import pack from '../../../public/game/module.json';
 import spatial from '../../../public/game/spatial.json';
 import { rules } from '../../../rules';
 import { GameplayPresentation } from '../../../shell/gameplay-presentation';
+vi.mock('../../../shell/cursor/original-cursor', () => ({ attachOriginalCursor: vi.fn() }));
 import { HudArtwork } from '../../../shell/hud/hud-artwork';
 import { HudFrameClock } from '../../../shell/hud/hud-frame-clock';
 import type { GameplayPresentationProps } from '../../../shell/presentation-contract';
+import { TacticalPresentation } from '../../../shell/tactical/tactical-presentation';
+import { createAutoTargetSession } from '../../combat/auto-target-session';
 import type { ContactPresentationProps } from '../../contact/ui/contact-presentation';
 import type { FleetManagementPresentationProps } from '../../fleet/ui/management/fleet-management-presentation';
 import type { CheatController } from './cheat-controller';
@@ -200,6 +205,7 @@ function setup(capability = true) {
     hudHint,
     hudArtwork,
     hudStage,
+    tactical: () => elements(tree).find(node => node.type === TacticalPresentation)!,
     key,
     keyboard,
     document,
@@ -371,6 +377,146 @@ describe('Mounted fleet shortcut handlers', () => {
   });
 });
 
+describe('Remaining original panel composition', () => {
+  it('retains held shortcuts when host callbacks change between samples', () => {
+    const h = setup();
+    const target = vi.fn(() => false);
+    Object.assign(h.props, { onAutoTarget: target });
+    h.render();
+    h.key('=', false, 'Equal');
+    Object.assign(h.props, { onSubmitTextCommand: vi.fn(() => true), onClearTarget: vi.fn() });
+    h.render();
+    h.tick();
+    expect(target).toHaveBeenCalledTimes(1);
+    Object.assign(h.props, { onSubmitTextCommand: vi.fn(() => true), onClearTarget: vi.fn() });
+    h.render();
+    h.tick();
+    expect(target).toHaveBeenCalledTimes(2);
+    h.key('=', false, 'Equal', 'keyup');
+    h.key('c');
+    Object.assign(h.props, { onSubmitTextCommand: vi.fn(() => true) });
+    h.render();
+    h.tick();
+    h.render();
+    expect(h.hudStage().props['data-hud-section']).toBe('cargo');
+  });
+  it.each(['m', 'F8'])('keeps %s opened after a real Equal selection in the same frame', key => {
+    const h = setup();
+    const station = h.store.getState().world!.entities.find(entity => entity.kind === 'station')!;
+    Object.assign(h.props, {
+      onAutoTarget: () => {
+        if (h.store.getState().world!.selectedTargetEntityId === station.id) return false;
+        h.store.getState().selectTarget(station.id);
+        Object.assign(h.props, {
+          target: selectSelectedTargetView(h.store.getState()),
+          selectedContact: selectSelectedContactView(h.store.getState()),
+        });
+        return true;
+      },
+    });
+    h.render();
+    h.key('=', false, 'Equal');
+    h.key(key);
+    h.tick();
+    h.render();
+    h.render();
+    expect(h.store.getState().world!.selectedTargetEntityId).toBe(station.id);
+    expect(h.panel(key === 'm' ? 'navigation' : 'cheat').props.active).toBe(true);
+  });
+  it('samples H after T and before cargo with the ordinary twenty-frame delay', () => {
+    const h = setup();
+    h.key('t');
+    h.key('h');
+    h.key('c');
+    h.tick();
+    h.render();
+    expect((h.panel('contact').props.panelProps as ContactPresentationProps).hailRequest).toBe(0);
+    h.key('t', false, '', 'keyup');
+    Array.from({ length: 19 }, h.tick);
+    h.render();
+    expect((h.panel('contact').props.panelProps as ContactPresentationProps).hailRequest).toBe(0);
+    h.tick();
+    h.render();
+    expect((h.panel('contact').props.panelProps as ContactPresentationProps).hailRequest).toBe(1);
+    expect(h.hudStage().props['data-hud-section']).not.toBe('cargo');
+    h.key('h', false, '', 'keyup');
+    Array.from({ length: 20 }, h.tick);
+    h.render();
+    expect(h.hudStage().props['data-hud-section']).toBe('cargo');
+  });
+  it('opens cargo from C and maps M through the same repair/system guards as the button', () => {
+    const h = setup();
+    h.key('C', false, 'KeyC');
+    h.tick();
+    h.key('c', false, 'KeyC', 'keyup');
+    h.render();
+    expect(h.hudStage().props['data-hud-section']).toBe('cargo');
+    h.keyboard.dispatchEvent(new Event('blur'));
+    Object.assign(h.props, { hud: { ...h.props.hud, repairing: true } });
+    h.render();
+    h.key('m');
+    h.tick();
+    h.render();
+    expect(h.panel('navigation').props.active).toBe(false);
+    h.keyboard.dispatchEvent(new Event('blur'));
+    Object.assign(h.props, { hud: { ...h.props.hud, repairing: false, systemId: 51 } });
+    h.render();
+    h.key('m');
+    h.tick();
+    h.render();
+    expect(h.panel('navigation').props.active).toBe(false);
+    h.keyboard.dispatchEvent(new Event('blur'));
+    Object.assign(h.props, { hud: { ...h.props.hud, systemId: 1 } });
+    h.render();
+    h.key('m');
+    h.tick();
+    h.render();
+    expect(h.panel('navigation').props.active).toBe(true);
+  });
+  it('runs Equal through an active latch, releases changed characters, and shows toggle text', () => {
+    const h = setup();
+    const target = vi.fn();
+    const session = createAutoTargetSession();
+    Object.assign(h.props, { onAutoTarget: target, autoTargetSession: session });
+    h.render();
+    h.key('Dead', false, 'Backquote');
+    h.tick();
+    h.render();
+    expect(h.hudHint()).toBe('Auto Target On...');
+    h.key('=', false, 'Equal');
+    h.tick();
+    h.tick();
+    expect(target).toHaveBeenCalledTimes(2);
+    h.key('+', false, 'Equal', 'keyup', { shiftKey: true });
+    h.tick();
+    expect(target).toHaveBeenCalledTimes(2);
+    Array.from({ length: 17 }, h.tick);
+    h.render();
+    expect(h.hudHint()).toBe('Auto Target Off...');
+    h.keyboard.dispatchEvent(new Event('blur'));
+    h.key('=', true, 'Equal');
+    h.tick();
+    expect(target).toHaveBeenCalledTimes(2);
+  });
+  it('opens the supplied scan and an empty diplomatic report in the existing communication controller', () => {
+    const h = setup();
+    Object.assign(h.props, { reports: { scan: '...Scan complete...\nGovernment: Human', diplomacy: '' } });
+    h.render();
+    (h.tactical().props.onScan as () => void)();
+    h.render();
+    const controller = (
+      h.panel('communication').props.panelProps as {
+        controller: { getSnapshot: () => { report: { message: string } } };
+      }
+    ).controller;
+    expect(controller.getSnapshot().report.message).toBe('...Scan complete...\nGovernment: Human');
+    (h.hudArtwork().props.onActivate as (action: string) => void)('diplomatic-status');
+    h.render();
+    expect(controller.getSnapshot().report.message).toBe('');
+    expect(h.panel('communication').props.active).toBe(true);
+  });
+});
+
 describe('Cheat console communication attachment', () => {
   it('omits the console without the capability', () => {
     const h = setup(false);
@@ -406,6 +552,9 @@ describe('Cheat console communication attachment', () => {
     expect(h.panel('contact').props.active).toBe(false);
     expect((h.panel('contact').props.panelProps as Props).replacedByCommunication).toBe(true);
     h.key('h');
+    h.key('F8', false, '', 'keyup');
+    Array.from({ length: 100 }, h.tick);
+    h.key('h', false, '', 'keyup');
     h.render();
     expect(cheat.getSnapshot().open).toBe(false);
     expect(h.panel('contact').props.active).toBe(true);
@@ -457,7 +606,7 @@ describe('Report communication attachment', () => {
         pause = vi.fn();
       }
     );
-    Object.assign(h.props, { fleetManagement, selectedContact: station });
+    Object.assign(h.props, { fleetManagement, selectedContact: station, target: { ...station, combat: null } });
     h.render();
     const contact = () => h.panel('contact').props.panelProps as ContactPresentationProps;
     const management = () => h.panel('fleet-management').props.panelProps as FleetManagementPresentationProps;
@@ -482,12 +631,16 @@ describe('Report communication attachment', () => {
     expect(h.hudHint()).toBe(hint);
     expect(management().controller.getSnapshot().attachment?.stationEntityId).toBe(station.id);
     expect(h.key('h', 'management').defaultPrevented).toBe(true);
+    h.tick();
     h.render();
     expect(contact().hailRequest).toBe(1);
-    Object.assign(h.props, { selectedContact: null });
+    Object.assign(h.props, { selectedContact: null, target: null });
     h.render();
     expect(management().controller.getSnapshot().attachment?.stationEntityId).toBe(station.id);
-    Object.assign(h.props, { selectedContact: { ...station, id: 'entity-22' } });
+    Object.assign(h.props, {
+      selectedContact: { ...station, id: 'entity-22' },
+      target: { ...station, id: 'entity-22', combat: null },
+    });
     h.render();
     expect(management().controller.getSnapshot().attachment?.stationEntityId).toBe(station.id);
     expect(play).toHaveBeenCalledOnce();

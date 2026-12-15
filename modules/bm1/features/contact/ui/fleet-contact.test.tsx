@@ -403,6 +403,7 @@ describe('Fleet acquisition contact lifecycle', () => {
       kind: 'npc-ship',
       id: 'entity-3',
       definitionId: 7,
+      raceId: null,
       displayName: 'Owned',
       systemId: 1,
       relativeX: 0,

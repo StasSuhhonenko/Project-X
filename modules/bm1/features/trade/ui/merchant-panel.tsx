@@ -1,12 +1,12 @@
 /** Original held type19 rows. Economics come from live immutable assessments;
  * this component owns only authored ink, focus, dismissal and intent routing. */
 import { useEffect, useRef, type ComponentProps } from 'react';
-import { eventHasUiInputOwner } from '@engine/platform/keyboard/ui-input-ownership';
-import type { CargoTradeIntent, CargoTradeRefusal } from '@engine/features/trade/cargo-transactions';
 import type { CommodityMarketView } from '@engine/features/trade/cargo-trade-view';
-import { CONTACT_LAYOUT as layout } from '../../contact/ui/contact-layout';
+import type { CargoTradeIntent, CargoTradeRefusal } from '@engine/features/trade/cargo-transactions';
+import { eventHasUiInputOwner } from '@engine/platform/keyboard/ui-input-ownership';
 import { HudGlyphField } from '../../../shell/hud/hud-glyphs';
 import { SourceControl } from '../../../shell/source-control';
+import { CONTACT_LAYOUT as layout } from '../../contact/ui/contact-layout';
 import { commerceAsset, commerceContent } from './commerce-content';
 import { cargoTradeRefusalMessage } from './trade-feedback';
 
@@ -17,17 +17,20 @@ export function MerchantPanel({
   onTrade,
   onClose,
   onHint,
+  inputEnabled = true,
 }: {
   readonly market: CommodityMarketView;
   readonly scale: number;
   /** Parent contact's drawn scale in percent. */
   readonly displayedScale?: number;
   readonly onTrade: (intent: CargoTradeIntent) => CargoTradeRefusal | null;
+  readonly inputEnabled?: boolean;
   readonly onClose: () => void;
   readonly onHint: (text: string) => void;
 }) {
   const close = useRef<SVGGElement>(null);
   useEffect(() => {
+    if (!inputEnabled) return;
     close.current?.querySelector<SVGGElement>('[role=button]')?.focus();
     const down = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.key.toLowerCase() !== 'q')
@@ -39,7 +42,7 @@ export function MerchantPanel({
     };
     window.addEventListener('keydown', down);
     return () => window.removeEventListener('keydown', down);
-  }, [onClose]);
+  }, [inputEnabled, onClose]);
   const text = [
     'Price/ton            Item',
     ...market.rows.map(row => `${row.pricePerTon}               ${row.label}`),

@@ -79,6 +79,7 @@ export interface ContactRepairProps {
 }
 
 export interface ContactPresentationProps {
+  readonly inputEnabled?: boolean;
   readonly constructionControls?: ContactConstructionProps | undefined;
   readonly fleet?: FleetView | null | undefined;
   readonly fleetBusy?: boolean | undefined;
@@ -114,6 +115,7 @@ export interface ContactPresentationProps {
 /** Only authored regions block world picking. Layer-1 blocker is painted first
  * and exact actionable regions last, so Exit remains reachable above it. */
 export function ContactPresentation({
+  inputEnabled = true,
   constructionControls,
   fleet,
   fleetBusy,
@@ -203,12 +205,14 @@ export function ContactPresentation({
           onOpenHailedContact?.();
           controller.open(route, id);
         },
-        message => onHailRefusal?.(message)
+        message => onHailRefusal?.(message),
+        equipment?.technologyWeaponIds
       );
     },
     [
       controller,
       standing,
+      equipment?.technologyWeaponIds,
       playerSpatial,
       definition,
       onHailRefusal,
@@ -349,6 +353,7 @@ export function ContactPresentation({
   // scale still come from the controller's committed source frame.
   const displayedScale = displayedStep(view.scale, layout.maximumScale, layout.growthPerFrame, fraction);
   useEffect(() => {
+    if (!inputEnabled) return;
     if (!open || !available) return;
     const down = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.key.toLowerCase() !== 'q')
@@ -361,7 +366,7 @@ export function ContactPresentation({
     };
     window.addEventListener('keydown', down);
     return () => window.removeEventListener('keydown', down);
-  }, [available, controller, open]);
+  }, [inputEnabled, available, controller, open]);
   const model = displayed.model;
 
   return (
@@ -391,6 +396,7 @@ export function ContactPresentation({
               onBusyChange={onPanelBusyChange}
               fallbackActions={<button onClick={controller.close}>Close commodity merchant</button>}
               panelProps={{
+                inputEnabled,
                 market,
                 scale: view.scale,
                 displayedScale,

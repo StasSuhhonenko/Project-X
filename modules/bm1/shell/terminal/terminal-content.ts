@@ -69,22 +69,14 @@ export const terminalAssets = devFreeze([
   ...terminalContent.page.map(p => p.file),
   ...terminalContent.death.map(p => p.file),
 ]);
-/** Six explosion poses each hold one source interval. Frame27 removes the
- * entire actor before dead() enters Page5; it never paints the fixture's
- * incidental child selector at frame27 as an extra surviving player. */
+/** Six explosion poses each hold one interval before the terminal scene begins. */
 export const DEATH_DURATION_MS = (6 * 1000) / 13;
-export function terminalPose(elapsedMs: number) {
-  const interval = Math.floor((Math.max(0, Number.isFinite(elapsedMs) ? elapsedMs : 0) * 13) / 1000);
-  if (interval < 6) return { kind: 'death' as const, frame: interval + 21, pose: interval + 21 };
-  const frame = Math.min(26, interval - 6 + 1);
-  const pose = frame >= 26 ? 26 : frame >= 25 ? 25 : frame >= 13 ? 13 : 1;
-  return { kind: 'page' as const, frame, pose };
-}
-/** This is the bounded held-action interpretation, not native Flash dispatch
- * parity: release enters28, held2051 returns26; only direct frame41 means exit.
- * Keep the latter contract explicit without inventing a runtime caller. */
-export function terminalSourceAction(frame: number): 'hold' | 'return26' | 'entry' {
-  if (frame === 41) return 'entry';
-  if (frame >= 27 && frame <= 40) return 'return26';
-  return 'hold';
+/** Page time starts at frame 1, independently of any preceding gameplay hold. */
+export function terminalPose(elapsedMs: number, exiting = false) {
+  const time = (Math.max(0, Number.isFinite(elapsedMs) ? elapsedMs : 0) * 13) / 1000;
+  const frame = exiting ? Math.min(41, 28 + Math.floor(time)) : Math.min(26, 1 + Math.floor(time));
+  if (exiting) return { frame, alpha: Math.max(0, 1 - time / 12) };
+  if (frame < 13) return { frame, alpha: 0 };
+  if (frame >= 26) return { frame, alpha: 1 };
+  return { frame, alpha: Math.min(0.5, (time - 12) / 24) };
 }

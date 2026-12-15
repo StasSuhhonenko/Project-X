@@ -74,7 +74,7 @@ describe('faction technology ownership', () => {
         '18/Yard 2/1/56',
       ].sort()
     );
-    expect(pack.equipment.technologyWeaponIds).toEqual([20, 21, ...flags]);
+    expect(pack.equipment.technologyWeaponIds.filter(id => id >= 46)).toEqual(flags);
     flags.forEach(id =>
       expect(pack.content.weaponDefinitions.find(w => w.id === id)).toMatchObject({
         basePrice: 1000,

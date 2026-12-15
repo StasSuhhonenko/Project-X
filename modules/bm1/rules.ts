@@ -2,6 +2,7 @@ import type { GameRules } from '@engine/simulation/contracts/game-rules';
 import { devFreeze } from '@engine/simulation/dev-checks';
 import { boarding } from './features/boarding/boarding-rules';
 import { resolveTextCommand } from './features/cheats/cheat-rules';
+import { selectFireTarget } from './features/combat/auto-target';
 import { decideNpcCombat, respondToPlayerShot } from './features/combat/npc-combat-rules';
 import { resolvePrimaryHit } from './features/combat/primary-hit';
 import { evaluatePrimaryFire } from './features/combat/primary-weapon';
@@ -16,6 +17,7 @@ import {
   purchaseReplacesTechnology,
   validateEquipmentMarket,
 } from './features/equipment/equipment-rules';
+import { resolveEquipmentPurchase } from './features/equipment/purchase-rules';
 import { fleet } from './features/fleet/fleet-rules';
 import { createStartingNpc, updateNpcMovement, updatePlayerMovement } from './features/flight/navigation';
 import { governments } from './features/governments/government-rules';
@@ -28,10 +30,12 @@ import {
   validateGeneratedActor,
   validateStationMembership,
 } from './features/population/station-lifecycle';
+import { power } from './features/power/power-allocation';
 import { production } from './features/production/production-rules';
 import { resolveProgression } from './features/progression/progression-rules';
 import { evaluateRepairStart, updateRepair } from './features/repair/repair';
 import { evaluateVesselPurchase } from './features/shipyard/vessel-purchase';
+import { cargoDiscardEffect } from './features/trade/cargo-discard';
 import { createCargoMarket, planCargoTransfer, quoteResourceSale } from './features/trade/cargo-rules';
 import { quoteResourcePurchase } from './features/trade/resource-purchase';
 import { localRoutes } from './features/travel/local-travel';
@@ -41,7 +45,9 @@ import { createTravelArrival } from './features/travel/travel-arrival';
 
 /** Trusted compatibility implementation; only the BM1 build imports this. */
 export const rules: GameRules = devFreeze({
+  selectFireTarget,
   localRoutes,
+  power,
   resolveTextCommand,
   boarding,
   decideNpcCombat,
@@ -56,9 +62,11 @@ export const rules: GameRules = devFreeze({
   resolveProgression,
   createCargoMarket,
   planCargoTransfer,
+  cargoDiscardEffect,
   quoteResourceSale,
   quoteResourcePurchase,
   evaluateEquipmentPrice,
+  resolveEquipmentPurchase,
   createEquipmentMarket,
   canDropTechnology,
   purchaseReplacesTechnology,

@@ -1,40 +1,10 @@
 /** Adapt the final validated world into a frozen display contract and guarded exits. */
 import type { GameModule } from '../content/game-module';
-import type { SpatialPresentation, SpatialView } from '../rendering/contracts/spatial-presentation';
+import type { SpatialPresentation } from '../rendering/contracts/spatial-presentation';
 import { devFreeze } from '../simulation/dev-checks';
 import { selectPlayerEntity, type WorldState } from '../simulation/model/world-state';
 import type { TerminalView } from '../ui/terminal-presentation';
 import type { AppStore, AppStoreState } from './app-store';
-
-/** Host-only transient image ownership; never passed as a mutable renderer handle. */
-export interface TerminalBackdrop {
-  readonly world: WorldState;
-  readonly sessionRevision: number;
-  readonly image: string;
-}
-
-/** Cosmetic capture failures cannot delay death or prevent service disposal. */
-export function captureTerminalBackdrop(
-  store: AppStore,
-  sessionRevision: number,
-  view: SpatialView | null
-): TerminalBackdrop | null {
-  const state = store.getState();
-  if (
-    !view ||
-    state.screen !== 'game' ||
-    state.world?.status !== 'player-destroyed' ||
-    state.sessionRevision !== sessionRevision
-  )
-    return null;
-  try {
-    const image = view.captureBackdrop?.();
-    if (!image) return null;
-    return devFreeze({ world: state.world, sessionRevision, image });
-  } catch {
-    return null;
-  }
-}
 
 /** Copy only final identity and sprite geometry; active gameplay owns no terminal view. */
 export function selectTerminalView(

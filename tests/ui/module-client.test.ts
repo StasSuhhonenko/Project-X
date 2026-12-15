@@ -55,10 +55,16 @@ it('disposes a late prepared adapter after page exit and rejects later requests'
   await expect(client.loadGameplay()).rejects.toThrow('disposed');
 });
 
-it('releases an invalid prepared client and permits corrected preparation', async () => {
+it.each([
+  { deathHoldDurationMs: -1 },
+  { deathHoldDurationMs: NaN },
+  { deathHoldDurationMs: Infinity },
+  { deathHoldDurationMs: 60001 },
+  { travelPresentation: { departureDurationMs: -1 } },
+])('releases an invalid prepared client and permits corrected preparation (options=%s)', async options => {
   const invalid: GameplayClient = {
     ...fixture(),
-    GameplayPresentation: Object.assign(() => null, { travelPresentation: { departureDurationMs: -1 } }),
+    GameplayPresentation: Object.assign(() => null, options),
   };
   const dispose = vi.spyOn(invalid.spatial, 'dispose');
   const load = vi.fn<() => Promise<GameplayClient>>().mockResolvedValueOnce(invalid).mockResolvedValueOnce(fixture());

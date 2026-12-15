@@ -11,10 +11,9 @@
  *
  * `opsshields` is the Shields allocation of the UI-13 Power Distribution panel.
  * `loadplayer()` (`Page-1-25841.as:36-42`) initializes all four allocations to
- * 50 for a fresh ship. Until the controls are available, shield recharge uses
- * the fixed Shields default and energy recharge uses the fixed Reserves
- * default. Shields gain `(50 / 10) * 0.01 = 0.05` points per frame at 13 Hz,
- * or 0.65 points per second.
+ * 50 for a fresh ship. Live recharge reads the saved allocation. At the default,
+ * shields gain `(50 / 10) * 0.01 = 0.05` points per frame at 13 Hz, or 0.65
+ * points per second.
  *
  * Legacy behavior preserved on purpose: shields at exactly zero never
  * recharge. Once a hit drains them to 0 they stay at 0 until a paid repair
@@ -24,13 +23,10 @@
  * increment (it only clamps on the next `loadplayer()`). The shared engine
  * forbids shields above the vessel maximum, so this policy clamps at the
  * maximum. The overshoot was invisible (the bar mask saturates) and at most
- * 0.05 points of extra absorption.
+ * 0.1 points of extra absorption at maximum allocation.
  */
 import type { ShieldRechargeContext } from '@engine/simulation/contracts/shield-recharge-rules';
-import { INITIAL_POWER_ALLOCATION_PERCENT } from '../power/power-allocation';
-
-/** Source default of the UI-13 Shields allocation, percent of the slider range. */
-export const INITIAL_SHIELD_ALLOCATION_PERCENT = INITIAL_POWER_ALLOCATION_PERCENT.shields;
+import { defaultPowerAllocation } from '../power/power-allocation';
 
 /** Shield points per frame for one allocation percent: `(ops/10)*.01`. */
 const SHIELD_RECHARGE_PER_ALLOCATION_PERCENT = 0.01 / 10;
@@ -40,6 +36,7 @@ export function rechargePlayerShields(context: ShieldRechargeContext): number {
   // Both strict guards are the source's: a full or fully drained bank is inert.
   if (context.shields <= 0) return context.shields;
   if (context.shields >= context.maximumShields) return context.shields;
-  const increment = INITIAL_SHIELD_ALLOCATION_PERCENT * SHIELD_RECHARGE_PER_ALLOCATION_PERCENT;
+  const increment =
+    (context.powerAllocation ?? defaultPowerAllocation).shields! * SHIELD_RECHARGE_PER_ALLOCATION_PERCENT;
   return Math.min(context.maximumShields, context.shields + increment);
 }

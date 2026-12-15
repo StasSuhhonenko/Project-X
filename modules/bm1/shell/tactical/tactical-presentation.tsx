@@ -28,24 +28,24 @@ export function strengthCoverTransform(coverPercent: number | null): string {
 /** Owns/disposes an independent 13Hz view clock and retained closing ink.
  * Selection remains a host input; unavailable required art prevents painting.
  * The entire stage scales uniformly while only the exact SCAN region blocks
- * picking. SCAN has no command until its report mechanic is implemented. */
+ * picking. SCAN reads the current selection, never the closing panel's ink. */
 export function TacticalPresentation({
   model,
   available,
   framesPerSecond,
+  onScan,
 }: {
   readonly model: TacticalReadModel | null;
   readonly available: boolean;
   readonly framesPerSecond: number;
+  readonly onScan?: (() => void) | undefined;
 }) {
   const controller = useMemo(createTacticalController, []);
   const view = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
   const retained = useRef<TacticalReadModel | null>(null);
   // Display-only bookkeeping for mid-slide reversals (see below).
   const drawn = useRef<{ y: number; fraction: number; destinationY: number; parentY: number } | null>(null);
-  const reversal = useRef<{ fromY: number; fromFraction: number; destinationY: number; parentY: number } | null>(
-    null
-  );
+  const reversal = useRef<{ fromY: number; fromFraction: number; destinationY: number; parentY: number } | null>(null);
   useEffect(() => {
     if (model) retained.current = model;
     controller.select(model !== null);
@@ -129,7 +129,10 @@ export function TacticalPresentation({
             paths: [`M${scan.left},${scan.top} H${scan.right} V${scan.bottom} H${scan.left} Z`],
           }}
           label="Scan selected target"
-          disabled
+          disabled={!model || !onScan}
+          onActivate={() => {
+            if (model) onScan?.();
+          }}
         />
       </g>
     </svg>

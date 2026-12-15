@@ -64,7 +64,7 @@ it('blends the slide in either direction and hides closing ink only on the commi
       // Static rendering skips effects. Seed the ref with the previous target's ink.
       vi.mocked(useRef).mockReturnValueOnce({ current: target });
     }
-    return renderToStaticMarkup(<TacticalPresentation model={model} available framesPerSecond={13} />);
+    return renderToStaticMarkup(<TacticalPresentation model={model} available framesPerSecond={13} onScan={() => {}} />);
   };
 
   controller.select(true);
@@ -72,12 +72,14 @@ it('blends the slide in either direction and hides closing ink only on the commi
   const opening = draw(target, 0.5);
   expect(opening).toContain('data-target-parent-y="480"');
   expect(opening).toContain('translate(0 60)');
+  expect(opening).toContain('aria-label="Scan selected target" aria-disabled="false"');
   expect(usePresentationClock).toHaveBeenLastCalledWith(true, 13, controller.advance, undefined, true);
 
   controller.select(false);
   const closing = draw(null, 0.5);
   expect(closing).toContain('data-target-parent-y="480"');
   expect(closing).toContain('translate(0 80)');
+  expect(closing).toContain('aria-label="Scan selected target" aria-disabled="true"');
   const visuallyClosed = draw(null, 1);
   expect(visuallyClosed).toContain('data-target-parent-y="480"');
   expect(visuallyClosed).toContain('translate(0 90)');

@@ -45,10 +45,13 @@ function setup(options: { funds?: number; cargo?: number } = {}) {
 describe('Player ship trade-in at a planet', () => {
   it('pays1100 for the Runabout, keeps cargo/identity and launches with source defaults', () => {
     const { store, intent } = setup({ cargo: 9 });
+    store.getState().setPowerAllocation({ channelId: 'reserves', percent: 100 });
     const before = store.getState().world!;
     const old = selectPlayerEntity(before);
     const next = store.getState().purchaseVessel(intent)!;
     expect(next).not.toBeNull();
+    expect(before.powerAllocation?.reserves).toBe(100);
+    expect(next.powerAllocation).toEqual({ reserves: 50, engines: 50, weapons: 50, shields: 50 });
     expect(selectPlayerEntity(next)).toMatchObject({
       id: old.id,
       identity: old.identity,

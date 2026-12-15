@@ -39,6 +39,8 @@ interface VesselPurchaseView {
   readonly fleetBusy: boolean;
   readonly fleetMessage: string | null;
   readonly viewRevision: number;
+  /** Successful player-vessel replacements only; fleet changes and rollbacks omit it. */
+  readonly playerVesselRevision: number;
 }
 
 export function createVesselPurchaseLifecycle(
@@ -48,7 +50,7 @@ export function createVesselPurchaseLifecycle(
   load: (world: WorldState) => Promise<void>
 ) {
   const view = createStore<VesselPurchaseView>(() =>
-    devFreeze({ busy: false, error: null, fleetBusy: false, fleetMessage: null, viewRevision: 0 })
+    devFreeze({ busy: false, error: null, fleetBusy: false, fleetMessage: null, viewRevision: 0, playerVesselRevision: 0 })
   );
   let active = true;
   let revision = 0;
@@ -57,7 +59,7 @@ export function createVesselPurchaseLifecycle(
   const isBusy = () => view.getState().busy || view.getState().fleetBusy;
   /** Only the committed replacement holds the world (phase 3). */
   const pausesWorld = () => replacement !== null;
-  const publish = (busy: boolean, error: string | null = null, replaceView = false) => {
+  const publish = (busy: boolean, error: string | null = null, replaceView = false, playerReplaced = false) => {
     view.setState(
       devFreeze({
         busy: kind === 'self' && busy,
@@ -65,6 +67,7 @@ export function createVesselPurchaseLifecycle(
         fleetBusy: kind === 'fleet' && busy,
         fleetMessage: kind === 'fleet' ? error : null,
         viewRevision: view.getState().viewRevision + (replaceView ? 1 : 0),
+        playerVesselRevision: view.getState().playerVesselRevision + (playerReplaced ? 1 : 0),
       }),
       true
     );
@@ -195,7 +198,7 @@ export function createVesselPurchaseLifecycle(
       if (!replacement || selectPlayerEntity(replacement).definitionId !== definitionId) return;
       store.getState().finishVesselPurchase(replacement);
       replacement = null;
-      publish(false);
+      publish(false, null, false, kind === 'self');
     },
     onViewError: (error: Error, definitionId: number) => {
       if (!replacement || selectPlayerEntity(replacement).definitionId !== definitionId) return;

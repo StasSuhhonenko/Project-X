@@ -12,13 +12,19 @@ const SingleLineNameSchema = z
   .refine(value => !/[\r\n\u2028\u2029]/u.test(value), 'Identity names must be single-line text.');
 
 /** A label never changes government definitions, ownership or unlock rules. */
-export const PlayerIdentitySchema = z
+export const PlayerIdentityNamesSchema = z
   .object({
     captainName: SingleLineNameSchema,
     shipName: SingleLineNameSchema,
     governmentName: SingleLineNameSchema,
   })
   .strict()
+  .readonly();
+
+export type PlayerIdentityNames = z.infer<typeof PlayerIdentityNamesSchema>;
+
+export const PlayerIdentitySchema = PlayerIdentityNamesSchema.unwrap()
+  .extend({ raceId: z.number().int().positive().nullable() })
   .readonly();
 
 export type PlayerIdentity = z.infer<typeof PlayerIdentitySchema>;

@@ -83,7 +83,6 @@ describe('module route intents through host travel lifecycle', () => {
       destroy: vi.fn(),
       setPlayerVisible: vi.fn(),
       captureStill: vi.fn(() => null),
-      captureBackdrop: vi.fn(),
     };
     props.onDepartTo(2);
     viewport.props.onViewReady(view);

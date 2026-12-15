@@ -4,6 +4,19 @@ import raw from './hud-data.json';
 import { layoutHudText } from './hud-glyphs';
 
 describe('maintained HUD input boundary and original glyphs', () => {
+  it.each(['cargo-dump', 'cargo-row-hint'])('requires the authored slot on %s controls', action => {
+    const missing = structuredClone(raw);
+    const row = missing.planes.flatMap(plane => plane.controls).find(control => control.action === action)!;
+    Reflect.deleteProperty(row, 'cargoSlot');
+    expect(() => HudContentSchema.parse(missing)).toThrow();
+    const wrongSlot = structuredClone(raw);
+    const mismatched = wrongSlot.planes.flatMap(plane => plane.controls).find(control => control.action === action)!;
+    Object.assign(mismatched, { cargoSlot: 1 });
+    expect(() => HudContentSchema.parse(wrongSlot)).toThrow(/authored control offset/);
+    const wrongOffset = structuredClone(raw);
+    wrongOffset.planes.flatMap(plane => plane.controls).find(control => control.action === action)!.offset += 1;
+    expect(() => HudContentSchema.parse(wrongOffset)).toThrow(/authored control offset/);
+  });
   it('rejects duplicate owners, malformed paths and invalid Hit extents', () => {
     const duplicate = structuredClone(raw);
     duplicate.planes[1]!.id = duplicate.planes[0]!.id;

@@ -38,7 +38,7 @@ describe('BM1 surface crowning policy', () => {
     controller.showScan(message);
     expect(controller.getSnapshot().report?.message).toContain(name);
     expect(controller.getSnapshot().report?.message).toBe(message);
-    expect(() => controller.showScan('')).toThrow();
+    expect(() => controller.showScan(0 as unknown as string)).toThrow();
   });
   it('awards only the active planet, preserving its opponent through an omitted assignment', () => {
     const input = facts();

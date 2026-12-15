@@ -19,6 +19,8 @@ export const PlayerControlsSchema = z
     firePrimary: z.boolean().optional(),
     fireSecondary: z.boolean().optional(),
     fireTertiary: z.boolean().optional(),
+    /** Session input preference; absent unless the selected client supplies it. */
+    assistedTargeting: z.boolean().optional(),
   })
   .strict()
   .readonly();

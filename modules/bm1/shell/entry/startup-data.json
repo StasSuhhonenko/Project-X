@@ -1,0 +1,1549 @@
+{
+  "sourceSha256": "6a9bb2cd1a4ed50c7e3a59dc3395c9f254e789247eb584752fbdfcbd17b163b0",
+  "fps": 13,
+  "introStartY": 1090,
+  "introExitY": -10,
+  "titleStartFrame": 16,
+  "resetFrame": 60,
+  "cursorScriptOffset": 80861,
+  "skip": {
+    "scriptOffset": 78115,
+    "bounds": {
+      "left": 534.6999618530274,
+      "top": 421.5000343322754,
+      "right": 594.2000381469727,
+      "bottom": 444.9999656677246
+    }
+  },
+  "menuFadeFrames": 11,
+  "titles": [
+    {
+      "asset": "startup-title-left.svg",
+      "poses": [
+        {
+          "start": 25,
+          "finish": 47,
+          "x": 7,
+          "alpha": 0
+        },
+        {
+          "start": 48,
+          "finish": 51,
+          "x": 0,
+          "alpha": 1
+        },
+        {
+          "start": 52,
+          "finish": 56,
+          "x": 0,
+          "alpha": 1
+        },
+        {
+          "start": 57,
+          "finish": 57,
+          "x": 0,
+          "alpha": 0
+        }
+      ]
+    },
+    {
+      "asset": "startup-title-right.svg",
+      "poses": [
+        {
+          "start": 25,
+          "finish": 47,
+          "x": 19,
+          "alpha": 0
+        },
+        {
+          "start": 48,
+          "finish": 52,
+          "x": 0,
+          "alpha": 1
+        }
+      ]
+    }
+  ],
+  "labels": [
+    {
+      "offset": 80997,
+      "text": "Ship/Station Data",
+      "start": 60,
+      "finish": 62,
+      "bar": {
+        "left": 207.25,
+        "top": 199,
+        "right": 221.55,
+        "bottom": 213
+      },
+      "asset": "startup-loading-60.svg"
+    },
+    {
+      "offset": 81288,
+      "text": "Mission Data",
+      "start": 63,
+      "finish": 65,
+      "bar": {
+        "left": 207.25,
+        "top": 199,
+        "right": 238.5,
+        "bottom": 213
+      },
+      "asset": "startup-loading-63.svg"
+    },
+    {
+      "offset": 81573,
+      "text": "Nominal Data",
+      "start": 66,
+      "finish": 68,
+      "bar": {
+        "left": 207.3,
+        "top": 199,
+        "right": 258.55,
+        "bottom": 213
+      },
+      "asset": "startup-loading-66.svg"
+    },
+    {
+      "offset": 81858,
+      "text": "Planetary Data",
+      "start": 69,
+      "finish": 71,
+      "bar": {
+        "left": 207.2,
+        "top": 199,
+        "right": 276.475,
+        "bottom": 213
+      },
+      "asset": "startup-loading-69.svg"
+    },
+    {
+      "offset": 82146,
+      "text": "Communication Data",
+      "start": 72,
+      "finish": 74,
+      "bar": {
+        "left": 207.175,
+        "top": 199,
+        "right": 295.6,
+        "bottom": 213
+      },
+      "asset": "startup-loading-72.svg"
+    },
+    {
+      "offset": 82438,
+      "text": "Technology Data",
+      "start": 75,
+      "finish": 77,
+      "bar": {
+        "left": 207.275,
+        "top": 199,
+        "right": 324.75,
+        "bottom": 213
+      },
+      "asset": "startup-loading-75.svg"
+    },
+    {
+      "offset": 82727,
+      "text": "Station Data",
+      "start": 78,
+      "finish": 80,
+      "bar": {
+        "left": 207.325,
+        "top": 199,
+        "right": 342.45,
+        "bottom": 213
+      },
+      "asset": "startup-loading-78.svg"
+    },
+    {
+      "offset": 83013,
+      "text": "Interstellar Maps",
+      "start": 81,
+      "finish": 83,
+      "bar": {
+        "left": 207.2,
+        "top": 199,
+        "right": 361.225,
+        "bottom": 213
+      },
+      "asset": "startup-loading-81.svg"
+    },
+    {
+      "offset": 83304,
+      "text": "Initializing Variables...",
+      "start": 84,
+      "finish": 86,
+      "bar": {
+        "left": 207.4,
+        "top": 199,
+        "right": 372.125,
+        "bottom": 213
+      },
+      "asset": "startup-loading-84.svg"
+    }
+  ],
+  "slides": [
+    {
+      "asset": "startup-slide-1.svg",
+      "libraryReference": 301,
+      "poses": [
+        {
+          "start": 10,
+          "finish": 15,
+          "offset": 195,
+          "alpha": 0
+        },
+        {
+          "start": 16,
+          "finish": 78,
+          "offset": 396,
+          "alpha": 1
+        },
+        {
+          "start": 79,
+          "finish": 81,
+          "offset": 596,
+          "alpha": 1
+        },
+        {
+          "start": 82,
+          "finish": 82,
+          "offset": 797,
+          "alpha": 0
+        }
+      ],
+      "fullFrame": 16
+    },
+    {
+      "asset": "startup-slide-2.svg",
+      "libraryReference": 302,
+      "poses": [
+        {
+          "start": 87,
+          "finish": 89,
+          "offset": 1124,
+          "alpha": 0
+        },
+        {
+          "start": 90,
+          "finish": 156,
+          "offset": 1325,
+          "alpha": 1
+        },
+        {
+          "start": 157,
+          "finish": 159,
+          "offset": 1525,
+          "alpha": 1
+        },
+        {
+          "start": 160,
+          "finish": 160,
+          "offset": 1726,
+          "alpha": 0
+        }
+      ],
+      "fullFrame": 90
+    },
+    {
+      "asset": "startup-slide-3.svg",
+      "libraryReference": 303,
+      "poses": [
+        {
+          "start": 165,
+          "finish": 168,
+          "offset": 2053,
+          "alpha": 0
+        },
+        {
+          "start": 169,
+          "finish": 228,
+          "offset": 2253,
+          "alpha": 1
+        },
+        {
+          "start": 229,
+          "finish": 232,
+          "offset": 2453,
+          "alpha": 1
+        },
+        {
+          "start": 233,
+          "finish": 233,
+          "offset": 2654,
+          "alpha": 0
+        }
+      ],
+      "fullFrame": 169
+    },
+    {
+      "asset": "startup-slide-4.svg",
+      "libraryReference": 304,
+      "poses": [
+        {
+          "start": 237,
+          "finish": 239,
+          "offset": 2981,
+          "alpha": 0
+        },
+        {
+          "start": 240,
+          "finish": 291,
+          "offset": 3181,
+          "alpha": 1
+        },
+        {
+          "start": 292,
+          "finish": 295,
+          "offset": 3381,
+          "alpha": 1
+        },
+        {
+          "start": 296,
+          "finish": 296,
+          "offset": 3582,
+          "alpha": 0
+        }
+      ],
+      "fullFrame": 240
+    },
+    {
+      "asset": "startup-slide-5.svg",
+      "libraryReference": 305,
+      "poses": [
+        {
+          "start": 303,
+          "finish": 305,
+          "offset": 3909,
+          "alpha": 0
+        },
+        {
+          "start": 306,
+          "finish": 355,
+          "offset": 4109,
+          "alpha": 1
+        },
+        {
+          "start": 356,
+          "finish": 358,
+          "offset": 4309,
+          "alpha": 1
+        },
+        {
+          "start": 359,
+          "finish": 359,
+          "offset": 4510,
+          "alpha": 0
+        }
+      ],
+      "fullFrame": 306
+    },
+    {
+      "asset": "startup-slide-6.svg",
+      "libraryReference": 306,
+      "poses": [
+        {
+          "start": 365,
+          "finish": 367,
+          "offset": 4837,
+          "alpha": 0
+        },
+        {
+          "start": 368,
+          "finish": 418,
+          "offset": 5037,
+          "alpha": 1
+        },
+        {
+          "start": 419,
+          "finish": 422,
+          "offset": 5237,
+          "alpha": 1
+        },
+        {
+          "start": 423,
+          "finish": 423,
+          "offset": 5438,
+          "alpha": 0
+        }
+      ],
+      "fullFrame": 368
+    },
+    {
+      "asset": "startup-slide-7.svg",
+      "libraryReference": 307,
+      "poses": [
+        {
+          "start": 428,
+          "finish": 430,
+          "offset": 5765,
+          "alpha": 0
+        },
+        {
+          "start": 431,
+          "finish": 487,
+          "offset": 5965,
+          "alpha": 1
+        },
+        {
+          "start": 488,
+          "finish": 490,
+          "offset": 6165,
+          "alpha": 1
+        },
+        {
+          "start": 491,
+          "finish": 491,
+          "offset": 6366,
+          "alpha": 0
+        }
+      ],
+      "fullFrame": 431
+    },
+    {
+      "asset": "startup-slide-8.svg",
+      "libraryReference": 308,
+      "poses": [
+        {
+          "start": 497,
+          "finish": 499,
+          "offset": 6694,
+          "alpha": 0
+        },
+        {
+          "start": 500,
+          "finish": 561,
+          "offset": 6894,
+          "alpha": 1
+        },
+        {
+          "start": 562,
+          "finish": 565,
+          "offset": 7094,
+          "alpha": 1
+        },
+        {
+          "start": 566,
+          "finish": 566,
+          "offset": 7295,
+          "alpha": 0
+        }
+      ],
+      "fullFrame": 500
+    },
+    {
+      "asset": "startup-slide-9.svg",
+      "libraryReference": 309,
+      "poses": [
+        {
+          "start": 573,
+          "finish": 575,
+          "offset": 7622,
+          "alpha": 0
+        },
+        {
+          "start": 576,
+          "finish": 635,
+          "offset": 7822,
+          "alpha": 1
+        },
+        {
+          "start": 636,
+          "finish": 638,
+          "offset": 8023,
+          "alpha": 1
+        },
+        {
+          "start": 639,
+          "finish": 639,
+          "offset": 8224,
+          "alpha": 0
+        }
+      ],
+      "fullFrame": 576
+    }
+  ],
+  "slideshowFrames": 639,
+  "preloaderSvg": [
+    "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"600\" height=\"450\" viewBox=\"0 0 600 450\"><g transform=\"matrix(1 0 0 1 0 0)\"><defs><radialGradient id=\"fixture-0--Page-3-1-0-0-0\" gradientUnits=\"userSpaceOnUse\" cx=\"0\" cy=\"0\" r=\"819.2\" gradientTransform=\"matrix(0.0721435546875 0 0 0.0721435546875 300.45 215.4)\"><stop offset=\"0\" stop-color=\"rgb(255,0,0)\" stop-opacity=\"1\"/><stop offset=\"1\" stop-color=\"rgb(174,0,0)\" stop-opacity=\"1\"/></radialGradient></defs><path d=\"M352.85,208.35 L352.85,211.025 L342.175,211.025 L342.175,214.475 L337.05,214.475 L337.05,215.825 L334.575,215.825 L334.575,215.55 L333.375,215.55 L333.375,213.35 L330.45,213.35 L330.45,211.025 L320.85,211.025 L320.85,217.4 L317.65,217.4 L317.65,221 L316.575,221 L316.575,223.55 L320.05,223.55 L320.05,226.725 L322.45,226.725 L322.45,224.075 L323.5,224.075 L323.5,231.275 L322.45,231.275 L322.45,228.35 L320.05,228.35 L320.05,231.15 L316.575,231.15 L316.575,231.8 L290.725,231.8 L290.725,229.95 L274.725,229.95 L274.725,226.725 L266.725,226.725 L266.725,226.475 L263.525,226.475 L263.525,223.55 L266.725,223.55 L266.725,220.075 L282.725,220.075 L282.725,209.15 L246.975,209.15 L246.975,207.8 L244.325,207.8 L244.325,205.675 L242.45,205.675 L242.45,204.075 L245.125,204.075 L245.125,204.35 L299.25,204.35 L299.25,204.6 L300.875,204.6 L300.875,205.125 L301.4,205.125 L301.4,207 L300.875,207 L300.875,208.075 L299.25,208.075 L299.25,209.15 L286.2,209.15 L286.2,220.075 L292.05,220.075 L292.05,220.35 L310.3,220.35 L310.3,213.675 L314.45,213.675 L314.45,211.025 L316.3,211.025 L316.3,208.35 L309.375,208.35 L309.375,204.875 L319.25,204.875 L319.25,201.95 L329.65,201.95 L329.65,199.025 L338.725,199.025 L338.725,201.95 L349.65,201.95 L349.65,204.875 L358.45,204.875 L358.45,208.35 L352.85,208.35\" fill=\"url(#fixture-0--Page-3-1-0-0-0)\" fill-opacity=\"1\" fill-rule=\"nonzero\"/><defs><radialGradient id=\"fixture-0--Page-3-1-0-0-1\" gradientUnits=\"userSpaceOnUse\" cx=\"0\" cy=\"0\" r=\"819.2\" gradientTransform=\"matrix(0.00616455078125 0 0 0.00616455078125 326.35 242.8)\"><stop offset=\"0\" stop-color=\"rgb(255,0,0)\" stop-opacity=\"1\"/><stop offset=\"1\" stop-color=\"rgb(174,0,0)\" stop-opacity=\"1\"/></radialGradient></defs><path d=\"M325.25,240.35 L325.25,240.6 L323.775,240.6 L323.775,244.35 L324.05,244.35 L324.05,245.4 L327.8,245.4 L327.8,244.075 L326.325,244.075 L326.325,243.15 L329.925,243.15 L329.925,244.075 L329.4,244.075 L329.4,246.35 L328.2,246.35 L328.2,246.75 L324.05,246.75 L324.05,246.35 L322.725,246.35 L322.725,240.6 L323.4,240.6 L323.4,239.15 L328.05,239.15 L328.05,239.675 L328.2,239.675 L328.2,238.875 L329.525,238.875 L329.525,241.55 L328.2,241.55 L328.2,241.125 L327.525,241.125 L327.525,240.35 L325.25,240.35\" fill=\"url(#fixture-0--Page-3-1-0-0-1)\" fill-opacity=\"1\" fill-rule=\"nonzero\"/><defs><radialGradient id=\"fixture-0--Page-3-1-0-0-2\" gradientUnits=\"userSpaceOnUse\" cx=\"0\" cy=\"0\" r=\"819.2\" gradientTransform=\"matrix(0.00390625 0 0 0.00390625 334.45 246.5)\"><stop offset=\"0\" stop-color=\"rgb(255,0,0)\" stop-opacity=\"1\"/><stop offset=\"1\" stop-color=\"rgb(174,0,0)\" stop-opacity=\"1\"/></radialGradient></defs><path d=\"M331.25,246.2 L337.65,246.2 L337.65,246.75 L331.25,246.75 L331.25,246.2\" fill=\"url(#fixture-0--Page-3-1-0-0-2)\" fill-opacity=\"1\" fill-rule=\"nonzero\"/><defs><radialGradient id=\"fixture-0--Page-3-1-0-0-3\" gradientUnits=\"userSpaceOnUse\" cx=\"0\" cy=\"0\" r=\"819.2\" gradientTransform=\"matrix(0.0067138671875 0 0 0.0067138671875 293.85 242.95)\"><stop offset=\"0\" stop-color=\"rgb(255,0,0)\" stop-opacity=\"1\"/><stop offset=\"1\" stop-color=\"rgb(174,0,0)\" stop-opacity=\"1\"/></radialGradient></defs><path d=\"M291.125,239.15 L295.125,239.15 L295.125,240.75 L295.8,240.75 L295.8,242.325 L296.325,242.325 L296.325,243.675 L297.125,243.675 L297.125,245.4 L297.8,245.4 L297.8,246.75 L294.6,246.75 L294.6,245.4 L295.525,245.4 L295.525,244.625 L292.575,244.625 L292.575,244.2 L292.475,244.2 L292.475,244.725 L292.725,244.725 L292.725,245.4 L293,245.4 L293,245.825 L293.25,245.825 L293.25,246.6 L289.925,246.6 L289.925,245.825 L290.175,245.825 L290.175,245.4 L290.725,245.4 L290.725,244.725 L290.85,244.725 L290.85,244.075 L291.8,244.075 L291.8,242.6 L292.05,242.6 L292.05,241.4 L292.2,241.4 L292.2,240.35 L291.125,240.35 L291.125,239.15 M293.125,241.4 L293.125,242.6 L292.725,242.6 L292.725,243.525 L294.975,243.525 L294.975,242.325 L294.45,242.325 L294.45,240.75 L293.925,240.75 L293.925,240.35 L293.525,240.35 L293.525,241.4 L293.125,241.4\" fill=\"url(#fixture-0--Page-3-1-0-0-3)\" fill-opacity=\"1\" fill-rule=\"nonzero\"/><defs><radialGradient id=\"fixture-0--Page-3-1-0-0-4\" gradientUnits=\"userSpaceOnUse\" cx=\"0\" cy=\"0\" r=\"819.2\" gradientTransform=\"matrix(0.005859375 0 0 0.005859375 285.8 242.75)\"><stop offset=\"0\" stop-color=\"rgb(255,0,0)\" stop-opacity=\"1\"/><stop offset=\"1\" stop-color=\"rgb(174,0,0)\" stop-opacity=\"1\"/></radialGradient></defs><path d=\"M284.175,238.475 L287.25,238.475 L287.25,239.15 L288.45,239.15 L288.45,240.6 L289.4,240.6 L289.4,244.475 L288.875,244.475 L288.875,246.35 L287.925,246.35 L287.925,247.025 L284.175,247.025 L284.175,246.2 L282.875,246.2 L282.875,244.625 L282.2,244.625 L282.2,240.6 L283.25,240.6 L283.25,239.825 L283.4,239.825 L283.4,238.725 L284.175,238.725 L284.175,238.475 M283.925,240.35 L283.925,240.875 L283.65,240.875 L283.65,244.475 L284.175,244.475 L284.175,246.075 L287.675,246.075 L287.675,244.475 L288.2,244.475 L288.2,241.025 L287.25,241.025 L287.25,239.55 L284.6,239.55 L284.6,240.35 L283.925,240.35\" fill=\"url(#fixture-0--Page-3-1-0-0-4)\" fill-opacity=\"1\" fill-rule=\"nonzero\"/><defs><radialGradient id=\"fixture-0--Page-3-1-0-0-5\" gradientUnits=\"userSpaceOnUse\" cx=\"0\" cy=\"0\" r=\"819.2\" gradientTransform=\"matrix(0.006103515625 0 0 0.006103515625 301.65 242.8)\"><stop offset=\"0\" stop-color=\"rgb(255,0,0)\" stop-opacity=\"1\"/><stop offset=\"1\" stop-color=\"rgb(174,0,0)\" stop-opacity=\"1\"/></radialGradient></defs><path d=\"M300.325,240.35 L300.325,245.4 L302.725,245.4 L302.725,244.725 L303.8,244.725 L303.8,243.275 L304.2,243.275 L304.2,241.675 L303.525,241.675 L303.525,240.475 L302.075,240.475 L302.075,240.35 L300.325,240.35 M298.2,239.15 L303.8,239.15 L303.8,239.925 L305.125,239.925 L305.125,244.725 L304.575,244.725 L304.575,245.925 L303,245.925 L303,246.475 L298.725,246.475 L298.725,245.4 L298.85,245.4 L298.85,240.35 L298.2,240.35 L298.2,239.15\" fill=\"url(#fixture-0--Page-3-1-0-0-5)\" fill-opacity=\"1\" fill-rule=\"nonzero\"/><defs><radialGradient id=\"fixture-0--Page-3-1-0-0-6\" gradientUnits=\"userSpaceOnUse\" cx=\"0\" cy=\"0\" r=\"819.2\" gradientTransform=\"matrix(0.006103515625 0 0 0.006103515625 310.05 242.8)\"><stop offset=\"0\" stop-color=\"rgb(255,0,0)\" stop-opacity=\"1\"/><stop offset=\"1\" stop-color=\"rgb(174,0,0)\" stop-opacity=\"1\"/></radialGradient></defs><path d=\"M312.875,240.075 L310.575,240.075 L310.575,245.55 L313.125,245.55 L313.125,246.75 L307.25,246.75 L307.25,245.55 L309.275,245.55 L309.275,240.075 L306.975,240.075 L306.975,238.875 L312.875,238.875 L312.875,240.075\" fill=\"url(#fixture-0--Page-3-1-0-0-6)\" fill-opacity=\"1\" fill-rule=\"nonzero\"/><defs><radialGradient id=\"fixture-0--Page-3-1-0-0-7\" gradientUnits=\"userSpaceOnUse\" cx=\"0\" cy=\"0\" r=\"819.2\" gradientTransform=\"matrix(0.006591796875 0 0 0.006591796875 317.85 242.75)\"><stop offset=\"0\" stop-color=\"rgb(255,0,0)\" stop-opacity=\"1\"/><stop offset=\"1\" stop-color=\"rgb(174,0,0)\" stop-opacity=\"1\"/></radialGradient></defs><path d=\"M321.65,240.35 L321.125,240.35 L321.125,246.6 L319.8,246.6 L319.8,246.075 L319.525,246.075 L319.525,245.675 L318.6,245.675 L318.6,244.625 L318.45,244.625 L318.45,244.2 L318.05,244.2 L318.05,243 L317,243 L317,241.95 L316.2,241.95 L316.2,245.4 L317.525,245.4 L317.525,246.6 L314.6,246.6 L314.6,245.4 L315.125,245.4 L315.125,240.2 L314.075,240.2 L314.075,239 L316.85,239 L316.85,239.925 L317.25,239.925 L317.25,240.6 L317.775,240.6 L317.775,241.025 L318.05,241.025 L318.05,241.8 L318.6,241.8 L318.6,242.75 L318.875,242.75 L318.875,243.425 L319.65,243.425 L319.65,243.95 L319.8,243.95 L319.8,240.35 L318.725,240.35 L318.725,238.875 L321.65,238.875 L321.65,240.35\" fill=\"url(#fixture-0--Page-3-1-0-0-7)\" fill-opacity=\"1\" fill-rule=\"nonzero\"/><defs><radialGradient id=\"fixture-0--Page-3-1-0-0-8\" gradientUnits=\"userSpaceOnUse\" cx=\"0\" cy=\"0\" r=\"819.2\" gradientTransform=\"matrix(0.006591796875 0 0 0.006591796875 278 242.8)\"><stop offset=\"0\" stop-color=\"rgb(255,0,0)\" stop-opacity=\"1\"/><stop offset=\"1\" stop-color=\"rgb(174,0,0)\" stop-opacity=\"1\"/></radialGradient></defs><path d=\"M279,240.2 L277.4,240.2 L277.4,245.4 L280.475,245.4 L280.475,243.525 L281.675,243.525 L281.675,246.75 L274.575,246.75 L274.575,245.4 L275.925,245.4 L275.925,240.2 L274.325,240.2 L274.325,238.875 L279,238.875 L279,240.2\" fill=\"url(#fixture-0--Page-3-1-0-0-8)\" fill-opacity=\"1\" fill-rule=\"nonzero\"/></g></svg>",
+    "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"600\" height=\"450\" viewBox=\"0 0 600 450\"><g transform=\"matrix(1 0 0 1 0 0)\"><defs><radialGradient id=\"fixture-1--Page-3-2-0-0-0\" gradientUnits=\"userSpaceOnUse\" cx=\"0\" cy=\"0\" r=\"819.2\" gradientTransform=\"matrix(0.0721435546875 0 0 0.0721435546875 300.45 215.4)\"><stop offset=\"0\" stop-color=\"rgb(255,0,0)\" stop-opacity=\"1\"/><stop offset=\"1\" stop-color=\"rgb(174,0,0)\" stop-opacity=\"1\"/></radialGradient></defs><path d=\"M352.85,208.35 L352.85,211.025 L342.175,211.025 L342.175,214.475 L337.05,214.475 L337.05,215.825 L334.575,215.825 L334.575,215.55 L333.375,215.55 L333.375,213.35 L330.45,213.35 L330.45,211.025 L320.85,211.025 L320.85,217.4 L317.65,217.4 L317.65,221 L316.575,221 L316.575,223.55 L320.05,223.55 L320.05,226.725 L322.45,226.725 L322.45,224.075 L323.5,224.075 L323.5,231.275 L322.45,231.275 L322.45,228.35 L320.05,228.35 L320.05,231.15 L316.575,231.15 L316.575,231.8 L290.725,231.8 L290.725,229.95 L274.725,229.95 L274.725,226.725 L266.725,226.725 L266.725,226.475 L263.525,226.475 L263.525,223.55 L266.725,223.55 L266.725,220.075 L282.725,220.075 L282.725,209.15 L246.975,209.15 L246.975,207.8 L244.325,207.8 L244.325,205.675 L242.45,205.675 L242.45,204.075 L245.125,204.075 L245.125,204.35 L299.25,204.35 L299.25,204.6 L300.875,204.6 L300.875,205.125 L301.4,205.125 L301.4,207 L300.875,207 L300.875,208.075 L299.25,208.075 L299.25,209.15 L286.2,209.15 L286.2,220.075 L292.05,220.075 L292.05,220.35 L310.3,220.35 L310.3,213.675 L314.45,213.675 L314.45,211.025 L316.3,211.025 L316.3,208.35 L309.375,208.35 L309.375,204.875 L319.25,204.875 L319.25,201.95 L329.65,201.95 L329.65,199.025 L338.725,199.025 L338.725,201.95 L349.65,201.95 L349.65,204.875 L358.45,204.875 L358.45,208.35 L352.85,208.35\" fill=\"url(#fixture-1--Page-3-2-0-0-0)\" fill-opacity=\"1\" fill-rule=\"nonzero\"/></g></svg>",
+    "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"600\" height=\"450\" viewBox=\"0 0 600 450\"><g transform=\"matrix(1 0 0 1 0 0)\"><defs><radialGradient id=\"fixture-2--Page-3-3-0-0-0\" gradientUnits=\"userSpaceOnUse\" cx=\"0\" cy=\"0\" r=\"819.2\" gradientTransform=\"matrix(0.0721435546875 0 0 0.0721435546875 300.45 215.4)\"><stop offset=\"0\" stop-color=\"rgb(255,0,0)\" stop-opacity=\"1\"/><stop offset=\"1\" stop-color=\"rgb(174,0,0)\" stop-opacity=\"1\"/></radialGradient></defs><path d=\"M352.85,208.35 L352.85,211.025 L342.175,211.025 L342.175,214.475 L337.05,214.475 L337.05,215.825 L334.575,215.825 L334.575,215.55 L333.375,215.55 L333.375,213.35 L330.45,213.35 L330.45,211.025 L320.85,211.025 L320.85,217.4 L317.65,217.4 L317.65,221 L316.575,221 L316.575,223.55 L320.05,223.55 L320.05,226.725 L322.45,226.725 L322.45,224.075 L323.5,224.075 L323.5,231.275 L322.45,231.275 L322.45,228.35 L320.05,228.35 L320.05,231.15 L316.575,231.15 L316.575,231.8 L290.725,231.8 L290.725,229.95 L274.725,229.95 L274.725,226.725 L266.725,226.725 L266.725,226.475 L263.525,226.475 L263.525,223.55 L266.725,223.55 L266.725,220.075 L282.725,220.075 L282.725,209.15 L246.975,209.15 L246.975,207.8 L244.325,207.8 L244.325,205.675 L242.45,205.675 L242.45,204.075 L245.125,204.075 L245.125,204.35 L299.25,204.35 L299.25,204.6 L300.875,204.6 L300.875,205.125 L301.4,205.125 L301.4,207 L300.875,207 L300.875,208.075 L299.25,208.075 L299.25,209.15 L286.2,209.15 L286.2,220.075 L292.05,220.075 L292.05,220.35 L310.3,220.35 L310.3,213.675 L314.45,213.675 L314.45,211.025 L316.3,211.025 L316.3,208.35 L309.375,208.35 L309.375,204.875 L319.25,204.875 L319.25,201.95 L329.65,201.95 L329.65,199.025 L338.725,199.025 L338.725,201.95 L349.65,201.95 L349.65,204.875 L358.45,204.875 L358.45,208.35 L352.85,208.35\" fill=\"url(#fixture-2--Page-3-3-0-0-0)\" fill-opacity=\"1\" fill-rule=\"nonzero\"/><defs><radialGradient id=\"fixture-2--Page-3-3-0-0-1\" gradientUnits=\"userSpaceOnUse\" cx=\"0\" cy=\"0\" r=\"819.2\" gradientTransform=\"matrix(0.00616455078125 0 0 0.00616455078125 326.35 242.8)\"><stop offset=\"0\" stop-color=\"rgb(255,0,0)\" stop-opacity=\"1\"/><stop offset=\"1\" stop-color=\"rgb(174,0,0)\" stop-opacity=\"1\"/></radialGradient></defs><path d=\"M328.05,239.675 L328.2,239.675 L328.2,238.875 L329.525,238.875 L329.525,241.55 L328.2,241.55 L328.2,241.125 L327.525,241.125 L327.525,240.35 L325.25,240.35 L325.25,240.6 L323.775,240.6 L323.775,244.35 L324.05,244.35 L324.05,245.4 L327.8,245.4 L327.8,244.075 L326.325,244.075 L326.325,243.15 L329.925,243.15 L329.925,244.075 L329.4,244.075 L329.4,246.35 L328.2,246.35 L328.2,246.75 L324.05,246.75 L324.05,246.35 L322.725,246.35 L322.725,240.6 L323.4,240.6 L323.4,239.15 L328.05,239.15 L328.05,239.675\" fill=\"url(#fixture-2--Page-3-3-0-0-1)\" fill-opacity=\"1\" fill-rule=\"nonzero\"/><defs><radialGradient id=\"fixture-2--Page-3-3-0-0-2\" gradientUnits=\"userSpaceOnUse\" cx=\"0\" cy=\"0\" r=\"819.2\" gradientTransform=\"matrix(0.00390625 0 0 0.00390625 334.45 246.5)\"><stop offset=\"0\" stop-color=\"rgb(255,0,0)\" stop-opacity=\"1\"/><stop offset=\"1\" stop-color=\"rgb(174,0,0)\" stop-opacity=\"1\"/></radialGradient></defs><path d=\"M331.25,246.2 L337.65,246.2 L337.65,246.75 L331.25,246.75 L331.25,246.2\" fill=\"url(#fixture-2--Page-3-3-0-0-2)\" fill-opacity=\"1\" fill-rule=\"nonzero\"/><defs><radialGradient id=\"fixture-2--Page-3-3-0-0-3\" gradientUnits=\"userSpaceOnUse\" cx=\"0\" cy=\"0\" r=\"819.2\" gradientTransform=\"matrix(0.0067138671875 0 0 0.0067138671875 293.85 242.95)\"><stop offset=\"0\" stop-color=\"rgb(255,0,0)\" stop-opacity=\"1\"/><stop offset=\"1\" stop-color=\"rgb(174,0,0)\" stop-opacity=\"1\"/></radialGradient></defs><path d=\"M291.125,239.15 L295.125,239.15 L295.125,240.75 L295.8,240.75 L295.8,242.325 L296.325,242.325 L296.325,243.675 L297.125,243.675 L297.125,245.4 L297.8,245.4 L297.8,246.75 L294.6,246.75 L294.6,245.4 L295.525,245.4 L295.525,244.625 L292.575,244.625 L292.575,244.2 L292.475,244.2 L292.475,244.725 L292.725,244.725 L292.725,245.4 L293,245.4 L293,245.825 L293.25,245.825 L293.25,246.6 L289.925,246.6 L289.925,245.825 L290.175,245.825 L290.175,245.4 L290.725,245.4 L290.725,244.725 L290.85,244.725 L290.85,244.075 L291.8,244.075 L291.8,242.6 L292.05,242.6 L292.05,241.4 L292.2,241.4 L292.2,240.35 L291.125,240.35 L291.125,239.15 M293.125,241.4 L293.125,242.6 L292.725,242.6 L292.725,243.525 L294.975,243.525 L294.975,242.325 L294.45,242.325 L294.45,240.75 L293.925,240.75 L293.925,240.35 L293.525,240.35 L293.525,241.4 L293.125,241.4\" fill=\"url(#fixture-2--Page-3-3-0-0-3)\" fill-opacity=\"1\" fill-rule=\"nonzero\"/><defs><radialGradient id=\"fixture-2--Page-3-3-0-0-4\" gradientUnits=\"userSpaceOnUse\" cx=\"0\" cy=\"0\" r=\"819.2\" gradientTransform=\"matrix(0.005859375 0 0 0.005859375 285.8 242.75)\"><stop offset=\"0\" stop-color=\"rgb(255,0,0)\" stop-opacity=\"1\"/><stop offset=\"1\" stop-color=\"rgb(174,0,0)\" stop-opacity=\"1\"/></radialGradient></defs><path d=\"M284.175,238.475 L287.25,238.475 L287.25,239.15 L288.45,239.15 L288.45,240.6 L289.4,240.6 L289.4,244.475 L288.875,244.475 L288.875,246.35 L287.925,246.35 L287.925,247.025 L284.175,247.025 L284.175,246.2 L282.875,246.2 L282.875,244.625 L282.2,244.625 L282.2,240.6 L283.25,240.6 L283.25,239.825 L283.4,239.825 L283.4,238.725 L284.175,238.725 L284.175,238.475 M283.925,240.875 L283.65,240.875 L283.65,244.475 L284.175,244.475 L284.175,246.075 L287.675,246.075 L287.675,244.475 L288.2,244.475 L288.2,241.025 L287.25,241.025 L287.25,239.55 L284.6,239.55 L284.6,240.35 L283.925,240.35 L283.925,240.875\" fill=\"url(#fixture-2--Page-3-3-0-0-4)\" fill-opacity=\"1\" fill-rule=\"nonzero\"/><defs><radialGradient id=\"fixture-2--Page-3-3-0-0-5\" gradientUnits=\"userSpaceOnUse\" cx=\"0\" cy=\"0\" r=\"819.2\" gradientTransform=\"matrix(0.006103515625 0 0 0.006103515625 301.65 242.8)\"><stop offset=\"0\" stop-color=\"rgb(255,0,0)\" stop-opacity=\"1\"/><stop offset=\"1\" stop-color=\"rgb(174,0,0)\" stop-opacity=\"1\"/></radialGradient></defs><path d=\"M300.325,240.35 L300.325,245.4 L302.725,245.4 L302.725,244.725 L303.8,244.725 L303.8,243.275 L304.2,243.275 L304.2,241.675 L303.525,241.675 L303.525,240.475 L302.075,240.475 L302.075,240.35 L300.325,240.35 M298.2,239.15 L303.8,239.15 L303.8,239.925 L305.125,239.925 L305.125,244.725 L304.575,244.725 L304.575,245.925 L303,245.925 L303,246.475 L298.725,246.475 L298.725,245.4 L298.85,245.4 L298.85,240.35 L298.2,240.35 L298.2,239.15\" fill=\"url(#fixture-2--Page-3-3-0-0-5)\" fill-opacity=\"1\" fill-rule=\"nonzero\"/><defs><radialGradient id=\"fixture-2--Page-3-3-0-0-6\" gradientUnits=\"userSpaceOnUse\" cx=\"0\" cy=\"0\" r=\"819.2\" gradientTransform=\"matrix(0.006103515625 0 0 0.006103515625 310.05 242.8)\"><stop offset=\"0\" stop-color=\"rgb(255,0,0)\" stop-opacity=\"1\"/><stop offset=\"1\" stop-color=\"rgb(174,0,0)\" stop-opacity=\"1\"/></radialGradient></defs><path d=\"M312.875,240.075 L310.575,240.075 L310.575,245.55 L313.125,245.55 L313.125,246.75 L307.25,246.75 L307.25,245.55 L309.275,245.55 L309.275,240.075 L306.975,240.075 L306.975,238.875 L312.875,238.875 L312.875,240.075\" fill=\"url(#fixture-2--Page-3-3-0-0-6)\" fill-opacity=\"1\" fill-rule=\"nonzero\"/><defs><radialGradient id=\"fixture-2--Page-3-3-0-0-7\" gradientUnits=\"userSpaceOnUse\" cx=\"0\" cy=\"0\" r=\"819.2\" gradientTransform=\"matrix(0.006591796875 0 0 0.006591796875 317.85 242.75)\"><stop offset=\"0\" stop-color=\"rgb(255,0,0)\" stop-opacity=\"1\"/><stop offset=\"1\" stop-color=\"rgb(174,0,0)\" stop-opacity=\"1\"/></radialGradient></defs><path d=\"M321.65,240.35 L321.125,240.35 L321.125,246.6 L319.8,246.6 L319.8,246.075 L319.525,246.075 L319.525,245.675 L318.6,245.675 L318.6,244.625 L318.45,244.625 L318.45,244.2 L318.05,244.2 L318.05,243 L317,243 L317,241.95 L316.2,241.95 L316.2,245.4 L317.525,245.4 L317.525,246.6 L314.6,246.6 L314.6,245.4 L315.125,245.4 L315.125,240.2 L314.075,240.2 L314.075,239 L316.85,239 L316.85,239.925 L317.25,239.925 L317.25,240.6 L317.775,240.6 L317.775,241.025 L318.05,241.025 L318.05,241.8 L318.6,241.8 L318.6,242.75 L318.875,242.75 L318.875,243.425 L319.65,243.425 L319.65,243.95 L319.8,243.95 L319.8,240.35 L318.725,240.35 L318.725,238.875 L321.65,238.875 L321.65,240.35\" fill=\"url(#fixture-2--Page-3-3-0-0-7)\" fill-opacity=\"1\" fill-rule=\"nonzero\"/><defs><radialGradient id=\"fixture-2--Page-3-3-0-0-8\" gradientUnits=\"userSpaceOnUse\" cx=\"0\" cy=\"0\" r=\"819.2\" gradientTransform=\"matrix(0.006591796875 0 0 0.006591796875 278 242.8)\"><stop offset=\"0\" stop-color=\"rgb(255,0,0)\" stop-opacity=\"1\"/><stop offset=\"1\" stop-color=\"rgb(174,0,0)\" stop-opacity=\"1\"/></radialGradient></defs><path d=\"M279,240.2 L277.4,240.2 L277.4,245.4 L280.475,245.4 L280.475,243.525 L281.675,243.525 L281.675,246.75 L274.575,246.75 L274.575,245.4 L275.925,245.4 L275.925,240.2 L274.325,240.2 L274.325,238.875 L279,238.875 L279,240.2\" fill=\"url(#fixture-2--Page-3-3-0-0-8)\" fill-opacity=\"1\" fill-rule=\"nonzero\"/></g></svg>"
+  ],
+  "evidence": {
+    "streams": [
+      {
+        "name": "Page 3",
+        "sha256": "541fd3c44b8f46051304ae21aee44e2a00b30ab60a5af7086a549cb7cea202e4"
+      },
+      {
+        "name": "Page 2",
+        "sha256": "a62d53050018edf04b3847eac45d59b28c630945530de089fa34f8ebf1bae3a3"
+      },
+      {
+        "name": "Symbol 238",
+        "sha256": "081f316f22bf6fd749be45588e12d646de7f4660f6e9dda1da63beea53c2d5c2"
+      },
+      {
+        "name": "Symbol 240",
+        "sha256": "5f99e127544da0da190ef4d35e7573b156c0732931e872aeb7adf0b859b2ddc4"
+      },
+      {
+        "name": "Symbol 269",
+        "sha256": "c00a9cd1a57f49f73415509dfbdfb852d46c3284e9eb946afb4ddbcb313bda32"
+      }
+    ],
+    "layers": [
+      {
+        "index": 1,
+        "name": "Layer 1",
+        "frames": [
+          {
+            "start": 1,
+            "finish": 82,
+            "offset": 136,
+            "scriptOffset": 177,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 83,
+            "finish": 94,
+            "offset": 296,
+            "scriptOffset": 337,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "name": "Layer 24",
+        "frames": [
+          {
+            "start": 1,
+            "finish": 30,
+            "offset": 470,
+            "scriptOffset": 511,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 31,
+            "finish": 31,
+            "offset": 12767,
+            "scriptOffset": 12808,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 32,
+            "finish": 32,
+            "offset": 24187,
+            "scriptOffset": 24228,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 33,
+            "finish": 33,
+            "offset": 27694,
+            "scriptOffset": 27735,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 34,
+            "finish": 34,
+            "offset": 45456,
+            "scriptOffset": 45497,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 35,
+            "finish": 35,
+            "offset": 55656,
+            "scriptOffset": 55697,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 36,
+            "finish": 36,
+            "offset": 64968,
+            "scriptOffset": 65009,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 37,
+            "finish": 37,
+            "offset": 70650,
+            "scriptOffset": 70691,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 38,
+            "finish": 80,
+            "offset": 70778,
+            "scriptOffset": 70819,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 81,
+            "finish": 83,
+            "offset": 70906,
+            "scriptOffset": 70947,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 84,
+            "finish": 86,
+            "offset": 71034,
+            "scriptOffset": 71075,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 87,
+            "finish": 94,
+            "offset": 71162,
+            "scriptOffset": 71203,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Layer 10",
+        "frames": [
+          {
+            "start": 1,
+            "finish": 1,
+            "offset": 73295,
+            "scriptOffset": 73336,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 2,
+            "finish": 2,
+            "offset": 73881,
+            "scriptOffset": 73922,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 3,
+            "finish": 3,
+            "offset": 75966,
+            "scriptOffset": 76007,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 4,
+            "finish": 10,
+            "offset": 76094,
+            "scriptOffset": 76135,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 11,
+            "finish": 12,
+            "offset": 76343,
+            "scriptOffset": 76384,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 13,
+            "finish": 20,
+            "offset": 76471,
+            "scriptOffset": 76512,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 21,
+            "finish": 58,
+            "offset": 76598,
+            "scriptOffset": 76639,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "name": "Layer 16",
+        "frames": [
+          {
+            "start": 1,
+            "finish": 15,
+            "offset": 76774,
+            "scriptOffset": 76815,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 16,
+            "finish": 24,
+            "offset": 76902,
+            "scriptOffset": 76943,
+            "scriptSha256": "ed1a715692fcb8bd94f2f09192a0611718895716410483c71acfd5ed8e8623ea",
+            "keyMode": 7680,
+            "acceleration": 0
+          },
+          {
+            "start": 25,
+            "finish": 47,
+            "offset": 77153,
+            "scriptOffset": 77194,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 7681,
+            "acceleration": 0
+          },
+          {
+            "start": 48,
+            "finish": 51,
+            "offset": 77354,
+            "scriptOffset": 77395,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 7680,
+            "acceleration": 0
+          },
+          {
+            "start": 52,
+            "finish": 56,
+            "offset": 77555,
+            "scriptOffset": 77596,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 7681,
+            "acceleration": 0
+          },
+          {
+            "start": 57,
+            "finish": 57,
+            "offset": 77756,
+            "scriptOffset": 77797,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 7681,
+            "acceleration": 0
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "name": "Layer 20",
+        "frames": [
+          {
+            "start": 1,
+            "finish": 10,
+            "offset": 77932,
+            "scriptOffset": 77973,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 11,
+            "finish": 11,
+            "offset": 78326,
+            "scriptOffset": 78367,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 12,
+            "finish": 24,
+            "offset": 78453,
+            "scriptOffset": 78494,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 25,
+            "finish": 47,
+            "offset": 78653,
+            "scriptOffset": 78694,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 7681,
+            "acceleration": 0
+          },
+          {
+            "start": 48,
+            "finish": 52,
+            "offset": 78854,
+            "scriptOffset": 78895,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 7680,
+            "acceleration": 0
+          }
+        ]
+      },
+      {
+        "index": 6,
+        "name": "scroll area",
+        "frames": [
+          {
+            "start": 1,
+            "finish": 10,
+            "offset": 79030,
+            "scriptOffset": 79071,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 11,
+            "finish": 11,
+            "offset": 79238,
+            "scriptOffset": 79279,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 12,
+            "finish": 94,
+            "offset": 79365,
+            "scriptOffset": 79406,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          }
+        ]
+      },
+      {
+        "index": 7,
+        "name": "Layer 18",
+        "frames": [
+          {
+            "start": 1,
+            "finish": 9,
+            "offset": 79539,
+            "scriptOffset": 79580,
+            "scriptSha256": "8a85c58c2c24a1a5607664c1a3f41f54168fcd6627f8c8bc8cb8f9550300ae45",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 10,
+            "finish": 10,
+            "offset": 79674,
+            "scriptOffset": 79715,
+            "scriptSha256": "17b06f218a0a133067362481c4e46e3868237029acc4e6645bc2d3183091f550",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 11,
+            "finish": 11,
+            "offset": 80077,
+            "scriptOffset": 80118,
+            "scriptSha256": "a5f4b7c9cc3589ec964041431d68dca97a22ea753bc4c1f0296fc3c65eeadd61",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 12,
+            "finish": 12,
+            "offset": 80351,
+            "scriptOffset": 80392,
+            "scriptSha256": "49d94a5abf12b557ccdd301d562a38f9bd950720ca0f9d632abefabf8c82d779",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 13,
+            "finish": 58,
+            "offset": 80496,
+            "scriptOffset": 80537,
+            "scriptSha256": "87a92efcbd4955202b85d1f2422ced3adf796c6fc862664dbbca250699836e72",
+            "keyMode": 1536,
+            "acceleration": 0
+          }
+        ]
+      },
+      {
+        "index": 8,
+        "name": "Layer 23",
+        "frames": [
+          {
+            "start": 1,
+            "finish": 58,
+            "offset": 80692,
+            "scriptOffset": 80733,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 59,
+            "finish": 59,
+            "offset": 80820,
+            "scriptOffset": 80861,
+            "scriptSha256": "ba5c11420dd703f1f4a276b5895c0967619293fc0917cf9f8efb941eb7c0385e",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 60,
+            "finish": 62,
+            "offset": 81207,
+            "scriptOffset": 81248,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 7680,
+            "acceleration": 0
+          },
+          {
+            "start": 63,
+            "finish": 65,
+            "offset": 81493,
+            "scriptOffset": 81534,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 7680,
+            "acceleration": 0
+          },
+          {
+            "start": 66,
+            "finish": 68,
+            "offset": 81778,
+            "scriptOffset": 81819,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 7680,
+            "acceleration": 0
+          },
+          {
+            "start": 69,
+            "finish": 71,
+            "offset": 82065,
+            "scriptOffset": 82106,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 7680,
+            "acceleration": 0
+          },
+          {
+            "start": 72,
+            "finish": 74,
+            "offset": 82357,
+            "scriptOffset": 82398,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 7680,
+            "acceleration": 0
+          },
+          {
+            "start": 75,
+            "finish": 77,
+            "offset": 82646,
+            "scriptOffset": 82687,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 7680,
+            "acceleration": 0
+          },
+          {
+            "start": 78,
+            "finish": 80,
+            "offset": 82932,
+            "scriptOffset": 82973,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 7680,
+            "acceleration": 0
+          },
+          {
+            "start": 81,
+            "finish": 83,
+            "offset": 83223,
+            "scriptOffset": 83264,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 7680,
+            "acceleration": 0
+          },
+          {
+            "start": 84,
+            "finish": 86,
+            "offset": 83522,
+            "scriptOffset": 83563,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 7680,
+            "acceleration": 0
+          },
+          {
+            "start": 87,
+            "finish": 89,
+            "offset": 83683,
+            "scriptOffset": 83724,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 7680,
+            "acceleration": 0
+          },
+          {
+            "start": 90,
+            "finish": 94,
+            "offset": 83810,
+            "scriptOffset": 83851,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 7680,
+            "acceleration": 0
+          }
+        ]
+      },
+      {
+        "index": 9,
+        "name": "Layer 17",
+        "frames": [
+          {
+            "start": 1,
+            "finish": 9,
+            "offset": 83985,
+            "scriptOffset": 84026,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 10,
+            "finish": 10,
+            "offset": 84113,
+            "scriptOffset": 84154,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 11,
+            "finish": 11,
+            "offset": 84241,
+            "scriptOffset": 84282,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 12,
+            "finish": 58,
+            "offset": 84369,
+            "scriptOffset": 84410,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 59,
+            "finish": 59,
+            "offset": 84497,
+            "scriptOffset": 84538,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 60,
+            "finish": 88,
+            "offset": 84928,
+            "scriptOffset": 84969,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 89,
+            "finish": 89,
+            "offset": 85359,
+            "scriptOffset": 85400,
+            "scriptSha256": "e676508032749bbdae0e70c24765f99aa4c1516e7200848731fc290bd878dcff",
+            "keyMode": 1536,
+            "acceleration": 0
+          }
+        ]
+      },
+      {
+        "index": 10,
+        "name": "code",
+        "frames": [
+          {
+            "start": 1,
+            "finish": 1,
+            "offset": 85558,
+            "scriptOffset": 85599,
+            "scriptSha256": "bc4fd075f26350807832f01d6b97d94a175190b4e29205d1325e3f1e10f0e28e",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 2,
+            "finish": 2,
+            "offset": 85769,
+            "scriptOffset": 85810,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 3,
+            "finish": 3,
+            "offset": 85897,
+            "scriptOffset": 85938,
+            "scriptSha256": "231fe0ef148c5a6798fbb0d3380645c99a0504fb06bfe9e161f42e08f624d452",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 4,
+            "finish": 47,
+            "offset": 86040,
+            "scriptOffset": 86081,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 48,
+            "finish": 48,
+            "offset": 86168,
+            "scriptOffset": 86209,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 49,
+            "finish": 59,
+            "offset": 86296,
+            "scriptOffset": 86337,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 60,
+            "finish": 60,
+            "offset": 86424,
+            "scriptOffset": 86465,
+            "scriptSha256": "28ccd001b6a8303c9ad226515757015af382b2ad09a236f5afdc70b51bd685e2",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 61,
+            "finish": 61,
+            "offset": 87506,
+            "scriptOffset": 87547,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 62,
+            "finish": 63,
+            "offset": 87634,
+            "scriptOffset": 87675,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 64,
+            "finish": 64,
+            "offset": 87762,
+            "scriptOffset": 87803,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 65,
+            "finish": 67,
+            "offset": 87889,
+            "scriptOffset": 87930,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 68,
+            "finish": 70,
+            "offset": 88017,
+            "scriptOffset": 88058,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 71,
+            "finish": 73,
+            "offset": 88145,
+            "scriptOffset": 88186,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 74,
+            "finish": 76,
+            "offset": 88273,
+            "scriptOffset": 88314,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 77,
+            "finish": 79,
+            "offset": 88401,
+            "scriptOffset": 88442,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 80,
+            "finish": 82,
+            "offset": 88529,
+            "scriptOffset": 88570,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 83,
+            "finish": 85,
+            "offset": 88657,
+            "scriptOffset": 88698,
+            "scriptSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "keyMode": 1536,
+            "acceleration": 0
+          },
+          {
+            "start": 86,
+            "finish": 86,
+            "offset": 88785,
+            "scriptOffset": 88826,
+            "scriptSha256": "93b0d9134c902ee026aff7734b7f35b81362df13f3519409ac2c2e5488fbd1cc",
+            "keyMode": 1536,
+            "acceleration": 0
+          }
+        ]
+      }
+    ],
+    "loadingFields": [
+      {
+        "offset": 84578,
+        "text": "LOADING DATA",
+        "start": 60,
+        "finish": 88
+      },
+      {
+        "offset": 84711,
+        "text": "LOADING DATA",
+        "start": 60,
+        "finish": 88
+      },
+      {
+        "offset": 85009,
+        "text": "LOADING DATA",
+        "start": 89,
+        "finish": 89
+      },
+      {
+        "offset": 85142,
+        "text": "LOADING DATA",
+        "start": 89,
+        "finish": 89
+      }
+    ],
+    "menuFrames": [
+      {
+        "offset": 1857,
+        "duration": 11,
+        "keyMode": 7681
+      },
+      {
+        "offset": 2058,
+        "duration": 1,
+        "keyMode": 7681
+      }
+    ],
+    "mask": [
+      {
+        "childLayer": 6,
+        "parentLayer": 7,
+        "parentObjectOffset": 79482,
+        "classReference": 32771,
+        "version": 1,
+        "resumedFlagsOffset": 80631,
+        "additionalObjectReference": 68,
+        "qualification": "Embedded source Layer18 mask parent of scroll area; SVG alpha clipping qualified against native mask rasterization"
+      }
+    ],
+    "titlePoses": [
+      {
+        "parent": "Page 3",
+        "offset": 77033,
+        "child": "Symbol 269",
+        "kind": "graphic",
+        "parsedEnd": 77104,
+        "libraryReference": 269,
+        "matrix": {
+          "a": 1,
+          "b": 0,
+          "c": 0,
+          "d": 1,
+          "tx": 315.85,
+          "ty": 204.85
+        },
+        "rawColorAndFrameHex": "00000000010000000000010000000100000001000004000000000000ff00",
+        "layer": 4,
+        "layerName": "Layer 16",
+        "start": 25,
+        "finish": 47
+      },
+      {
+        "parent": "Page 3",
+        "offset": 77234,
+        "child": "Symbol 269",
+        "kind": "graphic",
+        "parsedEnd": 77305,
+        "libraryReference": 269,
+        "matrix": {
+          "a": 1,
+          "b": 0,
+          "c": 0,
+          "d": 1,
+          "tx": 308.85,
+          "ty": 204.85
+        },
+        "rawColorAndFrameHex": "17000000010001000000010000000100000001000000000000ffffffff00",
+        "layer": 4,
+        "layerName": "Layer 16",
+        "start": 48,
+        "finish": 51
+      },
+      {
+        "parent": "Page 3",
+        "offset": 77435,
+        "child": "Symbol 269",
+        "kind": "graphic",
+        "parsedEnd": 77506,
+        "libraryReference": 269,
+        "matrix": {
+          "a": 1,
+          "b": 0,
+          "c": 0,
+          "d": 1,
+          "tx": 308.85,
+          "ty": 204.85
+        },
+        "rawColorAndFrameHex": "1b000000010001000000010000000100000001000000000000ffffffff00",
+        "layer": 4,
+        "layerName": "Layer 16",
+        "start": 52,
+        "finish": 56
+      },
+      {
+        "parent": "Page 3",
+        "offset": 77636,
+        "child": "Symbol 269",
+        "kind": "graphic",
+        "parsedEnd": 77707,
+        "libraryReference": 269,
+        "matrix": {
+          "a": 1,
+          "b": 0,
+          "c": 0,
+          "d": 1,
+          "tx": 308.85,
+          "ty": 204.85
+        },
+        "rawColorAndFrameHex": "20000000010000000000010000000100000001000004000000000000ff00",
+        "layer": 4,
+        "layerName": "Layer 16",
+        "start": 57,
+        "finish": 57
+      },
+      {
+        "parent": "Page 3",
+        "offset": 78533,
+        "child": "Symbol 269",
+        "kind": "graphic",
+        "parsedEnd": 78604,
+        "libraryReference": 269,
+        "matrix": {
+          "a": 1,
+          "b": 0,
+          "c": 0,
+          "d": 1,
+          "tx": 327.85,
+          "ty": 204.85
+        },
+        "rawColorAndFrameHex": "00000000010000000000010000000100000001000004000000000000ff00",
+        "layer": 5,
+        "layerName": "Layer 20",
+        "start": 25,
+        "finish": 47
+      },
+      {
+        "parent": "Page 3",
+        "offset": 78734,
+        "child": "Symbol 269",
+        "kind": "graphic",
+        "parsedEnd": 78805,
+        "libraryReference": 269,
+        "matrix": {
+          "a": 1,
+          "b": 0,
+          "c": 0,
+          "d": 1,
+          "tx": 308.85,
+          "ty": 204.85
+        },
+        "rawColorAndFrameHex": "17000000010001000000010000000100000001000000000000ffffffff00",
+        "layer": 5,
+        "layerName": "Layer 20",
+        "start": 48,
+        "finish": 52
+      }
+    ]
+  },
+  "assets": [
+    {
+      "file": "startup-preloader-1.svg",
+      "sha256": "369bb1246bf92a4a73f8eeabfba2d59efa538888c5d88e550768d2f1c5be660c"
+    },
+    {
+      "file": "startup-preloader-2.svg",
+      "sha256": "76bff859dccef8c6c8541edbbd11c7b2ff12ad37ee69808473d6b0cd13aed5be"
+    },
+    {
+      "file": "startup-preloader-3.svg",
+      "sha256": "f2a333e10685bb16889c7e3940b77535fd6f3f7d828863f660d3e0bf4ec1506c"
+    },
+    {
+      "file": "startup-text.svg",
+      "sha256": "c1f347817dac4a24d35cf9694692861b4107da2248bb5fb99ae2381723055269"
+    },
+    {
+      "file": "startup-fade.svg",
+      "sha256": "dbf5a2d2a703a63dc51c9e7edc52ad76c5a2acbb85f6499458c986e2757d11e7"
+    },
+    {
+      "file": "startup-skip.svg",
+      "sha256": "1e84c00019fc2fbc0245b188ffcdb6af7171d7c803b3f45f694ff42cce09ffb4"
+    },
+    {
+      "file": "startup-title-left.svg",
+      "sha256": "aa8d9d84b68681db3afe97930b5abc9b6de5f2cea6f1b4cab891ed6db076d6df"
+    },
+    {
+      "file": "startup-title-right.svg",
+      "sha256": "80cf229e9bfda742b6709933808fd5fa3c3005ecd3357b3e2de35834ff4e055f"
+    },
+    {
+      "file": "startup-slide-1.svg",
+      "sha256": "ba4dcefa09dfc557b84f7a190a06fd80855030c64646d9aa8102b08837c012cc"
+    },
+    {
+      "file": "startup-slide-2.svg",
+      "sha256": "8460de37f95d79c90a3245484569e12c40ce805f70b945e07aed5e6ced050147"
+    },
+    {
+      "file": "startup-slide-3.svg",
+      "sha256": "487d40001f73492f6db3fd88e56cdab8cfb914efe3b70fc2d9b854afaba5295c"
+    },
+    {
+      "file": "startup-slide-4.svg",
+      "sha256": "04e4deb2953b757d8a80fd4bad016180dd1f7f2d5a0339bb2861c380fac25142"
+    },
+    {
+      "file": "startup-slide-5.svg",
+      "sha256": "47287342e0d308c137cef270ddf0ac0a71504224fd8e533931297ee0ba8dac90"
+    },
+    {
+      "file": "startup-slide-6.svg",
+      "sha256": "7a0d732480e1cd4a63a874bea7813afb8ce72f90962e33cce4ed9c7f6ddac7ff"
+    },
+    {
+      "file": "startup-slide-7.svg",
+      "sha256": "a441dc5da6443e6ff3eabb5198998e7afda8e313cb6a685f75b2824016cebb90"
+    },
+    {
+      "file": "startup-slide-8.svg",
+      "sha256": "5f276f0729882c2b05ca11d0ade0d8c429099f1a58cfd361fbfb29c28e679573"
+    },
+    {
+      "file": "startup-slide-9.svg",
+      "sha256": "f899db2d99f5dc4020a94f2ea65584efc24ccf568747762e529c70d909e74418"
+    },
+    {
+      "file": "startup-loading-60.svg",
+      "sha256": "efff9b1f49505f8985ddcfcc0c747cb7407a5d653204d7c90f4d89a340745426"
+    },
+    {
+      "file": "startup-loading-63.svg",
+      "sha256": "1a4a0263fc9786833c3f9f778604067077dbe88ab8dcaca2b808791962517bc6"
+    },
+    {
+      "file": "startup-loading-66.svg",
+      "sha256": "5c7166a7299d3b30ab8cf32cea00c7fc01716475fdbd8416b8589a63b5366c96"
+    },
+    {
+      "file": "startup-loading-69.svg",
+      "sha256": "e2f72e56c14b532f2bb41ef2f5d9901c81a84326d183175502869eb2480c3aef"
+    },
+    {
+      "file": "startup-loading-72.svg",
+      "sha256": "7e0c071def4d191352414fdf552552eef4be0c33b9fef7cbb6cfb73b249638b5"
+    },
+    {
+      "file": "startup-loading-75.svg",
+      "sha256": "1a7be701062d43b2ab5e3e686adbc5a7719348cee54990a4919721f96b2b39e7"
+    },
+    {
+      "file": "startup-loading-78.svg",
+      "sha256": "4906513e3d3d26db0e331a425270bd377ee15340878ec483682db6f60c683e76"
+    },
+    {
+      "file": "startup-loading-81.svg",
+      "sha256": "f681624ccf9bda3fcc5e6578bc9854d6a829441bb2b7107ccf564ade82c4204a"
+    },
+    {
+      "file": "startup-loading-84.svg",
+      "sha256": "ded41c4627b025038a22e3ac3b876af5ba4a1b78364175b37397cc6ce5567fc2"
+    },
+    {
+      "file": "startup-loading-87.svg",
+      "sha256": "6a212a4787c0e8fa7ca0b583cd0ac0e774d37175622ee709dff746df3e666332"
+    }
+  ]
+}

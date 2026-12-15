@@ -38,7 +38,7 @@ checks these boundaries, for alias and relative imports alike.
 `onPrepared`, `App` warms the module's `gameplay-client` in the background (it
 never mounts a scene). Starting, loading or restarting selects the world at once,
 but the new `GameScene` mounts invisibly beneath the previous screen: the retained
-entry, the terminal backdrop, or a `captureStill` copy of the previous view.
+entry or a `captureStill` copy of the previous view.
 `app/scene-reveal.ts` reveals it once the presentation reports
 `onPresentationReadyChange('ready')` and the spatial view has drawn a first frame.
 While hidden the scene renders but never ticks, takes input or plays audio; a

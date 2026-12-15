@@ -194,6 +194,31 @@ describe('Construction panel routes', () => {
     expect(focus).toHaveBeenCalledOnce();
     vi.unstubAllGlobals();
   });
+  it('keeps an open builder visible while real Q dispatch cannot claim disabled input', () => {
+    const controller = createConstructionController();
+    controller.open(draft);
+    const target = new EventTarget();
+    vi.stubGlobal('window', target);
+    const props = {
+      controller,
+      plans: view().plans,
+      destinationNames: { 1: 'Earth' },
+      available: true,
+      inputEnabled: false,
+      overlay: { closest: () => ({ focus() {} }) } as unknown as HTMLDivElement,
+      framesPerSecond: 13,
+    };
+    hooks.effects = [];
+    const markup = renderToStaticMarkup(<ConstructionPresentation {...props} />);
+    const cleanup = hooks.effects.map(effect => effect());
+    const key = Object.assign(new Event('keydown', { cancelable: true }), { key: 'Q' });
+    target.dispatchEvent(key);
+    expect(controller.getSnapshot().draft).toEqual(draft);
+    expect(markup).toContain('data-construction-scale');
+    expect(key.defaultPrevented).toBe(false);
+    cleanup.forEach(dispose => dispose?.());
+    vi.unstubAllGlobals();
+  });
   it('type85 hides only the destination receiver and leaves both arrows actionable', () => {
     const controller = createConstructionController();
     controller.open({ ...draft, structureDefinitionId: 85, destinationSystemId: 1 });

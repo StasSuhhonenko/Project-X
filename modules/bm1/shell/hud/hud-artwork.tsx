@@ -3,7 +3,10 @@
 import type { ReactNode } from 'react';
 import { useRef } from 'react';
 import type { EquipmentIntent } from '@engine/simulation/features/equipment';
+import { defaultPowerAllocation } from '../../features/power/power-allocation';
+import { PowerSlider } from '../../features/power/power-slider';
 import { SourceIdentityText } from '../entry/editable-source-input';
+import { insigniaInstances, RaceInsignia } from '../insignia/race-insignia';
 import type { GameplayPresentationProps } from '../presentation-contract';
 import { SourceControl } from '../source-control';
 import { hudAsset, type HudAction, type hudContent } from './hud-content';
@@ -15,6 +18,7 @@ import { TECHNOLOGY_SLOT_DEPTH, TechnologySlots } from './technology-slots';
 
 export function HudArtwork({
   plane,
+  raceId = null,
   drawnParentY,
   model,
   texts,
@@ -31,6 +35,9 @@ export function HudArtwork({
   technologyDropIntents = [],
   technologyNames = [],
   onTechnologyCommand,
+  onDumpCargo,
+  powerAllocation,
+  onSetPowerAllocation,
 }: {
   /** Owned technologies in acquisition order; painted only by UI-12's slots. */
   readonly technologyWeaponIds?: readonly (number | null)[];
@@ -38,7 +45,11 @@ export function HudArtwork({
   readonly technologyNames?: readonly string[];
   readonly onTechnologyCommand?: ((intent: EquipmentIntent) => void) | undefined;
   readonly cargoHints?: readonly string[];
+  readonly powerAllocation?: GameplayPresentationProps['powerAllocation'];
+  readonly onSetPowerAllocation?: GameplayPresentationProps['onSetPowerAllocation'];
+  readonly onDumpCargo?: (slots: readonly number[]) => void;
   readonly plane: (typeof hudContent.planes)[number];
+  readonly raceId?: number | null;
   /** Display-rate parent Y (stage pixels) between the last two authored
    * frames. The whole plane, its hit regions, their culling and the rollout
    * pointer conversion follow it; the controller keeps its source thresholds. */
@@ -65,11 +76,17 @@ export function HudArtwork({
   };
   type PlaneControl = (typeof plane.controls)[number];
   const renderControl = (control: PlaneControl) => {
-    const hint = control.cargoSlot === undefined ? control.hint : (cargoHints[control.cargoSlot] ?? '');
+    const hint =
+      control.action === 'cargo-hint'
+        ? model.cargo
+        : control.action === 'cargo-row-hint'
+          ? (cargoHints[control.cargoSlot] ?? '')
+          : control.hint;
     const actualTop = control.top + drawnParentY - HUD_LAYOUT.artworkParentY;
     const actualBottom = control.bottom + drawnParentY - HUD_LAYOUT.artworkParentY;
     const unavailable =
       control.action === 'unavailable' ||
+      ((control.action === 'cargo-dump' || control.action === 'cargo-dump-all') && !onDumpCargo) ||
       (control.action === 'build' && !constructionAvailable) ||
       ((control.action === 'fleet' || control.action.startsWith('fleet-')) && !fleetAvailable) ||
       (control.action === 'map' && (hud.repairing || hud.systemId > 50));
@@ -77,6 +94,24 @@ export function HudArtwork({
     const paths = [
       `M ${control.left} ${control.top} L ${control.right} ${control.top} L ${control.right} ${control.bottom} L ${control.left} ${control.bottom} Z`,
     ];
+    if (control.action.startsWith('power-')) {
+      const channelId = control.action.slice(6);
+      return (
+        <PowerSlider
+          key={control.offset}
+          control={control}
+          channelId={channelId}
+          value={(powerAllocation ?? defaultPowerAllocation)[channelId]!}
+          drawnParentY={drawnParentY}
+          onSet={onSetPowerAllocation}
+          toStage={(x, y) => {
+            const matrix = stage.current?.getScreenCTM();
+            if (!matrix) return null;
+            return new DOMPoint(x, y).matrixTransform(matrix.inverse());
+          }}
+        />
+      );
+    }
     if (control.action === 'rollover')
       return (
         <g
@@ -107,6 +142,15 @@ export function HudArtwork({
           disabled={unavailable}
           onActivate={() => {
             if (unavailable) return;
+            if (control.action === 'cargo-dump') {
+              onDumpCargo?.([control.cargoSlot]);
+              return;
+            }
+            if (control.action === 'cargo-dump-all') {
+              onDumpCargo?.(Array.from({ length: 10 }, (_, slot) => slot));
+              return;
+            }
+            if (control.action === 'cargo-hint' || control.action === 'cargo-row-hint') return;
             onActivate(control.action);
           }}
         />
@@ -135,6 +179,13 @@ export function HudArtwork({
           className="bm1-hud-ink"
         />
         {controlsBelowSlots.map(renderControl)}
+        {plane.id === 'UI-09' && (
+          <g
+            transform={`translate(${HUD_LAYOUT.parentX + insigniaInstances.hud.transform.tx} ${HUD_LAYOUT.artworkParentY + insigniaInstances.hud.transform.ty})`}
+          >
+            <RaceInsignia raceId={raceId} />
+          </g>
+        )}
         {/* Source item1..9 sit above the depth-4 backing, below text and controls. */}
         {plane.itemSlots && (
           <TechnologySlots

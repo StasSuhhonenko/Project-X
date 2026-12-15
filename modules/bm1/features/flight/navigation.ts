@@ -29,8 +29,8 @@ import {
   worldToSourceStage,
 } from '../../world/source-geometry';
 import { hasNpcFlightStrength } from '../combat/npc-combat-rules';
+import { defaultPowerAllocation } from '../power/power-allocation';
 import { energyCapacity } from '../power/energy-capacity';
-import { INITIAL_POWER_ALLOCATION_PERCENT } from '../power/power-allocation';
 import {
   flightModeAt,
   IMPULSE_ACCELERATION_PER_FRAME,
@@ -40,9 +40,6 @@ import {
 
 const ABSOLUTE_SPEED_LIMIT_PER_FRAME = -100;
 const DEGREES_TO_RADIANS = Math.PI / 180;
-// `loadplayer()` initializes four operations sliders to 50. The slider UI is
-// unavailable, so recharge uses the shared source default.
-const INITIAL_RESERVE_ALLOCATION_PERCENT = INITIAL_POWER_ALLOCATION_PERCENT.reserves;
 const WARP_ENERGY_COST_PER_FRAME = 0.5;
 const WARP_CORE_DEVICE_ID = 21;
 const ENCOUNTER_RANDOM_EXTENT = 5000;
@@ -67,7 +64,7 @@ export function updatePlayerMovement(
   if (canWarp && player.speedPerFrame < warpThreshold) energy -= WARP_ENERGY_COST_PER_FRAME;
   const maximumEnergy = energyCapacity(vessel.cargoCapacity);
   if (energy < maximumEnergy) {
-    const reserveRecharge = INITIAL_RESERVE_ALLOCATION_PERCENT * 0.01 * vessel.fuelEfficiency;
+    const reserveRecharge = (vessel.powerAllocation ?? defaultPowerAllocation).reserves! * 0.01 * vessel.fuelEfficiency;
     energy += (vessel.ownedWeaponIds ?? vessel.startingWeaponIds).includes(WARP_CORE_DEVICE_ID)
       ? reserveRecharge * 2
       : reserveRecharge;

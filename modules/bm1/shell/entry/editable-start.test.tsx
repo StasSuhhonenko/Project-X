@@ -20,6 +20,15 @@ const definition = GameModuleSchema.parse(raw);
 const digest = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
 describe('editable source start presentation', () => {
+  it('clears presentation names and display resources at the source reset', () => {
+    const drafts = createEditableStartController();
+    drafts.edit('captainName', 'Ada');
+    drafts.edit('shipName', 'Voyager');
+    drafts.edit('governmentName', 'Independent');
+    drafts.preview('earth');
+    drafts.reset();
+    expect(drafts.getSnapshot()).toEqual({ captainName: '', shipName: '', governmentName: '', resources: '' });
+  });
   it('reconstructs display resources on Select without granting identity a resource field', () => {
     const drafts = createEditableStartController();
     const entry = createEntryController();
@@ -83,7 +92,7 @@ describe('editable source start presentation', () => {
   });
   it('uses the actual committed captain/ship writers without changing immutable government definitions', () => {
     const government = definition.governments;
-    const identity = Object.freeze({ captainName: '  Ada ', shipName: '', governmentName: 'Private government' });
+    const identity = Object.freeze({ captainName: '  Ada ', shipName: '', governmentName: 'Private government', raceId: 8 });
     const texts = createIdentityReadModel(identity, 44, definition);
     expect(texts).toEqual({ playername: '  Ada ', playership: ', Borg Cube' });
     expect(createIdentityReadModel(null, 44, definition)).toEqual({ playername: '', playership: '' });

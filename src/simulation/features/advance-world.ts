@@ -19,6 +19,7 @@ import { advanceEquippedCombat } from './equipped-combat';
 import { applyLifecycleHit, createLifecycleDefinitions, prepareLifecycleHit } from './lifecycle-hit';
 import { advanceNpcCombat, applyPlayerShotResponse } from './npc-combat';
 import { updatePrimaryWeapon } from './primary-weapon';
+import { isAssistedFireReady, prepareFireTarget } from './fire-target';
 import { resolveProgression } from './progression';
 import { createPrimaryProjectile } from './projectiles';
 import { advancePlayerRepair } from './repair';
@@ -86,7 +87,13 @@ export function advanceWorld({
   const cameraZoom = selectTickZoom(world, zoomLevels, command.zoomIn === true, command.zoomOut === true);
   const movedPlayer = rules.updatePlayerMovement(
     playerMovement,
-    playerEntity.equipment ? { ...vessel, ownedWeaponIds: playerEntity.equipment.ownedWeaponIds } : vessel,
+    playerEntity.equipment || world.powerAllocation
+      ? {
+          ...vessel,
+          ...(playerEntity.equipment ? { ownedWeaponIds: playerEntity.equipment.ownedWeaponIds } : {}),
+          ...(world.powerAllocation ? { powerAllocation: world.powerAllocation } : {}),
+        }
+      : vessel,
     command,
     cameraZoom
   );
@@ -101,7 +108,8 @@ export function advanceWorld({
       vessel,
       cameraZoom,
       [command.firePrimary === true, command.fireSecondary === true, command.fireTertiary === true],
-      playerShields
+      playerShields,
+      command.assistedTargeting === true
     );
 
   const primaryWeaponId = selectPlayerEntity(world).armament.weaponDefinitionId;
@@ -109,6 +117,10 @@ export function advanceWorld({
   if (primaryWeaponId !== null && !primaryWeapon) {
     throw new Error(`Missing primary weapon ${primaryWeaponId}.`);
   }
+  world = prepareFireTarget(
+    world, rules, systems, movedPlayer.position, cameraZoom,
+    isAssistedFireReady(command.assistedTargeting === true, command.firePrimary === true, movedPlayer, playerEntity.armament, primaryWeapon)
+  );
   const weaponTick = updatePrimaryWeapon(
     world,
     movedPlayer,

@@ -38,65 +38,61 @@ afterEach(() => {
 });
 
 describe('terminal scene service lifetime', () => {
-  it.each([false, true])(
-    'disposes active services once and captures only an unchanged dying session (replacement=%s)',
-    replaced => {
-      const gameModule = createGameModule(demo, rules);
-      const liveStore = createAppStore(gameModule);
-      liveStore.getState().startGame('surveyor');
-      let state: AppStoreState = liveStore.getState();
-      const listeners = new Set<Parameters<AppStore['subscribe']>[0]>();
-      const store: AppStore = {
-        getState: () => state,
-        getInitialState: () => state,
-        subscribe: listener => {
-          listeners.add(listener);
-          return () => {
-            listeners.delete(listener);
-          };
-        },
-      };
-      let props!: GameplayPresentationProps;
-      function Selected(received: GameplayPresentationProps) {
-        props = received;
-        return null;
-      }
-      renderToStaticMarkup(
-        <AppStoreProvider store={store}>
-          <App
-            store={store}
-            gameModule={gameModule}
-            spatial={createTestSpatial(gameModule.definition)}
-            entryPresentation={EntryPresentation}
-            gameplayPresentation={Selected}
-          />
-        </AppStoreProvider>
-      );
-      const serviceCleanup = lifecycle.effects.at(-1)!() as () => void;
-      expect(lifecycle.scheduler.start).toHaveBeenCalledOnce();
-      const view = {
-        render: vi.fn(),
-        reset: vi.fn(),
-        destroy: vi.fn(),
-        setPlayerVisible: vi.fn(),
-        captureStill: vi.fn(() => null),
-        captureBackdrop: vi.fn(() => 'data:image/png;base64,fixture'),
-      };
-      const viewport = props.viewport as ReactElement<{ onViewReady: (view: PixiGameView | null) => void }>;
-      viewport.props.onViewReady(view);
-      const dead = commitPlayerDurability(state.world!, { hull: 0, shields: 0 });
-      const previousState = state;
-      state = { ...state, world: dead, sessionRevision: state.sessionRevision + (replaced ? 1 : 0) };
-      listeners.forEach(listener => listener(state, previousState));
-      serviceCleanup();
-      serviceCleanup();
-      expect(lifecycle.scheduler.stop).toHaveBeenCalledOnce();
-      expect(lifecycle.keyboard.dispose).toHaveBeenCalledOnce();
-      expect(view.captureBackdrop).toHaveBeenCalledTimes(replaced ? 0 : 1);
-      expect(state.world).toBe(dead);
-      // Child viewport disposal remains independently owned and tested in
-      // game-viewport.test.tsx; parent cleanup must capture before that teardown.
-      expect(view.destroy).not.toHaveBeenCalled();
+  it.each([false, true])('disposes active services once after a dying session (replacement=%s)', replaced => {
+    const gameModule = createGameModule(demo, rules);
+    const liveStore = createAppStore(gameModule);
+    liveStore.getState().startGame('surveyor');
+    let state: AppStoreState = liveStore.getState();
+    const listeners = new Set<Parameters<AppStore['subscribe']>[0]>();
+    const store: AppStore = {
+      getState: () => state,
+      getInitialState: () => state,
+      subscribe: listener => {
+        listeners.add(listener);
+        return () => {
+          listeners.delete(listener);
+        };
+      },
+    };
+    let props!: GameplayPresentationProps;
+    function Selected(received: GameplayPresentationProps) {
+      props = received;
+      return null;
     }
-  );
+    renderToStaticMarkup(
+      <AppStoreProvider store={store}>
+        <App
+          store={store}
+          gameModule={gameModule}
+          spatial={createTestSpatial(gameModule.definition)}
+          entryPresentation={EntryPresentation}
+          gameplayPresentation={Selected}
+        />
+      </AppStoreProvider>
+    );
+    const serviceCleanup = lifecycle.effects.at(-1)!() as () => void;
+    expect(lifecycle.scheduler.start).toHaveBeenCalledOnce();
+    const view = {
+      render: vi.fn(),
+      reset: vi.fn(),
+      destroy: vi.fn(),
+      setPlayerVisible: vi.fn(),
+      captureStill: vi.fn(() => null),
+    };
+    const viewport = props.viewport as ReactElement<{ onViewReady: (view: PixiGameView | null) => void }>;
+    viewport.props.onViewReady(view);
+    const dead = commitPlayerDurability(state.world!, { hull: 0, shields: 0 });
+    const previousState = state;
+    state = { ...state, world: dead, sessionRevision: state.sessionRevision + (replaced ? 1 : 0) };
+    listeners.forEach(listener => listener(state, previousState));
+    serviceCleanup();
+    serviceCleanup();
+    expect(lifecycle.scheduler.stop).toHaveBeenCalledOnce();
+    expect(lifecycle.keyboard.dispose).toHaveBeenCalledOnce();
+    expect(view.captureStill).not.toHaveBeenCalled();
+    expect(state.world).toBe(dead);
+    // Child viewport disposal remains independently owned and tested in
+    // game-viewport.test.tsx; parent cleanup must not destroy the child view.
+    expect(view.destroy).not.toHaveBeenCalled();
+  });
 });

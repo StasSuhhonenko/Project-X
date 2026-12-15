@@ -3,6 +3,7 @@ import {
   AdditionalGovernmentSystemsSchema,
   GovernmentDeclarationsSchema,
 } from '../features/governments/governments-state';
+import { PowerChannelDeclarationsSchema } from '../features/power/power-state';
 import { validateLocalRouteDeclarations } from '../features/travel/local-routes';
 import { FleetManagementDeclarationsSchema, FleetOrderDeclarationsSchema } from '../simulation/contracts/fleet-rules';
 import type { GameRules } from '../simulation/contracts/game-rules';
@@ -23,6 +24,10 @@ export interface GameModule {
 export function createGameModule(input: unknown, rules: GameRules): GameModule {
   const definition = GameModuleSchema.parse(input);
   validateLocalRouteDeclarations(rules, definition.systems);
+  const powerChannels = rules.power ? PowerChannelDeclarationsSchema.parse(rules.power.channels) : undefined;
+  if (rules.power) {
+    if (typeof rules.power.allocate !== 'function') throw Error('Power requires an allocation policy.');
+  }
   if (
     rules.construction &&
     (!Number.isSafeInteger(rules.construction.planCapacity) ||
@@ -128,6 +133,7 @@ export function createGameModule(input: unknown, rules: GameRules): GameModule {
     (rules.createVisitEncounter !== undefined && typeof rules.createVisitEncounter !== 'function') ||
     typeof rules.updateNpcMovement !== 'function' ||
     typeof rules.evaluatePrimaryFire !== 'function' ||
+    (rules.selectFireTarget !== undefined && typeof rules.selectFireTarget !== 'function') ||
     typeof rules.resolvePrimaryHit !== 'function' ||
     typeof rules.evaluateRepairStart !== 'function' ||
     typeof rules.updateRepair !== 'function' ||
@@ -169,6 +175,7 @@ export function createGameModule(input: unknown, rules: GameRules): GameModule {
     catalog: createContentCatalog(definition.content),
     rules: devFreeze({
       ...rules,
+      ...(rules.power ? { power: devFreeze({ ...rules.power, channels: powerChannels! }) } : {}),
       ...(rules.governments
         ? {
             governments: devFreeze({

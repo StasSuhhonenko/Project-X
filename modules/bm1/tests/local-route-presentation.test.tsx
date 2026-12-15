@@ -18,6 +18,7 @@ import pack from '../public/game/module.json';
 import spatial from '../public/game/spatial.json';
 import { rules } from '../rules';
 import { GameplayPresentation } from '../shell/gameplay-presentation';
+vi.mock('../shell/cursor/original-cursor', () => ({ attachOriginalCursor: vi.fn() }));
 import { HudArtwork } from '../shell/hud/hud-artwork';
 import { HudFrameClock } from '../shell/hud/hud-frame-clock';
 import type { GameplayPresentationProps } from '../shell/presentation-contract';

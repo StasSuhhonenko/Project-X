@@ -6,8 +6,11 @@
 import { z } from 'zod';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { GameModule } from '../content/game-module';
+import { discardCargo, type CargoDiscardIntent } from '../features/cargo/cargo-discard';
 import type { ContractOfferRef } from '../features/missions/mission-state';
 import { acceptContract, negotiateContract } from '../features/missions/missions';
+import { setPowerAllocation } from '../features/power/power';
+import type { PowerAllocationIntent } from '../features/power/power-state';
 import {
   CargoTradeIntentSchema,
   resolveCargoTransferEnvironment,
@@ -67,7 +70,7 @@ import {
   VesselPurchaseIntentSchema,
   type VesselPurchaseIntent,
 } from '../simulation/features/vessel-purchase';
-import { PlayerIdentitySchema, type PlayerIdentity } from '../simulation/model/player-identity';
+import { PlayerIdentityNamesSchema, type PlayerIdentityNames } from '../simulation/model/player-identity';
 import { createStartingWorld } from '../simulation/model/world-construction';
 import {
   selectPlayerEntity,
@@ -89,6 +92,7 @@ export interface AppState {
 }
 
 export interface AppActions {
+  discardCargo(intent: CargoDiscardIntent): { readonly effect: boolean } | null;
   purchasePlan(intent: PlanPurchaseIntent): boolean;
   deletePlan(intent: DeletePlanIntent): boolean;
   startConstruction(intent: StartConstructionIntent): boolean;
@@ -107,7 +111,7 @@ export interface AppActions {
   transportToSurface(): boolean;
   /** Recompute Transport against the live world and lock an accepted preloaded refit. */
   transportToSurfaceWithRefit(expectedVesselDefinitionId: number): WorldState | null;
-  startGame(startId: string, identity?: PlayerIdentity): void;
+  startGame(startId: string, identity?: PlayerIdentityNames): void;
   restartGame(): void;
   returnToMenu(): void;
   advanceWorld(controls: Readonly<PlayerControls>): void;
@@ -125,6 +129,7 @@ export interface AppActions {
   sellResource(intent: ResourceSaleIntent): boolean;
   purchaseResource(intent: ResourcePurchaseIntent): ResourcePurchaseResult | null;
   /** Apply optional text effects atomically; true only for changed values. */
+  setPowerAllocation(intent: PowerAllocationIntent): boolean;
   submitTextCommand(intent: TextCommandIntent): boolean;
   purchaseVessel(intent: VesselPurchaseIntent): WorldState | null;
   finishVesselPurchase(replacement: WorldState): void;
@@ -262,7 +267,12 @@ export function createAppStore(gameModule: GameModule, options: AppStoreOptions 
       // Validate the complete edited identity before constructing or publishing
       // anything. All other initial facts remain the immutable start's values.
       const player =
-        identity === undefined ? start.player : { ...start.player, identity: PlayerIdentitySchema.parse(identity) };
+        identity === undefined
+          ? start.player
+          : {
+              ...start.player,
+              identity: { ...PlayerIdentityNamesSchema.parse(identity), raceId: start.player.identity?.raceId ?? null },
+            };
       // Clone and validate so each new session has independent state ownership.
       const system = definition.systems.find(candidate => candidate.id === start.player.systemId);
       if (!system) throw new Error(`Missing starting system ${start.player.systemId}.`);
@@ -485,6 +495,30 @@ export function createAppStore(gameModule: GameModule, options: AppStoreOptions 
       );
       if (result.world !== world) set({ world: result.world });
       return result.refusal;
+    },
+    discardCargo: input => {
+      const world = activeWorld(get);
+      if (!world || !definition.commerce) return null;
+      const result = discardCargo(world, definition.commerce.slotCapacity, input);
+      if (!result) return null;
+      const effect = z.boolean().parse(
+        rules.cargoDiscardEffect
+          ? rules.cargoDiscardEffect({
+              cargo: selectPlayerEntity(world).inventory.cargo,
+              slots: input.slots,
+            })
+          : false
+      );
+      if (result.world !== world) set({ world: result.world });
+      return { effect };
+    },
+    setPowerAllocation: intent => {
+      const world = activeWorld(get);
+      if (!world) return false;
+      const next = setPowerAllocation(world, gameModule, intent);
+      if (next === world) return false;
+      set({ world: next });
+      return true;
     },
     submitTextCommand: intent => {
       const world = activeWorld(get);

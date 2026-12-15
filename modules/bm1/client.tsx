@@ -1,23 +1,75 @@
 /** The sole selected BM1 client entry. Local trusted code chooses its adapter. */
+import { useEffect, useMemo } from 'react';
 import type { GameModule } from '@engine/content/game-module';
+import type { EntryPresentationProps } from '@engine/ui/entry-presentation';
 import type { ModuleClient } from '@engine/ui/module-client';
 import { createDeferredGameplay } from '@engine/ui/module-client';
+import { artworkStore } from './shell/artwork/use-artwork';
+import { attachOriginalCursor } from './shell/cursor/original-cursor';
 import { EntryPresentation } from './shell/entry/entry-presentation';
 import { entryArtworkAssets } from './shell/entry/entry-scenes';
-import { artworkStore } from './shell/artwork/use-artwork';
+import { startupArtworkAssets } from './shell/entry/startup-content';
+import type { StartupDependencies } from './shell/entry/startup-sequence';
 
 export async function createModuleClient(game: GameModule): Promise<ModuleClient> {
+  // The original shows the OS pointer during the intro and attaches its arrow
+  // at the startup reset, so the entry sequence decides when it appears. The
+  // arrow then stays for the page lifetime.
+  let detachCursor: (() => void) | null = null;
+  const attachCursor = () => {
+    detachCursor ??= attachOriginalCursor();
+  };
   // Page lifetime: the complete entry is decoded once and retained, so Return to
   // menu from gameplay needs no decode gate. Gameplay sets hold their own leases.
-  const entryArtwork = artworkStore.acquire(entryArtworkAssets());
+  const entryArtwork = artworkStore.acquire([...entryArtworkAssets(), ...startupArtworkAssets]);
+  let reportProgress: ((fraction: number) => void) | null = null;
+  let gameplayReady = false;
+  let entryVisited = false;
   const gameplay = createDeferredGameplay(async () => {
     const { createGameplayClient } = await import('./gameplay-client');
+    reportProgress?.(0.5);
     return createGameplayClient(game);
   });
+  const prepareGameplay: StartupDependencies['prepare'] = async (progress, signal) => {
+    if (signal.aborted) return;
+    if (gameplayReady) {
+      progress(1);
+      return;
+    }
+    reportProgress = progress;
+    const releaseProgress = () => {
+      if (reportProgress === progress) reportProgress = null;
+    };
+    signal.addEventListener('abort', releaseProgress, { once: true });
+    try {
+      await gameplay.loadGameplay();
+      gameplayReady = true;
+      if (!signal.aborted) progress(1);
+    } finally {
+      signal.removeEventListener('abort', releaseProgress);
+      releaseProgress();
+    }
+  };
+  function BoundEntry(props: EntryPresentationProps) {
+    const replayIntro = useMemo(() => !entryVisited, []);
+    useEffect(() => {
+      entryVisited = true;
+    }, []);
+    return (
+      <EntryPresentation
+        {...props}
+        prepareGameplay={prepareGameplay}
+        replayIntro={replayIntro}
+        onSourceCursorAttach={attachCursor}
+      />
+    );
+  }
   return Object.freeze({
-    EntryPresentation,
+    EntryPresentation: BoundEntry,
     loadGameplay: gameplay.loadGameplay,
     dispose: () => {
+      reportProgress = null;
+      detachCursor?.();
       try {
         gameplay.dispose();
       } finally {

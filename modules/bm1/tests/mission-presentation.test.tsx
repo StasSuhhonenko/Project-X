@@ -7,16 +7,21 @@ import { createGameModule } from '@engine/content/game-module';
 import { selectMissionView } from '@engine/features/missions/mission-view';
 import { selectPlanetContactView } from '@engine/ui/contact-view';
 import { selectRepairView } from '@engine/ui/repair-view';
-import pack from '../public/game/module.json';
-import { rules } from '../rules';
-import { hudContent } from '../shell/hud/hud-content';
-import { createTransportInput } from '../shell/transport-input';
 import { createCommunicationController } from '../features/communication/ui/communication-controller';
 import { ContactArtwork } from '../features/contact/ui/contact-artwork';
 import { createContactReadModel } from '../features/contact/ui/contact-read-model';
 import { missionData } from '../features/missions/mission-data';
 import { MissionPanel } from '../features/missions/ui/mission-panel';
-import { acceptanceText, contractTexts, negotiationLoss, negotiationSuccess } from '../features/missions/ui/mission-text';
+import {
+  acceptanceText,
+  contractTexts,
+  negotiationLoss,
+  negotiationSuccess,
+} from '../features/missions/ui/mission-text';
+import pack from '../public/game/module.json';
+import { rules } from '../rules';
+import { hudContent } from '../shell/hud/hud-content';
+import { createTransportInput } from '../shell/transport-input';
 
 const game = createGameModule(pack, rules);
 const setup = () => {
@@ -105,7 +110,8 @@ describe('Mission presentation', () => {
     expect(
       hudContent.planes
         .find(p => p.id === 'UI-11')!
-        .controls.flatMap(c => (c.cargoSlot === undefined ? [] : [c.cargoSlot]))
+        .controls.filter(c => c.action === 'cargo-row-hint')
+        .flatMap(c => (c.cargoSlot === undefined ? [] : [c.cargoSlot]))
     ).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
   });
   it('uses the existing type13 event receiver for complete surface messages', () => {

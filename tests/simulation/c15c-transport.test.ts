@@ -153,7 +153,7 @@ describe('Transport surface settlement', () => {
           ? row
           : {
               ...player,
-              identity: { captainName: '', shipName: '', governmentName: '' },
+              identity: { captainName: '', shipName: '', governmentName: '', raceId: null },
             }
       ),
     });

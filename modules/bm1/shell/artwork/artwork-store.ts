@@ -38,6 +38,8 @@ export interface ArtworkLease {
 export interface ArtworkStore {
   readiness(urls: readonly string[]): ArtworkReadiness;
   acquire(urls: readonly string[]): ArtworkLease;
+  /** Borrow only a decoded image while holding its artwork lease. */
+  decodedImage(url: string): HTMLImageElement | null;
   /** Start fresh attempts for failed URLs in this set; ready URLs are kept. */
   retry(urls: readonly string[]): void;
   subscribe(listener: () => void): () => void;
@@ -110,6 +112,10 @@ export function createArtworkStore({
   const unique = (urls: readonly string[]) => [...new Set(urls)];
 
   const store: ArtworkStore = {
+    decodedImage: url => {
+      const record = records.get(url);
+      return record?.state === 'ready' ? (record.image as HTMLImageElement) : null;
+    },
     readiness: urls => {
       // An unheld failure is pending a fresh attempt on its next acquire, so a
       // remounting consumer must not read the previous holder's outcome.

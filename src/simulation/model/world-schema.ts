@@ -7,6 +7,7 @@
  * only when their components are consumed by an implemented feature.
  */
 import { z } from 'zod';
+import { PowerAllocationStateSchema } from '../../features/power/power-state';
 import { GovernmentsStateSchema, GovernmentVictorySchema } from '../../features/governments/governments-state';
 import { VisitMissionStateSchema } from '../../features/missions/mission-state';
 import { ProductionStateSchema } from '../../features/production/production-state';
@@ -195,6 +196,7 @@ export const WorldStateSchema = z
     /** Visit-owned realized offers; null means no module mission capability. */
     fleet: FleetStateSchema.optional(),
     localRoutes: LocalRouteStateSchema.optional(),
+    powerAllocation: PowerAllocationStateSchema.optional(),
     construction: ConstructionStateSchema.optional(),
     /** Last accepted travel's ordered completion report, never replayed as effects. */
     production: ProductionStateSchema.optional(),
@@ -646,6 +648,7 @@ function freezeEntity(entity: WorldState['entities'][number]): WorldState['entit
 /** Freeze the components that focused transitions may rebuild. Untouched branches retain their references. */
 export function freezeWorld(world: WorldState): WorldState {
   if (!isDevelopmentChecks()) return world;
+  if (world.powerAllocation) Object.freeze(world.powerAllocation);
   if (world.localRoutes) {
     world.localRoutes.objects.forEach(Object.freeze);
     Object.freeze(world.localRoutes.objects);

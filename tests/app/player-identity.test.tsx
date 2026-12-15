@@ -36,7 +36,7 @@ describe('validated display identity', () => {
     store.getState().startGame('surveyor', request);
     const player = selectPlayerEntity(store.getState().world!);
     expect(publications).toBe(1);
-    expect(player.identity).toEqual(edited);
+    expect(player.identity).toEqual({ ...edited, raceId: null });
     expect(player.identity).not.toBe(request);
     expect(Object.isFrozen(player.identity)).toBe(true);
     expect(player.inventory.resources).toEqual(authored.resources);
@@ -51,7 +51,7 @@ describe('validated display identity', () => {
     const identity = { captainName: '', shipName: '  \t  ', governmentName: '航海' + 'x'.repeat(12000) };
     const store = createAppStore(gameModule);
     store.getState().startGame('surveyor', identity);
-    expect(selectPlayerEntity(store.getState().world!).identity).toEqual(identity);
+    expect(selectPlayerEntity(store.getState().world!).identity).toEqual({ ...identity, raceId: null });
   });
 
   it('rejects malformed edits before any publication, including during a pending arrival', () => {
@@ -101,12 +101,12 @@ describe('validated display identity', () => {
       Array.from({ length: 4 }).forEach(() => store.getState().advanceWorld(IDLE_PLAYER_CONTROLS));
     });
     expect(restored.getState().world).toEqual(uninterrupted.getState().world);
-    expect(selectPlayerEntity(restored.getState().world!).identity).toEqual(edited);
+    expect(selectPlayerEntity(restored.getState().world!).identity).toEqual({ ...edited, raceId: null });
     restored.getState().restartGame();
     expect(selectPlayerEntity(restored.getState().world!).identity).toEqual(
       gameModule.definition.starts[0]!.player.identity
     );
-    expect(selectPlayerEntity(restored.getState().world!).identity).not.toEqual(edited);
+    expect(selectPlayerEntity(restored.getState().world!).identity).not.toEqual({ ...edited, raceId: null });
   });
 
   it('rejects old and malformed imported identities without changing the world or separate stored slot', async () => {

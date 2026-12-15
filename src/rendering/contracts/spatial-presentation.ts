@@ -42,7 +42,6 @@ export interface SpatialView {
   render(alpha: number, frame?: PresentationFrame): void;
   reset(): void;
   setPlayerVisible?(visible: boolean): void;
-  captureBackdrop?(): string | null;
   /**
    * Copy the frame as last displayed (player included) for covering a session
    * transition. Synchronous, so the cover is complete in the same commit that

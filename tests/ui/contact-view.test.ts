@@ -7,6 +7,7 @@ import { createAppStore } from '../../src/app/app-store';
 import { createGameModule } from '../../src/content/game-module';
 import { IDLE_PLAYER_CONTROLS } from '../../src/simulation/commands/player-controls';
 import { commitPlayerDurability, settleNpcDestruction } from '../../src/simulation/features/destruction';
+import { commitWorld } from '../../src/simulation/model/world-schema';
 import type { WorldState } from '../../src/simulation/model/world-state';
 import { selectPlanetContactView, selectSelectedContactView } from '../../src/ui/contact-view';
 
@@ -75,7 +76,7 @@ describe('bounded contact views', () => {
     expect(planet?.relativeY).toBe(-90);
   });
 
-  it('keeps NPC identity distinct from unavailable captain, race and contact text', () => {
+  it('keeps NPC identity distinct from unavailable captain and contact text', () => {
     const store = createContacts();
     const npc = store.getState().world!.entities.find(entity => entity.kind === 'npc-ship')!;
     store.getState().selectTarget(npc.id);
@@ -86,6 +87,7 @@ describe('bounded contact views', () => {
       'displayName',
       'id',
       'kind',
+      'raceId',
       'relativeX',
       'relativeY',
       'systemId',
@@ -101,6 +103,27 @@ describe('bounded contact views', () => {
       ),
     } as WorldState;
     expect(selectSelectedContactView({ ...state, world: settleNpcDestruction(staged) })).toBeNull();
+  });
+
+  it('projects encounter race before generation identity and preserves an explicit null', () => {
+    const store = createContacts();
+    const npc = store.getState().world!.entities.find(entity => entity.kind === 'npc-ship')!;
+    store.getState().selectTarget(npc.id);
+    const state = store.getState();
+    const withRace = (raceId: number | null) =>
+      commitWorld({
+        ...state.world!,
+        entities: state.world!.entities.map(entity =>
+          entity.id === npc.id && entity.kind === 'npc-ship'
+            ? { ...entity, encounter: { name: 'Survey visitor', raceId } }
+            : entity
+        ),
+      });
+    expect(selectSelectedContactView({ ...state, world: withRace(11) })).toMatchObject({
+      displayName: 'Survey visitor',
+      raceId: 11,
+    });
+    expect(selectSelectedContactView({ ...state, world: withRace(null) })).toMatchObject({ raceId: null });
   });
 
   it('follows validated selection, restore, travel, terminal and session lifecycle', () => {

@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { createStore } from 'zustand/vanilla';
 import { devFreeze } from '@engine/simulation/dev-checks';
-import { PlayerIdentitySchema, type PlayerIdentity } from '@engine/simulation/model/player-identity';
+import { PlayerIdentityNamesSchema, type PlayerIdentityNames } from '@engine/simulation/model/player-identity';
 import { HudFieldSchema } from '../hud/hud-content';
 import raw from './editable-start-data.json';
 import type { EntrySelection } from './entry-controller';
@@ -12,14 +12,14 @@ const content = z
   .object({
     fields: z.array(HudFieldSchema).length(4).readonly(),
     resources: z.record(z.string(), z.string()).readonly(),
-    identityDefaults: PlayerIdentitySchema,
+    identityDefaults: PlayerIdentityNamesSchema,
   })
   .strict()
   .readonly()
   .parse(raw);
 export const editableStartFields = content.fields;
-const nameFields = PlayerIdentitySchema.unwrap().shape;
-export type EditableStartDraft = PlayerIdentity & { readonly resources: string };
+const nameFields = PlayerIdentityNamesSchema.unwrap().shape;
+export type EditableStartDraft = PlayerIdentityNames & { readonly resources: string };
 export type EditableName = Exclude<keyof EditableStartDraft, 'resources'>;
 
 /** New mounted entries use the reviewed fresh-empty binding policy. Static
@@ -28,10 +28,13 @@ export type EditableName = Exclude<keyof EditableStartDraft, 'resources'>;
  * Typed names survive local menu/preview reconstruction, corroborated by actual
  * candidate keyboard/pointer evidence. Native Flash remains qualified. */
 export function createEditableStartController() {
-  const store = createStore<EditableStartDraft>(() => devFreeze({ ...content.identityDefaults, resources: '' }));
+  const freshDraft = () => devFreeze({ ...content.identityDefaults, resources: '' });
+  const store = createStore<EditableStartDraft>(freshDraft);
   return devFreeze({
     getSnapshot: store.getState,
     subscribe: (listener: () => void) => store.subscribe(listener),
+    /** The source reset clears the three names; ordinary menu returns retain them. */
+    reset: () => store.setState(freshDraft(), true),
     edit: (field: keyof EditableStartDraft, value: string) => {
       const current = store.getState();
       if (!Object.hasOwn(current, field) || typeof value !== 'string') return false;

@@ -175,10 +175,10 @@
         ],
         "equipmentOffers": [
           null,
-          null,
-          null,
-          null,
-          null,
+          40,
+          41,
+          42,
+          43,
           null
         ],
         "planOffers": [

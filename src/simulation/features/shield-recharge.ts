@@ -34,6 +34,7 @@ export function resolvePlayerShieldRecharge(
   if (!rules.rechargePlayerShields) return undefined;
   const player = selectPlayerEntity(world);
   const context: ShieldRechargeContext = devFreeze({
+    ...(world.powerAllocation ? { powerAllocation: world.powerAllocation } : {}),
     shields: player.condition.shields,
     maximumShields: vessel.maximumShields,
     repairing: player.condition.repairing,

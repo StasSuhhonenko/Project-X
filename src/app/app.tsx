@@ -5,19 +5,24 @@
  * is revealed in one step once its presentation and first spatial frame are
  * ready (see scene-reveal.ts). The previous screen stays complete meanwhile. */
 import {
+  cloneElement,
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
+  type ReactElement,
   type ReactNode,
   type RefObject,
 } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { GameModule } from '../content/game-module';
+import { createCargoDiscardIntent } from '../features/cargo/cargo-intent';
 import { createMissionIntents } from '../features/missions/mission-intent';
 import { selectMissionInputs, selectMissionView } from '../features/missions/mission-view';
+import { createPowerAllocationIntent } from '../features/power/power-intent';
+import { selectPowerAllocation } from '../features/power/power-view';
 import {
   selectCargoHoldView,
   selectCommerceInputs,
@@ -45,7 +50,9 @@ import type {
   StartConstructionIntent,
 } from '../simulation/features/construction';
 import { effectivePresentationDefinition } from '../simulation/features/effective-stations';
-import { selectPlayerEntity } from '../simulation/model/world-state';
+import { selectFireTargetContext } from '../simulation/features/fire-target';
+import { isSelectableWorldEntity } from '../simulation/model/world-schema';
+import { canSelectNpc, selectPlayerEntity } from '../simulation/model/world-state';
 import { createActorDeathSource } from '../ui/actor-death-source';
 import { selectCommunicationView } from '../ui/communication-selector';
 import { selectConstructionView } from '../ui/construction-view';
@@ -77,16 +84,12 @@ import { selectVesselOffers } from '../ui/vessel-purchase-view';
 import type { AppStore } from './app-store';
 import { useAppStore } from './app-store-context';
 import { createCommunicationCueLifetime } from './communication-cue-intent';
+import { createDeathSceneHold } from './death-scene-hold';
 import { createEntryStartIntent } from './entry-start-intent';
 import { GameSceneErrorBoundary } from './game-scene-error-boundary';
 import { createScenePreparation } from './scene-preparation';
 import { createSceneRevealGate, type SceneRevealGate } from './scene-reveal';
-import {
-  captureTerminalBackdrop,
-  createTerminalIntents,
-  selectTerminalView,
-  type TerminalBackdrop,
-} from './terminal-presentation';
+import { createTerminalIntents, selectTerminalView } from './terminal-presentation';
 import { createTravelLifecycle } from './travel-lifecycle';
 import { createVesselPurchaseLifecycle } from './vessel-purchase-lifecycle';
 
@@ -154,16 +157,11 @@ export function App(props: AppProps) {
       warmed.current = false;
     });
   }, [loadGameplay]);
-  const [terminalBackdrop, setTerminalBackdrop] = useState<TerminalBackdrop | null>(null);
-  // The last complete in-game image covers an in-game load or a restart until
-  // the replacement scene is revealed. It is a still; no live scene survives.
   const [transitionCover, setTransitionCover] = useState<TransitionCover | null>(null);
-  const terminalCover = useRef<TransitionCover | null>(null);
-  terminalCover.current = terminalBackdrop ? { image: terminalBackdrop.image } : null;
-  useEffect(() => {
-    if (screen === 'game' && terminalCover.current) setTransitionCover(terminalCover.current);
-    setTerminalBackdrop(null);
-  }, [sessionRevision, screen]);
+  const holdDurationMs = client?.GameplayPresentation.deathHoldDurationMs ?? 0;
+  const deathHold = useMemo(() => createDeathSceneHold(store, holdDurationMs), [store, holdDurationMs]);
+  useEffect(deathHold.activate, [deathHold]);
+  const holdingDeath = useSyncExternalStore(deathHold.subscribe, deathHold.getSnapshot, deathHold.getSnapshot);
   // One gate per session revision, scene attempt and client (see scene-reveal.ts).
   const [sceneAttempt, setSceneAttempt] = useState(0);
   const gateKey = `${sessionRevision}:${sceneAttempt}:${client ? 'client' : 'none'}`;
@@ -171,7 +169,7 @@ export function App(props: AppProps) {
   if (gates.current?.key !== gateKey) gates.current = { key: gateKey, gate: createSceneRevealGate() };
   const gate = gates.current.gate;
   const reveal = useSyncExternalStore(gate.subscribe, gate.getSnapshot, gate.getSnapshot);
-  // A terminal session is plain DOM over a still image and needs no preparation.
+  // A restored terminal session needs no gameplay scene preparation.
   const revealed = screen === 'game' && (worldStatus === 'player-destroyed' || reveal.phase === 'revealed');
   const transitioning = screen === 'game' && !revealed;
   // Where the player came from decides what stays visible during preparation.
@@ -204,7 +202,7 @@ export function App(props: AppProps) {
     isSaveBlocked: () => saveBlocked.current(),
   });
   const showEntry = screen === 'main-menu' || (transitioning && origin.current === 'menu');
-  const coverImage = transitionCover ?? terminalCover.current;
+
   return (
     <div className="app-shell">
       {/* One stable slot keeps the entry mounted (drafts, focus, controller
@@ -222,7 +220,7 @@ export function App(props: AppProps) {
             onPrepared={onEntryPrepared}
           />
         )}
-        {transitioning && !showEntry && <TransitionStill cover={coverImage} />}
+        {transitioning && !showEntry && <TransitionStill cover={transitionCover} />}
       </div>
       {transitioning && (
         <SceneTransitionStatus
@@ -232,23 +230,22 @@ export function App(props: AppProps) {
           onCancel={cancelTransition}
         />
       )}
-      {screen === 'game' && client && worldStatus === 'player-destroyed' && (
+      {screen === 'game' && client && worldStatus === 'player-destroyed' && !holdingDeath && (
         <GameSceneErrorBoundary key={`terminal-${sessionRevision}`} onReturnToMenu={returnToMenu} saveTools={saveTools}>
           <TerminalScene
             store={store}
             gameModule={gameModule}
             presentation={client.TerminalPresentation ?? PlayerDeathScreen}
             spatial={client.spatial}
-            backdrop={terminalBackdrop}
             saveTools={saveTools}
           />
         </GameSceneErrorBoundary>
       )}
-      {screen === 'game' && client && worldStatus !== 'player-destroyed' && (
+      {screen === 'game' && client && (worldStatus !== 'player-destroyed' || holdingDeath) && (
         <div
           className="app-scene"
           data-scene-revealed={revealed}
-          inert={!revealed}
+          inert={!revealed || holdingDeath}
           aria-hidden={!revealed || undefined}
         >
           <GameSceneErrorBoundary
@@ -264,7 +261,6 @@ export function App(props: AppProps) {
               spatial={client.spatial}
               saveTools={saveTools}
               saveBlocked={saveBlocked}
-              onTerminalBackdrop={setTerminalBackdrop}
               onTransitionCover={setTransitionCover}
               revealed={revealed}
               revealGate={gate}
@@ -276,16 +272,15 @@ export function App(props: AppProps) {
   );
 }
 
-/** What covers a preparing in-game replacement: the decoded terminal backdrop,
- * or a canvas copy of the previous view placed exactly where it was. */
-type TransitionCover = { readonly image: string } | { readonly still: SpatialStill };
+/** A canvas copy of the previous view, placed exactly where it was. */
+type TransitionCover = { readonly still: SpatialStill };
 
 function TransitionStill({ cover }: { readonly cover: TransitionCover | null }) {
   // A canvas displays synchronously; attaching the detached copy avoids the
   // asynchronous image decode that would otherwise leave one blank frame.
   const attach = useCallback(
     (host: HTMLDivElement | null) => {
-      if (!host || !cover || !('still' in cover)) return;
+      if (!host || !cover) return;
       const { image, bounds } = cover.still;
       Object.assign(image.style, {
         position: 'fixed',
@@ -298,12 +293,6 @@ function TransitionStill({ cover }: { readonly cover: TransitionCover | null }) 
     },
     [cover]
   );
-  if (cover && 'image' in cover)
-    return (
-      <div className="app-transition-still">
-        <img src={cover.image} alt="" />
-      </div>
-    );
   return <div className="app-transition-still" ref={attach} />;
 }
 
@@ -341,7 +330,6 @@ function TerminalScene({
   gameModule,
   presentation: Presentation,
   saveTools,
-  backdrop,
   spatial,
 }: {
   readonly spatial: SpatialPresentation;
@@ -349,7 +337,6 @@ function TerminalScene({
   readonly gameModule: GameModule;
   readonly presentation: TerminalPresentation;
   readonly saveTools: ReactNode;
-  readonly backdrop: TerminalBackdrop | null;
 }) {
   const [startedAtMs] = useState(() => performance.now());
   const world = useAppStore(state => state.world);
@@ -373,11 +360,6 @@ function TerminalScene({
     <Presentation
       definition={gameModule.definition}
       terminal={terminal}
-      backdrop={
-        backdrop?.world === world && backdrop.sessionRevision === sessionRevision ? (
-          <img src={backdrop.image} alt="" style={{ width: '100%', height: '100%' }} />
-        ) : null
-      }
       onReturnToMenu={intents.onReturnToMenu}
       onRestart={intents.onRestart}
       saveTools={saveTools}
@@ -396,7 +378,6 @@ function GameScene({
   gameplayPresentation: Presentation,
   preparedTravelOptions,
   saveTools,
-  onTerminalBackdrop,
   saveBlocked,
   onTransitionCover,
   spatial,
@@ -410,7 +391,6 @@ function GameScene({
   readonly preparedTravelOptions: TravelPresentationOptions | undefined;
   readonly saveTools: ReactNode;
   readonly saveBlocked: RefObject<() => boolean>;
-  readonly onTerminalBackdrop: (backdrop: TerminalBackdrop) => void;
   /** Receives a still of this scene when another session replaces it in-game. */
   readonly onTransitionCover: (cover: TransitionCover) => void;
   /** False while this scene prepares invisibly; no ticks or input until true. */
@@ -418,6 +398,9 @@ function GameScene({
   readonly revealGate: SceneRevealGate;
 }) {
   const viewRef = useRef<SpatialView | null>(null);
+  const lastPresentation = useRef<ReactElement<import('../ui/gameplay-presentation').GameplayPresentationProps> | null>(
+    null
+  );
   const [presentedFrames] = useState(createPresentedFrameSource);
   const keyboardRef = useRef<KeyboardControls | null>(null);
   // Touch holds come from the overlay's callbacks and need no listeners, so the
@@ -431,6 +414,7 @@ function GameScene({
   // Read by the frame loop; the latest committed value is the one that counts.
   const revealedRef = useRef(revealed);
   revealedRef.current = revealed;
+  if (store.getState().world?.status !== 'active') inputAvailableRef.current = false;
   const resetInput = useCallback(() => {
     keyboardRef.current?.reset();
     touch.reset();
@@ -438,14 +422,14 @@ function GameScene({
   const onInputAvailabilityChange = useCallback(
     (available: boolean) => {
       presentationInputRef.current = available;
-      inputAvailableRef.current = available && revealedRef.current;
+      inputAvailableRef.current = available && revealedRef.current && store.getState().world?.status === 'active';
       setPresentationInput(available);
       resetInput();
     },
     [resetInput]
   );
   useEffect(() => {
-    inputAvailableRef.current = presentationInputRef.current && revealed;
+    inputAvailableRef.current = presentationInputRef.current && revealed && store.getState().world?.status === 'active';
     // Keys pressed over the previous screen must not steer the revealed ship.
     resetInput();
   }, [revealed, resetInput]);
@@ -563,12 +547,20 @@ function GameScene({
   const actorDeathSource = useMemo(() => createActorDeathSource(spatialSource), [spatialSource]);
   const onSelectTarget = useCallback(
     (id: string | null) => {
-      if (!inputAvailableRef.current || vesselPurchase.isBusy() || travelLifecycle.isBusy()) return;
+      if (!inputAvailableRef.current || vesselPurchase.isBusy() || travelLifecycle.isBusy()) return false;
+      const world = store.getState().world;
+      if (!world || world.status !== 'active' || world.selectedTargetEntityId === id) return false;
+      const actor = id === null ? null : world.entities.find(entity => entity.id === id);
+      // Recheck the live selection contract: samples can outlive removal,
+      // departure or a cloak change between presentation and dispatch.
+      if (id !== null && (!actor || !isSelectableWorldEntity(actor) || !canSelectNpc(world, actor))) return false;
       store.getState().selectTarget(id);
+      return true;
     },
     [store, vesselPurchase, travelLifecycle]
   );
   const hud = useAppStore(useShallow(selectGameHudView));
+  const powerAllocation = useAppStore(state => selectPowerAllocation(state.world));
   const playerDefinitionId = hud?.playerDefinitionId;
   const identity = useAppStore(state => (state.world ? selectPlayerEntity(state.world).identity : null));
   const target = useAppStore(useShallow(selectSelectedTargetView));
@@ -577,7 +569,12 @@ function GameScene({
   const communication = useAppStore(useShallow(selectCommunicationView));
   const planetContact = useAppStore(useShallow(state => selectPlanetContactView(state, gameModule.definition)));
   const selectedContact = useAppStore(useShallow(selectSelectedContactView));
-  const repair = useAppStore(useShallow(state => selectRepairView(state, gameModule)));
+  const currentRepair = useAppStore(useShallow(state => selectRepairView(state, gameModule)));
+  // Repair eligibility disappears at death; retain its last read-only display
+  // during the scene hold so the mounted HUD is not removed with the offer.
+  const lastRepair = useRef(currentRepair);
+  if (currentRepair) lastRepair.current = currentRepair;
+  const repair = currentRepair ?? lastRepair.current;
   const purchase = useAppStore(useShallow(state => selectPurchaseView(state, gameModule)));
   const commerceInputs = useAppStore(useShallow(selectCommerceInputs));
   const commodityMarket = useMemo(
@@ -596,6 +593,14 @@ function GameScene({
   );
   const route = useAppStore(state => selectRouteView(state, gameModule));
   const sessionRevision = useAppStore(state => state.sessionRevision);
+  useEffect(() => {
+    // Initialize private input preferences before the first key can be sampled
+    // in a new session or successfully attached replacement vessel.
+    Presentation.sampleControls?.(IDLE_PLAYER_CONTROLS, {
+      sessionRevision,
+      vesselRevision: vesselPurchaseView.playerVesselRevision,
+    });
+  }, [Presentation, sessionRevision, vesselPurchaseView.playerVesselRevision]);
   const missionInputs = useAppStore(useShallow(selectMissionInputs));
   const missions = useMemo(
     () => (missionInputs ? selectMissionView(store.getState(), gameModule) : null),
@@ -609,6 +614,14 @@ function GameScene({
     () => createCargoTradeIntent(store, commodityMarket, sessionRevision),
     [store, commodityMarket, sessionRevision]
   );
+  const onSetPowerAllocation = useMemo(
+    () => createPowerAllocationIntent(store, sessionRevision),
+    [store, sessionRevision, planetContact?.id]
+  );
+  const onDiscardCargo = useMemo(
+    () => createCargoDiscardIntent(store, sessionRevision),
+    [store, sessionRevision, planetContact?.id]
+  );
   const onPurchaseCargo = useMemo(
     () => createPurchaseIntent(store, purchase, sessionRevision),
     [store, purchase, sessionRevision]
@@ -619,7 +632,9 @@ function GameScene({
   const onClearTarget = useCallback(() => store.getState().selectTarget(null), [store]);
   const returnToMenu = useAppStore(state => state.returnToMenu);
   useEffect(() => {
-    viewRef.current?.setPlayerVisible?.(!travelLifecycle.shouldHidePlayer());
+    viewRef.current?.setPlayerVisible?.(
+      store.getState().world?.status !== 'active' || !travelLifecycle.shouldHidePlayer()
+    );
   }, [travelLifecycle, travelView]);
   const viewKey = useAppStore(state => (state.world ? selectPlayerEntity(state.world).location.systemId : 'empty'));
   const communicationCue = useMemo(
@@ -734,6 +749,12 @@ function GameScene({
     travelLifecycle.activate();
     vesselPurchase.activate();
     const keyboard = createKeyboardControls();
+    let keyboardReleased = false;
+    const releaseKeyboard = () => {
+      if (keyboardReleased) return;
+      keyboardReleased = true;
+      keyboard.dispose();
+    };
     keyboardRef.current = keyboard;
     const simulation = createBrowserSimulationLifecycle({
       framesPerSecond: gameModule.definition.framesPerSecond,
@@ -741,25 +762,39 @@ function GameScene({
         // A hidden scene renders but never advances: no idle ticks before reveal.
         // The departure artwork does not pause the system: only a committed
         // arrival/report or a vessel replacement owns the world exclusively.
-        if (!revealedRef.current || travelLifecycle.pausesWorld() || vesselPurchase.pausesWorld()) return;
+        if (
+          store.getState().world?.status !== 'active' ||
+          !revealedRef.current ||
+          travelLifecycle.pausesWorld() ||
+          vesselPurchase.pausesWorld()
+        )
+          return;
         const steerable =
           inputAvailableRef.current && viewRef.current && !travelLifecycle.isDeparting() && !vesselPurchase.isBusy();
-        store
-          .getState()
-          .advanceWorld(steerable ? combinePlayerControls(keyboard.sample(), touch.sample()) : IDLE_PLAYER_CONTROLS);
+        const sampled = steerable ? combinePlayerControls(keyboard.sample(), touch.sample()) : IDLE_PLAYER_CONTROLS;
+        const controls =
+          Presentation.sampleControls?.(sampled, {
+            sessionRevision: store.getState().sessionRevision,
+            vesselRevision: vesselPurchase.getSnapshot().playerVesselRevision,
+          }) ?? sampled;
+        store.getState().advanceWorld(controls);
       },
       render: alpha => {
         const view = viewRef.current;
         if (!view) return;
         view.render(alpha, {
-          worldFrozen: !revealedRef.current || travelLifecycle.pausesWorld() || vesselPurchase.pausesWorld(),
+          worldFrozen:
+            store.getState().world?.status !== 'active' ||
+            !revealedRef.current ||
+            travelLifecycle.pausesWorld() ||
+            vesselPurchase.pausesWorld(),
         });
         // A completed frame of the attached view is one of the two reveal facts.
         if (!revealedRef.current) revealGate.reportFirstFrame();
       },
       onError: error => {
         if (!revealedRef.current) revealGate.reportFailure(error);
-        keyboard.dispose();
+        releaseKeyboard();
         travelLifecycle.dispose();
         vesselPurchase.dispose();
         // Re-enter React rendering so the existing boundary disposes the whole
@@ -772,6 +807,21 @@ function GameScene({
         viewRef.current?.reset();
       },
     });
+    // Window listeners bypass DOM inertness. End flight ownership immediately
+    // and intercept module window handlers while the dead scene remains visible.
+    const blockHeldInput = (event: Event) => {
+      if (store.getState().world?.status === 'player-destroyed') event.stopImmediatePropagation();
+    };
+    const inputTarget = typeof window === 'undefined' ? null : window;
+    inputTarget?.addEventListener?.('keydown', blockHeldInput, true);
+    inputTarget?.addEventListener?.('keyup', blockHeldInput, true);
+    const releaseOnDeath = store.subscribe(state => {
+      if (state.world?.status !== 'player-destroyed') return;
+      releaseKeyboard();
+      touch.reset();
+      if (travelLifecycle.isDeparting()) travelLifecycle.dispose();
+      viewRef.current?.setPlayerVisible?.(true);
+    });
     simulation.start();
     let disposed = false;
     return () => {
@@ -780,25 +830,14 @@ function GameScene({
       travelLifecycle.dispose();
       vesselPurchase.dispose();
       scenes.cancel();
+      releaseOnDeath();
+      inputTarget?.removeEventListener?.('keydown', blockHeldInput, true);
+      inputTarget?.removeEventListener?.('keyup', blockHeldInput, true);
       simulation.stop();
-      keyboard.dispose();
+      releaseKeyboard();
       keyboardRef.current = null;
-      // Parent cleanup precedes the viewport child's Pixi disposal. Keep only a
-      // frozen image for the terminal actor; no live scene survives this commit.
-      const backdrop = captureTerminalBackdrop(store, sessionRevision, viewRef.current);
-      if (backdrop) onTerminalBackdrop(backdrop);
     };
-  }, [
-    store,
-    gameModule,
-    travelLifecycle,
-    vesselPurchase,
-    sessionRevision,
-    onTerminalBackdrop,
-    scenes,
-    revealGate,
-    touch,
-  ]);
+  }, [store, gameModule, travelLifecycle, vesselPurchase, sessionRevision, scenes, revealGate, touch]);
 
   if (frameFailure) throw frameFailure.error;
   if (!hud || !repair) return null;
@@ -823,7 +862,13 @@ function GameScene({
   const touchControls = Presentation.touchControls === 'player-controls' && (
     <TouchControls
       layout={createPlayerTouchLayout(touch, armedChannels)}
-      visible={presentationInput && revealed && travelPhase === 'ready' && !vesselPurchaseView.busy}
+      visible={
+        overviewWorld?.status === 'active' &&
+        presentationInput &&
+        revealed &&
+        travelPhase === 'ready' &&
+        !vesselPurchaseView.busy
+      }
       gauge={selectPlayerSpeedGauge(hud, gameModule.definition)}
     />
   );
@@ -851,6 +896,9 @@ function GameScene({
   const presentation = (
     <Presentation
       key={viewKey}
+      {...(gameModule.rules.selectFireTarget && overviewWorld
+        ? { targeting: selectFireTargetContext(overviewWorld, gameModule.definition.systems) }
+        : {})}
       definition={presentationDefinition}
       identity={identity}
       hud={hud}
@@ -900,7 +948,20 @@ function GameScene({
         if (!inputAvailableRef.current || vesselPurchase.isBusy() || travelLifecycle.isBusy()) return 'unavailable';
         return onCargoTrade(intent);
       }}
+      onDiscardCargo={intent => {
+        if (!inputAvailableRef.current || vesselPurchase.isBusy() || travelLifecycle.isBusy()) return null;
+        return onDiscardCargo(intent);
+      }}
       resourceSales={resourceSales}
+      {...(gameModule.rules.power
+        ? {
+            powerAllocation,
+            onSetPowerAllocation: intent => {
+              if (!inputAvailableRef.current || vesselPurchase.isBusy() || travelLifecycle.isBusy()) return false;
+              return onSetPowerAllocation(intent);
+            },
+          }
+        : {})}
       {...(gameModule.rules.resolveTextCommand
         ? {
             onSubmitTextCommand: intent => {
@@ -1021,12 +1082,26 @@ function GameScene({
       onPresentationReadyChange={onPresentationReadyChange}
     />
   );
+  // Terminal worlds no longer offer contacts, repairs or minimap membership.
+  // Retain the last complete presentation while its scene is held, changing
+  // only the final HUD facts that let the module draw its player death effect.
+  if (overviewWorld?.status === 'active') lastPresentation.current = presentation;
+  const shownPresentation =
+    overviewWorld?.status === 'player-destroyed' && lastPresentation.current
+      ? cloneElement(lastPresentation.current, {
+          hud,
+          saveTools,
+          playerSpatial,
+          travel: null,
+          routePhase: 'ready',
+        })
+      : presentation;
   // The overlay portals to the page body, so its place in this tree does not
   // move it on screen; it stays out of the viewport slot that presentations own.
   return (
     <>
       {touchControls}
-      {presentation}
+      {shownPresentation}
     </>
   );
 }

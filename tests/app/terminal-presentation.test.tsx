@@ -8,11 +8,7 @@ import { TerminalPresentation as DemoTerminal } from '../../modules/demo/termina
 import { App } from '../../src/app/app';
 import { createAppStore } from '../../src/app/app-store';
 import { AppStoreProvider } from '../../src/app/app-store-context';
-import {
-  captureTerminalBackdrop,
-  createTerminalIntents,
-  selectTerminalView,
-} from '../../src/app/terminal-presentation';
+import { createTerminalIntents, selectTerminalView } from '../../src/app/terminal-presentation';
 import { createGameModule } from '../../src/content/game-module';
 import { createSaveSnapshot } from '../../src/persistence/save-snapshot';
 import { IDLE_PLAYER_CONTROLS } from '../../src/simulation/commands/player-controls';
@@ -111,44 +107,8 @@ describe('terminal presentation capability', () => {
     expect(markup.match(/class="save-panel"/g)).toHaveLength(1);
     expect(markup).not.toContain('game-viewport');
     expect(Gameplay).not.toHaveBeenCalled();
-    expect(Object.keys(received)).toEqual([
-      'definition',
-      'terminal',
-      'backdrop',
-      'onReturnToMenu',
-      'onRestart',
-      'saveTools',
-    ]);
-    expect(received.backdrop).toBeNull();
+    expect(Object.keys(received)).toEqual(['definition', 'terminal', 'onReturnToMenu', 'onRestart', 'saveTools']);
     received.onReturnToMenu();
     expect(store.getState().world).toBeNull();
-  });
-
-  it('captures only the dying session and treats extraction failure as cosmetic', () => {
-    const { store } = session();
-    const world = store.getState().world;
-    const revision = store.getState().sessionRevision;
-    const view = {
-      render: vi.fn(),
-      reset: vi.fn(),
-      dispose: vi.fn(),
-      setPlayerVisible: vi.fn(),
-      captureBackdrop: vi.fn(() => 'data:image/png;base64,fixture'),
-    };
-    expect(captureTerminalBackdrop(store, revision - 1, view)).toBeNull();
-    expect(view.captureBackdrop).not.toHaveBeenCalled();
-    const backdrop = captureTerminalBackdrop(store, revision, view);
-    expect(backdrop).toEqual({ world, sessionRevision: revision, image: 'data:image/png;base64,fixture' });
-    expect(Object.isFrozen(backdrop)).toBe(true);
-    expect(view.captureBackdrop).toHaveBeenCalledTimes(1);
-    expect(store.getState().world).toBe(world);
-    view.captureBackdrop.mockImplementation(() => {
-      throw new Error('context lost');
-    });
-    expect(captureTerminalBackdrop(store, revision, view)).toBeNull();
-    expect(store.getState().world).toBe(world);
-    store.getState().restartGame();
-    expect(captureTerminalBackdrop(store, revision, view)).toBeNull();
-    expect(view.captureBackdrop).toHaveBeenCalledTimes(2);
   });
 });

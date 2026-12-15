@@ -12,6 +12,7 @@ import type { EquipmentView } from '@engine/ui/equipment-view';
 import type { RepairView } from '@engine/ui/repair-view';
 import type { VesselOfferView } from '@engine/ui/vessel-purchase-view';
 import { HudGlyphField } from '../../../shell/hud/hud-glyphs';
+import { insigniaInstances, RaceInsignia } from '../../../shell/insignia/race-insignia';
 import { SourceControl } from '../../../shell/source-control';
 import { PlanOffers, type ContactConstructionProps } from '../../construction/ui/plan-offers';
 import { equipmentContent, sourceMatrix } from '../../equipment/ui/equipment-content';
@@ -234,6 +235,13 @@ export function ContactArtwork({
             />
           ))}
         <image href={contactAsset(model.plane.asset)} width={layout.stageWidth} height={layout.stageHeight} />
+        {model.kind === 'npc-ship' && (
+          <g
+            transform={`translate(${layout.parentX + insigniaInstances.hail.transform.tx} ${layout.parentY + insigniaInstances.hail.transform.ty})`}
+          >
+            <RaceInsignia raceId={model.raceId} />
+          </g>
+        )}
         {model.asset && (
           <image href={contactAsset(model.asset)} width={layout.stageWidth} height={layout.stageHeight} />
         )}

@@ -1,8 +1,11 @@
 /** The concrete selected gameplay frame, with host-owned scene/tool slots. */
 import type { ComponentType, ReactNode } from 'react';
 import type { GameModuleDefinition } from '../content/schemas/game-module';
+import type { CargoDiscardIntent } from '../features/cargo/cargo-discard';
 import type { ContractOfferRef } from '../features/missions/mission-state';
 import type { MissionView } from '../features/missions/mission-view';
+import type { PowerAllocationIntent } from '../features/power/power-state';
+import type { PowerAllocationView } from '../features/power/power-view';
 import type { CargoHoldView, CommodityMarketView, ResourceSalesView } from '../features/trade/cargo-trade-view';
 import type { CargoTradeIntent, CargoTradeRefusal } from '../features/trade/cargo-transactions';
 import type { PurchaseView } from '../features/trade/purchase-view';
@@ -52,6 +55,8 @@ import type { VesselOfferView } from './vessel-purchase-view';
  * sliceTools exposes existing supported panels until their concrete replacement.
  */
 export interface GameplayPresentationProps {
+  readonly powerAllocation?: PowerAllocationView | null;
+  readonly onSetPowerAllocation?: ((intent: PowerAllocationIntent) => boolean) | undefined;
   readonly construction?: ConstructionView | null;
   readonly onPurchasePlan?: (intent: PlanPurchaseIntent) => boolean;
   readonly onDeletePlan?: (intent: DeletePlanIntent) => boolean;
@@ -63,7 +68,7 @@ export interface GameplayPresentationProps {
   readonly onLaunchStowedFleet?: (intent?: FleetLaunchIntent) => boolean;
   readonly onRecallFleet?: (intent: FleetRecallIntent) => boolean;
   readonly onPublishFleetNotice?: (message: string) => boolean;
-  readonly onSelectTarget?: (entityId: string | null) => void;
+  readonly onSelectTarget?: (entityId: string | null) => boolean | void;
   readonly fleet?: FleetView | null;
   /** Present only with management. Null means there is no qualifying station in this visit. */
   readonly fleetManagement?: FleetManagementView | null;
@@ -78,6 +83,7 @@ export interface GameplayPresentationProps {
   /** Combined surface/boarding Transport; historical name preserves module clients. */
   readonly onTransportToSurface?: () => boolean;
   readonly cargoHold?: CargoHoldView | null;
+  readonly onDiscardCargo?: ((intent: CargoDiscardIntent) => { readonly effect: boolean } | null) | undefined;
   readonly commodityMarket?: CommodityMarketView | null;
   readonly onCargoTrade?: ((intent: CargoTradeIntent) => CargoTradeRefusal | null) | undefined;
   readonly resourceSales?: ResourceSalesView | null;
@@ -95,6 +101,8 @@ export interface GameplayPresentationProps {
   /** Cosmetic sound for this displayed revision; rejects stale/session/duplicate calls. */
   readonly onPlayCommunicationCue: (sequence: number) => void;
   readonly target: SelectedTargetView | null;
+  /** Present only with the selected module's targeting assistance policy. */
+  readonly targeting?: import('../simulation/features/fire-target').FireTargetContext | undefined;
   /** Existing world facts for local contact inspection; no implied hail access. */
   readonly planetContact: PlanetContactView | null;
   readonly selectedContact: SelectedContactView | null;
@@ -168,6 +176,16 @@ export interface GameplayPresentationProps {
 export type PresentationReadiness = 'pending' | 'ready' | 'failed';
 
 export type GameplayPresentation = ComponentType<GameplayPresentationProps> & {
+  /** Adds session input preferences without saved state. Also receives an idle
+   * sample when its context changes, before flight input becomes available. */
+  readonly sampleControls?:
+    | ((
+        controls: import('../simulation/commands/player-controls').PlayerControls,
+        context: { readonly sessionRevision: number; readonly vesselRevision: number }
+      ) => import('../simulation/commands/player-controls').PlayerControls)
+    | undefined;
+  /** Milliseconds to retain an existing, inert gameplay scene after death. Omission switches immediately. */
+  readonly deathHoldDurationMs?: number;
   readonly travelPresentation?: TravelPresentationOptions;
   /**
    * `'player-controls'` draws the engine's standard touch layout on touch-first

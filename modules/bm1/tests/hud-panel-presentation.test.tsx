@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { GameModuleSchema } from '@engine/content/schemas/game-module';
 import type { GameHudView } from '@engine/ui/game-hud-view';
-import { INITIAL_POWER_ALLOCATION_PERCENT } from '../features/power/power-allocation';
+import { power } from '../features/power/power-allocation';
 import moduleData from '../public/game/module.json';
 import { HudArtwork } from '../shell/hud/hud-artwork';
 import { hudContent } from '../shell/hud/hud-content';
@@ -60,7 +60,7 @@ describe('ship control panel presentation fixes', () => {
   it('scales the four power covers vertically to 100 - default allocation (Symbol 6:56602)', () => {
     const markup = render('UI-13');
     (['reserves', 'engines', 'weapons', 'shields'] as const).forEach(name => {
-      const cover = 100 - INITIAL_POWER_ALLOCATION_PERCENT[name];
+      const cover = 100 - power.channels.find(channel => channel.id === name)!.initialPercent;
       const match = markup.match(
         new RegExp(`data-hud-mask="ops${name}bar" data-hud-mask-percent="${cover}"[^>]*transform="matrix\\(([^)]+)\\)"`)
       );

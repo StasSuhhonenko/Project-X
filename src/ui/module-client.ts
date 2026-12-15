@@ -6,6 +6,8 @@ import type { EntryPresentation } from './entry-presentation';
 import type { GameplayPresentation } from './gameplay-presentation';
 import type { TerminalPresentation } from './terminal-presentation';
 
+export const DeathSceneHoldSchema = z.number().finite().nonnegative().max(60_000);
+
 export const TravelPresentationOptionsSchema = z
   .object({
     /** Minimum visible departure time. Asset loading may take longer. */
@@ -59,6 +61,7 @@ export function createDeferredGameplay(load: () => Promise<GameplayClient>) {
             const travelOptions = TravelPresentationOptionsSchema.parse(
               client.GameplayPresentation.travelPresentation ?? { departureDurationMs: 0 }
             );
+            DeathSceneHoldSchema.parse(client.GameplayPresentation.deathHoldDurationMs ?? 0);
             ready = { ...client, travelOptions };
             return ready;
           } catch (error) {

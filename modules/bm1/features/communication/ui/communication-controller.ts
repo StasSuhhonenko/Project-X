@@ -43,7 +43,7 @@ export function createCommunicationController(initial: CommunicationOutcome | nu
         report: devFreeze({
           sequence: current.observed + 1,
           code: 'planet-scan',
-          message: NoticeMessageSchema.parse(message),
+          message: message === '' ? '' : NoticeMessageSchema.parse(message),
         }),
         scale: layout.initialScale,
       });

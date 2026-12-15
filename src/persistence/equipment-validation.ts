@@ -1,5 +1,6 @@
 /** Content-aware equipment validation at the untrusted save boundary. */
 import type { GameModule } from '../content/game-module';
+import { resolveEquipmentPurchase } from '../simulation/features/equipment';
 import { canUseOwnedWeapon, equipmentArmaments } from '../simulation/model/equipment-state';
 import { selectPlayerEntity, type WorldState } from '../simulation/model/world-state';
 
@@ -33,7 +34,8 @@ export function validateSavedEquipment(world: WorldState, game: GameModule): voi
     equipment.ownedWeaponIds.some(
       id =>
         id !== null &&
-        (!supportsSavedLaunch(game, player.definitionId, id) ||
+        (resolveEquipmentPurchase(world, game, id)?.kind === 'service' ||
+          !supportsSavedLaunch(game, player.definitionId, id) ||
           (config.technologyWeaponIds.includes(id) &&
             !game.catalog.getShipDefinition(player.definitionId)!.startingWeaponIds.includes(id)))
     )

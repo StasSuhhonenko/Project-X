@@ -322,7 +322,6 @@ describe('planet scene adapter', () => {
       expect([planet, station][index].position.set).toHaveBeenLastCalledWith(x, y);
     });
     expect(view.captureStill()).not.toBeNull();
-    expect(view.captureBackdrop()).toBe('data:image/png;base64,fixture');
     rasterize();
     expect(source.getSnapshot()).toBe(snapshot);
     expect(notified).toHaveBeenCalledTimes(2);
@@ -713,7 +712,7 @@ describe('planet scene adapter', () => {
     view.destroy();
   });
 
-  it('captures one frozen viewport without player paint and restores visibility even on failure', async () => {
+  it('captures a replacement cover including the player without changing the world', async () => {
     vi.stubGlobal('window', { devicePixelRatio: 2 });
     pixi.load.mockImplementation(async (url: string) => url);
     const module = createRenderingFixture(demo, rules);
@@ -725,11 +724,11 @@ describe('planet scene adapter', () => {
     view.setPlayerVisible(true);
     pixi.extract.mockImplementation(options => {
       expect(options).toMatchObject({ resolution: 1, frame: { x: 0, y: 0, width: 720, height: 480 } });
-      expect(player.visible).toBe(false);
+      expect(player.visible).toBe(true);
       return { toDataURL: () => 'data:image/png;base64,fixture' };
     });
     const stationVisibility = station.visible;
-    expect(view.captureBackdrop()).toBe('data:image/png;base64,fixture');
+    expect(view.captureStill()).not.toBeNull();
     expect(player.visible).toBe(true);
     expect(station.visible).toBe(stationVisibility);
     expect(pixi.extract).toHaveBeenCalledTimes(1);
@@ -737,10 +736,10 @@ describe('planet scene adapter', () => {
     pixi.extract.mockImplementation(() => {
       throw new Error('context lost');
     });
-    expect(() => view.captureBackdrop()).toThrow('context lost');
+    expect(() => view.captureStill()).toThrow('context lost');
     expect(player.visible).toBe(true);
     view.destroy();
-    expect(view.captureBackdrop()).toBeNull();
+    expect(view.captureStill()).toBeNull();
   });
   it('replaces only player paint while preserving the world and restores it without simulation changes', async () => {
     vi.stubGlobal('window', { devicePixelRatio: 1 });
@@ -1174,7 +1173,7 @@ describe('planet scene adapter', () => {
     expect(background.texture).toBe('/game/assets/independent-backdrop.svg');
     expect(background.width).toBe(module.definition.viewport.width);
     expect(background.height).toBe(module.definition.viewport.height);
-    view.captureBackdrop();
+    view.captureStill();
     expect(pixi.extract).toHaveBeenCalled();
     expect(pixi.extract.mock.calls.at(-1)![0].target.children[0].children[0].children[0]).toBe(background);
     view.destroy();
@@ -1344,7 +1343,6 @@ describe('module scene layer attachment', () => {
       expect(draw.mock.lastCall?.[0].display).toBe(false);
       return { toDataURL: () => 'data:image/png;base64,neutral' };
     });
-    expect(view.captureBackdrop?.()).toBe('data:image/png;base64,neutral');
     expect(view.captureStill?.()).not.toBeNull();
     view.dispose();
     view.dispose();

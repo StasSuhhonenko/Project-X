@@ -24,7 +24,12 @@ export interface PlanetContactView extends ContactIdentity {
 export type SelectedContactView = ContactIdentity &
   (
     | { readonly kind: 'station'; readonly definitionId: number; readonly stationId: string }
-    | { readonly kind: 'npc-ship'; readonly definitionId: number; readonly displayName: string | null }
+    | {
+        readonly kind: 'npc-ship';
+        readonly definitionId: number;
+        readonly displayName: string | null;
+        readonly raceId: number | null;
+      }
   );
 
 /** Project the live current-system planet, without retaining entity aliases. */
@@ -76,5 +81,11 @@ export function selectSelectedContactView(state: AppStoreState): SelectedContact
   if (contact.kind === 'station') {
     return devFreeze({ ...identity, kind: contact.kind, stationId: contact.stationId });
   }
-  return devFreeze({ ...identity, kind: contact.kind, displayName: contact.generation?.name ?? null });
+  const shipIdentity = contact.encounter ?? contact.generation;
+  return devFreeze({
+    ...identity,
+    kind: contact.kind,
+    displayName: shipIdentity?.name ?? null,
+    raceId: shipIdentity?.raceId ?? null,
+  });
 }

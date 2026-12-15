@@ -17,6 +17,10 @@ lead/echo motion. Shared projectile state, collision, impact settlement and Pixi
 effects remain in the engine. `recovery/stage-weapon-families.cjs` authenticates source
 profile/art regeneration explicitly; it is never a runtime dependency.
 `shell/entry/entry-presentation.tsx` composes the entry screens.
+`shell/entry/startup-sequence.ts` owns the original startup phases and progress
+selector; `startup-presentation.tsx` paints recovered intro/loading/title planes
+from validated `startup-data.json`. The BM1 client warms the same deferred
+gameplay client during the intro and distinguishes initial entry from returns.
 `shell/gameplay-presentation.tsx` composes gameplay panels and overlay navigation.
 
 Feature panels live in their feature's `ui/` folder. Entry and terminal
@@ -46,6 +50,13 @@ and technology slots. `features/power/power-allocation.ts` owns the four
 source OPS defaults shared by energy recharge, shield recharge, and the
 UI-13 covers. `shell/viewport/use-fullscreen.ts` owns native fullscreen
 requests and listener cleanup.
+
+Cargo Dump follows HUD controls -> session/visit-bound host intent -> store ->
+`src/features/cargo/cargo-discard.ts`. BM1's `features/trade/cargo-discard.ts`
+owns the optional pre-discard stride policy. `features/trade/ui/cargo-pod-*`
+owns the unsaved presentation relay, model, content and Pixi layer; gameplay-client
+and spatial composition give them one explicit lifetime. See the C17 panel plan
+and cargo-pod artwork provenance for source facts and accepted differences.
 
 For cargo purchase, follow contact artwork -> injected host purchase intent ->
 store action -> `src/features/trade/trade.ts` ->

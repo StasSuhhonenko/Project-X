@@ -2,10 +2,15 @@
 import { z } from 'zod';
 import type { ShipDefinition, WeaponDefinition } from '../../content/schemas/game-content';
 import type { SystemDefinition } from '../../content/schemas/game-module';
+import type { GovernmentCensusEntry } from '../../features/governments/governments';
 import type { Position } from '../model/entity-components';
+import { SystemStandingSchema } from '../model/lifecycle-state';
+import { ProgressionDeltaSchema } from '../model/progression-schema';
 
 /** Optional technology ownership policy; absence preserves every held item. */
 export interface EquipmentTechnologyRules {
+  /** Optional purchase effects; absence keeps ordinary equipment behavior. */
+  resolveEquipmentPurchase?(facts: EquipmentPurchaseFacts): EquipmentPurchaseResult | null;
   /** Absent means a purchase replaces no held technology. */
   purchaseReplacesTechnology?(heldId: number, boughtId: number): boolean;
   /** Absent means technology cannot be dropped. */
@@ -44,3 +49,18 @@ export const EquipmentMarketSchema = z
   .strict()
   .readonly();
 export type EquipmentMarket = z.infer<typeof EquipmentMarketSchema>;
+
+export interface EquipmentPurchaseFacts {
+  readonly weaponDefinitionId: number;
+  readonly systems: readonly GovernmentCensusEntry[];
+  readonly standingSystemIds: readonly number[];
+}
+export const EquipmentPurchaseResultSchema = z
+  .object({
+    kind: z.enum(['technology', 'service']),
+    standing: z.array(SystemStandingSchema).readonly(),
+    progression: ProgressionDeltaSchema,
+  })
+  .strict()
+  .readonly();
+export type EquipmentPurchaseResult = z.infer<typeof EquipmentPurchaseResultSchema>;
