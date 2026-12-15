@@ -14,9 +14,6 @@ import {
   type PlanPurchaseContext,
 } from '@engine/simulation/contracts/construction-rules';
 import { requireLocal } from '../../../tests/fixtures/local-evidence';
-import pack from '../public/game/module.json';
-import { rules } from '../rules';
-import { hasRecoveryEvidence } from './recovery-evidence';
 import data from '../features/construction/construction-data.json';
 import {
   construction,
@@ -26,6 +23,9 @@ import {
   proposeStationName,
   stepConstructionDestination,
 } from '../features/construction/construction-rules';
+import pack from '../public/game/module.json';
+import { rules } from '../rules';
+import { hasRecoveryEvidence } from './recovery-evidence';
 
 const { convertStationOffers } = (requireLocal('modules/bm1/recovery/stage-equipment.cjs') ?? {}) as {
   convertStationOffers: (offers: readonly number[]) => ConstructedStationServices;
@@ -190,7 +190,9 @@ describe('BM1 station construction rules', () => {
       expect(data.stations.find(row => row.structureId === structureId)?.sourceOffers).toEqual(offers);
       expect(services).toEqual({
         shipOffers: offers.map(id => (id < 70 ? id : null)),
-        equipmentOffers: offers.map(id => (id >= 106 && id <= 132 ? id - 105 : null)),
+        equipmentOffers: offers.map(id =>
+          id >= 106 && pack.equipment.supportedWeaponIds.includes(id - 105) ? id - 105 : null
+        ),
         planOffers: offers.map(id => (id >= 70 && id < 100 ? id : null)),
         commodityMarketSlots: offers.flatMap((id, index) => (id === 105 ? [index] : [])),
       });
@@ -211,7 +213,7 @@ describe('BM1 station construction rules', () => {
     expect(construction.stationServices(74).shipOffers).toEqual([34, 36, 7, 6, 7, 5]);
     expect(construction.stationServices(75).commodityMarketSlots).toEqual([1]);
     expect(construction.stationServices(85).equipmentOffers).toEqual([26, 24, 18, 14, 13, 17]);
-    expect(construction.stationServices(72).equipmentOffers).toEqual([null, null, null, null, null, null]);
+    expect(construction.stationServices(72).equipmentOffers).toEqual([null, 40, 41, 42, 43, null]);
   });
 });
 

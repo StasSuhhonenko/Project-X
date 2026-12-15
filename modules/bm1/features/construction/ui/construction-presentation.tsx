@@ -2,11 +2,11 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import type { ConstructionView } from '@engine/ui/construction-view';
-import { isConstructionDestinationHidden } from '../construction-rules';
 import { displayedStep } from '../../../shell/frame-step';
 import { HudGlyphField } from '../../../shell/hud/hud-glyphs';
 import { SourceControl } from '../../../shell/source-control';
 import { usePresentationClock } from '../../../shell/use-presentation-clock';
+import { isConstructionDestinationHidden } from '../construction-rules';
 import {
   constructionAsset,
   constructionAssets,
@@ -18,6 +18,7 @@ import { BUILDER_GROWTH, type ConstructionController, type ConstructionDraft } f
 
 export const constructionPresentationAssets = constructionAssets;
 export interface ConstructionPresentationProps {
+  readonly inputEnabled?: boolean;
   readonly controller: ConstructionController;
   readonly plans: ConstructionView['plans'];
   readonly destinationNames: Readonly<Partial<Record<number, string>>>;
@@ -117,7 +118,7 @@ export function ConstructionArtwork({
   );
 }
 export function ConstructionPresentation(props: ConstructionPresentationProps) {
-  const { controller, available, overlay, framesPerSecond } = props;
+  const { controller, available, overlay, framesPerSecond, inputEnabled = true } = props;
   const view = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
   const stage = useRef<HTMLDivElement>(null);
   const open = view.draft !== null;
@@ -130,6 +131,7 @@ export function ConstructionPresentation(props: ConstructionPresentationProps) {
     clockEnabled && view.scale < BUILDER_GROWTH.maximumScale
   );
   useEffect(() => {
+    if (!inputEnabled) return;
     if (!open || !available || !overlay) return;
     const key = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() !== 'q') return;
@@ -142,7 +144,7 @@ export function ConstructionPresentation(props: ConstructionPresentationProps) {
       window.removeEventListener('keydown', key);
       overlay.closest<HTMLElement>('.bm1-game-stage')?.focus();
     };
-  }, [open, available, overlay, controller]);
+  }, [inputEnabled, open, available, overlay, controller]);
   if (!view.draft || !available || !overlay) return null;
   return createPortal(
     <div ref={stage} tabIndex={-1} data-game-input="blocked">

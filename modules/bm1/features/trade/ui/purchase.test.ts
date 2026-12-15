@@ -16,6 +16,7 @@ import { purchaseTexts } from './purchase-read-model';
 const definition = GameModuleSchema.parse(moduleData);
 const contact = {
   kind: 'npc-ship',
+  raceId: null,
   displayName: null,
   id: 'entity-4',
   definitionId: 7,

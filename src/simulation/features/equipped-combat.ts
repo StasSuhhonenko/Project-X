@@ -13,6 +13,7 @@ import { advanceCombatEffects } from './combat-effects';
 import { applyLifecycleHit, createLifecycleDefinitions, prepareLifecycleHit } from './lifecycle-hit';
 import { advanceNpcCombat, applyPlayerShotResponse } from './npc-combat';
 import { updatePrimaryWeapon } from './primary-weapon';
+import { isAssistedFireReady, prepareFireTarget } from './fire-target';
 import { resolveProgression } from './progression';
 import { createPrimaryProjectile } from './projectiles';
 import { advancePlayerRepair } from './repair';
@@ -24,7 +25,8 @@ export function advanceEquippedCombat(
   cameraZoom: number,
   requested: readonly boolean[],
   /** Passive recharge already resolved from tick-entry state; see shield-recharge.ts. */
-  playerShields?: number
+  playerShields?: number,
+  assistedTargeting = false
 ): WorldState {
   const { world, definitions, rules, lifecycle, progression, combatGeometry, systems = [] } = input;
   const originalPlayer = selectPlayerEntity(world);
@@ -38,6 +40,10 @@ export function advanceEquippedCombat(
     const weapon =
       armament.weaponDefinitionId === null ? null : definitions.getWeaponDefinition(armament.weaponDefinitionId);
     if (armament.weaponDefinitionId !== null && !weapon) throw new Error('Equipped weapon definition is unavailable.');
+    draft = prepareFireTarget(
+      draft, rules, systems, playerMovement.position, cameraZoom,
+      isAssistedFireReady(assistedTargeting, requested[channel] === true, playerMovement, armament, weapon)
+    );
     const result = updatePrimaryWeapon(
       draft,
       playerMovement,

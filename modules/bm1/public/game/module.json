@@ -1,6 +1,6 @@
 {
   "id": "bm1",
-  "version": "0.49.0",
+  "version": "0.52.0",
   "title": "Flash Trek: Broken Mirror",
   "subtitle": "Browser port | recovery build",
   "notice": "Early playable slice. Saves, broader trade, and travel animation are still in development.",
@@ -2993,9 +2993,9 @@
             null
           ],
           "equipmentOffers": [
-            null,
-            null,
-            null,
+            35,
+            40,
+            41,
             null,
             null,
             null
@@ -3065,7 +3065,7 @@
             null
           ],
           "equipmentOffers": [
-            null,
+            43,
             50,
             null,
             null,
@@ -3862,7 +3862,7 @@
             null
           ],
           "equipmentOffers": [
-            null,
+            33,
             null,
             null,
             null,
@@ -3975,7 +3975,7 @@
           ],
           "equipmentOffers": [
             null,
-            null,
+            32,
             null,
             null,
             null,
@@ -5380,7 +5380,7 @@
             null,
             null,
             1,
-            null
+            37
           ],
           "planOffers": [
             null,
@@ -6441,7 +6441,7 @@
             null,
             1,
             7,
-            null,
+            31,
             14
           ],
           "planOffers": [
@@ -7246,7 +7246,7 @@
             null,
             null,
             null,
-            null,
+            36,
             null
           ],
           "planOffers": [
@@ -7620,7 +7620,7 @@
           ],
           "equipmentOffers": [
             null,
-            null,
+            33,
             null,
             null,
             null,
@@ -8045,10 +8045,10 @@
             null
           ],
           "equipmentOffers": [
-            null,
-            null,
-            null,
-            null,
+            40,
+            41,
+            42,
+            43,
             null,
             null
           ],
@@ -8202,7 +8202,7 @@
             null
           ],
           "equipmentOffers": [
-            null,
+            42,
             null,
             null,
             null,
@@ -8629,7 +8629,7 @@
             null,
             13,
             18,
-            null
+            37
           ],
           "planOffers": [
             86,
@@ -9844,7 +9844,7 @@
             null
           ],
           "equipmentOffers": [
-            null,
+            34,
             22,
             16,
             26,
@@ -10631,7 +10631,7 @@
           "equipmentOffers": [
             20,
             null,
-            null,
+            37,
             null,
             null,
             null
@@ -10872,7 +10872,8 @@
         "identity": {
           "captainName": "",
           "shipName": "",
-          "governmentName": ""
+          "governmentName": "",
+          "raceId": 2
         }
       },
       "systemStandingDefaults": [
@@ -11106,7 +11107,8 @@
         "identity": {
           "captainName": "",
           "shipName": "",
-          "governmentName": ""
+          "governmentName": "",
+          "raceId": 6
         }
       },
       "systemStandingDefaults": [
@@ -11340,7 +11342,8 @@
         "identity": {
           "captainName": "",
           "shipName": "",
-          "governmentName": ""
+          "governmentName": "",
+          "raceId": 1
         }
       },
       "systemStandingDefaults": [
@@ -11574,7 +11577,8 @@
         "identity": {
           "captainName": "",
           "shipName": "",
-          "governmentName": ""
+          "governmentName": "",
+          "raceId": 1
         }
       },
       "systemStandingDefaults": [
@@ -11808,7 +11812,8 @@
         "identity": {
           "captainName": "",
           "shipName": "",
-          "governmentName": ""
+          "governmentName": "",
+          "raceId": 3
         }
       },
       "systemStandingDefaults": [
@@ -12042,7 +12047,8 @@
         "identity": {
           "captainName": "",
           "shipName": "",
-          "governmentName": ""
+          "governmentName": "",
+          "raceId": 4
         }
       },
       "systemStandingDefaults": [
@@ -12276,7 +12282,8 @@
         "identity": {
           "captainName": "",
           "shipName": "",
-          "governmentName": ""
+          "governmentName": "",
+          "raceId": 5
         }
       },
       "systemStandingDefaults": [
@@ -12510,7 +12517,8 @@
         "identity": {
           "captainName": "",
           "shipName": "",
-          "governmentName": ""
+          "governmentName": "",
+          "raceId": 7
         }
       },
       "systemStandingDefaults": [
@@ -12744,7 +12752,8 @@
         "identity": {
           "captainName": "",
           "shipName": "",
-          "governmentName": ""
+          "governmentName": "",
+          "raceId": 1
         }
       },
       "systemStandingDefaults": [
@@ -12978,7 +12987,8 @@
         "identity": {
           "captainName": "",
           "shipName": "",
-          "governmentName": ""
+          "governmentName": "",
+          "raceId": 1
         }
       },
       "systemStandingDefaults": [
@@ -13212,7 +13222,8 @@
         "identity": {
           "captainName": "",
           "shipName": "",
-          "governmentName": ""
+          "governmentName": "",
+          "raceId": 8
         }
       },
       "systemStandingDefaults": [
@@ -13446,7 +13457,8 @@
         "identity": {
           "captainName": "",
           "shipName": "",
-          "governmentName": ""
+          "governmentName": "",
+          "raceId": 6
         }
       },
       "systemStandingDefaults": [
@@ -15519,6 +15531,17 @@
       25,
       26,
       27,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      40,
+      41,
+      42,
+      43,
       46,
       47,
       48,
@@ -15532,6 +15555,13 @@
     "technologyWeaponIds": [
       20,
       21,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
       46,
       47,
       48,

@@ -7,6 +7,7 @@ import { eventHasUiInputOwner } from '@engine/platform/keyboard/ui-input-ownersh
 import { devFreeze } from '@engine/simulation/dev-checks';
 import { inBoardingBeamRange } from '../features/boarding/boarding-rules';
 import { createCheatController } from '../features/cheats/ui/cheat-controller';
+import type { AutoTargetSession } from '../features/combat/auto-target-session';
 import { createCommunicationController } from '../features/communication/ui/communication-controller';
 import {
   constructionDestinationNames,
@@ -29,6 +30,7 @@ import { dispatchFleetCommand, dispatchFleetControl } from '../features/fleet/ui
 import { fleetReadModel } from '../features/fleet/ui/fleet-read-model';
 import { createFleetSelection } from '../features/fleet/ui/fleet-selection';
 import { createFleetManagementController } from '../features/fleet/ui/management/fleet-management-controller';
+import type { CargoPodEffects } from '../features/trade/ui/cargo-pod-effects';
 import { getTravelRestriction } from '../features/travel/travel-restrictions';
 import { TRAVEL_DEPARTURE_DURATION_MS } from '../features/travel/ui/departure-policy';
 import { createMapController } from '../features/travel/ui/map/map-controller';
@@ -41,6 +43,7 @@ import {
   useHudArtwork,
   useLocalPreparation,
 } from './artwork/use-gameplay-artwork';
+import { attachOriginalCursor } from './cursor/original-cursor';
 import { DeferredPanel, type PanelBusyChange } from './deferred-panel';
 import { hasUnsupportedSourceGlyph } from './entry/editable-source-input';
 import { HudArtwork } from './hud/hud-artwork';
@@ -66,7 +69,10 @@ import { ActorExplosion } from './tactical/actor-explosion';
 import { isTacticalDeselectKey } from './tactical/tactical-controller';
 import { TacticalPresentation } from './tactical/tactical-presentation';
 import { createTacticalReadModel } from './tactical/tactical-read-model';
-import { createTransportInput, fleetInputCode } from './transport-input';
+import { PlayerDeathExplosion } from './terminal/player-death-explosion';
+import { explosionFiles, useTerminalArtwork } from './terminal/terminal-artwork';
+import { DEATH_DURATION_MS } from './terminal/terminal-content';
+import { createTransportInput, fleetInputCode, panelInputCode } from './transport-input';
 import { createLocalRouteAudio } from './viewport/local-route-audio';
 import { useFullscreen } from './viewport/use-fullscreen';
 import { ViewportPresentation } from './viewport/viewport-presentation';
@@ -160,17 +166,38 @@ export function GameplayPresentation({
   cargoHold = null,
   commodityMarket = null,
   onCargoTrade,
+  onDiscardCargo,
+  powerAllocation,
+  onSetPowerAllocation,
+  cargoPods,
+  reports,
+  autoTargetSession,
+  onAutoTarget,
   resourceSales = null,
   onSellResource,
   onPurchaseResource,
-}: GameplayPresentationProps) {
+}: GameplayPresentationProps & {
+  readonly cargoPods?: CargoPodEffects;
+  readonly reports?: { readonly scan: string; readonly diplomacy: string };
+  readonly autoTargetSession?: AutoTargetSession;
+  readonly onAutoTarget?: () => boolean;
+}) {
   if (!playerSpatial) throw new Error('BM1 requires the selected actor projection.');
+  useEffect(() => {
+    attachOriginalCursor();
+  }, []);
   // Every panel below reads government names from this one presented table.
   const definition = useMemo(
     () => withPlayerGovernmentName(contentDefinition, identity),
     [contentDefinition, identity]
   );
   const controller = useMemo(createHudController, []);
+  useEffect(() => {
+    if (hud.hull === 0) controller.dismiss();
+  }, [hud.hull, controller]);
+  useEffect(() => {
+    if (travel) cargoPods?.clear();
+  }, [travel, cargoPods]);
   const [localRouteAudio] = useState(() => createLocalRouteAudio(localRouteObjects, planetContact?.id ?? null));
   useEffect(() => {
     localRouteAudio.observe(localRouteObjects, planetContact?.id ?? null, revealed && !travel);
@@ -185,6 +212,16 @@ export function GameplayPresentation({
   const cheatController = useMemo(createCheatController, []);
   const cheatView = useSyncExternalStore(cheatController.subscribe, cheatController.getSnapshot);
   const openTextCommand = useRef<(() => boolean) | undefined>(undefined);
+  const shortcutIntents = useRef({
+    map: () => {},
+    cargo: () => {},
+    toggle: () => {},
+    target: () => {},
+    hail: () => {},
+  });
+  const textCommandsAvailable = onSubmitTextCommand !== undefined;
+  const clearTargetIntent = useRef(onClearTarget);
+  clearTargetIntent.current = onClearTarget;
   const fleetSelection = useMemo(createFleetSelection, []);
   const selection = useSyncExternalStore(fleetSelection.subscribe, fleetSelection.getSnapshot);
   const fleetIntent = useRef<(command: FleetCommand) => boolean>(() => false);
@@ -237,7 +274,14 @@ export function GameplayPresentation({
       createTransportInput(
         () => transportIntent.current?.() ?? false,
         command => fleetIntent.current(command),
-        () => openTextCommand.current?.() ?? false
+        () => openTextCommand.current?.() ?? false,
+        {
+          map: () => shortcutIntents.current.map(),
+          cargo: () => shortcutIntents.current.cargo(),
+          toggle: () => shortcutIntents.current.toggle(),
+          target: () => shortcutIntents.current.target(),
+          hail: () => shortcutIntents.current.hail(),
+        }
       ),
     []
   );
@@ -318,6 +362,36 @@ export function GameplayPresentation({
     },
     [closeFleetManagement, communicationController]
   );
+  const openMap = () => {
+    if (hud.systemId > 50 || hud.repairing) return;
+    communicationController.close();
+    constructionController.close();
+    cheatController.close();
+    closeFleetManagement();
+    controller.dismiss();
+    mapController.open();
+  };
+  shortcutIntents.current = {
+    map: openMap,
+    cargo: () => controller.activate('cargo'),
+    toggle: () => {
+      if (autoTargetSession) controller.hint(autoTargetSession.toggle());
+    },
+    target: () => {
+      if (!onAutoTarget?.()) return;
+      // Replace the existing attachment before later shortcut branches can open
+      // another one in this same frame.
+      communicationController.close();
+      constructionController.close();
+      cheatController.close();
+      closeFleetManagement();
+      mapController.close();
+    },
+    hail: () => {
+      cheatController.close();
+      setHailRequest(sequence => sequence + 1);
+    },
+  };
   useEffect(() => () => transportCue.stop(), [transportCue]);
   // Notice sequence is authoritative. Restoration seeds the baseline, so saved
   // delivery/away-team reports do not replay when a scene mounts. A refused
@@ -351,7 +425,7 @@ export function GameplayPresentation({
   const plane = hudContent.planes.find(plane => plane.id === planeIds[view.section])!;
   const displayed = useMemo(() => {
     try {
-      const model = createHudReadModel(hud, definition, equipment);
+      const model = createHudReadModel(hud, definition, equipment, powerAllocation);
       const tactical = createTacticalReadModel(target, definition);
       const texts: Readonly<Record<string, string>> = {
         ...createIdentityReadModel(identity, hud.playerDefinitionId, definition),
@@ -412,6 +486,7 @@ export function GameplayPresentation({
     view.hint,
     view.section,
     equipment,
+    powerAllocation,
     cargoHold,
     fleet,
     fleetDisplay.selectedname,
@@ -443,16 +518,17 @@ export function GameplayPresentation({
       : null
   );
   const tacticalArtwork = useArtwork(tacticalModelAssets(displayed.tactical), displayed.tactical !== null);
-  const ready = hudArtwork.ready;
+  const terminalArtwork = useTerminalArtwork(explosionFiles);
+  const ready = combinedReadiness(hudArtwork.ready, terminalArtwork.ready);
   const retry = () => {
     hudArtwork.retry();
     local.retry();
   };
   const available = ready === 'ready' && !displayed.error;
-  const inputAvailable = available && revealed && !Object.values(panelsBusy).some(Boolean);
+  const inputAvailable = available && hud.hull > 0 && revealed && !Object.values(panelsBusy).some(Boolean);
   // The host reveals only a complete first view: HUD plus every local
   // interaction. Content errors count as failure so the host offers recovery.
-  const presentationReadiness = displayed.error ? 'failed' : combinedReadiness(hudArtwork.ready, local.ready);
+  const presentationReadiness = displayed.error ? 'failed' : combinedReadiness(ready, local.ready);
   useEffect(() => {
     onPresentationReadyChange(presentationReadiness === 'loading' ? 'pending' : presentationReadiness);
   }, [presentationReadiness, onPresentationReadyChange]);
@@ -540,24 +616,23 @@ export function GameplayPresentation({
       // and HUD shortcuts still belong to the stage.
       if (insideManagement && key !== 'h') return;
       const fleetCode = fleet?.ordersAvailable ? fleetInputCode(event.code) : null;
-      // T, F8 and numeric fleet keys share one frame-sampled source latch.
-      const shortcutCode = key === 't' ? 84 : key === 'f8' && onSubmitTextCommand ? 119 : fleetCode;
+      // Menu shortcuts share one frame-sampled source latch.
+      if (key === 'h' && fleetManagementAttached && event.repeat) {
+        event.preventDefault();
+        return;
+      }
+      const shortcutCode =
+        panelInputCode(event) ??
+        (key === 't' ? 84 : key === 'h' ? 72 : key === 'f8' && textCommandsAvailable ? 119 : fleetCode);
       if (shortcutCode !== null) {
         event.preventDefault();
         transportInput.key(shortcutCode, true);
         return;
       }
-      if (key === 'h') {
-        event.preventDefault();
-        if (fleetManagementAttached && event.repeat) return;
-        cheatController.close();
-        setHailRequest(sequence => sequence + 1);
-        return;
-      }
       if ((contactOpen || mapOpen || communicationAttached) && key === 'q') return;
       if (isTacticalDeselectKey(event)) {
         event.preventDefault();
-        onClearTarget();
+        clearTargetIntent.current();
         return;
       }
       if (key !== 'p' && key !== 'q') return;
@@ -569,6 +644,9 @@ export function GameplayPresentation({
       if (key === 'p' || key === 'q') controller.key(key, false);
       if (key === 't') transportInput.key(84, false);
       if (key === 'f8') transportInput.key(119, false);
+      if (key === 'h') transportInput.key(72, false);
+      const panelCode = panelInputCode(event);
+      if (panelCode !== null) transportInput.key(panelCode, false);
       const code = fleetInputCode(event.code);
       if (code !== null) transportInput.key(code, false);
     };
@@ -599,9 +677,8 @@ export function GameplayPresentation({
     fleetManagementAttached,
     controller,
     transportInput,
-    onClearTarget,
     fleet?.ordersAvailable,
-    onSubmitTextCommand,
+    textCommandsAvailable,
     cheatController,
   ]);
   useEffect(() => {
@@ -652,6 +729,7 @@ export function GameplayPresentation({
         <div className="bm1-world-slot">{viewport}</div>
         {available && !travel && (
           <ViewportPresentation
+            raceId={identity?.raceId ?? null}
             equipment={equipment}
             hud={hud}
             definition={definition}
@@ -662,6 +740,16 @@ export function GameplayPresentation({
         )}
         <div ref={setContactOverlay} className="bm1-contact-slot" />
         <TacticalPresentation
+          onScan={
+            revealed
+              ? () => {
+                  cheatController.close();
+                  constructionController.close();
+                  showScan(reports?.scan ?? '');
+                  playLocalCommunicationCue();
+                }
+              : undefined
+          }
           model={displayed.tactical}
           available={available && !travel && tacticalArtwork.ready === 'ready'}
           framesPerSecond={definition.framesPerSecond}
@@ -675,6 +763,13 @@ export function GameplayPresentation({
           definition={definition}
           available={available && (!travel || routePhase === 'loading')}
         />
+        {hud.hull === 0 && (
+          <PlayerDeathExplosion
+            images={terminalArtwork.images}
+            spatial={playerSpatial}
+            definitionId={hud.playerDefinitionId}
+          />
+        )}
         <HudFrameClock
           enabled={available && revealed && !travel}
           framesPerSecond={definition.framesPerSecond}
@@ -686,6 +781,7 @@ export function GameplayPresentation({
             !travel &&
             displayed.model && (
               <HudArtwork
+                raceId={identity?.raceId ?? null}
                 plane={plane}
                 drawnParentY={drawnParentY}
                 model={displayed.model}
@@ -725,6 +821,11 @@ export function GameplayPresentation({
                   const name = definition.systems.find(s => s.id === contract.destinationSystemId)!.name;
                   return `This cargo is destined for the planet ${name}.`;
                 })}
+                powerAllocation={powerAllocation}
+                onSetPowerAllocation={onSetPowerAllocation}
+                onDumpCargo={slots => {
+                  if (onDiscardCargo?.({ slots })?.effect) cargoPods?.spawn();
+                }}
                 equipmentSlot={
                   construction && visibleHudInventory(view) === 'plans' ? (
                     <ConstructionHud
@@ -787,12 +888,14 @@ export function GameplayPresentation({
                     return;
                   }
                   if (action === 'map') {
-                    // Page-1-25841.as:712-729 leaves all panels alone outside the mapped systems.
-                    if (hud.systemId > 50) return;
-                    communicationController.close();
-                    closeFleetManagement();
-                    controller.dismiss();
-                    mapController.open();
+                    openMap();
+                    return;
+                  }
+                  if (action === 'diplomatic-status') {
+                    cheatController.close();
+                    constructionController.close();
+                    showScan(reports?.diplomacy ?? '');
+                    playLocalCommunicationCue();
                     return;
                   }
                   controller.activate(action);
@@ -808,7 +911,16 @@ export function GameplayPresentation({
               : ready === 'failed'
                 ? 'Player panel artwork could not be loaded.'
                 : 'Loading player panel…'}
-            {ready === 'failed' && <button onClick={retry}>Retry panel artwork</button>}
+            {ready === 'failed' && (
+              <button
+                onClick={() => {
+                  retry();
+                  terminalArtwork.retry();
+                }}
+              >
+                Retry panel artwork
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -885,6 +997,7 @@ export function GameplayPresentation({
           // consumes fresh pointer/H hails so they can replace the attachment.
           available: available && !travel && !otherCommunicationAttached,
           overlay: contactOverlay,
+          inputEnabled: hud.hull > 0,
           onOpenChange: contactOpenChange,
           replacedByMap: mapView.open,
           replacedByCommunication: communicationAttached,
@@ -944,6 +1057,7 @@ export function GameplayPresentation({
             replacedByCommunication: communicationAttached,
             overlay: contactOverlay,
             framesPerSecond: definition.framesPerSecond,
+            inputEnabled: hud.hull > 0,
             onOpenChange: setMapOpen,
             onDepartTo,
           },
@@ -962,6 +1076,7 @@ export function GameplayPresentation({
           available: available && !travel,
           overlay: contactOverlay,
           framesPerSecond: definition.framesPerSecond,
+          inputEnabled: hud.hull > 0,
           onPlayCue: onPlayCommunicationCue,
         }}
       />
@@ -992,6 +1107,7 @@ export function GameplayPresentation({
           fallbackActions={<button onClick={constructionController.close}>Cancel Build</button>}
           panelProps={{
             controller: constructionController,
+            inputEnabled: hud.hull > 0,
             plans: construction.plans,
             destinationNames: constructionDestinationNames,
             available: available && revealed && !travel,
@@ -1041,3 +1157,5 @@ GameplayPresentation.travelPresentation = devFreeze({
   departureDurationMs: TRAVEL_DEPARTURE_DURATION_MS,
   hidePlayerDuringDeparture: true,
 });
+
+GameplayPresentation.deathHoldDurationMs = DEATH_DURATION_MS;

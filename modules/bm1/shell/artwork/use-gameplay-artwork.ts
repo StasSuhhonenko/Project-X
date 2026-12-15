@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { EquipmentView } from '@engine/ui/equipment-view';
 import { equipmentAsset, equipmentContent } from '../../features/equipment/ui/equipment-content';
 import { hudAsset, hudContent } from '../hud/hud-content';
+import { raceInsigniaAssets } from '../insignia/race-insignia';
 import { localPanels, localPreparation } from '../panel-loaders';
 import { actorExplosionAsset, actorExplosionAssets } from '../tactical/actor-explosion';
 import { tacticalPanelAssets } from '../tactical/tactical-content';
@@ -34,6 +35,7 @@ export function hudArtworkAssets(request: HudArtworkRequest = { equipment: null,
   ];
   const weapon = viewportContent.weapons.find(weapon => weapon.id === request.weaponDefinitionId);
   return [
+    ...raceInsigniaAssets,
     ...hudContent.planes.map(plane => hudAsset(plane.asset)),
     // UI-14 reuses the reviewed Symbol7 ship selectors from the sale panel.
     // Prepare them with the HUD so first hail/selection never reveals cold ink.

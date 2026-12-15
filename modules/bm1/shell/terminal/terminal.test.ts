@@ -8,17 +8,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createGameModule } from '@engine/content/game-module';
 import type { TerminalPresentationProps } from '@engine/ui/terminal-presentation';
-import { readLocalJson } from '../../../../tests/fixtures/local-evidence';
+import { hasLocalEvidence, readLocalJson, requireLocal } from '../../../../tests/fixtures/local-evidence';
 import moduleData from '../../public/game/module.json';
 import { rules } from '../../rules';
 import { hasRecoveryEvidence, type HashedFile } from '../../tests/recovery-evidence';
-import {
-  DEATH_DURATION_MS,
-  terminalContent,
-  TerminalContentSchema,
-  terminalPose,
-  terminalSourceAction,
-} from './terminal-content';
+import { terminalContent, TerminalContentSchema, terminalPose } from './terminal-content';
 import raw from './terminal-data.json';
 import { TerminalPresentation } from './terminal-presentation';
 
@@ -27,6 +21,32 @@ const provenance = readLocalJson('modules/bm1/recovery/ui/terminal-provenance.js
 const gameModule = createGameModule(moduleData, rules);
 
 describe('source terminal presentation', () => {
+  it.skipIf(
+    !hasLocalEvidence(
+      'modules/bm1/tools/inspect-bm1.cjs',
+      'flashtrek_sourcecode original/Broken Mirror/BROKENMIRROR.fla'
+    )
+  )('confirms the tween tails and keyframe-only frame27 script in original streams', () => {
+    const { streams } = requireLocal('modules/bm1/tools/inspect-bm1.cjs');
+    const { scanFrameTails } = requireLocal('modules/bm1/tools/lib/fla-frame-tail.cjs');
+    const data = streams.find((stream: { name: string }) => stream.name === 'Page 5').data;
+    const tails = scanFrameTails(data);
+    [526, 1136].forEach(offset =>
+      expect(tails.find((tail: { offset: number }) => tail.offset === offset)).toMatchObject({
+        duration: 12,
+        keyMode: 7681,
+        acceleration: 0,
+      })
+    );
+    expect(tails.find((tail: { scriptOffset: number }) => tail.scriptOffset === 2051)).toMatchObject({
+      duration: 14,
+      script: 'gotoAndPlay(26);',
+    });
+    expect(tails.find((tail: { scriptOffset: number }) => tail.scriptOffset === 2195)).toMatchObject({
+      duration: 1,
+      script: 'gotoAndPlay("preloader", 60);',
+    });
+  });
   it.skipIf(!hasRecoveryEvidence)('publishes six hull-neutral death poses under the Symbol2 player parent', () => {
     expect(terminalContent.death.map(pose => pose.frame)).toEqual([21, 22, 23, 24, 25, 26]);
     terminalContent.death.forEach(pose => {
@@ -37,22 +57,22 @@ describe('source terminal presentation', () => {
       expect((svg.match(/<image\b/g) ?? []).length).toBe(1);
     });
   });
-  it('removes the full actor at27 then holds source Page5 keyframes through stop26', () => {
-    [21, 22, 23, 24, 25, 26].forEach((frame, index) =>
-      expect(terminalPose(((index + 0.01) * 1000) / 13)).toEqual({ kind: 'death', frame, pose: frame })
-    );
-    expect(terminalPose(DEATH_DURATION_MS)).toEqual({ kind: 'page', frame: 1, pose: 1 });
-    expect(terminalPose(((6 + 12.01) * 1000) / 13)).toEqual({ kind: 'page', frame: 13, pose: 13 });
-    expect(terminalPose(((6 + 24.01) * 1000) / 13)).toEqual({ kind: 'page', frame: 25, pose: 25 });
-    expect(terminalPose(1e8)).toEqual({ kind: 'page', frame: 26, pose: 26 });
+  it('starts on black and interpolates the source fade-in endpoints and midpoint', () => {
+    const at = (frame: number) => terminalPose(((frame - 1) * 1000) / 13);
+    expect(at(1)).toEqual({ frame: 1, alpha: 0 });
+    expect(at(13)).toEqual({ frame: 13, alpha: 0 });
+    expect(at(19).alpha).toBeCloseTo(0.25);
+    expect(at(25).alpha).toBeCloseTo(0.5);
+    expect(at(26)).toEqual({ frame: 26, alpha: 1 });
+    expect(terminalPose(1e8)).toEqual({ frame: 26, alpha: 1 });
     expect(terminalPose(-1)).toEqual(terminalPose(0));
     expect(terminalPose(NaN)).toEqual(terminalPose(0));
   });
-  it('preserves release28 held loop without automatically reaching preloader41', () => {
-    expect(terminalSourceAction(26)).toBe('hold');
-    [27, 28, 39, 40].forEach(frame => expect(terminalSourceAction(frame)).toBe('return26'));
-    expect(terminalSourceAction(41)).toBe('entry');
-    expect(terminalSourceAction(42)).toBe('hold');
+  it('holds at26 and plays release through 40 to entry after thirteen frames', () => {
+    expect(terminalPose(0, true)).toEqual({ frame: 28, alpha: 1 });
+    expect(terminalPose(6000 / 13, true)).toEqual({ frame: 34, alpha: 0.5 });
+    expect(terminalPose(12000 / 13, true)).toEqual({ frame: 40, alpha: 0 });
+    expect(terminalPose(13000 / 13, true)).toEqual({ frame: 41, alpha: 0 });
   });
   it('rejects selector, control and pose drift and freezes maintained content', () => {
     expect(() =>
@@ -111,7 +131,6 @@ describe('source terminal presentation', () => {
             boundsHeight: 10,
           },
         },
-        backdrop: null,
         onReturnToMenu: () => {
           calls++;
         },

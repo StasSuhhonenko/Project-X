@@ -46,8 +46,6 @@ export interface PixiGameView {
   reset(): void;
   /** Presentation-only actor replacement; never changes authoritative entities. */
   setPlayerVisible(visible: boolean): void;
-  /** One frozen logical-viewport PNG without the player; owns no new live scene. */
-  captureBackdrop(): string | null;
   /** The frame as last displayed, as a detached canvas (see SpatialView). */
   captureStill(): import('../contracts/spatial-presentation').SpatialStill | null;
   destroy(): void;
@@ -108,7 +106,7 @@ export interface GameViewOptions {
   readonly intents?: SpatialIntents;
   readonly publishPresentedFrame?: PublishPresentedFrame | undefined;
   /** Trusted selected-module artwork in logical viewport coordinates. Loaded
-   * before allocating Pixi; owned by the same scene and backdrop capture. */
+   * before allocating Pixi; owned by the same scene and replacement cover. */
   readonly backgroundImage?: string;
   readonly parallaxLayers?: readonly ParallaxLayer[];
   /** Continues the star field (and so the scroll that places parallax layers)
@@ -654,30 +652,6 @@ export async function createPixiGameView(
 
     return {
       render,
-      captureBackdrop: () => {
-        if (destroyed) return null;
-        paint(1, undefined, false);
-        const wasVisible = playerSprite.visible;
-        playerSprite.visible = false;
-        // The backdrop excludes the player, including any flash over it; the
-        // next normal render recomputes the overlay from tracker state.
-        shieldFlash?.hide(playerEntityId);
-        try {
-          return (
-            application.renderer.extract
-              .canvas({
-                target: application.stage,
-                frame: new Rectangle(0, 0, width, height),
-                resolution: 1,
-                clearColor: '#020713',
-              })
-              .toDataURL?.('image/png') ?? null
-          );
-        } finally {
-          // Capture must never leave the normal renderer's actor hidden.
-          playerSprite.visible = wasVisible;
-        }
-      },
       captureStill: () => {
         if (destroyed) return null;
         paint(timing.lastDrawnAlpha(), undefined, false);

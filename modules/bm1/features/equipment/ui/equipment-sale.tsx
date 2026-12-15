@@ -66,7 +66,7 @@ export function EquipmentSale({
   const technologies =
     category === 'devices'
       ? view.technologyWeaponIds.flatMap((id, index) =>
-          id !== null && id < 46
+          id !== null && id >= 20 && id <= 30
             ? [
                 {
                   inventoryIndex: view.owned.length + index,

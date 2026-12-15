@@ -60,6 +60,7 @@ describe('Station condition and standing receivers', () => {
       systemId: 12,
       relativeX: 0,
       relativeY: 0,
+      raceId: null,
       displayName: 'VSS Test',
     } satisfies SelectedContactView;
     expect(createContactReadModel(contact, definition).texts).toMatchObject({ shipname: 'VSS Test' });

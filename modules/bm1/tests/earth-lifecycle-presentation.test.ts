@@ -93,6 +93,7 @@ describe('Earth contact, tactical and prestige receivers', () => {
           id: 'entity-20',
           kind: 'npc-ship',
           definitionId,
+          raceId: null,
           displayName,
         } satisfies SelectedContactView;
         expect(createContactReadModel(contact, definition).texts).toEqual({

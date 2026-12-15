@@ -5,7 +5,13 @@ import { devFreeze } from '@engine/simulation/dev-checks';
 import type { EquipmentView } from '@engine/ui/equipment-view';
 import type { GameHudView } from '@engine/ui/game-hud-view';
 import { energyCapacity } from '../../features/power/energy-capacity';
-import { INITIAL_POWER_ALLOCATION_PERCENT } from '../../features/power/power-allocation';
+import type { PowerAllocationView } from '@engine/features/power/power-view';
+import { defaultPowerAllocation } from '../../features/power/power-allocation';
+
+/** Both original cargo receivers round the uncovered part of the same bar. */
+export function cargoHoldHint(coverPercent: number, remainingTons: number): string {
+  return `Cargo hold ${Math.floor(100 - coverPercent)}% full with ${remainingTons} tons remaining.`;
+}
 
 /** Formats live source resource/cargo writers and black cover percentages.
  * Inputs are immutable host values and validated module definitions. Returned
@@ -15,7 +21,8 @@ import { INITIAL_POWER_ALLOCATION_PERCENT } from '../../features/power/power-all
 export function createHudReadModel(
   hud: GameHudView,
   definition: GameModuleDefinition,
-  equipment: EquipmentView | null = null
+  equipment: EquipmentView | null = null,
+  powerAllocation: PowerAllocationView | null = null
 ) {
   const vessel = definition.content.entityDefinitions.find(
     vessel => vessel.id === hud.playerDefinitionId && vessel.category === 'ship'
@@ -48,7 +55,7 @@ export function createHudReadModel(
   });
   return devFreeze({
     resources: `Latinum: ${resource('latinum')} bars\nDeuranium: ${resource('deuranium')} units\nMatter/Antimatter: ${resource('antimatter')} units\n   ${fuelDays} days of fuel.`,
-    cargo: `Cargo hold ${Math.floor((hud.cargoUsed / vessel.cargoCapacity) * 100)}% full with ${vessel.cargoCapacity - hud.cargoUsed} tons remaining.`,
+    cargo: cargoHoldHint(percentageMask(hud.cargoUsed, vessel.cargoCapacity), vessel.cargoCapacity - hud.cargoUsed),
     gauges,
     masks: devFreeze({
       hullbar: percentageMask(hud.hull, vessel.maximumHull),
@@ -65,11 +72,11 @@ export function createHudReadModel(
       weapon2bar: channelMask(1),
       weapon3bar: channelMask(2),
       // UI-13 covers: Symbol 6:56602 `_yscale = 100 - ops*`. Allocations are the
-      // fixed source defaults until the power distribution controls are available.
-      opsreservesbar: 100 - INITIAL_POWER_ALLOCATION_PERCENT.reserves,
-      opsenginesbar: 100 - INITIAL_POWER_ALLOCATION_PERCENT.engines,
-      opsweaponsbar: 100 - INITIAL_POWER_ALLOCATION_PERCENT.weapons,
-      opsshieldsbar: 100 - INITIAL_POWER_ALLOCATION_PERCENT.shields,
+      // saved allocations. Missing view inputs use fresh-ship defaults.
+      opsreservesbar: 100 - (powerAllocation ?? defaultPowerAllocation).reserves!,
+      opsenginesbar: 100 - (powerAllocation ?? defaultPowerAllocation).engines!,
+      opsweaponsbar: 100 - (powerAllocation ?? defaultPowerAllocation).weapons!,
+      opsshieldsbar: 100 - (powerAllocation ?? defaultPowerAllocation).shields!,
     }),
   });
 }

@@ -259,8 +259,6 @@ describe('Pixi shield flash overlays', () => {
     expect(overlay.position).toMatchObject({ x: 30, y: 40 });
     expect(overlay.texture).toBe('player-texture');
     expect(overlay.filters).toHaveLength(1);
-    effects.hide(world.playerEntityId);
-    expect(overlay.visible).toBe(false);
     effects.render([]);
     expect(overlay.destroy).toHaveBeenCalled();
     effects.destroy();

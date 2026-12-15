@@ -1,0 +1,15 @@
+{
+  "image": "assets/cargo-pod/cargo-pod.svg",
+  "nativeSize": {
+    "width": 16,
+    "height": 18
+  },
+  "transform": {
+    "a": 0.5555572509765625,
+    "b": 0,
+    "c": 0,
+    "d": 0.5555572509765625,
+    "tx": -4.45,
+    "ty": -5
+  }
+}

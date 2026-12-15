@@ -5,6 +5,7 @@ import { worldToScreen } from '@engine/rendering/shared/world-camera';
 import { usePresentedFrame } from '@engine/ui/use-presented-frame';
 import { EquippedIcons } from '../../features/equipment/ui/equipment-hud';
 import { HudGlyphField } from '../hud/hud-glyphs';
+import { insigniaInstances, RaceInsignia } from '../insignia/race-insignia';
 import type { GameplayPresentationProps } from '../presentation-contract';
 import { MinimapMarker } from './minimap-marker';
 import { viewportAsset, viewportContent } from './viewport-content';
@@ -13,6 +14,7 @@ export { minimapPoint } from './minimap-model';
 
 export function ViewportPresentation({
   hud,
+  raceId = null,
   definition,
   spatialOverview = [],
   localRouteObjects = [],
@@ -21,7 +23,7 @@ export function ViewportPresentation({
 }: Pick<
   GameplayPresentationProps,
   'hud' | 'definition' | 'spatialOverview' | 'localRouteObjects' | 'presentedFrameSource' | 'equipment'
->) {
+> & { readonly raceId?: number | null }) {
   const clip = useId();
   const resources: Readonly<Record<string, number>> = {
     hudlatinum: hud.resources.latinum ?? 0,
@@ -54,6 +56,12 @@ export function ViewportPresentation({
         </clipPath>
       </defs>
       <g clipPath={`url(#${clip})`} data-minimap-count={spatialOverview.length}>
+        <g
+          opacity={insigniaInstances.minimap.alpha}
+          transform={`translate(${insigniaInstances.minimap.transform.tx} ${insigniaInstances.minimap.transform.ty}) scale(${insigniaInstances.minimap.transform.a})`}
+        >
+          <RaceInsignia raceId={raceId} />
+        </g>
         <MinimapMarkers
           definition={definition}
           spatialOverview={spatialOverview}

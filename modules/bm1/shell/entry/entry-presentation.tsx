@@ -11,31 +11,106 @@ import { createEntryController, entryStartRequest } from './entry-controller';
 import { entryArtworkAssets, entryScene } from './entry-scenes';
 import { SourceControl } from '../source-control';
 import { useArtwork } from '../artwork/use-artwork';
+import { startupArtworkAssets } from './startup-content';
+import { createStartupSequence, selectStartupView, type StartupDependencies } from './startup-sequence';
+import { StartupPresentation } from './startup-presentation';
 import './entry.css';
 
 const menuRoutes = { menu1: 'start', menu2: 'instructions', menu3: 'saved', menu4: 'options' } as const;
 const menuLabels = { menu1: 'New Game', menu2: 'Instructions', menu3: 'Play Saved', menu4: 'Options' } as const;
 
 /** Computed once: the module client holds the same set for the page lifetime. */
-const preparedEntryAssets = entryArtworkAssets();
+const preparedEntryAssets = [...entryArtworkAssets(), ...startupArtworkAssets];
 
-export function EntryPresentation({ definition, onStart, saveTools, onPrepared }: EntryPresentationProps) {
+export function EntryPresentation({
+  definition,
+  onStart,
+  saveTools,
+  onPrepared,
+  prepareGameplay,
+  replayIntro = true,
+  onSourceCursorAttach,
+}: EntryPresentationProps & {
+  readonly prepareGameplay?: StartupDependencies['prepare'];
+  readonly replayIntro?: boolean;
+  readonly onSourceCursorAttach?: () => void;
+}) {
+  const lifetime = useMemo(
+    () => ({
+      sequence: createStartupSequence(
+        {
+          now: () => performance.now(),
+          prepare: prepareGameplay ?? (() => Promise.resolve()),
+          ...(onSourceCursorAttach ? { onSourceCursorAttach } : {}),
+        },
+        replayIntro ? 'preloader' : 'loading'
+      ),
+      mounted: false,
+      started: false,
+    }),
+    [prepareGameplay, onSourceCursorAttach, replayIntro]
+  );
+  const { sequence } = lifetime;
+  const startup = useSyncExternalStore(sequence.subscribe, sequence.getSnapshot);
+  const artwork = useArtwork(preparedEntryAssets);
+  const assetStatus = artwork.ready;
+  useEffect(() => {
+    lifetime.mounted = true;
+    if (!lifetime.started) {
+      lifetime.started = true;
+      if (!replayIntro) sequence.returnToMenu();
+    }
+    return () => {
+      lifetime.mounted = false;
+      // StrictMode immediately replays mounted effects. Defer irreversible
+      // disposal until that replay can retain the same sequence again.
+      queueMicrotask(() => {
+        if (!lifetime.mounted) sequence.dispose();
+      });
+    };
+  }, [lifetime, sequence, replayIntro]);
+  useEffect(() => {
+    if (assetStatus === 'failed') return;
+    if (startup.phase === 'menu' || startup.phase === 'loading') return;
+    let frame = 0;
+    const advance = () => {
+      sequence.advance();
+      frame = requestAnimationFrame(advance);
+    };
+    frame = requestAnimationFrame(advance);
+    return () => cancelAnimationFrame(frame);
+  }, [sequence, startup.phase, assetStatus]);
+  useEffect(() => {
+    if (startup.phase !== 'intro') return;
+    const skip = (event: KeyboardEvent) => {
+      if (sequence.skip(event.key)) event.preventDefault();
+    };
+    window.addEventListener('keydown', skip);
+    return () => window.removeEventListener('keydown', skip);
+  }, [sequence, startup.phase]);
   const controller = useMemo(createEntryController, []);
   const view = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
   const drafts = useMemo(createEditableStartController, []);
   const draft = useSyncExternalStore(drafts.subscribe, drafts.getSnapshot);
-  // Every route and variant is prepared before the first reveal and retained for
-  // the page, so route changes and Return to menu never pass through a loading
-  // render. One boot status covers the initial preparation only.
-  const artwork = useArtwork(preparedEntryAssets);
-  const assetStatus = artwork.ready;
+  // All entry planes are retained for the page. Return still passes through the
+  // source reset and loading route, without repeating completed preparation.
   const { plane, file } = entryScene(view);
   const reported = useRef(false);
   useEffect(() => {
-    if (assetStatus !== 'ready' || reported.current) return;
+    if (assetStatus !== 'ready') return;
+    sequence.artworkReady();
+    if (reported.current) return;
     reported.current = true;
     onPrepared?.();
-  }, [assetStatus, onPrepared]);
+  }, [assetStatus, onPrepared, sequence]);
+
+  const returnToMenu = () => {
+    const throughReset = view.route === 'options';
+    controller.return();
+    if (!throughReset) return;
+    drafts.reset();
+    sequence.returnToMenu();
+  };
 
   const action = (
     control: EntryControl
@@ -46,7 +121,7 @@ export function EntryPresentation({ definition, onStart, saveTools, onPrepared }
       return { label: menuLabels[name], activate: () => controller.open(menuRoutes[name]) };
     }
     if ([2766, 7973, 12398, 21657, 37628].includes(control.scriptOffset))
-      return { label: 'Return', activate: controller.return };
+      return { label: 'Return', activate: returnToMenu };
     if (view.route === 'options' && control.scriptOffset === 3069)
       return { label: 'Keys', activate: () => controller.open('keys') };
     if (view.route === 'start' && control.scriptOffset === 21929)
@@ -173,11 +248,13 @@ export function EntryPresentation({ definition, onStart, saveTools, onPrepared }
     <main className="bm1-entry" aria-label="Broken Mirror entry">
       <div
         className="bm1-stage-frame"
-        data-entry-route={view.route}
+        data-entry-route={startup.phase === 'menu' ? view.route : undefined}
         data-entry-selection={view.selection}
-        aria-busy={assetStatus === 'loading'}
+        data-startup-phase={startup.phase}
+        aria-busy={assetStatus !== 'failed' && !startup.failed && (assetStatus === 'loading' || startup.phase === 'loading')}
+        inert={startup.phase === 'menu-fade'}
       >
-        {assetStatus === 'ready' && (
+        {assetStatus === 'ready' && (startup.phase === 'menu' || startup.phase === 'menu-fade') && (
           <svg
             key={`${view.route}:${view.selection}`}
             className="bm1-stage"
@@ -185,9 +262,10 @@ export function EntryPresentation({ definition, onStart, saveTools, onPrepared }
             width="600"
             height="450"
             aria-label={`${view.route} screen`}
+            style={{ opacity: selectStartupView(startup).menuAlpha }}
           >
             <image href={entryAsset(file)} width="600" height="450" className="bm1-source-ink" />
-            {plane &&
+            {startup.phase === 'menu' && plane &&
               [...plane.controls]
                 .sort((a, b) => a.depth - b.depth)
                 .map(control => {
@@ -242,14 +320,16 @@ export function EntryPresentation({ definition, onStart, saveTools, onPrepared }
               ))}
           </svg>
         )}
-        {assetStatus === 'loading' && (
-          <p className="bm1-asset-notice" role="status">
-            Loading…
-          </p>
-        )}
+        {assetStatus !== 'failed' && (startup.phase !== 'preloader' || assetStatus === 'loading') &&
+          <StartupPresentation sequence={sequence} />}
         {assetStatus === 'failed' && (
           <div className="bm1-asset-notice" role="alert">
             Menu artwork could not be loaded. <button onClick={artwork.retry}>Retry</button>
+          </div>
+        )}
+        {startup.phase === 'loading' && startup.failed && (
+          <div className="bm1-asset-notice" role="alert">
+            Game data could not be prepared. <button onClick={sequence.retry}>Retry</button>
           </div>
         )}
       </div>

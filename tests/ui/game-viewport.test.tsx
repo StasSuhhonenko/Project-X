@@ -133,7 +133,6 @@ describe('game viewport async ownership', () => {
       render: vi.fn(),
       reset: vi.fn(),
       setPlayerVisible: vi.fn(),
-      captureBackdrop: vi.fn(),
       dispose: destroy,
     };
 

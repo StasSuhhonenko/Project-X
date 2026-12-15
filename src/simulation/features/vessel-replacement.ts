@@ -1,5 +1,6 @@
 /** One validated vessel reset shared by purchases and earned replacements. */
 import type { GameModule } from '../../content/game-module';
+import { createPowerAllocation } from '../../features/power/power';
 import { totalCargoTons } from '../../features/cargo/cargo-quantities';
 import { VesselReplacementSchema, type VesselReplacement } from '../contracts/vessel-replacement';
 import { ResourceBalancesSchema } from '../model/entity-components';
@@ -29,6 +30,7 @@ export function replacePlayerVessel(world: WorldState, gameModule: GameModule, i
   });
   return commitWorld({
     ...world,
+    ...(gameModule.rules.power ? { powerAllocation: createPowerAllocation(gameModule.rules.power) } : {}),
     entities: world.entities.map(entity =>
       entity.id !== player.id
         ? entity

@@ -5,11 +5,11 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { ComponentProps } from 'react';
 import { createPortal } from 'react-dom';
 import { eventHasUiInputOwner } from '@engine/platform/keyboard/ui-input-ownership';
-import { CONTACT_LAYOUT as layout } from '../../contact/ui/contact-layout';
 import { displayedStep } from '../../../shell/frame-step';
 import { HudGlyphField } from '../../../shell/hud/hud-glyphs';
 import { SourceControl } from '../../../shell/source-control';
 import { usePresentationClock } from '../../../shell/use-presentation-clock';
+import { CONTACT_LAYOUT as layout } from '../../contact/ui/contact-layout';
 import { communicationAsset, communicationContent as content } from './communication-content';
 import type { CommunicationController } from './communication-controller';
 
@@ -24,7 +24,9 @@ export function CommunicationPresentation({
   overlay,
   framesPerSecond,
   onPlayCue,
+  inputEnabled = true,
 }: {
+  readonly inputEnabled?: boolean;
   readonly controller: CommunicationController;
   readonly available: boolean;
   readonly overlay: HTMLElement | null;
@@ -45,6 +47,7 @@ export function CommunicationPresentation({
     growing
   );
   useEffect(() => {
+    if (!inputEnabled) return;
     if (!report || !available || !overlay) return;
     const focused = document.activeElement;
     if (focused instanceof HTMLElement || focused instanceof SVGElement) returnFocus.current = focused;
@@ -70,7 +73,7 @@ export function CommunicationPresentation({
       if (target?.isConnected && !target.closest('[data-contact-kind], [data-communication-sequence]')) target.focus();
       else (overlay.closest('.bm1-game-stage') as HTMLElement | null)?.focus();
     };
-  }, [report, available, overlay, controller, framesPerSecond, onPlayCue]);
+  }, [inputEnabled, report, available, overlay, controller, framesPerSecond, onPlayCue]);
   if (!report || !available || !overlay) return null;
   // The report and Close hit regions share the drawn clip transform.
   const displayedScale = displayedStep(view.scale, layout.maximumScale, layout.growthPerFrame, fraction);

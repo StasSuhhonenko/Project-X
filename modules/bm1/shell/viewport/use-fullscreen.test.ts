@@ -22,10 +22,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function setup(requestFullscreen?: () => Promise<void>) {
+function setup(requestFullscreen?: () => Promise<void>, initiallyFullscreen = false) {
   const frame = { requestFullscreen } as HTMLElement;
   const documentState = {
-    fullscreenElement: null as HTMLElement | null,
+    fullscreenElement: initiallyFullscreen ? frame : (null as HTMLElement | null),
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
     exitFullscreen: vi.fn(() => Promise.resolve()),
@@ -49,6 +49,21 @@ describe('module fullscreen ownership', () => {
     expect(hooks.setters[0]).toHaveBeenLastCalledWith(false);
     if (dispose) dispose();
     expect(documentState.removeEventListener).toHaveBeenCalledWith(event, changed);
+  });
+
+  it('requests fullscreen on the stable shell rather than the disposable gameplay frame', async () => {
+    const request = vi.fn(() => Promise.resolve());
+    const { frame, view } = setup();
+    const shell = { requestFullscreen: request } as unknown as HTMLElement;
+    frame.closest = vi.fn(() => shell) as HTMLElement['closest'];
+    view.toggleFullscreen();
+    expect(frame.closest).toHaveBeenCalledWith('.app-shell');
+    expect(request).toHaveBeenCalledOnce();
+  });
+
+  it('observes fullscreen immediately when a new gameplay frame mounts after a return', () => {
+    setup(undefined, true);
+    expect(hooks.setters[0]).toHaveBeenLastCalledWith(true);
   });
 
   it('uses native entry and document-wide exit semantics', async () => {

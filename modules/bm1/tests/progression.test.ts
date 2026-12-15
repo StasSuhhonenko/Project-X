@@ -111,7 +111,16 @@ describe('Progression displays and access checks', () => {
     requestContactHail(planet, { systemId: 1, value: 0.0001 }, player, scene, open, refuse);
     expect(open).toHaveBeenLastCalledWith('planet', planet.id);
     requestContactHail(
-      { kind: 'npc-ship', id: 'entity-3', systemId: 1, relativeX: 0, relativeY: 0, definitionId: 7, displayName: null },
+      {
+        kind: 'npc-ship',
+        id: 'entity-3',
+        systemId: 1,
+        relativeX: 0,
+        relativeY: 0,
+        definitionId: 7,
+        raceId: null,
+        displayName: null,
+      },
       { systemId: 1, value: -5 },
       player,
       scene,
@@ -174,6 +183,7 @@ describe('Progression displays and access checks', () => {
           relativeX: 0,
           relativeY: 0,
           definitionId: 7,
+          raceId: null,
           displayName: null,
         },
         standing

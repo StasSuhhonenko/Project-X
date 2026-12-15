@@ -5,11 +5,10 @@ import type { ShipDefinition } from '../../content/schemas/game-content';
 import type { SystemDefinition } from '../../content/schemas/game-module';
 import { UInt32Schema } from '../../random/seeded-random';
 import type { Position, ResourceBalances } from '../../simulation/model/entity-components';
-import { CargoGoodsIdSchema, CargoQuantitySchema, type CargoPods } from '../cargo/cargo-state';
+import { CargoGoodsIdSchema, CargoQuantitySchema, MAX_CARGO_SLOT_CAPACITY, type CargoPods } from '../cargo/cargo-state';
 import { GoodsTermsSchema, TradeDemandSchema, TradeOfferSchema, type GoodsTerms, type TradeOffer } from './trade-state';
 
-/** Largest ordered cargo-position count the shared hold model supports. */
-export const MAX_CARGO_SLOT_CAPACITY = 128;
+export { MAX_CARGO_SLOT_CAPACITY } from '../cargo/cargo-state';
 export const CommerceDefinitionSchema = z
   .object({
     slotCapacity: z.number().int().min(1).max(MAX_CARGO_SLOT_CAPACITY),
@@ -33,12 +32,19 @@ export const CargoTransferPlanSchema = z
     positions: z
       .array(
         z
-          .object({ slot: z.number().int().min(0).max(127), tons: CargoQuantitySchema })
+          .object({
+            slot: z
+              .number()
+              .int()
+              .min(0)
+              .max(MAX_CARGO_SLOT_CAPACITY - 1),
+            tons: CargoQuantitySchema,
+          })
           .strict()
           .readonly()
       )
       .min(1)
-      .max(128)
+      .max(MAX_CARGO_SLOT_CAPACITY)
       .readonly(),
     amount: CargoQuantitySchema,
   })

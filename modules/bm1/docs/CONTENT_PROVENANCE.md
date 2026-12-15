@@ -2,6 +2,32 @@
 
 ## Boundary and ownership
 
+Startup artwork and timing consume the authenticated Page 3/2 and Symbol
+238/240/269 streams. `recovery/ui/prepare-startup-assets.cjs` emits the reviewed
+27 passive SVGs recorded in `recovery/ui/startup-provenance.json` and source
+facts in `shell/entry/startup-data.json`. Public assets live under
+`assets/ui/entry/startup-*.svg`; the existing publication map and entry staging
+own their paths. Three small source preloader vectors are also bundled so the
+download indicator needs no network image. The [startup contract](features/c17-original-panels/C17G_STARTUP_SEQUENCE_PLAN.md#recovered-source-spans-and-maintained-evidence)
+owns exact spans, loading-bar geometry, source/recording timing differences and
+the real-progress adaptation. Source files and recovered originals are preserved.
+
+The remaining original panel commands consume Page 1:25841 `scanship`,
+`autotarget`, `openmap`, `fireweapon` and `loadplayer`; Symbol 146:772;
+Symbol 6:34319; Symbol 2:6202; Symbol 12:155; and Page 3:88826:63.
+The [C17d contract](features/c17-original-panels/C17_ORIGINAL_PANELS_PLAN.md#c17d-remaining-hud-commands-and-shortcuts)
+records exact fields, thresholds, keyboard mapping, the preserved distance bug,
+suppressed diplomatic NaN text, finite-stock adaptation and slot-zero uncertainty.
+HUD preparation consumes the updated control-34231 binding and regenerates
+`shell/hud/hud-data.json`; original scripts and media remain unchanged.
+
+Discarded cargo uses Symbol 160's original Media 161 bitmap (`cargo.gif`).
+`recovery/ui/prepare-cargo-pod-assets.cjs` authenticates its bytes and authored
+matrix, emitting a passive SVG and `recovery/ui/cargo-pod-provenance.json`.
+The publication path is `assets/effects/cargo/discarded-pod.svg`; simulation and
+save data contain no cosmetic pod. The [cargo panel contract](features/c17-original-panels/C17_ORIGINAL_PANELS_PLAN.md#c17b-cargo-dump-dump-all-and-discarded-pods)
+records the accepted stale-payment and single-depth presentation differences.
+
 Special locations use `tools/recover-bm1-special-locations.cjs` and
 `recovery/stage-special-locations.cjs`. They add systems 33, 47, 51 and 52 and
 authored station rows 1, 2, 152–154, 165 and 166 without changing earlier placement
@@ -454,3 +480,48 @@ BM1 and demo dev/build use their reviewed snapshots. Default `npm test` and
 tooling without rewriting extracted originals; never edit staged BM1 JSON as the
 sole source of a change because staging replaces it. For an original module,
 author its own document/assets and rules using the demo's structure as a guide.
+
+## Power distribution
+
+The four release handlers are Symbol-6-54618, 55110, 55603 and 56108 (control
+offset plus 88). Symbol-6-56602 draws inverse-percentage covers and clamps the
+values. Page-1-25841:36–42 initializes all four at 50; :1324 saves them and
+:1360–1363 restores them, as does Page-2-40003:31–34. Symbol-2-6202:32 and :54
+read Reserves and Shields respectively; no gameplay reader uses Engines or
+Weapons. Symbol-3-85811:19–25 and Page-1-25841:1447–1453 clear energy before
+loadplayer, resetting allocations on purchase and victory refit. Page-3-86465
+clears the four globals for a new game. Originals remain unchanged.
+
+The maintained policy balances first and clamps in the same operation (accepted
+user decision); it does not rebalance after clamping. UI pointer Y is in the
+source panel coordinate space, including its drawn animation offset. Only
+release inside the original Hit commits; releaseOutside has no source handler.
+Keyboard slider access is a presentation adaptation. Format 27/BM1 0.50.0 saves
+all four values through the optional neutral engine capability; no migration.
+
+## Holodiscs, passes and training
+
+Page-1-25841:1129?1190 owns effects; all three prestige scans cover 1?55 for current governments 1/2/12. Symbol-3-99010:53?98 owns size/funds ordering, slot allocation and market arithmetic. Source stationdata fields7?12 own the thirteen sellers listed in the C17 plan. Weaponinfo rows31?37 and40?43 own descriptions and base prices. Equipment preparation authenticates their held frames136?142/145?148 and original media. Page1:968 reads planet access; Symbol-106-155:18 reads asteroid access; no gameplay code reads weaponpass. Original source and evidence remain unchanged.
+
+The accepted port charges retained items once, refuses repeated purchases and full technology slots without effects/payment, and preserves repeatable slot-free training. Passes derive from saved technology ownership; no second pass state exists. BM1 0.52.0 uses save format28 and exact-version restore without migration. C20 mining remains separate. See the [C17e contract](features/c17-original-panels/C17_ORIGINAL_PANELS_PLAN.md#c17e-holodisc-pass-and-training-purchases) for acceptance and the description discrepancies.
+
+## Original cursor and race insignia
+
+Symbol 137 supplies eight unchanged bitmap exports: Media 133–138, 330 and 204.
+The player race comes from each start's recovered `race` assignment, including
+Cardassian Gul = 1. Symbol 6:856 places it in the main HUD at (-126.45,67).
+Page 1:21648 places the minimap copy at (543.8,405.8), scale 127039/65536;
+its signed 8.8 alpha multiplier is 64/256 = 25%, with zero offset. RGB channels
+remain unchanged. Effect mode 4 and its 25-percent field independently agree.
+The minimap logo draws beneath markers. Symbol 3:33065 places the hailed ship's
+race at (-144.15,-19.15); stations, planets and race-null fleet ships show none.
+
+Symbol 225 uses unchanged Media 248 at scale 49061/65536. Its (-3.35,-1.45)
+stage-pixel offset puts the CSS hotspot at (3.35,1.45), projected with the stage
+scale and the proportional 128-pixel image cap. CSS rounds the hotspot to whole
+screen pixels and falls back to `auto`. The module cursor persists across scenes;
+the C18 Options toggle remains deferred. Save format28 adds required nullable
+player `raceId`; format27 and older module versions reject without migration.
+The [source plan](features/c17-original-panels/C17F_CURSOR_AND_INSIGNIA_PLAN.md)
+and `recovery/ui/cursor-insignia-provenance.json` own transforms, bitmap hashes,
+alpha bytes and the reproducible source decoder.

@@ -114,8 +114,10 @@ describe('atomic vessel transaction and scene readiness', () => {
     expect(lifecycle.isBusy()).toBe(true);
     lifecycle.onViewReady(1);
     expect(lifecycle.isBusy()).toBe(true);
+    expect(lifecycle.getSnapshot().playerVesselRevision).toBe(0);
     lifecycle.onViewReady(3);
     expect(lifecycle.isBusy()).toBe(false);
+    expect(lifecycle.getSnapshot().playerVesselRevision).toBe(1);
     lifecycle.dispose();
     expect(store.getState().world).toBe(replacement);
   });
@@ -162,6 +164,7 @@ describe('atomic vessel transaction and scene readiness', () => {
       await flush();
       if (failure === 'view') lifecycle.onViewError(Error('device lost'), 3);
       if (failure === 'dispose') lifecycle.dispose();
+      expect(lifecycle.getSnapshot().playerVesselRevision).toBe(0);
       expect(store.getState().world).toBe(before);
       expect(() => store.getState().captureSaveSnapshot()).not.toThrow();
       lifecycle.activate();
@@ -214,7 +217,9 @@ describe('atomic vessel transaction and scene readiness', () => {
     lifecycle.purchase(intent);
     await flush();
     expect(lifecycle.getSnapshot().viewRevision).toBe(1);
+    expect(lifecycle.getSnapshot().playerVesselRevision).toBe(0);
     lifecycle.onViewReady(1);
+    expect(lifecycle.getSnapshot().playerVesselRevision).toBe(1);
     expect(selectPlayerEntity(store.getState().world!).inventory.resources.credits).toBe(225);
     lifecycle.dispose();
     const invalid = createGameModule(data, {

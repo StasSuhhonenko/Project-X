@@ -313,9 +313,21 @@ Separate `quoteResourceSale` policy supplies resource exchange terms. Read-only
 cargo/market/resource views and guarded intent callbacks enter the selected
 presentation. BM1's ten-position/all-matching/triangular rules remain module
 code; the demo uses three positions, linear exchange and independent goods.
+The cargo owner also removes complete positions through the validated
+`discardCargo` operation. It removes attached delivery metadata without payment
+or progression. Optional `cargoDiscardEffect({cargo, slots})` returns a boolean
+cosmetic indication from the pre-discard state, including requests for empty
+positions; absent policy means no effect. The store validates that result before
+publishing, while module presentation owns artwork, randomness and effect
+lifetime. Neither the indication nor cosmetic pods are saved. Discard callbacks
+are bound to the displayed session and visit and respect travel/refit locks.
 Optional authored `start.player.identity` supplies captain, vessel and organization
-labels. Omission defaults to null. The runtime player and saves require the
-nullable component.
+labels plus `raceId` (a positive integer or null). Omission defaults to null. The
+runtime player and saves require the nullable component; an existing component
+must include its race. Name edits preserve the authored race. Modules own race
+artwork, and null draws none; the independent demo supplies null. Selected ship
+contact projections read race and name from encounter identity, falling back to
+generation identity. Stations and planets carry no race projection.
 
 Optional `lifecycle` content declares neutral station records, mutation/standing/
 strength scope and permitted generated ships. Each start supplies consumed standing
@@ -420,7 +432,7 @@ then warms gameplay code in the background. Dispatch the named start
 intent only when committing a playable choice; preview and route changes stay
 local to the presentation. The existing store validates the ID before publishing
 a world. Its sole editable-start override is the optional complete triple
-validated by `PlayerIdentitySchema`. Strings retain empty, whitespace, Unicode
+validated by `PlayerIdentityNamesSchema`. Strings retain empty, whitespace, Unicode
 and long values; line separators, missing/extra fields and nonstrings reject.
 Preview drafts stay local; resource text cannot override authored balances.
 The host validates before construction/publication, copies the labels and rejects
@@ -431,6 +443,8 @@ mutation. A module owns expressive layout, route names and assets, and places
 `saveTools` deliberately as a browser adaptation. App retains the save-operation
 state across placement changes, including load/import transitions into gameplay.
 The nullable identity component is required in [saves](architecture/SAVE_SNAPSHOT.md).
+Format 28 / BM1 0.52.0 requires its nullable `raceId`; restore checks it against
+the authored start while retaining edited names.
 
 Input gestures needed only to choose a preview belong to the module's validated
 presentation controller. Sample release-time modifiers at the actual pointer or
@@ -474,7 +488,7 @@ facts for entity membership and marker state. Adapters may omit publication.
 The snapshot is null until a view publishes and after the view detaches.
 
 Optional `spatialPresentation.backgroundImageForSystem` supplies a trusted module
-asset path. Shared Pixi loading, scene ownership, draw order and terminal capture
+asset path. Shared Pixi loading, scene ownership, draw order and replacement canvas capture
 include that backdrop. This changes no simulation policy or content schema.
 BM1's viewport corrections remove old slice controls; browser saves/menu remain
 collapsed outside the original stage. Independent presentations continue to own
@@ -710,7 +724,7 @@ it in `shell/terminal/`). Modules without it use the generic terminal fallback;
 the independent demo supplies its own survey outcome.
 
 `TerminalPresentationProps` in `src/ui/terminal-presentation.ts` supplies immutable
-`definition`, read-only `terminal`, `backdrop`, `onReturnToMenu`, `onRestart` and
+`definition`, read-only `terminal`, `onReturnToMenu`, `onRestart` and
 `saveTools`. `terminal` contains only `status: 'player-destroyed'`, `startId`,
 `playerDefinitionId`, `systemId`, final `playerSpatial` and `startedAtMs` (host
 `performance.now()` milliseconds at terminal mount). Geometry retains the
@@ -718,12 +732,17 @@ logical viewport pixel/heading/zoom contract above. Names, actor art, outcome
 layout and animation timing belong to the module. A mount after terminal save
 restoration starts a fresh local animation; no animation phase is persisted.
 
-`backdrop` is a host-owned React image slot captured once from the previous world
-view without its player sprite. Place it behind a module replacement actor only
-for the relevant animation interval. It contains no live renderer or writable
-canvas handle. Terminal restores, unavailable views and cosmetic capture failures
-receive null; modules must support that isolated-stage fallback explicitly. The
-slot is bound to the exact final world/session and never enters saves.
+The selected gameplay presentation may declare `deathHoldDurationMs` (finite,
+0–60,000 milliseconds), validated with travel options before deferred client caching. Omission means zero. Only death in an existing session
+starts this hold: the gameplay scene remains mounted with inert input and no
+simulation advancement. The host releases its flight keyboard, hides the touch portal,
+and blocks window input; module panels separate keyboard ownership from visible
+artwork. A preparing departure is cancelled, its art released and the ordinary
+player restored before the death hold. Modules own the overlay art and its clock. At the end,
+the host disposes gameplay normally before mounting the terminal. Restoring a
+dead save never creates a gameplay scene or replays this hold. No world image
+capture or backdrop crosses the terminal boundary. In-game session replacement
+retains its separate synchronous `captureStill` canvas cover.
 
 The host replaces active gameplay completely: no keyboard listeners, scheduler,
 active Pixi viewport, travel timers or scene audio belong to this terminal
@@ -1394,3 +1413,53 @@ crown, colony, victory, boarding; each later writer replaces only the notice.
 notice writer these paths share. The shipped demo declares neither policy; the
 independent fixture exercises crowning, an award with and without a refit, and
 refusal.
+
+## Optional power allocation capability
+
+`GameRules.power?: PowerRules` declares 1–64 unique channel IDs and whole-number
+initial percentages (0–100). The engine owns optional `world.powerAllocation`,
+a readonly channel-to-percent map. BM1 supplies its four sliders and source
+balancing/clamping policy in its power feature; channel names and thresholds
+never enter shared engine code. The independent demo omits this capability.
+
+`src/features/power/` owns the state/intent schemas, one validated
+`setPowerAllocation` operation, one selector, and session/visit-bound intents.
+Release input is a whole-number percent bounded to ±1,000,000; the module may
+balance an out-of-range release before returning stored percentages. The engine
+validates the entire policy result against the declared channel set and 0–100
+bounds before one publication. Invalid results abort; unchanged results retain
+identity. Terminal worlds and pending world transitions refuse commands. Host
+callbacks also reject stale visits/sessions and input/preparation locks.
+
+Movement vessel facts and the passive shield context receive the readonly
+allocation only when present. Modules own how channels affect these policies.
+Vessel replacement, including a same-hull refit, recreates declared defaults in
+the replacement transaction. Travel retains allocations; restore validates and
+preserves them without replaying initialization. Saves require exact channels,
+and reject capability/state mismatches. Format 27 and BM1 0.50.0 introduce this
+state without migration. Absence adds no field, UI, draws or power tick phase;
+neutral test-local channel content verifies the engine seam.
+
+## Optional targeting assistance
+
+`GameRules.selectFireTarget(context)` is an optional pure policy receiving frozen
+eligible actor identities, positions and current governments in sparse actor-slot
+order, plus the post-navigation player position and zoom. Null retains selection;
+an identity outside the candidate set rejects the tick. The engine applies the
+result through the existing selection owner immediately before each requested,
+ready firing channel, including special weapons. Pending markers, departing
+actors and cloak-ineligible actors are excluded by that same owner.
+
+`GameplayPresentation.sampleControls(controls, context)` may add the optional
+`assistedTargeting` boolean to the module's sampled controls. Its context names
+the session revision and successful player-vessel replacement revision. The
+module owns any private session preference; it never enters world state or saves.
+Fleet acquisitions and failed replacement attempts do not advance the player
+revision. Presentations with the policy receive the same frozen `targeting` facts
+for manual selection through `onSelectTarget`. Absence adds no projection or
+target scan, and the shipped demo leaves both hooks absent. Independent tests
+exercise policy selection, absence, refusal and immutable focused inputs.
+
+## Optional equipment purchase effects
+
+Equipment rules may declare `resolveEquipmentPurchase`. Its frozen facts contain the offered definition ID, current government census and declared standing scope IDs. An absent policy or an explicit null result keeps ordinary equipment behavior. Every other result, including undefined from an installed policy, must pass schema validation. A result declares `technology` (matching configured technology IDs) or `service` (repeatable, no inventory allocation), absolute standing assignments and progression deltas. The host validates policy output and applies payment, allocation, standing and progression atomically through their existing owners. Services cannot be restored as owned weapons. The policy is pure and adds no random draws or saved fields. The independent survey fixture verifies both kinds and absent-policy behavior; shipped demo content and rules remain unchanged.

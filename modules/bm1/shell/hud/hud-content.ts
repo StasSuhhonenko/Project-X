@@ -1,9 +1,9 @@
 /** Reviewed HUD content boundary. Local geometry is normalized to parent
  * (300,282); source y is never inferred from the bitmap's visible rectangle. */
 import { z } from 'zod';
+import { runtimeAssetUrl } from '../artwork/runtime-assets';
 import sourceActions from './hud-actions.json';
 import raw from './hud-data.json';
-import { runtimeAssetUrl } from '../artwork/runtime-assets';
 
 const finite = z.number().finite();
 const path = z.string().regex(/^[MLQZ0-9e., +\-]*$/);
@@ -29,8 +29,17 @@ export const HudActionSchema = z.enum([
   'map',
   'transport',
   'cargo',
+  'cargo-dump',
+  'cargo-dump-all',
+  'cargo-hint',
+  'cargo-row-hint',
   'statistics',
+  'diplomatic-status',
   'power',
+  'power-reserves',
+  'power-engines',
+  'power-weapons',
+  'power-shields',
   'fleet',
   'build',
   'fleet-escort',
@@ -69,11 +78,9 @@ export const HudFieldSchema = z
   })
   .strict()
   .readonly();
-const ControlSchema = z
+const ControlGeometrySchema = z
   .object({
     offset: z.number().int(),
-    action: HudActionSchema,
-    cargoSlot: z.number().int().min(0).max(9).optional(),
     label: z.string(),
     hint: z.string(),
     left: finite,
@@ -82,7 +89,26 @@ const ControlSchema = z
     bottom: finite,
     layer: z.number().int(),
   })
-  .strict()
+  .strict();
+const cargoSlot = z.number().int().min(0).max(9);
+const cargoHintOffsets = [28634, 29070, 29499, 29928, 30357, 30786, 31215, 31644, 32073, 32502] as const;
+const ControlSchema = z
+  .discriminatedUnion('action', [
+    ControlGeometrySchema.extend({ action: z.literal('cargo-dump'), cargoSlot }),
+    ControlGeometrySchema.extend({ action: z.literal('cargo-row-hint'), cargoSlot }),
+    ControlGeometrySchema.extend({
+      action: HudActionSchema.exclude(['cargo-dump', 'cargo-row-hint']),
+      cargoSlot: z.never().optional(),
+    }),
+  ])
+  .superRefine((control, context) => {
+    if (control.action === 'cargo-dump' && control.offset !== 7822 + 478 * control.cargoSlot) {
+      context.addIssue({ code: 'custom', message: 'Cargo dump slot must match its authored control offset.' });
+    }
+    if (control.action === 'cargo-row-hint' && control.offset !== cargoHintOffsets[control.cargoSlot]) {
+      context.addIssue({ code: 'custom', message: 'Cargo hint slot must match its authored control offset.' });
+    }
+  })
   .readonly();
 const actionBindings = z
   .record(

@@ -13,12 +13,14 @@
  * a violation is a programming error, not a silently corrected value.
  */
 import { z } from 'zod';
+import { PowerAllocationStateSchema } from '../../features/power/power-state';
 
 const ShieldPoints = z.number().finite().nonnegative();
 
 export const ShieldRechargeContextSchema = z
   .object({
     /** Current shields before this tick's recharge, in shield points. */
+    powerAllocation: PowerAllocationStateSchema.optional(),
     shields: ShieldPoints,
     /** Active vessel maximum, in shield points. */
     maximumShields: ShieldPoints,

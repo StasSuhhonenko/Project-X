@@ -1,7 +1,7 @@
 /** The bounded React entry capability supplied by the build-selected module. */
 import type { ComponentType, ReactNode } from 'react';
 import type { GameModuleDefinition } from '../content/schemas/game-module';
-import type { PlayerIdentity } from '../simulation/model/player-identity';
+import type { PlayerIdentityNames } from '../simulation/model/player-identity';
 
 /**
  * Immutable content and named intents, never a writable application store.
@@ -11,7 +11,7 @@ import type { PlayerIdentity } from '../simulation/model/player-identity';
  */
 export interface EntryPresentationProps {
   readonly definition: GameModuleDefinition;
-  readonly onStart: (startId: string, identity?: PlayerIdentity) => void;
+  readonly onStart: (startId: string, identity?: PlayerIdentityNames) => void;
   readonly saveTools: ReactNode;
   /**
    * Call once when the complete entry (every route the presentation can show

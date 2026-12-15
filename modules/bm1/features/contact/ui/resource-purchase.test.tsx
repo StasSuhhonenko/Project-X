@@ -29,6 +29,7 @@ function render(result?: ResourcePurchaseResult) {
   const onPurchaseResource = vi.fn(() => result ?? null);
   const tree = ContactArtwork({
     model: {
+      raceId: null,
       kind: 'planet',
       id: 'planet',
       plane: contactContent.planes.find(plane => plane.id === 'UI-17')!,

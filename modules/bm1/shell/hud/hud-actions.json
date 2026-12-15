@@ -1,7 +1,51 @@
 {
+  "34231": {
+    "action": "diplomatic-status",
+    "label": "Diplomatic status"
+  },
   "67": {
     "action": "rollover",
     "label": "Open player panel"
+  },
+  "7822": {
+    "action": "cargo-dump",
+    "label": "Dump cargo row 1"
+  },
+  "8300": {
+    "action": "cargo-dump",
+    "label": "Dump cargo row 2"
+  },
+  "8778": {
+    "action": "cargo-dump",
+    "label": "Dump cargo row 3"
+  },
+  "9256": {
+    "action": "cargo-dump",
+    "label": "Dump cargo row 4"
+  },
+  "9734": {
+    "action": "cargo-dump",
+    "label": "Dump cargo row 5"
+  },
+  "10212": {
+    "action": "cargo-dump",
+    "label": "Dump cargo row 6"
+  },
+  "10690": {
+    "action": "cargo-dump",
+    "label": "Dump cargo row 7"
+  },
+  "11168": {
+    "action": "cargo-dump",
+    "label": "Dump cargo row 8"
+  },
+  "11646": {
+    "action": "cargo-dump",
+    "label": "Dump cargo row 9"
+  },
+  "12124": {
+    "action": "cargo-dump",
+    "label": "Dump cargo row 10"
   },
   "21534": {
     "action": "map",
@@ -23,6 +67,10 @@
     "action": "load-slot-3",
     "label": "Load weapon into slot 3"
   },
+  "24752": {
+    "action": "cargo-hint",
+    "label": "Cargo hold information"
+  },
   "25254": {
     "action": "build",
     "label": "Build a station"
@@ -30,6 +78,50 @@
   "25942": {
     "action": "close-cargo",
     "label": "Close cargo"
+  },
+  "26216": {
+    "action": "cargo-dump-all",
+    "label": "Dump all cargo"
+  },
+  "28634": {
+    "action": "cargo-row-hint",
+    "label": "Cargo row 1 information"
+  },
+  "29070": {
+    "action": "cargo-row-hint",
+    "label": "Cargo row 2 information"
+  },
+  "29499": {
+    "action": "cargo-row-hint",
+    "label": "Cargo row 3 information"
+  },
+  "29928": {
+    "action": "cargo-row-hint",
+    "label": "Cargo row 4 information"
+  },
+  "30357": {
+    "action": "cargo-row-hint",
+    "label": "Cargo row 5 information"
+  },
+  "30786": {
+    "action": "cargo-row-hint",
+    "label": "Cargo row 6 information"
+  },
+  "31215": {
+    "action": "cargo-row-hint",
+    "label": "Cargo row 7 information"
+  },
+  "31644": {
+    "action": "cargo-row-hint",
+    "label": "Cargo row 8 information"
+  },
+  "32073": {
+    "action": "cargo-row-hint",
+    "label": "Cargo row 9 information"
+  },
+  "32502": {
+    "action": "cargo-row-hint",
+    "label": "Cargo row 10 information"
   },
   "33195": {
     "action": "close-statistics",
@@ -94,5 +186,21 @@
   "45694": {
     "action": "fleet-stored",
     "label": "Stored craft"
+  },
+  "54530": {
+    "action": "power-reserves",
+    "label": "Reserves power allocation"
+  },
+  "55022": {
+    "action": "power-engines",
+    "label": "Engines power allocation"
+  },
+  "55515": {
+    "action": "power-weapons",
+    "label": "Weapons power allocation"
+  },
+  "56020": {
+    "action": "power-shields",
+    "label": "Shields power allocation"
   }
 }

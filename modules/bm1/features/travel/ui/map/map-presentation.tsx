@@ -15,6 +15,7 @@ import { createMapReadModel, isSourceMapFuelRefusal } from './map-read-model';
 
 export type MapController = ReturnType<typeof createMapController>;
 interface MapPresentationProps {
+  readonly inputEnabled?: boolean;
   readonly fleet?: FleetView | null | undefined;
   readonly navigationExperience?: number;
   /** Presented government names; the player's entry carries the typed name. */
@@ -34,6 +35,7 @@ interface MapPresentationProps {
 }
 
 export function MapPresentation({
+  inputEnabled = true,
   fleet,
   navigationExperience = 0,
   governments,
@@ -112,6 +114,7 @@ export function MapPresentation({
     clockEnabled && view.scale < layout.maximumScale
   );
   useEffect(() => {
+    if (!inputEnabled) return;
     if (!open || !available) return;
     const down = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.key.toLowerCase() !== 'q')
@@ -124,7 +127,7 @@ export function MapPresentation({
     };
     window.addEventListener('keydown', down);
     return () => window.removeEventListener('keydown', down);
-  }, [open, available, controller]);
+  }, [inputEnabled, open, available, controller]);
 
   return (
     <>

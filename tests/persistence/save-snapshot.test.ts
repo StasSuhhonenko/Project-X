@@ -142,13 +142,14 @@ describe('versioned save snapshots', () => {
     const original = store.getState();
     const base = JSON.parse(JSON.stringify(store.getState().captureSaveSnapshot()));
     // The only pin of the current save format; a bump should be a deliberate edit here.
-    expect(base.saveSchemaVersion).toBe(26);
+    expect(base.saveSchemaVersion).toBe(28);
     expect(base.module).toEqual({ id: demo.id, version: demo.version });
     let publications = 0;
     const unsubscribe = store.subscribe(() => {
       publications += 1;
     });
     const rejected = [
+      { ...base, saveSchemaVersion: 27 },
       { ...base, saveSchemaVersion: 24 },
       { ...base, module: { ...base.module, id: 'other-game' } },
       { ...base, module: { ...base.module, version: 'next-release' } },

@@ -14,7 +14,7 @@
 /* Fit the source stage into the current window, reserving only the browser
    facilities strip. Logical rendering/input remain600x450 at every CSS scale. */
 .bm1-gameplay {
-  width: min(100%, calc((100dvh - 48px) * 4 / 3));
+  width: var(--bm1-stage-width);
   max-width: 100%;
   min-width: 0;
   align-self: start;
@@ -138,31 +138,23 @@
 }
 /* Full screen keeps the same aspect ratio and exposes browser facilities on
    hover/focus; differing display ratios use letterboxing rather than distortion. */
-.bm1-gameplay:fullscreen {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
+.app-shell:fullscreen {
+  display: block;
   width: 100vw;
   height: 100dvh;
   background: black;
 }
-.bm1-gameplay:fullscreen .bm1-game-stage {
-  flex: none;
-  width: min(100vw, calc(100dvh * 4 / 3));
-  height: min(100dvh, calc(100vw * 3 / 4));
-}
-.bm1-gameplay:fullscreen > .bm1-hud-browser-actions {
+.app-shell:fullscreen > .bm1-hud-browser-actions {
   position: absolute;
   bottom: 0;
   z-index: 10;
   opacity: 0.1;
 }
-.bm1-gameplay:fullscreen > .bm1-hud-browser-actions:hover,
-.bm1-gameplay:fullscreen > .bm1-hud-browser-actions:focus-within {
+.app-shell:fullscreen > .bm1-hud-browser-actions:hover,
+.app-shell:fullscreen > .bm1-hud-browser-actions:focus-within {
   opacity: 1;
 }
-.bm1-gameplay:fullscreen .bm1-slice-tools {
+.app-shell:fullscreen .bm1-slice-tools {
   position: absolute;
   bottom: 48px;
   z-index: 10;

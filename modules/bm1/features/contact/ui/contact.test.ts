@@ -22,7 +22,13 @@ const provenance = readLocalJson('modules/bm1/recovery/ui/contact-provenance.jso
 const definition = GameModuleSchema.parse(moduleData);
 const identity = { id: 'entity-2', systemId: 1, relativeX: 0, relativeY: 0 };
 const planet = { ...identity, kind: 'planet', strength: null, populationBillions: null } satisfies PlanetContactView;
-const npc = { ...identity, kind: 'npc-ship', displayName: null, definitionId: 7 } satisfies SelectedContactView;
+const npc = {
+  ...identity,
+  kind: 'npc-ship',
+  raceId: null,
+  displayName: null,
+  definitionId: 7,
+} satisfies SelectedContactView;
 const station = {
   ...identity,
   kind: 'station',

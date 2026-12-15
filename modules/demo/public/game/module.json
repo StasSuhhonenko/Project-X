@@ -546,7 +546,8 @@
         "identity": {
           "captainName": "Ada Vale",
           "shipName": "Open Horizon",
-          "governmentName": "Survey Cooperative"
+          "governmentName": "Survey Cooperative",
+          "raceId": null
         },
         "entityDefinitionId": 1,
         "systemId": 1,
@@ -587,7 +588,8 @@
         "identity": {
           "captainName": "Ada Vale",
           "shipName": "Open Horizon",
-          "governmentName": "Survey Cooperative"
+          "governmentName": "Survey Cooperative",
+          "raceId": null
         },
         "entityDefinitionId": 3,
         "systemId": 3,
@@ -628,7 +630,8 @@
         "identity": {
           "captainName": "Ada Vale",
           "shipName": "Open Horizon",
-          "governmentName": "Survey Cooperative"
+          "governmentName": "Survey Cooperative",
+          "raceId": null
         },
         "entityDefinitionId": 3,
         "systemId": 4,
@@ -669,7 +672,8 @@
         "identity": {
           "captainName": "Ada Vale",
           "shipName": "Open Horizon",
-          "governmentName": "Survey Cooperative"
+          "governmentName": "Survey Cooperative",
+          "raceId": null
         },
         "entityDefinitionId": 4,
         "systemId": 3,
@@ -710,7 +714,8 @@
         "identity": {
           "captainName": "Ada Vale",
           "shipName": "Open Horizon",
-          "governmentName": "Survey Cooperative"
+          "governmentName": "Survey Cooperative",
+          "raceId": null
         },
         "entityDefinitionId": 5,
         "systemId": 3,
@@ -757,7 +762,8 @@
         "identity": {
           "captainName": "Ada Vale",
           "shipName": "Open Horizon",
-          "governmentName": "Survey Cooperative"
+          "governmentName": "Survey Cooperative",
+          "raceId": null
         },
         "entityDefinitionId": 6,
         "systemId": 3,
@@ -804,7 +810,8 @@
         "identity": {
           "captainName": "Ada Vale",
           "shipName": "Open Horizon",
-          "governmentName": "Survey Cooperative"
+          "governmentName": "Survey Cooperative",
+          "raceId": null
         },
         "entityDefinitionId": 7,
         "systemId": 3,

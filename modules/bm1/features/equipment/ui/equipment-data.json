@@ -271,6 +271,116 @@
       "file": "equipment-weapon-27.svg"
     },
     {
+      "id": 31,
+      "hitBounds": {
+        "left": -21.05,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.15
+      },
+      "file": "equipment-weapon-31.svg"
+    },
+    {
+      "id": 32,
+      "hitBounds": {
+        "left": -21.05,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.15
+      },
+      "file": "equipment-weapon-32.svg"
+    },
+    {
+      "id": 33,
+      "hitBounds": {
+        "left": -21.05,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.15
+      },
+      "file": "equipment-weapon-33.svg"
+    },
+    {
+      "id": 34,
+      "hitBounds": {
+        "left": -21.05,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.25
+      },
+      "file": "equipment-weapon-34.svg"
+    },
+    {
+      "id": 35,
+      "hitBounds": {
+        "left": -21.05,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.15
+      },
+      "file": "equipment-weapon-35.svg"
+    },
+    {
+      "id": 36,
+      "hitBounds": {
+        "left": -21.05,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.15
+      },
+      "file": "equipment-weapon-36.svg"
+    },
+    {
+      "id": 37,
+      "hitBounds": {
+        "left": -21.05,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.15
+      },
+      "file": "equipment-weapon-37.svg"
+    },
+    {
+      "id": 40,
+      "hitBounds": {
+        "left": -21.05,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.15
+      },
+      "file": "equipment-weapon-40.svg"
+    },
+    {
+      "id": 41,
+      "hitBounds": {
+        "left": -21.05,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.15
+      },
+      "file": "equipment-weapon-41.svg"
+    },
+    {
+      "id": 42,
+      "hitBounds": {
+        "left": -21.05,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.15
+      },
+      "file": "equipment-weapon-42.svg"
+    },
+    {
+      "id": 43,
+      "hitBounds": {
+        "left": -21.05,
+        "top": -20.8,
+        "right": 23.9,
+        "bottom": 24.15
+      },
+      "file": "equipment-weapon-43.svg"
+    },
+    {
       "id": 46,
       "hitBounds": {
         "left": -21.05,

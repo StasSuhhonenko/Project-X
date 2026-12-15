@@ -31,6 +31,7 @@ describe('BM1 Transport reward integration', () => {
     async (governmentId, hullId) => {
       const store = createAppStore(game);
       store.getState().startGame('earth-officer');
+      store.getState().setPowerAllocation({ channelId: 'reserves', percent: 100 });
       const initial = store.getState().world!;
       const player = selectPlayerEntity(initial);
       const planet = initial.entities.find(entity => entity.kind === 'planet')!;
@@ -84,6 +85,9 @@ describe('BM1 Transport reward integration', () => {
       // Wait for the real preflight, including filesystem asset resolution.
       await vi.waitFor(() => expect(lifecycle.pausesWorld()).toBe(true));
       expect(load).toHaveBeenCalledOnce();
+      expect(world.powerAllocation?.reserves).toBe(100);
+      expect(store.getState().world!.powerAllocation)
+        .toEqual({ reserves: 50, engines: 50, weapons: 50, shields: 50 });
       expect(store.getState().world!.governmentVictory).toEqual({ governmentId });
       expect(
         selectSystemGovernments(

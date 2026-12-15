@@ -35,8 +35,6 @@ export interface ShieldFlashEffects {
   reset(world: WorldState): void;
   /** Place overlays over this frame's owners; call after every owner is rendered. */
   render(owners: readonly ShieldFlashOwner[]): void;
-  /** Hide one actor's overlay (for example while a capture hides the player). */
-  hide(entityId: string): void;
   destroy(): void;
 }
 
@@ -121,10 +119,6 @@ export function createShieldFlashEffects(
       overlays.forEach(overlay => (overlay.visible = false));
     },
     render,
-    hide: (entityId: string) => {
-      const overlay = overlays.get(entityId);
-      if (overlay) overlay.visible = false;
-    },
     destroy: () => {
       [...overlays.keys()].forEach(release);
       filter.destroy();

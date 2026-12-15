@@ -16,6 +16,7 @@ import type { PurchaseHint } from './contact-controller';
 export interface ContactReadModel {
   readonly kind: (PlanetContactView | SelectedContactView)['kind'];
   readonly id: string;
+  readonly raceId: number | null;
   readonly plane: (typeof contactContent.planes)[number];
   readonly asset: string | null;
   readonly texts: Readonly<Record<string, string>>;
@@ -103,5 +104,12 @@ export function createContactReadModel(
       };
   }
   plane.fields.forEach(({ field }) => layoutHudText(field, texts[field.variable] ?? ''));
-  return devFreeze({ kind: contact.kind, id: contact.id, plane, asset, texts: devFreeze(texts) });
+  return devFreeze({
+    kind: contact.kind,
+    id: contact.id,
+    raceId: contact.kind === 'npc-ship' ? contact.raceId : null,
+    plane,
+    asset,
+    texts: devFreeze(texts),
+  });
 }

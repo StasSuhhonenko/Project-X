@@ -29,6 +29,9 @@ const constructionAnimationProvenance = readLocalJson(
 const shipyardProvenance = readLocalJson('modules/bm1/recovery/ui/shipyard-provenance.json');
 const hudProvenance = readLocalJson('modules/bm1/recovery/ui/hud-provenance.json');
 const terminalProvenance = readLocalJson('modules/bm1/recovery/ui/terminal-provenance.json');
+const cargoPodProvenance = readLocalJson('modules/bm1/recovery/ui/cargo-pod-provenance.json');
+const cursorInsigniaProvenance = readLocalJson('modules/bm1/recovery/ui/cursor-insignia-provenance.json');
+const startupProvenance = readLocalJson('modules/bm1/recovery/ui/startup-provenance.json');
 const tacticalProvenance = readLocalJson('modules/bm1/recovery/ui/tactical-provenance.json');
 
 const spatial = PixiSpatialConfigurationSchema.parse(spatialData);
@@ -45,6 +48,12 @@ const hash = (file: string) => createHash('sha256').update(readFileSync(file)).d
 describe('descriptive publication layout', () => {
   it.skipIf(!hasRecoveryEvidence)('preserves every published image/audio byte and contains no unindexed assets', () => {
     const originals = new Map(originalFiles.map((file: HashedFile) => [file.file, file.sha256]));
+    startupProvenance.assets.forEach((file: HashedFile) => originals.set(`assets/entry/${file.file}`, file.sha256));
+    cursorInsigniaProvenance.frames.forEach((file: HashedFile) =>
+      originals.set(`assets/race/${file.file}`, file.sha256)
+    );
+    originals.set(`assets/cursor/${cursorInsigniaProvenance.cursor.file}`, cursorInsigniaProvenance.cursor.sha256);
+    cargoPodProvenance.files.forEach((file: HashedFile) => originals.set('assets/cargo-pod/' + file.file, file.sha256));
     // The boarding beam cue must match the original alongside the existing media.
     originals.set('assets/transport-beam.mp3', boardingAudioProvenance.sha256);
     // The console publishes the authenticated type 27 submit bitmap derivative.
@@ -106,7 +115,10 @@ describe('descriptive publication layout', () => {
     const sourceOf = new Map(Object.entries(paths).map(([source, target]) => [target, source]));
     const special = provenance.specialLocations;
     [
-      ...special.wormhole.layers.map(({ image, sha256 }: { image: string; sha256: string }) => ({ file: image, sha256 })),
+      ...special.wormhole.layers.map(({ image, sha256 }: { image: string; sha256: string }) => ({
+        file: image,
+        sha256,
+      })),
       { file: special.sound.image, sha256: special.sound.sha256 },
       ...special.generatedImages,
     ].forEach(({ file, sha256 }: HashedFile) => originals.set(sourceOf.get(file)!, sha256));
@@ -182,6 +194,9 @@ describe('descriptive publication layout', () => {
       // start follows the recovered planet position. The archived
       // layout evidence keeps the superseded values.
       starts: current.starts.map(start => {
+        // The archived placement snapshot predates the saved player race.
+        const { raceId: _raceId, ...names } = start.player.identity;
+        start = { ...start, player: { ...start.player, identity: names } } as typeof start;
         const historical = old.starts.find(candidate => candidate.id === start.id)!;
         if (start.id === 'earth-officer')
           return { ...start, npcSpawn: (historical as { npcSpawn?: unknown }).npcSpawn };
@@ -190,17 +205,19 @@ describe('descriptive publication layout', () => {
       }),
       starField: spatial.starField,
       viewport: { ...spatial.viewport, zoom: { ...spatial.viewport.zoom, levels: gameplayZoomLevels } },
-      systems: systems.filter(system => !SPECIAL_SYSTEM_IDS.includes(system.id)).map(system => ({
-        ...system,
-        // Compare Vulcan against the archived provisional planet origin.
-        planet:
-          system.id === 12
-            ? { ...system.planet, placement: old.systems.find(item => item.id === 12)!.planet.placement }
-            : system.planet,
-        stations: system.stations.map(
-          ({ equipmentOffers, commodityMarketSlots, shipOffers, planOffers, ...station }) => station
-        ),
-      })),
+      systems: systems
+        .filter(system => !SPECIAL_SYSTEM_IDS.includes(system.id))
+        .map(system => ({
+          ...system,
+          // Compare Vulcan against the archived provisional planet origin.
+          planet:
+            system.id === 12
+              ? { ...system.planet, placement: old.systems.find(item => item.id === 12)!.planet.placement }
+              : system.planet,
+          stations: system.stations.map(
+            ({ equipmentOffers, commodityMarketSlots, shipOffers, planOffers, ...station }) => station
+          ),
+        })),
       schemaVersion: before.schemaVersion,
       visuals: {
         ...originalVisuals,

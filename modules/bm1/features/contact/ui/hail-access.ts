@@ -1,6 +1,6 @@
 /** Page-1-25841.as:966–985: access follows identity/geometry checks.
  * Selected actors follow their existing branch without a planet standing gate.
- * Training's planetpass is not implemented, so no bypass is supplied. */
+ * A held planet pass bypasses standing alone. */
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
 import type { PlanetContactView, SelectedContactView } from '@engine/ui/contact-view';
 import type { FleetView } from '@engine/ui/fleet-view';
@@ -8,6 +8,7 @@ import type { PlayerSpatialView } from '@engine/ui/player-spatial-view';
 import type { SystemStandingView } from '@engine/ui/system-standing-view';
 import { governmentLabel } from '../../../world/government-names';
 import { isWormholeGenerator } from '../../construction/construction-rules';
+import { hasPlanetPass } from '../../equipment/purchase-rules';
 import { canHailPlanet } from './contact-eligibility';
 
 /** Fleet orders require a live deployment; shared allegiance alone grants no control. */
@@ -27,10 +28,11 @@ export function requestContactHail(
   player: PlayerSpatialView,
   definition: GameModuleDefinition,
   open: (route: 'planet' | 'selected', id: string) => void,
-  refuse: (message: string) => void
+  refuse: (message: string) => void,
+  heldTechnology: readonly (number | null)[] = []
 ): void {
   if (contact.kind === 'planet' && !canHailPlanet(contact, player, definition)) return;
-  if (!canAccessHail(contact, standing)) {
+  if (!canAccessHail(contact, standing, heldTechnology)) {
     if (contact.kind === 'planet') refuse(planetHailRefusal(contact, definition));
     return;
   }
@@ -39,11 +41,13 @@ export function requestContactHail(
 
 export function canAccessHail(
   contact: PlanetContactView | SelectedContactView,
-  standing: SystemStandingView | null
+  standing: SystemStandingView | null,
+  heldTechnology: readonly (number | null)[] = []
 ): boolean {
   // Type 85 is intercepted by the route hail before ordinary contact access.
   if (contact.kind === 'station') return !isWormholeGenerator(contact.definitionId);
   if (contact.kind !== 'planet') return true;
+  if (hasPlanetPass(heldTechnology)) return true;
   return standing?.systemId === contact.systemId && standing.value > 0;
 }
 
