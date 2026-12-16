@@ -1,14 +1,10 @@
 import { useId, useSyncExternalStore } from 'react';
 import type { AudioSettings } from '../../platform/browser/audio-settings';
-import { selectAudioSettings } from './audio-settings-view';
 
 export function AudioSettingsControl({ settings }: { readonly settings: AudioSettings }) {
   const id = useId();
-  const view = useSyncExternalStore(
-    settings.subscribe,
-    () => selectAudioSettings(settings),
-    () => selectAudioSettings(settings)
-  );
+  // Snapshots are immutable and change identity only when a setting changes.
+  const view = useSyncExternalStore(settings.subscribe, settings.getSnapshot, settings.getSnapshot);
   return (
     <fieldset aria-label="Audio settings">
       <legend>Audio</legend>

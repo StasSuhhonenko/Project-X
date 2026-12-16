@@ -5,13 +5,7 @@ import type { StartupSequence } from '../../shell/entry/startup-sequence';
 export function observeStartupAudio(sequence: StartupSequence, sound: SoundPlayer) {
   let requested: string | null | undefined;
   const observe = () => {
-    const phase = sequence.getSnapshot().phase;
-    const next =
-      phase === 'intro' || phase === 'title'
-        ? 'musicintro'
-        : phase === 'menu-fade' || phase === 'menu'
-          ? 'menumusic'
-          : null;
+    const next = musicForPhase(sequence.getSnapshot().phase);
     if (requested === next) return;
     requested = next;
     sound.setMusic(next);
@@ -22,4 +16,11 @@ export function observeStartupAudio(sequence: StartupSequence, sound: SoundPlaye
     unsubscribe();
     sound.setMusic(null);
   };
+}
+
+/** Intro music runs through the title; menu music starts with the menu fade. */
+function musicForPhase(phase: ReturnType<StartupSequence['getSnapshot']>['phase']) {
+  if (phase === 'intro' || phase === 'title') return 'musicintro';
+  if (phase === 'menu-fade' || phase === 'menu') return 'menumusic';
+  return null;
 }

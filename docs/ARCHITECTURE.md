@@ -819,14 +819,19 @@ hold and stops when the terminal replaces the gameplay scene. A module that need
 an earlier stop calls `stopAll()` itself.
 
 The context is created lazily on preload/play/music requests, never during render
-or content validation. Decoding can occur while suspended. Trusted pointerdown or
-keydown resumes it synchronously within the event handler; listeners remain for
-later resume attempts. One-shots before the first trusted gesture are dropped,
-never queued. After that gesture sources may be scheduled while resume is pending.
-Music requested while suspended starts when the context runs. Missing APIs,
-network/decode failures and device failures are cosmetic and cannot gate commands,
-scene preparation, simulation or persistence. Failed URL decodes remain cached for
-the app lifetime rather than being retried on every shot.
+or content validation. Decoding can occur while suspended. Every trusted
+pointerdown, pointerup, touchend or keydown asks a suspended context to resume,
+synchronously within the event handler, with no latch on a pending request:
+browsers grant a mouse press or key activation on the way down but a touch only on
+release, and a press without activation can leave its resume pending. Effects are
+scheduled only on a running context or within a second of such a gesture, so the
+first click is heard; any other effect is dropped, never queued for a burst on a
+later resume. Music requested while suspended starts when the context runs.
+Missing APIs, network/decode failures and device failures are cosmetic and cannot
+gate commands, scene preparation, simulation or persistence. Decode failures and
+unsuccessful responses stay cached as silence for the app lifetime rather than
+being refetched on every shot; a network rejection is forgotten so a later request
+retries.
 
 Scene-bound presentation handles expose catalogue-ID cue lookup, preload, music
 and stopAll without browser objects or simulation access. Hidden scenes are inert.
@@ -837,8 +842,8 @@ music subsequently owned by another scope.
 
 `platform/browser/audio-settings.ts` owns a narrow Zustand preference store.
 Only strict Zod-validated `{volume, muted}` is read/written at browser key
-`project-x.audio-settings.v1`; volume is finite linear gain 0?1 (displayed as
-0?100 percent), with defaults 1/false. Storage restrictions/corruption use defaults
+`project-x.audio-settings.v1`; volume is finite linear gain from 0 to 1 (displayed as
+0 to 100 percent), with defaults 1/false. Storage restrictions/corruption use defaults
 and failed writes retain working in-memory preferences. Muting changes master gain
 without restarting music. Preferences never enter module/game saves. Modules place
 the shared React audioTools control beside their own tools or options; they do not

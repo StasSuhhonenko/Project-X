@@ -15,6 +15,7 @@ import { entryArtworkAssets, entryScene } from './entry-scenes';
 import { startupArtworkAssets } from './startup-content';
 import { StartupPresentation } from './startup-presentation';
 import { createStartupSequence, selectStartupView, type StartupDependencies } from './startup-sequence';
+import '../audio-settings.css';
 import './entry.css';
 import {
   createSessionActivationAudio,
@@ -68,13 +69,17 @@ export function EntryPresentation({
   const options = useMemo(() => suppliedOptions ?? createOptionsController(), [suppliedOptions]);
   const optionsState = useSyncExternalStore(options.subscribe, options.getSnapshot);
   const optionsView = selectOptionsView(optionsState);
+  const soundRef = useRef(sound);
+  soundRef.current = sound;
   const lifetime = useMemo(
     () => ({
       sequence: createStartupSequence(
         {
           now: () => performance.now(),
           prepare: prepareGameplay ?? (() => Promise.resolve()),
-          onReset: () => sound.stopAll(),
+          // Read through a ref: a new sound handle must not rebuild the sequence
+          // and replay the intro.
+          onReset: () => soundRef.current.stopAll(),
           ...(onSourceCursorAttach ? { onSourceCursorAttach } : {}),
         },
         replayIntro ? 'preloader' : 'loading'
@@ -82,7 +87,7 @@ export function EntryPresentation({
       mounted: false,
       started: false,
     }),
-    [prepareGameplay, onSourceCursorAttach, replayIntro, sound]
+    [prepareGameplay, onSourceCursorAttach, replayIntro]
   );
   const { sequence } = lifetime;
   useEffect(() => (revealed ? observeStartupAudio(sequence, sound) : undefined), [sequence, sound, revealed]);
@@ -435,7 +440,7 @@ export function EntryPresentation({
         )}
       </div>
       {view.route === 'options' && (
-        <section className="bm1-browser-saves" aria-label="Browser sound">
+        <section className="bm1-browser-saves bm1-audio-settings" aria-label="Browser sound">
           {audioTools}
         </section>
       )}

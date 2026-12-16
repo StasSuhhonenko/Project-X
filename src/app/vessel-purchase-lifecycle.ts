@@ -30,6 +30,7 @@ import {
   VesselPurchaseIntentSchema,
   type VesselPurchaseIntent,
 } from '../simulation/features/vessel-purchase';
+import { replacedPlayerVessel } from '../simulation/features/vessel-replacement';
 import { selectPlayerEntity, type WorldState } from '../simulation/model/world-state';
 import type { AppStore } from './app-store';
 
@@ -157,11 +158,9 @@ export function createVesselPurchaseLifecycle(
       const source = state.world;
       if (!source || source.status !== 'active') return false;
       const preview = transport(source, gameModule);
-      // Transport keeps firing-channel ownership unless it replaces the vessel.
-      // The reference also distinguishes a same-hull reward refit from an ordinary
-      // transport outcome, without re-running the module's victory policy.
-      if (selectPlayerEntity(preview).armament === selectPlayerEntity(source).armament)
-        return store.getState().transportToSurface();
+      // A Transport that replaces the vessel, including a same-hull reward refit,
+      // goes through the replacement lifecycle; any other outcome commits directly.
+      if (!replacedPlayerVessel(source, preview)) return store.getState().transportToSurface();
       const sessionRevision = state.sessionRevision;
       const systemId = selectPlayerEntity(source).location.systemId;
       const vesselDefinitionId = selectPlayerEntity(preview).definitionId;

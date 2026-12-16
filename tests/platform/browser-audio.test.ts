@@ -101,7 +101,7 @@ describe('shared browser audio', () => {
     await flushAudio();
     expect(f.sources).toHaveLength(0);
     scope.setMusic('/music.wav');
-    f.audio.stopAll();
+    scope.stopAll();
     await flushAudio();
     expect(f.sources).toHaveLength(0);
     cue.play();
@@ -153,6 +153,46 @@ describe('shared browser audio', () => {
     f.audio.dispose();
   });
 
+  it('asks again on the touch release when the press left resume pending', async () => {
+    const f = createTestAudio();
+    f.context.resume.mockImplementationOnce(() => new Promise<void>(() => {}));
+    f.audio.createScope().setMusic('/music.mp3');
+    await flushAudio();
+    f.gesture(true, 'pointerdown');
+    f.gesture(true, 'pointerup');
+    await flushAudio();
+    expect(f.context.resume).toHaveBeenCalledTimes(2);
+    expect(f.context.state).toBe('running');
+    f.audio.dispose();
+  });
+
+  it('drops effects on a context that stays suspended long after the gesture', async () => {
+    const f = createTestAudio();
+    f.context.resume.mockImplementation(() => new Promise<void>(() => {}));
+    const cue = f.audio.createScope().cue('/tone.wav');
+    f.gesture();
+    f.clock.now = 5000;
+    cue.play();
+    await flushAudio();
+    expect(f.sources).toHaveLength(0);
+    f.audio.dispose();
+  });
+
+  it('forgets a network failure so the next play fetches again', async () => {
+    const f = createTestAudio();
+    f.gesture();
+    f.fetch.mockRejectedValueOnce(new Error('offline'));
+    const cue = f.audio.createScope().cue('/tone.wav');
+    cue.play();
+    await flushAudio();
+    expect(f.sources).toHaveLength(0);
+    cue.play();
+    await flushAudio();
+    expect(f.fetch).toHaveBeenCalledTimes(2);
+    expect(f.sources).toHaveLength(1);
+    f.audio.dispose();
+  });
+
   it('also unlocks on a touch release, where mobile browsers grant activation', async () => {
     const f = createTestAudio();
     f.audio.createScope().preload(['/tone.wav']);
@@ -162,23 +202,19 @@ describe('shared browser audio', () => {
     f.audio.dispose();
   });
 
-  it.each(['fetch', 'decode'] as const)(
-    'contains %s failures and caches failure instead of retrying every shot',
-    async failure => {
-      const f = createTestAudio();
-      f.gesture();
-      if (failure === 'fetch') f.fetch.mockRejectedValue(new Error('Offline'));
-      if (failure === 'decode') f.context.decodeAudioData.mockRejectedValue(new Error('Bad media'));
-      const cue = f.audio.createScope().cue('/broken.wav');
-      cue.play();
-      await flushAudio();
-      cue.play();
-      await flushAudio();
-      expect(f.fetch).toHaveBeenCalledOnce();
-      expect(f.sources).toHaveLength(0);
-      f.audio.dispose();
-    }
-  );
+  it('contains decode failures and caches them instead of retrying every shot', async () => {
+    const f = createTestAudio();
+    f.gesture();
+    f.context.decodeAudioData.mockRejectedValue(new Error('Bad media'));
+    const cue = f.audio.createScope().cue('/broken.wav');
+    cue.play();
+    await flushAudio();
+    cue.play();
+    await flushAudio();
+    expect(f.fetch).toHaveBeenCalledOnce();
+    expect(f.sources).toHaveLength(0);
+    f.audio.dispose();
+  });
 
   it('is inert without Web Audio and removes activation listeners before any context exists', () => {
     vi.stubGlobal('AudioContext', undefined);

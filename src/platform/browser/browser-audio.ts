@@ -12,7 +12,6 @@ export interface AudioScope {
 
 export interface BrowserAudio {
   createScope(): AudioScope;
-  stopAll(): void;
   dispose(): void;
 }
 
@@ -20,7 +19,14 @@ interface Dependencies {
   readonly createContext?: () => AudioContext;
   readonly fetch?: typeof fetch;
   readonly activationTarget?: Pick<EventTarget, 'addEventListener' | 'removeEventListener'> | null;
+  /** Milliseconds on a monotonic clock; tests replace it. */
+  readonly now?: () => number;
 }
+
+/** How long after a gesture an effect may be scheduled on a context that is
+ * still resuming. Outside this window a suspended context would hold every
+ * effect and play them all at once when it next resumes. */
+const GESTURE_WINDOW_MS = 1000;
 
 /** Browsers unlock audio only on certain gestures. A touch press unlocks on its
  * release (pointerup/touchend), while a mouse press or key unlocks on the way
@@ -38,7 +44,8 @@ export function createBrowserAudio(settings: AudioSettings, dependencies: Depend
   let master: GainNode | null = null;
   let disposed = false;
   let activated = false;
-  let resuming = false;
+  let lastGestureAt = Number.NEGATIVE_INFINITY;
+  const now = dependencies.now ?? (() => globalThis.performance.now());
   let music: { readonly owner: object; readonly url: string; readonly stop: () => void } | null = null;
 
   const applySettings = () => {
@@ -46,18 +53,15 @@ export function createBrowserAudio(settings: AudioSettings, dependencies: Depend
     const state = settings.getSnapshot();
     master.gain.value = state.muted ? 0 : state.volume;
   };
+  // No latch on a pending resume: a touch press asks without activation and its
+  // promise can stay pending, so the release that does carry activation must be
+  // able to ask again. Resuming is idempotent.
   const resume = () => {
-    if (!activated || !context || disposed || resuming || context.state === 'running') return;
-    resuming = true;
+    if (!activated || !context || disposed || context.state === 'running') return;
     try {
-      void context
-        .resume()
-        .catch(() => {})
-        .finally(() => {
-          resuming = false;
-        });
+      void context.resume().catch(() => {});
     } catch {
-      resuming = false;
+      /* A refused resume can succeed on a later gesture. */
     }
   };
   const ensureContext = () => {
@@ -85,12 +89,16 @@ export function createBrowserAudio(settings: AudioSettings, dependencies: Depend
   const activate: EventListener = event => {
     if (!event.isTrusted || disposed) return;
     activated = true;
+    lastGestureAt = now();
     // Resume in the gesture's call stack, before click handlers request sound.
     resume();
   };
   ACTIVATION_EVENTS.forEach(type => target?.addEventListener(type, activate, true));
   const unsubscribe = settings.subscribe(applySettings);
 
+  /** One shared result per URL. Decode failures and unsuccessful responses stay
+   * cached as silence, so a broken asset is not refetched on every weapon shot;
+   * a network rejection is forgotten so a later request can try again. */
   const load = (url: string): Promise<AudioBuffer | null> => {
     if (disposed) return Promise.resolve(null);
     const existing = cache.get(url);
@@ -99,13 +107,20 @@ export function createBrowserAudio(settings: AudioSettings, dependencies: Depend
     if (!device) return Promise.resolve(null);
     const abort = new AbortController();
     requests.add(abort);
-    const pending = Promise.resolve()
+    const fetchBytes = async () => {
+      try {
+        const response = await fetchAudio(url, { signal: abort.signal });
+        return response.ok ? await response.arrayBuffer() : null;
+      } catch {
+        if (cache.get(url) === pending) cache.delete(url);
+        return null;
+      }
+    };
+    const pending: Promise<AudioBuffer | null> = Promise.resolve()
       .then(async () => {
         if (disposed) return null;
-        const response = await fetchAudio(url, { signal: abort.signal });
-        if (!response.ok || disposed) return null;
-        const bytes = await response.arrayBuffer();
-        if (disposed) return null;
+        const bytes = await fetchBytes();
+        if (!bytes || disposed) return null;
         const buffer = await device.decodeAudioData(bytes);
         return disposed ? null : buffer;
       })
@@ -114,6 +129,9 @@ export function createBrowserAudio(settings: AudioSettings, dependencies: Depend
     cache.set(url, pending);
     return pending;
   };
+  /** Effects need audible output now: a running context, or a gesture that has
+   * just asked a suspended one to resume. Otherwise they are dropped. */
+  const canStartEffect = () => context?.state === 'running' || (activated && now() - lastGestureAt < GESTURE_WINDOW_MS);
 
   const stopMusic = () => {
     const prior = music;
@@ -150,11 +168,9 @@ export function createBrowserAudio(settings: AudioSettings, dependencies: Depend
         };
         const play = () => {
           if (!live()) return;
-          // Pre-gesture effects are discarded, never saved for a later burst.
-          if (!loop && !activated) {
-            ensureContext();
-            return;
-          }
+          // Effects that cannot be heard now are dropped, never saved for a later burst.
+          ensureContext();
+          if (!loop && !canStartEffect()) return;
           const expected = revision;
           const scopeGeneration = generation;
           void load(url).then(buffer => {
@@ -235,7 +251,6 @@ export function createBrowserAudio(settings: AudioSettings, dependencies: Depend
       if (!disposed) scopes.add(scope);
       return scope;
     },
-    stopAll: () => scopes.forEach(scope => scope.stopAll()),
     dispose: () => {
       if (disposed) return;
       disposed = true;

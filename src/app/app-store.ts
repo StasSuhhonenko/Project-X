@@ -64,6 +64,7 @@ import { beginPlayerRepair, cancelPlayerRepair } from '../simulation/features/re
 import { initializeSystemVisit } from '../simulation/features/system-visit';
 import { submitTextCommand } from '../simulation/features/text-command';
 import { transport } from '../simulation/features/transport';
+import { replacedPlayerVessel } from '../simulation/features/vessel-replacement';
 import {
   isVesselPurchaseIntentCurrent,
   purchaseVessel,
@@ -242,9 +243,11 @@ export function createAppStore(gameModule: GameModule, options: AppStoreOptions 
     if (!before || !get().activeStartId) return null;
     const after = transport(before, gameModule);
     if (after === before) return null;
+    // A refit commit must still replace the vessel with the previewed hull;
+    // otherwise the caller reports that Transport has changed.
     if (
       expectedVesselDefinitionId !== undefined &&
-      selectPlayerEntity(after).definitionId !== expectedVesselDefinitionId
+      (!replacedPlayerVessel(before, after) || selectPlayerEntity(after).definitionId !== expectedVesselDefinitionId)
     )
       return null;
     assertSaveable(after, get().activeStartId!, gameModule);

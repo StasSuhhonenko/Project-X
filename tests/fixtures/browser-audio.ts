@@ -43,20 +43,14 @@ export function createTestAudio() {
   const createContext = vi.fn(() => context as unknown as AudioContext);
   const fetch = vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(4) }) as Response);
   const settings = createAudioSettings(null);
-  const audio = createBrowserAudio(settings, { createContext, fetch, activationTarget: target });
+  const clock = { now: 0 };
+  const audio = createBrowserAudio(settings, { createContext, fetch, activationTarget: target, now: () => clock.now });
   const gesture = (trusted = true, type = 'pointerdown') => listeners.get(type)?.({ isTrusted: trusted } as Event);
-  return { audio, context, sources, gain, settings, target, createContext, fetch, gesture };
+  return { audio, context, sources, gain, settings, target, createContext, fetch, gesture, clock };
 }
 
 export async function flushAudio() {
-  // Fetch, arrayBuffer and decode are separate asynchronous browser boundaries.
-  await Promise.resolve();
-  await Promise.resolve();
-  await Promise.resolve();
-  await Promise.resolve();
-  await Promise.resolve();
-  await Promise.resolve();
-  await Promise.resolve();
-  await Promise.resolve();
-  await Promise.resolve();
+  // Fetch, arrayBuffer and decode are separate asynchronous browser boundaries,
+  // each several promise hops deep; settle them all.
+  for (let hop = 0; hop < 20; hop += 1) await Promise.resolve();
 }

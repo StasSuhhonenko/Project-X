@@ -17,7 +17,7 @@ export function createSceneSound(audio: BrowserAudio | undefined, sounds: Readon
     };
     return Object.freeze({ play: () => current().play(), stop: () => current().stop() });
   };
-  const resolve = (id: string) => (Object.hasOwn(sounds, id) ? `/game/${sounds[id]}` : null);
+  const resolve = (id: string) => (Object.hasOwn(sounds, id) ? assetUrl(sounds[id]) : null);
   const player: SoundPlayer = Object.freeze({
     cue: (id: string) => cue(resolve(id)),
     preload: (ids: readonly string[]) => scope?.preload(ids.map(resolve).filter((url): url is string => url !== null)),
@@ -26,7 +26,8 @@ export function createSceneSound(audio: BrowserAudio | undefined, sounds: Readon
   });
   return Object.freeze({
     player,
-    cue,
+    /** A cue for a module asset path, such as the definition's travel sound. */
+    assetCue: (path: string | undefined) => cue(assetUrl(path)),
     activate: () => {
       scope ??= audio?.createScope() ?? null;
     },
@@ -36,4 +37,9 @@ export function createSceneSound(audio: BrowserAudio | undefined, sounds: Readon
       cues.clear();
     },
   });
+}
+
+/** Module assets are served under /game/; this is the one place audio builds it. */
+function assetUrl(path: string | undefined): string | null {
+  return path ? `/game/${path}` : null;
 }

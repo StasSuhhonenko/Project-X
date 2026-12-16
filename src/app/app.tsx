@@ -491,7 +491,7 @@ function GameScene({
         travelOptions,
         resetInput,
         scenes,
-        sceneSound.cue(gameModule.definition.audio?.travel ? `/game/${gameModule.definition.audio.travel}` : null)
+        sceneSound.assetCue(gameModule.definition.audio?.travel)
       ),
     [store, gameModule, travelOptions, resetInput, scenes, sceneSound]
   );
@@ -691,9 +691,7 @@ function GameScene({
         sessionRevision,
         typeof viewKey === 'number' ? viewKey : null,
         () =>
-          moduleSound.cue(
-            gameModule.definition.audio?.communication ? `/game/${gameModule.definition.audio.communication}` : null
-          ),
+          moduleSound.assetCue(gameModule.definition.audio?.communication),
         travelLifecycle.isBusy
       ),
     [store, sessionRevision, viewKey, gameModule, travelLifecycle, moduleSound]

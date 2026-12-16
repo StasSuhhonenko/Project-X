@@ -73,3 +73,18 @@ export function replacePlayerVessel(world: WorldState, gameModule: GameModule, i
     ),
   });
 }
+
+/**
+ * True when a command between ticks, such as Transport, replaced the player's
+ * vessel on its way from `before` to `after`.
+ *
+ * Contract: between ticks, only `replacePlayerVessel` gives the player a new
+ * firing-channel (`armament`) object; every other command carries the existing
+ * object over. Identity therefore also catches a same-hull refit, which keeps the
+ * hull ID. Ticks do rebuild `armament` (weapon cooldowns count down), so never
+ * compare worlds a tick apart. Keep the contract when adding commands that touch
+ * the player: rebuild `armament` only through `replacePlayerVessel`.
+ */
+export function replacedPlayerVessel(before: WorldState, after: WorldState): boolean {
+  return selectPlayerEntity(after).armament !== selectPlayerEntity(before).armament;
+}

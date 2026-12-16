@@ -173,6 +173,30 @@ it('handles cloak on/off and pulses from accepted channel history without effect
   expect(f.played).toHaveLength(2);
 });
 
+it('stays silent when a rolled-back replacement republishes an older shot in the same tick', () => {
+  const f = fixture();
+  const reset = { shotSequence: 0, resolvedShotSequence: 0, lastAcceptedShot: null };
+  f.updatePlayer(player => ({ ...player, armament: { ...player.armament, weaponDefinitionId: 22, ...reset } }));
+  f.updatePlayer(
+    player => ({
+      ...player,
+      armament: {
+        ...player.armament,
+        shotSequence: 1,
+        resolvedShotSequence: 1,
+        lastAcceptedShot: { sequence: 1, weaponDefinitionId: 22, targetEntityId: null, tick: f.world().tick + 1 },
+      },
+    }),
+    true
+  );
+  const fired = f.world();
+  expect(f.played).toEqual(['cloak']);
+  // The replacement resets the channel; the rollback restores the fired world.
+  f.updatePlayer(player => ({ ...player, armament: { ...player.armament, ...reset } }));
+  f.publish(fired);
+  expect(f.played).toEqual(['cloak']);
+});
+
 it('observes new projectile IDs for every emitter once and uses the fedpulse binding quirk', () => {
   const f = fixture();
   const current = selectPlayerEntity(f.world());

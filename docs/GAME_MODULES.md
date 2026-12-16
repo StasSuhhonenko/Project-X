@@ -726,9 +726,9 @@ saved history. The host keeps gameplay's scope through a module-declared death
 hold and disposes it when terminal presentation replaces the scene.
 
 A context may be created/decode while suspended on the first preload/play/music
-request. Trusted pointerdown/pointerup/keydown/touchend resumes it. One-shots requested before any
-trusted gesture are dropped; after a gesture they may be scheduled while resume
-is pending. Suspended music becomes audible on resume. Infinite music looping is
+request. Trusted pointerdown/pointerup/keydown/touchend resumes it (touch unlocks
+on release). Effects play only on a running context or just after such a gesture;
+others are dropped, never queued. Suspended music becomes audible on resume. Infinite music looping is
 an accepted approximation of finite 999-repeat source loops. Missing APIs, device,
 fetch or decode failure produce silence. Browser volume/mute preferences persist
 outside game saves and apply to all playback through one master gain.

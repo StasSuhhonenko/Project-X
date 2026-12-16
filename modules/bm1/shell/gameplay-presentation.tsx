@@ -73,6 +73,7 @@ import { createTransportInput, fleetInputCode, panelInputCode } from './transpor
 import { createLocalRouteAudio } from './viewport/local-route-audio';
 import { useFullscreen } from './viewport/use-fullscreen';
 import { ViewportPresentation } from './viewport/viewport-presentation';
+import './audio-settings.css';
 import './hud/hud.css';
 import type { SessionActivationAudio } from '../features/audio/session-activation-audio';
 import { soundContent, type SoundId } from '../features/audio/sound-content';
@@ -245,8 +246,16 @@ export function GameplayPresentation({
   useEffect(() => {
     if (!worldActivation || selectionSound.current === worldActivation.sequence) return;
     selectionSound.current = worldActivation.sequence;
-    if (worldActivation.kind !== 'planet' && (!worldPublicationSource || worldActivation.selectedBefore))
-      playSound('comp1');
+    if (worldActivation.kind === 'planet') return;
+    // Clicking an already-selected ship or station hails it, and the source
+    // starts the hail sound on that click whatever the hail's outcome; the H key
+    // reaches the same hail silently. A first click selects with comp1, which
+    // the world observer plays when a publication source exists.
+    if (worldActivation.selectedBefore) {
+      playSound('comm');
+      return;
+    }
+    if (!worldPublicationSource) playSound('comp1');
   }, [worldActivation, worldPublicationSource, playSound]);
   const hudIntents = useMemo(
     () => ({
@@ -1064,13 +1073,14 @@ export function GameplayPresentation({
             }
             if (!fleetManagement || !fleetManagementController.open(station.id, fleetManagement)) return false;
             playLocalCommunicationCue();
-            playSound('comm');
             return true;
           },
-          onOpenHailedContact: () => {
+          onOpenHailedContact: kind => {
             closeFleetManagement();
             playLocalCommunicationCue();
-            playSound('comm');
+            // An answered planet hail starts its own hail sound; ship and station
+            // hail sounds belong to the click on the selected contact.
+            if (kind === 'planet') playSound('comm');
           },
           selectedContact,
           playerSpatial,
@@ -1228,7 +1238,9 @@ export function GameplayPresentation({
       >
         <button onClick={() => controller.hideTools()}>Close game tools</button>
         <button onClick={onReturnToMenu}>Return to menu</button>
-        <section aria-label="Browser sound">{audioTools}</section>
+        <section className="bm1-audio-settings" aria-label="Browser sound">
+          {audioTools}
+        </section>
         {saveTools}
       </section>
     </main>

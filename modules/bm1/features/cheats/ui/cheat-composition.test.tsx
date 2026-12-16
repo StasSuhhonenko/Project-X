@@ -615,7 +615,7 @@ describe('Report communication attachment', () => {
     expect(h.panel('fleet-management').props.active).toBe(true);
     expect(contact().available).toBe(true);
     expect(contact().replacedByCommunication).toBe(true);
-    expect(h.audio.played.mock.calls).toEqual([['comp3'], ['comm']]);
+    expect(h.audio.played.mock.calls).toEqual([['comp3']]);
     const hint = 'Send ship to designated system...';
     management().onHint(hint);
     h.render();
@@ -641,16 +641,28 @@ describe('Report communication attachment', () => {
     });
     h.render();
     expect(management().controller.getSnapshot().attachment?.stationEntityId).toBe(station.id);
-    expect(h.audio.played.mock.calls).toEqual([['comp3'], ['comm']]);
+    expect(h.audio.played.mock.calls).toEqual([['comp3']]);
     expect(contact().onHailStation?.({ ...station, id: 'entity-22' })).toBe(true);
     h.render();
-    expect(h.audio.played.mock.calls).toEqual([['comp3'], ['comm'], ['comp3'], ['comm']]);
+    expect(h.audio.played.mock.calls).toEqual([['comp3'], ['comp3']]);
     management().controller.release('exit', fleetManagement);
     h.render();
     expect(h.panel('fleet-management').props.active).toBe(false);
     expect(h.props.selectedContact?.id).toBe('entity-22');
     expect(h.key('q', true).defaultPrevented).toBe(false);
     expect(h.props.onClearTarget).not.toHaveBeenCalled();
+  });
+
+  it('starts the hail sound on a click at an already-selected contact, without the selection beep', () => {
+    const h = setup();
+    Object.assign(h.props, {
+      selectedContact: station,
+      worldActivation: { kind: 'station', id: station.id, sequence: 1, selectedBefore: true },
+    });
+    h.render();
+    expect(h.audio.played.mock.calls).toEqual([['comm']]);
+    h.render();
+    expect(h.audio.played.mock.calls).toEqual([['comm']]);
   });
 
   it('replaces type 25 on successful ordinary contact, station loss, pending-site scan and authoritative report', () => {
@@ -664,7 +676,7 @@ describe('Report communication attachment', () => {
       expect(h.panel('fleet-management').props.active).toBe(true);
     };
     attach();
-    contact().onOpenHailedContact?.();
+    contact().onOpenHailedContact?.('station');
     h.render();
     expect(h.panel('fleet-management').props.active).toBe(false);
     attach();

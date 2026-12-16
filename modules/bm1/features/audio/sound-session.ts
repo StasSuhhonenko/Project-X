@@ -72,6 +72,9 @@ export function createSoundSession(
         if (id) play(id);
       });
 
+    // Shots are accepted only inside a tick. A same-tick publication can be a
+    // rollback to an earlier world whose last shot would otherwise look new.
+    if (world.tick === before.tick) return;
     const oldChannels = equipmentArmaments(previous);
     equipmentArmaments(current).forEach((channel, index) => {
       const old = oldChannels[index];
