@@ -1,13 +1,11 @@
 ﻿import type { LocalRouteObjectFacts } from '@engine/features/travel/local-route-rules';
-import { createBrowserAudioCue } from '@engine/platform/browser/browser-audio-cue';
-import { specialLocationArt } from '../../features/travel/local-travel-content';
-import { runtimeAssetUrl } from '../artwork/runtime-assets';
+import type { AudioCue } from '@engine/ui/sound-player';
 
 /** A restored opening sequence is a baseline, never a request to replay sound. */
 export function createLocalRouteAudio(
   initial: readonly LocalRouteObjectFacts[] | null | undefined,
   initialVisit: string | null,
-  cue = createBrowserAudioCue(runtimeAssetUrl(specialLocationArt.wormhole.openingSound))
+  cue: AudioCue
 ) {
   const sequences = (objects: typeof initial) =>
     new Map(objects?.map(({ object }) => [object.id, object.openingSequence]));

@@ -1,0 +1,31 @@
+import { expect, it, vi } from 'vitest';
+import { createStartupSequence } from '../../shell/entry/startup-sequence';
+import { createFakeSoundPlayer } from '../../tests/fake-sound-player';
+import { observeStartupAudio } from './startup-audio';
+
+it('retains intro through title, stops at synchronous reset, and keeps menu music across animation frames', async () => {
+  let now = 0;
+  const audio = createFakeSoundPlayer();
+  const sequence = createStartupSequence({ now: () => now, prepare: async () => {}, onReset: audio.sound.stopAll });
+  const dispose = observeStartupAudio(sequence, audio.sound);
+  sequence.artworkReady();
+  await vi.waitFor(() => expect(sequence.getSnapshot().progress).toBe(1));
+  sequence.skip();
+  expect(audio.sound.setMusic).toHaveBeenLastCalledWith('musicintro');
+  expect(audio.sound.setMusic).toHaveBeenCalledTimes(2);
+  now = 4000;
+  sequence.advance();
+  expect(sequence.getSnapshot().phase).toBe('menu-fade');
+  expect(audio.sound.stopAll).toHaveBeenCalledOnce();
+  expect(audio.sound.setMusic).toHaveBeenLastCalledWith('menumusic');
+  now += 1000;
+  sequence.advance();
+  sequence.advance();
+  expect(audio.sound.setMusic).toHaveBeenCalledTimes(4);
+  sequence.returnToMenu();
+  expect(audio.sound.stopAll).toHaveBeenCalledTimes(2);
+  expect(audio.sound.setMusic).toHaveBeenLastCalledWith('menumusic');
+  dispose();
+  expect(audio.sound.setMusic).toHaveBeenLastCalledWith(null);
+  sequence.dispose();
+});

@@ -6,6 +6,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GameModuleSchema } from '@engine/content/schemas/game-module';
 import pack from '../../public/game/module.json';
+import { createFakeSoundPlayer } from '../../tests/fake-sound-player';
+import { createOptionsController } from '../options/options-controller';
 import { EntryPresentation } from './entry-presentation';
 import type { StartupDependencies } from './startup-sequence';
 
@@ -26,6 +28,9 @@ afterEach(async () => {
 });
 
 function fixture() {
+  const options = createOptionsController();
+  const audio = createFakeSoundPlayer();
+  const sound = audio.sound;
   const document = new DOMImplementation().createDocument('http://www.w3.org/1999/xhtml', 'main', null);
   const host = document.documentElement;
   const createElement = document.createElement.bind(document);
@@ -68,6 +73,25 @@ function fixture() {
     elements,
     stage,
     snapshots,
+    options,
+    audio,
+    activate: async (offset: number, key?: string) => {
+      const element = elements().find(element => element.getAttribute('data-source-control') === String(offset))!;
+      const record = element as unknown as Record<string, unknown>;
+      const props = record[Object.keys(record).find(key => key.startsWith('__reactProps'))!] as Record<
+        string,
+        (event: unknown) => void
+      >;
+      await act(async () => {
+        if (key) {
+          const event = { key, repeat: false, shiftKey: false, preventDefault() {} };
+          props.onKeyDown!(event);
+          props.onKeyUp!(event);
+          return;
+        }
+        props.onClick!({ shiftKey: false });
+      });
+    },
     render: async (prepare: StartupDependencies['prepare'], replayIntro = true, strict = false) => {
       const entry = (
         <Profiler
@@ -80,6 +104,10 @@ function fixture() {
             definition={definition}
             onStart={() => {}}
             saveTools={null}
+            audioTools={<button>Mute browser sound</button>}
+            sound={sound}
+            options={options}
+            onSourceCursorAttach={options.sourceCursorAttached}
             prepareGameplay={prepare}
             replayIntro={replayIntro}
           />
@@ -101,6 +129,107 @@ function fixture() {
 }
 
 describe('mounted entry startup', () => {
+  it('keeps menu music across subroutes and sounds only the authored entry releases', async () => {
+    const f = fixture();
+    await f.render(async () => {}, false, true);
+    await f.tick(847);
+    const menuRequests = () =>
+      (f.audio.sound.setMusic as ReturnType<typeof vi.fn>).mock.calls.filter(([id]) => id === 'menumusic');
+    const initialMusic = menuRequests().length;
+    await f.activate(19306);
+    await f.activate(23310);
+    await f.activate(20239);
+    await f.activate(37628);
+    await f.activate(21657);
+    await f.activate(19467);
+    expect(f.audio.played.mock.calls).toEqual([['comp1'], ['comp2'], ['comp3'], ['comp2'], ['comp1'], ['comp1']]);
+    await f.activate(3738);
+    await f.activate(4129);
+    await f.activate(5525);
+    await f.activate(3069);
+    await f.activate(7973);
+    expect(f.audio.played).toHaveBeenCalledTimes(6);
+    expect(menuRequests()).toHaveLength(initialMusic);
+    const stops = (f.audio.sound.stopAll as ReturnType<typeof vi.fn>).mock.calls.length;
+    await f.activate(2766);
+    expect(f.audio.sound.stopAll).toHaveBeenCalledTimes(stops + 1);
+    expect(f.audio.played).not.toHaveBeenCalledWith('comm1');
+    expect(menuRequests()).toHaveLength(initialMusic + 1);
+  });
+  it('composes simultaneous toggle ink, retains captions across Keys and reattaches on Options Return', async () => {
+    const f = fixture();
+    await f.render(async () => {}, false);
+    await f.tick(847);
+    await f.activate(19467);
+    const glyphs = () =>
+      f
+        .elements()
+        .filter(element => element.hasAttribute('data-option-glyph'))
+        .map(element => element.getAttribute('data-option-glyph'));
+    expect(glyphs()).toEqual(['background']);
+    await f.activate(3738);
+    await f.activate(4129, 'Enter');
+    await f.activate(5525, ' ');
+    expect(glyphs()).toEqual(['cursor', 'quality']);
+    expect(f.options.getSnapshot()).toMatchObject({
+      backgroundVisible: false,
+      cursorAttached: false,
+      quality: 'medium',
+    });
+    await f.activate(3069);
+    await f.activate(7973);
+    expect(glyphs()).toEqual(['cursor', 'quality']);
+    const sound = f.elements().find(element => element.getAttribute('aria-label') === 'Browser sound')!;
+    expect(sound.parentNode?.nodeName).toBe('main');
+    expect(sound.textContent).toContain('Mute browser sound');
+    expect(
+      f
+        .elements()
+        .find(element => element.getAttribute('data-source-control') === '4625')
+        ?.getAttribute('aria-disabled')
+    ).toBe('true');
+    await f.activate(2766);
+    expect(f.options.getSnapshot()).toMatchObject({
+      backgroundVisible: false,
+      cursorCaption: 'X',
+      cursorAttached: true,
+    });
+  });
+
+  it('draws all eight combinations using the original independent receivers', async () => {
+    const f = fixture();
+    await f.render(async () => {}, false);
+    await f.tick(847);
+    await f.activate(19467);
+    for (const [background, cursor, quality] of [
+      ['', '', ''],
+      ['X', '', ''],
+      ['X', 'X', ''],
+      ['', 'X', ''],
+      ['', 'X', 'X'],
+      ['X', 'X', 'X'],
+      ['X', '', 'X'],
+      ['', '', 'X'],
+    ]) {
+      // The order walks adjacent combinations, exercising composition rather
+      // than replacing one whole Options plane with a single-toggle fixture.
+      const expected = { background, cursor, quality };
+      for (const [option, offset] of [
+        ['background', 3738],
+        ['cursor', 4129],
+        ['quality', 5525],
+      ] as const) {
+        const element = f.elements().find(element => element.getAttribute('data-source-control') === String(offset))!;
+        if ((element.getAttribute('aria-pressed') === 'true') !== (expected[option] === 'X')) await f.activate(offset);
+      }
+      expect(
+        f
+          .elements()
+          .filter(element => element.hasAttribute('data-option-glyph'))
+          .map(element => element.getAttribute('data-option-glyph'))
+      ).toEqual(Object.keys(expected).filter(key => expected[key as keyof typeof expected] === 'X'));
+    }
+  });
   it('initialises a ready return on loading without rendering a download indicator', async () => {
     const f = fixture();
     await f.render(async () => {}, false);

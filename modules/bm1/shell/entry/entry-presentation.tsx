@@ -2,19 +2,27 @@
  * browser saves; this component owns only route/selection and authored ink.
  * Source-only mechanics remain visibly unavailable until their owning commands
  * exist. SVG planes are reviewed local assets, not interpreted recovery data. */
-import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import type { EntryPresentationProps } from '@engine/ui/entry-presentation';
+import type { SoundId } from '../../features/audio/sound-content';
+import { useArtwork } from '../artwork/use-artwork';
+import { SourceControl } from '../source-control';
 import { EditableSourceInput, hasUnsupportedSourceGlyph } from './editable-source-input';
 import { createEditableStartController, editableStartFields, type EditableStartDraft } from './editable-start';
 import { entryAsset, entryContent, type EntryControl } from './entry-content';
 import { createEntryController, entryStartRequest } from './entry-controller';
 import { entryArtworkAssets, entryScene } from './entry-scenes';
-import { SourceControl } from '../source-control';
-import { useArtwork } from '../artwork/use-artwork';
 import { startupArtworkAssets } from './startup-content';
-import { createStartupSequence, selectStartupView, type StartupDependencies } from './startup-sequence';
 import { StartupPresentation } from './startup-presentation';
+import { createStartupSequence, selectStartupView, type StartupDependencies } from './startup-sequence';
 import './entry.css';
+import {
+  createSessionActivationAudio,
+  type SessionActivationAudio,
+} from '../../features/audio/session-activation-audio';
+import { observeStartupAudio } from '../../features/audio/startup-audio';
+import { createOptionsController, type Option, type OptionsController } from '../options/options-controller';
+import { selectOptionsView } from '../options/options-view';
 
 const menuRoutes = { menu1: 'start', menu2: 'instructions', menu3: 'saved', menu4: 'options' } as const;
 const menuLabels = { menu1: 'New Game', menu2: 'Instructions', menu3: 'Play Saved', menu4: 'Options' } as const;
@@ -24,23 +32,49 @@ const preparedEntryAssets = [...entryArtworkAssets(), ...startupArtworkAssets];
 
 export function EntryPresentation({
   definition,
+  sound,
+  revealed = true,
+  worldPublicationSource,
   onStart,
   saveTools,
+  audioTools,
   onPrepared,
   prepareGameplay,
   replayIntro = true,
   onSourceCursorAttach,
+  options: suppliedOptions,
+  activationAudio: suppliedActivationAudio,
 }: EntryPresentationProps & {
   readonly prepareGameplay?: StartupDependencies['prepare'];
   readonly replayIntro?: boolean;
   readonly onSourceCursorAttach?: () => void;
+  readonly options?: OptionsController;
+  readonly activationAudio?: SessionActivationAudio;
 }) {
+  const playEntryCue = useCallback(
+    (id: SoundId) => {
+      if (revealed) sound.cue(id).play();
+    },
+    [sound, revealed]
+  );
+  const activationAudio = useMemo(
+    () => suppliedActivationAudio ?? createSessionActivationAudio(),
+    [suppliedActivationAudio]
+  );
+  useEffect(
+    () => (worldPublicationSource ? activationAudio.observe(worldPublicationSource, sound) : undefined),
+    [activationAudio, worldPublicationSource, sound]
+  );
+  const options = useMemo(() => suppliedOptions ?? createOptionsController(), [suppliedOptions]);
+  const optionsState = useSyncExternalStore(options.subscribe, options.getSnapshot);
+  const optionsView = selectOptionsView(optionsState);
   const lifetime = useMemo(
     () => ({
       sequence: createStartupSequence(
         {
           now: () => performance.now(),
           prepare: prepareGameplay ?? (() => Promise.resolve()),
+          onReset: () => sound.stopAll(),
           ...(onSourceCursorAttach ? { onSourceCursorAttach } : {}),
         },
         replayIntro ? 'preloader' : 'loading'
@@ -48,9 +82,10 @@ export function EntryPresentation({
       mounted: false,
       started: false,
     }),
-    [prepareGameplay, onSourceCursorAttach, replayIntro]
+    [prepareGameplay, onSourceCursorAttach, replayIntro, sound]
   );
   const { sequence } = lifetime;
+  useEffect(() => (revealed ? observeStartupAudio(sequence, sound) : undefined), [sequence, sound, revealed]);
   const startup = useSyncExternalStore(sequence.subscribe, sequence.getSnapshot);
   const artwork = useArtwork(preparedEntryAssets);
   const assetStatus = artwork.ready;
@@ -114,16 +149,47 @@ export function EntryPresentation({
 
   const action = (
     control: EntryControl
-  ): { label: string; activate?: (release: { readonly shiftKey: boolean }) => void; disabled?: boolean } => {
+  ): {
+    label: string;
+    activate?: (release: { readonly shiftKey: boolean }) => void;
+    disabled?: boolean;
+    selected?: boolean;
+  } => {
     if (view.route === 'menu') {
       const name = Object.keys(menuRoutes).find(name => name === control.name) as keyof typeof menuRoutes | undefined;
       if (!name) throw new Error('Unrecognized reviewed main menu control');
-      return { label: menuLabels[name], activate: () => controller.open(menuRoutes[name]) };
+      return {
+        label: menuLabels[name],
+        activate: () => {
+          playEntryCue('comp1');
+          controller.open(menuRoutes[name]);
+        },
+      };
     }
     if ([2766, 7973, 12398, 21657, 37628].includes(control.scriptOffset))
-      return { label: 'Return', activate: returnToMenu };
+      return {
+        label: 'Return',
+        activate: () => {
+          if (control.scriptOffset === 21657) playEntryCue('comp1');
+          if (control.scriptOffset === 37628) playEntryCue('comp2');
+          returnToMenu();
+        },
+      };
     if (view.route === 'options' && control.scriptOffset === 3069)
       return { label: 'Keys', activate: () => controller.open('keys') };
+    if (view.route === 'options') {
+      const option = ({ 3738: 'background', 4129: 'cursor', 5525: 'quality' } as const)[
+        control.scriptOffset as 3738 | 4129 | 5525
+      ];
+      if (option) {
+        const label = {
+          background: 'Background graphics on',
+          cursor: 'Show normal cursor',
+          quality: 'Medium graphic quality',
+        }[option];
+        return { label, selected: optionsView[option] === 'X', activate: () => options.toggle(option) };
+      }
+    }
     if (view.route === 'start' && control.scriptOffset === 21929)
       return {
         label: 'Non-Aligned Humanoid',
@@ -200,6 +266,7 @@ export function EntryPresentation({
         activate: () => {
           drafts.preview(view.selection);
           controller.preview();
+          playEntryCue('comp3');
         },
       };
     if (view.route === 'preview' && control.scriptOffset === 36965) {
@@ -209,7 +276,7 @@ export function EntryPresentation({
         label: 'Engage',
         disabled: !available,
         activate: () => {
-          if (available) onStart(startId, drafts.identity());
+          if (available) activationAudio.start(sound, () => onStart(startId, drafts.identity()));
         },
       };
     }
@@ -251,7 +318,9 @@ export function EntryPresentation({
         data-entry-route={startup.phase === 'menu' ? view.route : undefined}
         data-entry-selection={view.selection}
         data-startup-phase={startup.phase}
-        aria-busy={assetStatus !== 'failed' && !startup.failed && (assetStatus === 'loading' || startup.phase === 'loading')}
+        aria-busy={
+          assetStatus !== 'failed' && !startup.failed && (assetStatus === 'loading' || startup.phase === 'loading')
+        }
         inert={startup.phase === 'menu-fade'}
       >
         {assetStatus === 'ready' && (startup.phase === 'menu' || startup.phase === 'menu-fade') && (
@@ -265,7 +334,22 @@ export function EntryPresentation({
             style={{ opacity: selectStartupView(startup).menuAlpha }}
           >
             <image href={entryAsset(file)} width="600" height="450" className="bm1-source-ink" />
-            {startup.phase === 'menu' && plane &&
+            {view.route === 'options' &&
+              (['background', 'cursor', 'quality'] as const).map(
+                (option: Option) =>
+                  optionsView[option] === 'X' && (
+                    <image
+                      key={option}
+                      data-option-glyph={option}
+                      href={entryAsset(entryContent.options[option].file)}
+                      width="600"
+                      height="450"
+                      className="bm1-source-ink"
+                    />
+                  )
+              )}
+            {startup.phase === 'menu' &&
+              plane &&
               [...plane.controls]
                 .sort((a, b) => a.depth - b.depth)
                 .map(control => {
@@ -275,8 +359,17 @@ export function EntryPresentation({
                       key={control.scriptOffset}
                       control={control}
                       label={target.label}
-                      {...(target.activate ? { onActivate: target.activate } : {})}
+                      {...(target.activate
+                        ? {
+                            onActivate: release => {
+                              target.activate?.(release);
+                              if ([21929, 23310, 25043, 26585, 27982, 29457, 31255].includes(control.scriptOffset))
+                                playEntryCue('comp2');
+                            },
+                          }
+                        : {})}
                       disabled={target.disabled ?? false}
+                      {...(target.selected !== undefined ? { selected: target.selected } : {})}
                     />
                   );
                 })}
@@ -315,13 +408,21 @@ export function EntryPresentation({
                   control={control}
                   label={control.scriptOffset === 759 ? 'Main Menu' : 'Next instruction page'}
                   disabled={control.scriptOffset !== 759}
-                  {...(control.scriptOffset === 759 ? { onActivate: controller.return } : {})}
+                  {...(control.scriptOffset === 759
+                    ? {
+                        onActivate: () => {
+                          playEntryCue('comp1');
+                          controller.return();
+                        },
+                      }
+                    : {})}
                 />
               ))}
           </svg>
         )}
-        {assetStatus !== 'failed' && (startup.phase !== 'preloader' || assetStatus === 'loading') &&
-          <StartupPresentation sequence={sequence} />}
+        {assetStatus !== 'failed' && (startup.phase !== 'preloader' || assetStatus === 'loading') && (
+          <StartupPresentation sequence={sequence} />
+        )}
         {assetStatus === 'failed' && (
           <div className="bm1-asset-notice" role="alert">
             Menu artwork could not be loaded. <button onClick={artwork.retry}>Retry</button>
@@ -334,8 +435,14 @@ export function EntryPresentation({
         )}
       </div>
       {view.route === 'options' && (
+        <section className="bm1-browser-saves" aria-label="Browser sound">
+          {audioTools}
+        </section>
+      )}
+      {view.route === 'options' && (
         <p className="bm1-entry-note">
-          Display settings and plug-ins are not yet available. Keys shows the original reference controls.
+          Plug-ins are unavailable. Graphic quality records the original setting; browser rendering uses the same
+          quality. Keys shows the original reference controls.
         </p>
       )}
       {view.route === 'keys' && (

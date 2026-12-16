@@ -9,6 +9,7 @@ import { App } from '../../src/app/app';
 import { createAppStore } from '../../src/app/app-store';
 import { AppStoreProvider } from '../../src/app/app-store-context';
 import { GameSceneErrorBoundary } from '../../src/app/game-scene-error-boundary';
+import { createSceneSound } from '../../src/app/scene-sound';
 import { createGameModule } from '../../src/content/game-module';
 import { selectPlayerEntity } from '../../src/simulation/model/world-state';
 import { selectPlanetContactView, selectSelectedContactView } from '../../src/ui/contact-view';
@@ -122,6 +123,9 @@ describe('selected gameplay presentation', () => {
       'spatialHint',
       'presentedFrameSource',
       'actorDeathSource',
+      'worldPublicationSource',
+      'playerVesselRevision',
+      'fleetAcquisitionRevision',
       'repair',
       'playerSpatial',
       'onBeginRepair',
@@ -167,6 +171,8 @@ describe('selected gameplay presentation', () => {
       'onDepart',
       'onDepartTo',
       'viewport',
+      'sound',
+      'audioTools',
       'sliceTools',
       'saveTools',
       'onReturnToMenu',
@@ -175,6 +181,8 @@ describe('selected gameplay presentation', () => {
       'onPresentationReadyChange',
     ]);
     expect(received!.fleet).toBeNull();
+    expect(Object.keys(received!.worldPublicationSource!.getSnapshot())).toEqual(['world', 'sessionRevision']);
+    expect(received!.worldPublicationSource!.getSnapshot().world).toBe(store.getState().world);
     expect(received!.localRouteObjects).toBeNull();
     expect(received!.onHailLocalStation).toBeUndefined();
     expect(Object.isFrozen(received!.hud)).toBe(true);
@@ -205,6 +213,8 @@ describe('selected gameplay presentation', () => {
       const target = selectSelectedTargetView(store.getState());
       const markup = renderToStaticMarkup(
         <Presentation
+          sound={createSceneSound(undefined).player}
+          audioTools={null}
           definition={gameModule.definition}
           standing={null}
           communication={null}

@@ -31,6 +31,7 @@ interface MapPresentationProps {
   readonly framesPerSecond: number;
   readonly replacedByCommunication?: boolean;
   readonly onDepartTo: (id: number) => void;
+  readonly onMarkerActivate?: () => void;
   readonly onOpenChange: (open: boolean) => void;
 }
 
@@ -49,6 +50,7 @@ export function MapPresentation({
   overlay,
   framesPerSecond,
   onDepartTo,
+  onMarkerActivate,
   onOpenChange,
   replacedByCommunication = false,
 }: MapPresentationProps) {
@@ -152,6 +154,7 @@ export function MapPresentation({
             controller={controller}
             closeRef={close}
             onDepartTo={onDepartTo}
+            {...(onMarkerActivate ? { onMarkerActivate } : {})}
           />,
           overlay
         )}

@@ -1,0 +1,39 @@
+import type { AudioScope, BrowserAudio } from '../platform/browser/browser-audio';
+import { SILENT_CUE, type AudioCue, type SoundPlayer } from '../ui/sound-player';
+
+/** The facade survives effect replay; each effect owns a fresh playback scope. */
+export function createSceneSound(audio: BrowserAudio | undefined, sounds: Readonly<Record<string, string>> = {}) {
+  let scope: AudioScope | null = null;
+  const cues = new Map<string, AudioCue>();
+  const cue = (url: string | null): AudioCue => {
+    const current = () => {
+      if (!scope || !url) return SILENT_CUE;
+      let handle = cues.get(url);
+      if (!handle) {
+        handle = scope.cue(url);
+        cues.set(url, handle);
+      }
+      return handle;
+    };
+    return Object.freeze({ play: () => current().play(), stop: () => current().stop() });
+  };
+  const resolve = (id: string) => (Object.hasOwn(sounds, id) ? `/game/${sounds[id]}` : null);
+  const player: SoundPlayer = Object.freeze({
+    cue: (id: string) => cue(resolve(id)),
+    preload: (ids: readonly string[]) => scope?.preload(ids.map(resolve).filter((url): url is string => url !== null)),
+    setMusic: (id: string | null) => scope?.setMusic(id === null ? null : resolve(id)),
+    stopAll: () => scope?.stopAll(),
+  });
+  return Object.freeze({
+    player,
+    cue,
+    activate: () => {
+      scope ??= audio?.createScope() ?? null;
+    },
+    deactivate: () => {
+      scope?.dispose();
+      scope = null;
+      cues.clear();
+    },
+  });
+}

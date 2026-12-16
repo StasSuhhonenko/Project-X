@@ -8,6 +8,7 @@ import {
   cloneElement,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -36,7 +37,7 @@ import { selectLocalRouteObjects } from '../features/travel/local-routes';
 import { createLocalRouteIntents, createRouteIntents } from '../features/travel/route-intent';
 import { selectRouteView } from '../features/travel/route-view';
 import { createTravelDismissIntent } from '../features/travel/travel-intent';
-import { createBrowserAudioCue } from '../platform/browser/browser-audio-cue';
+import type { BrowserAudio } from '../platform/browser/browser-audio';
 import { createBrowserSimulationLifecycle } from '../platform/browser/browser-simulation-lifecycle';
 import { createKeyboardControls, type KeyboardControls } from '../platform/keyboard/keyboard-controls';
 import { createTouchPlayerControls } from '../platform/touch/touch-player-controls';
@@ -81,6 +82,7 @@ import type { TerminalPresentation } from '../ui/terminal-presentation';
 import { createPlayerTouchLayout, selectPlayerSpeedGauge } from '../ui/touch-controls/player-touch-layout';
 import { TouchControls } from '../ui/touch-controls/touch-controls';
 import { selectVesselOffers } from '../ui/vessel-purchase-view';
+import { createWorldPublicationSource } from '../ui/world-publication-source';
 import type { AppStore } from './app-store';
 import { useAppStore } from './app-store-context';
 import { createCommunicationCueLifetime } from './communication-cue-intent';
@@ -89,11 +91,14 @@ import { createEntryStartIntent } from './entry-start-intent';
 import { GameSceneErrorBoundary } from './game-scene-error-boundary';
 import { createScenePreparation } from './scene-preparation';
 import { createSceneRevealGate, type SceneRevealGate } from './scene-reveal';
+import { createSceneSound } from './scene-sound';
 import { createTerminalIntents, selectTerminalView } from './terminal-presentation';
 import { createTravelLifecycle } from './travel-lifecycle';
 import { createVesselPurchaseLifecycle } from './vessel-purchase-lifecycle';
 
 type AppProps = {
+  readonly audio?: BrowserAudio;
+  readonly audioTools?: ReactNode;
   readonly store: AppStore;
   readonly gameModule: GameModule;
   readonly entryPresentation: EntryPresentation;
@@ -109,7 +114,9 @@ type AppProps = {
 
 /** Connect the selected entry to validated commands and host save operations. */
 export function App(props: AppProps) {
-  const { store, gameModule, entryPresentation: Entry } = props;
+  const { store, gameModule, entryPresentation: Entry, audio, audioTools } = props;
+  const entrySound = useMemo(() => createSceneSound(audio, gameModule.definition.audio?.sounds), [audio, gameModule]);
+  const entryPublicationSource = useMemo(() => createWorldPublicationSource(store), [store]);
   const loadGameplay = 'loadGameplay' in props ? props.loadGameplay : null;
   const [client, setClient] = useState<
     (GameplayClient & { readonly travelOptions?: TravelPresentationOptions }) | null
@@ -202,6 +209,11 @@ export function App(props: AppProps) {
     isSaveBlocked: () => saveBlocked.current(),
   });
   const showEntry = screen === 'main-menu' || (transitioning && origin.current === 'menu');
+  useLayoutEffect(() => {
+    if (!showEntry || transitioning) return;
+    entrySound.activate();
+    return entrySound.deactivate;
+  }, [entrySound, showEntry, transitioning]);
 
   return (
     <div className="app-shell">
@@ -215,6 +227,10 @@ export function App(props: AppProps) {
         {showEntry && (
           <Entry
             definition={gameModule.definition}
+            sound={entrySound.player}
+            worldPublicationSource={entryPublicationSource}
+            revealed={!transitioning}
+            audioTools={audioTools}
             onStart={startGame}
             saveTools={transitioning ? null : saveTools}
             onPrepared={onEntryPrepared}
@@ -254,6 +270,8 @@ export function App(props: AppProps) {
             saveTools={saveTools}
           >
             <GameScene
+              audio={audio}
+              audioTools={audioTools}
               store={store}
               gameModule={gameModule}
               gameplayPresentation={client.GameplayPresentation}
@@ -373,6 +391,8 @@ function TerminalScene({
  * viewport dispose its Pixi resources independently.
  */
 function GameScene({
+  audio,
+  audioTools,
   store,
   gameModule,
   gameplayPresentation: Presentation,
@@ -387,6 +407,8 @@ function GameScene({
   readonly spatial: SpatialPresentation;
   readonly store: AppStore;
   readonly gameModule: GameModule;
+  readonly audio: BrowserAudio | undefined;
+  readonly audioTools: ReactNode;
   readonly gameplayPresentation: GameplayPresentation;
   readonly preparedTravelOptions: TravelPresentationOptions | undefined;
   readonly saveTools: ReactNode;
@@ -397,6 +419,23 @@ function GameScene({
   readonly revealed: boolean;
   readonly revealGate: SceneRevealGate;
 }) {
+  const viewKey = useAppStore(state => (state.world ? selectPlayerEntity(state.world).location.systemId : 'empty'));
+  // Each visit gets fresh handles; outgoing callbacks cannot sound a new visit.
+  const moduleSound = useMemo(
+    () => createSceneSound(audio, viewKey === 'empty' ? undefined : gameModule.definition.audio?.sounds),
+    [audio, gameModule, viewKey]
+  );
+  useLayoutEffect(() => {
+    if (!revealed) return;
+    moduleSound.activate();
+    return moduleSound.deactivate;
+  }, [moduleSound, revealed]);
+  const sceneSound = useMemo(() => createSceneSound(audio, gameModule.definition.audio?.sounds), [audio, gameModule]);
+  useLayoutEffect(() => {
+    if (!revealed) return;
+    sceneSound.activate();
+    return sceneSound.deactivate;
+  }, [sceneSound, revealed]);
   const viewRef = useRef<SpatialView | null>(null);
   const lastPresentation = useRef<ReactElement<import('../ui/gameplay-presentation').GameplayPresentationProps> | null>(
     null
@@ -445,8 +484,16 @@ function GameScene({
     [Presentation, preparedTravelOptions]
   );
   const travelLifecycle = useMemo(
-    () => createTravelLifecycle(store, gameModule, travelOptions, resetInput, scenes),
-    [store, gameModule, travelOptions, resetInput, scenes]
+    () =>
+      createTravelLifecycle(
+        store,
+        gameModule,
+        travelOptions,
+        resetInput,
+        scenes,
+        sceneSound.cue(gameModule.definition.audio?.travel ? `/game/${gameModule.definition.audio.travel}` : null)
+      ),
+    [store, gameModule, travelOptions, resetInput, scenes, sceneSound]
   );
   const vesselPurchase = useMemo(
     () => createVesselPurchaseLifecycle(store, gameModule, resetInput, scenes.prepare),
@@ -545,6 +592,7 @@ function GameScene({
     [store]
   );
   const actorDeathSource = useMemo(() => createActorDeathSource(spatialSource), [spatialSource]);
+  const worldPublicationSource = useMemo(() => createWorldPublicationSource(spatialSource), [spatialSource]);
   const onSelectTarget = useCallback(
     (id: string | null) => {
       if (!inputAvailableRef.current || vesselPurchase.isBusy() || travelLifecycle.isBusy()) return false;
@@ -636,7 +684,6 @@ function GameScene({
       store.getState().world?.status !== 'active' || !travelLifecycle.shouldHidePlayer()
     );
   }, [travelLifecycle, travelView]);
-  const viewKey = useAppStore(state => (state.world ? selectPlayerEntity(state.world).location.systemId : 'empty'));
   const communicationCue = useMemo(
     () =>
       createCommunicationCueLifetime(
@@ -644,12 +691,12 @@ function GameScene({
         sessionRevision,
         typeof viewKey === 'number' ? viewKey : null,
         () =>
-          createBrowserAudioCue(
+          moduleSound.cue(
             gameModule.definition.audio?.communication ? `/game/${gameModule.definition.audio.communication}` : null
           ),
         travelLifecycle.isBusy
       ),
-    [store, sessionRevision, viewKey, gameModule, travelLifecycle]
+    [store, sessionRevision, viewKey, gameModule, travelLifecycle, moduleSound]
   );
   const onPlayCommunicationCue = useMemo(() => {
     const play = communicationCue.intent(communication?.sequence ?? null);
@@ -917,6 +964,9 @@ function GameScene({
       spatialHint={presentationInput && revealed && travelPhase === 'ready' ? spatialHint : ''}
       presentedFrameSource={presentedFrames.source}
       actorDeathSource={actorDeathSource}
+      worldPublicationSource={worldPublicationSource}
+      playerVesselRevision={vesselPurchaseView.playerVesselRevision}
+      fleetAcquisitionRevision={vesselPurchaseView.fleetAcquisitionRevision}
       repair={repair}
       playerSpatial={playerSpatial}
       onBeginRepair={onBeginRepair}
@@ -1074,6 +1124,8 @@ function GameScene({
       onDepart={routeIntents.onDepart}
       onDepartTo={routeIntents.onDepartTo}
       viewport={viewport}
+      sound={moduleSound.player}
+      audioTools={audioTools}
       sliceTools={sliceTools}
       saveTools={saveTools}
       onReturnToMenu={returnToMenu}

@@ -4,21 +4,27 @@ import type { GameModule } from '@engine/content/game-module';
 import type { EntryPresentationProps } from '@engine/ui/entry-presentation';
 import type { ModuleClient } from '@engine/ui/module-client';
 import { createDeferredGameplay } from '@engine/ui/module-client';
+import { createSessionActivationAudio } from './features/audio/session-activation-audio';
 import { artworkStore } from './shell/artwork/use-artwork';
-import { attachOriginalCursor } from './shell/cursor/original-cursor';
+import { createOriginalCursor } from './shell/cursor/original-cursor';
 import { EntryPresentation } from './shell/entry/entry-presentation';
 import { entryArtworkAssets } from './shell/entry/entry-scenes';
 import { startupArtworkAssets } from './shell/entry/startup-content';
 import type { StartupDependencies } from './shell/entry/startup-sequence';
+import { createOptionsController } from './shell/options/options-controller';
 
 export async function createModuleClient(game: GameModule): Promise<ModuleClient> {
   // The original shows the OS pointer during the intro and attaches its arrow
   // at the startup reset, so the entry sequence decides when it appears. The
-  // arrow then stays for the page lifetime.
-  let detachCursor: (() => void) | null = null;
-  const attachCursor = () => {
-    detachCursor ??= attachOriginalCursor();
-  };
+  // client retains the binding while Options and later source resets decide
+  // whether it overrides the OS pointer.
+  const options = createOptionsController();
+  const activationAudio = createSessionActivationAudio();
+  let cursor: ReturnType<typeof createOriginalCursor> | null = null;
+  const releaseOptions = options.subscribe(() => {
+    if (options.getSnapshot().cursorAttached) cursor ??= createOriginalCursor();
+    cursor?.setEnabled(options.getSnapshot().cursorAttached);
+  });
   // Page lifetime: the complete entry is decoded once and retained, so Return to
   // menu from gameplay needs no decode gate. Gameplay sets hold their own leases.
   const entryArtwork = artworkStore.acquire([...entryArtworkAssets(), ...startupArtworkAssets]);
@@ -28,7 +34,7 @@ export async function createModuleClient(game: GameModule): Promise<ModuleClient
   const gameplay = createDeferredGameplay(async () => {
     const { createGameplayClient } = await import('./gameplay-client');
     reportProgress?.(0.5);
-    return createGameplayClient(game);
+    return createGameplayClient(game, options, activationAudio);
   });
   const prepareGameplay: StartupDependencies['prepare'] = async (progress, signal) => {
     if (signal.aborted) return;
@@ -60,7 +66,9 @@ export async function createModuleClient(game: GameModule): Promise<ModuleClient
         {...props}
         prepareGameplay={prepareGameplay}
         replayIntro={replayIntro}
-        onSourceCursorAttach={attachCursor}
+        onSourceCursorAttach={options.sourceCursorAttached}
+        options={options}
+        activationAudio={activationAudio}
       />
     );
   }
@@ -69,7 +77,8 @@ export async function createModuleClient(game: GameModule): Promise<ModuleClient
     loadGameplay: gameplay.loadGameplay,
     dispose: () => {
       reportProgress = null;
-      detachCursor?.();
+      releaseOptions();
+      cursor?.dispose();
       try {
         gameplay.dispose();
       } finally {

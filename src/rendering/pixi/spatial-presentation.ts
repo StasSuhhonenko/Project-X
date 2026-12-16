@@ -18,7 +18,8 @@ import { createStarFieldHandoff } from './star-field-history';
 
 export interface PixiSceneDecoration {
   sceneLayer?(request: ScenePreparationRequest): PixiSceneLayerPreparation;
-  backgroundImageForSystem(systemId: number): string;
+  backgroundImageForSystem(systemId: number): string | undefined;
+  readonly clearColor?: string;
   parallaxLayersForSystem?(systemId: number, seed: number): readonly ParallaxLayer[];
 }
 
@@ -101,6 +102,7 @@ export function createPixiSpatialPresentation(
             definition,
             {
               ...(backgroundImage ? { backgroundImage } : {}),
+              ...(decoration?.clearColor ? { clearColor: decoration.clearColor } : {}),
               ...(parallaxLayers ? { parallaxLayers } : {}),
               onActivate: intents.activate,
               ...(sceneLayer ? { sceneLayer, intents } : {}),

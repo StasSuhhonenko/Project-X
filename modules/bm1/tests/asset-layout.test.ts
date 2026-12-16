@@ -21,6 +21,7 @@ const fleetManagementProvenance = readLocalJson('modules/bm1/recovery/ui/fleet-m
 const mapProvenance = readLocalJson('modules/bm1/recovery/ui/map-provenance.json');
 const missionProvenance = readLocalJson('modules/bm1/recovery/ui/mission-provenance.json');
 const boardingAudioProvenance = readLocalJson('modules/bm1/recovery/ui/boarding-audio-provenance.json');
+const soundProvenance = readLocalJson('modules/bm1/recovery/ui/sound-provenance.json');
 const cheatProvenance = readLocalJson('modules/bm1/recovery/ui/cheat-provenance.json');
 const constructionProvenance = readLocalJson('modules/bm1/recovery/ui/construction-provenance.json');
 const constructionAnimationProvenance = readLocalJson(
@@ -32,6 +33,7 @@ const terminalProvenance = readLocalJson('modules/bm1/recovery/ui/terminal-prove
 const cargoPodProvenance = readLocalJson('modules/bm1/recovery/ui/cargo-pod-provenance.json');
 const cursorInsigniaProvenance = readLocalJson('modules/bm1/recovery/ui/cursor-insignia-provenance.json');
 const startupProvenance = readLocalJson('modules/bm1/recovery/ui/startup-provenance.json');
+const entryProvenance = readLocalJson('modules/bm1/recovery/ui/asset-provenance.json');
 const tacticalProvenance = readLocalJson('modules/bm1/recovery/ui/tactical-provenance.json');
 
 const spatial = PixiSpatialConfigurationSchema.parse(spatialData);
@@ -49,6 +51,8 @@ describe('descriptive publication layout', () => {
   it.skipIf(!hasRecoveryEvidence)('preserves every published image/audio byte and contains no unindexed assets', () => {
     const originals = new Map(originalFiles.map((file: HashedFile) => [file.file, file.sha256]));
     startupProvenance.assets.forEach((file: HashedFile) => originals.set(`assets/entry/${file.file}`, file.sha256));
+    entryProvenance.assets.filter((file: HashedFile) => file.file.startsWith('options-'))
+      .forEach((file: HashedFile) => originals.set(`assets/entry/${file.file}`, file.sha256));
     cursorInsigniaProvenance.frames.forEach((file: HashedFile) =>
       originals.set(`assets/race/${file.file}`, file.sha256)
     );
@@ -122,6 +126,9 @@ describe('descriptive publication layout', () => {
       { file: special.sound.image, sha256: special.sound.sha256 },
       ...special.generatedImages,
     ].forEach(({ file, sha256 }: HashedFile) => originals.set(sourceOf.get(file)!, sha256));
+    soundProvenance.files.forEach(({ file, sha256 }: HashedFile) =>
+      originals.set(sourceOf.get(`assets/audio/${file}`)!, sha256)
+    );
     Object.entries(paths).forEach(([source, target]) =>
       expect(hash(path.join(root, target))).toBe(originals.get(source))
     );
@@ -178,6 +185,8 @@ describe('descriptive publication layout', () => {
     );
     expect({
       ...current,
+      // The sound catalogue extends the earlier two-cue module contract.
+      audio: Object.fromEntries(Object.entries(current.audio).filter(([key]) => key !== 'sounds')),
       // Strength and replacement declarations have separate policy coverage.
       // This comparison pins the station records and artwork.
       lifecycle: {

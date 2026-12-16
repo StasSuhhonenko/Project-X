@@ -22,10 +22,10 @@ import {
 } from '../features/travel/travel';
 import { createTravelPresentation, type TravelPresentationView } from '../features/travel/travel-presentation-view';
 import type { LocalRouteIntent } from '../features/travel/travel-request';
-import { createBrowserAudioCue } from '../platform/browser/browser-audio-cue';
 import { devFreeze } from '../simulation/dev-checks';
 import { selectPlayerEntity, type WorldState } from '../simulation/model/world-state';
 import type { TravelPresentationOptions } from '../ui/module-client';
+import { SILENT_CUE, type AudioCue } from '../ui/sound-player';
 import type { AppStore } from './app-store';
 import { createDepartureHold } from './departure-hold';
 import type { ScenePreparation } from './scene-preparation';
@@ -58,7 +58,8 @@ export function createTravelLifecycle(
   gameModule: GameModule,
   options: TravelPresentationOptions,
   resetInput: () => void,
-  scenes: Pick<ScenePreparation, 'prepare' | 'projectPlayer' | 'cancelTravel' | 'confirmVisit'>
+  scenes: Pick<ScenePreparation, 'prepare' | 'projectPlayer' | 'cancelTravel' | 'confirmVisit'>,
+  audio: AudioCue = SILENT_CUE
 ) {
   const view = createStore<TravelLifecycleView>(() =>
     devFreeze({
@@ -72,8 +73,7 @@ export function createTravelLifecycle(
   let operation: Operation | null = null;
   let revision = 0;
   let active = true;
-  const cue = gameModule.definition.audio?.travel;
-  const audio = createBrowserAudioCue(cue ? `/game/${cue}` : null);
+
   const publish = (patch: Partial<TravelLifecycleView>) => {
     const next = { ...view.getState(), ...patch };
     // Each publication gets a new journey handle so a callback from before

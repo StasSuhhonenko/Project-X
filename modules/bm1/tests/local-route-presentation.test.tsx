@@ -18,10 +18,12 @@ import pack from '../public/game/module.json';
 import spatial from '../public/game/spatial.json';
 import { rules } from '../rules';
 import { GameplayPresentation } from '../shell/gameplay-presentation';
-vi.mock('../shell/cursor/original-cursor', () => ({ attachOriginalCursor: vi.fn() }));
 import { HudArtwork } from '../shell/hud/hud-artwork';
 import { HudFrameClock } from '../shell/hud/hud-frame-clock';
 import type { GameplayPresentationProps } from '../shell/presentation-contract';
+import { createFakeSoundPlayer } from './fake-sound-player';
+
+vi.mock('../shell/cursor/original-cursor', () => ({ attachOriginalCursor: vi.fn() }));
 
 const hooks = vi.hoisted(() => ({
   values: [] as unknown[],
@@ -105,7 +107,7 @@ function elements(node: unknown): ReactElement<Props>[] {
   if (!isValidElement<Props>(node)) return [];
   return [node, ...elements(node.props.children)];
 }
-function setup(capability = true, systemId = 1, restoredHud?: GameplayPresentationProps['hud']) {
+function setup(capability = true, systemId = 1, restoredHud?: GameplayPresentationProps['hud'], revealed = true) {
   const keyboard = new EventTarget();
   const document = Object.assign(new EventTarget(), { visibilityState: 'visible' });
   vi.stubGlobal('window', keyboard);
@@ -122,7 +124,9 @@ function setup(capability = true, systemId = 1, restoredHud?: GameplayPresentati
     store = createAppStore(game);
   store.getState().startGame('earth-officer');
   const transport = vi.fn(() => true);
+  const audio = createFakeSoundPlayer();
   const props = {
+    sound: audio.sound,
     definition: createPixiSceneDefinition(game.definition, spatial),
     hud: restoredHud ?? selectGameHudView(store.getState())!,
     identity: null,
@@ -150,7 +154,7 @@ function setup(capability = true, systemId = 1, restoredHud?: GameplayPresentati
     routeErrorKind: null,
     travel: null,
     onInputAvailabilityChange: vi.fn(),
-    revealed: true,
+    revealed,
     onPresentationReadyChange: vi.fn(),
     onTransportToSurface: transport,
     onClearTarget: vi.fn(),
@@ -196,6 +200,7 @@ function setup(capability = true, systemId = 1, restoredHud?: GameplayPresentati
   render();
   return {
     props,
+    audio,
     render,
     panel,
     hudHint,
@@ -229,6 +234,63 @@ const hudController = (h: ReturnType<typeof setup>) =>
     getSnapshot(): { menu: number };
     hint(text: string): void;
   };
+
+describe('module sound intent integration', () => {
+  it('preloads available effects once at reveal and leaves unrevealed intent playback silent', () => {
+    const h = setup(true, 1, undefined, false);
+    expect(h.audio.sound.preload).not.toHaveBeenCalled();
+    (h.hudArtwork().props.onActivate as (action: string) => void)('cargo');
+    expect(h.audio.played).not.toHaveBeenCalled();
+    h.props.revealed = true;
+    h.render();
+    h.render();
+    expect(h.audio.sound.preload).toHaveBeenCalledOnce();
+    expect(h.audio.sound.preload).toHaveBeenCalledWith(expect.arrayContaining(['cloak', 'beamphaser', 'beam']));
+  });
+
+  it('sounds rollover only when closed and rollout only when the source guard closes it', () => {
+    const h = setup();
+    const controller = h.hudArtwork().props.controller as {
+      activate(action: string): void;
+      rollOut(x: number, y: number): void;
+    };
+    controller.activate('rollover');
+    controller.activate('rollover');
+    controller.rollOut(0, 10);
+    controller.rollOut(200, 10);
+    controller.rollOut(200, 10);
+    expect(h.audio.played.mock.calls).toEqual([['comp2'], ['comp1']]);
+  });
+
+  it('sounds source panel releases and a Transport press even without a beam outcome', () => {
+    const h = setup();
+    const activate = h.hudArtwork().props.onActivate as (action: string) => void;
+    ['cargo', 'statistics', 'power', 'fleet'].forEach(activate);
+    h.props.onTransportToSurface = () => false;
+    h.render();
+    (h.hudArtwork().props.onActivate as typeof activate)('transport');
+    expect(h.audio.played.mock.calls).toEqual([['comp1'], ['comp1'], ['comp1'], ['comp1'], ['comp2']]);
+    expect(h.audio.played).not.toHaveBeenCalledWith('beam');
+  });
+
+  it('uses confirmed replacement and fleet acquisition revisions, not busy transitions', () => {
+    const h = setup();
+    h.props.vesselPurchaseBusy = true;
+    h.render();
+    h.props.vesselPurchaseBusy = false;
+    h.props.vesselPurchaseError = 'rollback';
+    h.render();
+    expect(h.audio.played).not.toHaveBeenCalledWith('shiplaunch');
+    h.props.playerVesselRevision = 1;
+    h.props.vesselPurchaseError = null;
+    h.render();
+    h.render();
+    h.props.fleetAcquisitionRevision = 1;
+    h.render();
+    h.render();
+    expect(h.audio.played.mock.calls).toEqual([['shiplaunch'], ['shiplaunch']]);
+  });
+});
 
 describe('local route presentation', () => {
   it.each([51, 52])('silently refuses map opening in system %i before replacing panels or closing HUD', systemId => {
@@ -307,14 +369,6 @@ describe('local route presentation', () => {
   );
 
   it('reports the engine 200-navigation refusal in a type-13 window without the Transport beam', () => {
-    const play = vi.fn(async () => {});
-    vi.stubGlobal(
-      'Audio',
-      class {
-        play = play;
-        pause = vi.fn();
-      }
-    );
     const h = setup(true, 47);
     const save = h.store.getState().captureSaveSnapshot();
     h.store.getState().restoreSaveSnapshot({
@@ -338,7 +392,8 @@ describe('local route presentation', () => {
     h.props.hud = selectGameHudView(h.store.getState())!;
     h.render();
     expect(report(h).getSnapshot().report).toMatchObject({ message: WORMHOLE_NAVIGATION_MESSAGE });
-    expect(play).not.toHaveBeenCalled();
+    expect(h.audio.played).not.toHaveBeenCalledWith('beam');
+    expect(h.audio.played).toHaveBeenCalledExactlyOnceWith('comp3');
   });
 
   it('clears only its own spatial hover hint and preserves a newer HUD writer', () => {
@@ -357,14 +412,6 @@ describe('local route presentation', () => {
   it.each(['hud', 'keyboard'])(
     'reports wormhole Transport via %s once with the beam cue and closed HUD, without historical replay',
     input => {
-      const play = vi.fn(async () => {});
-      vi.stubGlobal(
-        'Audio',
-        class {
-          play = play;
-          pause = vi.fn();
-        }
-      );
       const h = setup(true, 47);
       const save = h.store.getState().captureSaveSnapshot();
       const position = selectLocalRouteObjects(save.world, rules)![0]!.position;
@@ -389,10 +436,10 @@ describe('local route presentation', () => {
       h.render();
       h.render();
       expect(report(h).getSnapshot().report).toMatchObject({ message: WORMHOLE_TRANSPORT_MESSAGE });
-      expect(play).toHaveBeenCalledOnce();
+      expect(h.audio.played.mock.calls.filter(([id]) => id === 'beam')).toHaveLength(1);
       expect(hudController(h).getSnapshot().menu).toBe(0);
       h.render();
-      expect(play).toHaveBeenCalledOnce();
+      expect(h.audio.played.mock.calls.filter(([id]) => id === 'beam')).toHaveLength(1);
       const savedHud = h.props.hud;
       hooks.cleanups.forEach(cleanup => cleanup());
       hooks.cleanups.clear();
@@ -401,7 +448,7 @@ describe('local route presentation', () => {
       const restored = setup(true, 47, savedHud);
       restored.render();
       expect(report(restored).getSnapshot().report).toBeNull();
-      expect(play).toHaveBeenCalledOnce();
+      expect(restored.audio.played).not.toHaveBeenCalledWith('beam');
     }
   );
 });

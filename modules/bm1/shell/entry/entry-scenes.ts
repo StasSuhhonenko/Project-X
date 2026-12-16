@@ -1,7 +1,7 @@
 /** The one mapping from an entry view to the reviewed plane and files it shows.
  * Rendering and whole-entry preparation both use it, so the prepared set can
  * never drift from what a route actually displays. */
-import { entryAsset, entryPlane } from './entry-content';
+import { entryAsset, entryContent, entryPlane } from './entry-content';
 import { entryRoutes, entrySelections, type EntryRoute, type EntrySelection } from './entry-controller';
 
 export interface EntryView {
@@ -26,6 +26,7 @@ export function entryScene(view: EntryView) {
   const id = entryPlaneId(view);
   const plane = id === null ? null : entryPlane(id);
   if (!plane) return { plane, file: 'instructions-1.svg' };
+  if (view.route === 'options') return { plane, file: entryContent.options.base };
   const file = view.route === 'preview' ? plane.asset.replace('.svg', '-editable.svg') : plane.asset;
   return { plane, file };
 }
@@ -34,7 +35,13 @@ export function entryScene(view: EntryView) {
 export function entrySceneAssets(view: EntryView): readonly string[] {
   const { plane, file } = entryScene(view);
   const controls = plane?.controls.flatMap(control => (control.artwork ? Object.values(control.artwork) : [])) ?? [];
-  return [file, ...controls].map(entryAsset);
+  const toggles =
+    view.route === 'options'
+      ? ['background', 'cursor', 'quality'].map(
+          name => entryContent.options[name as 'background' | 'cursor' | 'quality'].file
+        )
+      : [];
+  return [file, ...controls, ...toggles].map(entryAsset);
 }
 
 /**

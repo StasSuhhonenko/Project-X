@@ -1,21 +1,21 @@
 /** Module content boundary, including cross-references needed by navigation. */
 import { z } from 'zod';
-import { UInt32Schema } from '../../random/seeded-random';
 import { CommerceDefinitionSchema } from '../../features/trade/trade-rules';
+import { TradeOfferSchema } from '../../features/trade/trade-state';
+import { UInt32Schema } from '../../random/seeded-random';
 import { CombatGeometrySchema } from '../../simulation/geometry/combat-geometry';
 import { CalendarDateSchema } from '../../simulation/model/entity-components';
 import { hasExactStandingScope } from '../../simulation/model/lifecycle-state';
 import { StartingPlayerSchema } from '../../simulation/model/player-state';
 import { ProgressionDefinitionSchema } from '../../simulation/model/progression-state';
-import { TradeOfferSchema } from '../../features/trade/trade-state';
 import { isBuildableStructure } from '../construction-eligibility';
+import { AudioContentSchema } from './audio-content';
 import { GameContentSchema } from './game-content';
 import { LifecycleDefinitionSchema, SystemStandingSchema } from './lifecycle-content';
 
 const Id = z.string().regex(/^[a-z][a-z0-9-]*$/);
 const PositiveId = z.number().int().positive();
 const FiniteNumber = z.number().finite();
-const AudioAssetPath = z.string().regex(/^assets\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:wav|mp3|ogg)$/);
 
 /** Module-owned visual paths are local to its published asset root. */
 export const VisualAssetPathSchema = z
@@ -58,7 +58,12 @@ const ConstructionAnimationSchema = z
     artwork: z.array(ConstructionArtworkSchema).min(1).max(256).readonly(),
     /** Layers paint from back to front and share one loop duration. */
     layers: z
-      .array(z.object({ keyframes: z.array(ConstructionKeyframeSchema).min(1).max(600).readonly() }).strict().readonly())
+      .array(
+        z
+          .object({ keyframes: z.array(ConstructionKeyframeSchema).min(1).max(600).readonly() })
+          .strict()
+          .readonly()
+      )
       .min(1)
       .max(32)
       .readonly(),
@@ -79,7 +84,11 @@ const ConstructionAnimationSchema = z
       layer.keyframes.some(frame => frame.samples.some(sample => sample.some(placement => !paths.has(placement.image))))
     );
     if (hasUndeclaredArtwork)
-      context.addIssue({ code: 'custom', path: ['layers'], message: 'Animation placements must reference declared artwork.' });
+      context.addIssue({
+        code: 'custom',
+        path: ['layers'],
+        message: 'Animation placements must reference declared artwork.',
+      });
   })
   .readonly();
 
@@ -277,11 +286,7 @@ export const GameModuleSchema = z
       .min(1)
       .readonly(),
     /** Optional selected-scene cue; playback never gates the simulation. */
-    audio: z
-      .object({ travel: AudioAssetPath, communication: AudioAssetPath.optional() })
-      .strict()
-      .readonly()
-      .optional(),
+    audio: AudioContentSchema.optional(),
   })
   .strict()
   .superRefine((module, context) => {
@@ -307,8 +312,7 @@ export const GameModuleSchema = z
         if (
           station.planOffers?.some(
             id =>
-              id !== null &&
-              !isBuildableStructure(module.content.entityDefinitions.find(entity => entity.id === id))
+              id !== null && !isBuildableStructure(module.content.entityDefinitions.find(entity => entity.id === id))
           )
         )
           context.addIssue({ code: 'custom', path: ['systems'], message: 'Invalid station plan offer.' });

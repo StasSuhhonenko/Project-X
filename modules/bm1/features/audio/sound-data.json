@@ -1,0 +1,318 @@
+{
+  "sounds": [
+    {
+      "id": "menumusic",
+      "kind": "music",
+      "asset": "assets/audio/menu-music.mp3",
+      "status": "available"
+    },
+    {
+      "id": "disruptor",
+      "kind": "effect",
+      "asset": "assets/audio/disruptor.mp3",
+      "status": "available"
+    },
+    {
+      "id": "beamphaser",
+      "kind": "effect",
+      "asset": "assets/audio/phaser-beam.wav",
+      "status": "available"
+    },
+    {
+      "id": "powerfail",
+      "kind": "effect",
+      "asset": "assets/audio/power-failure.wav",
+      "status": "available"
+    },
+    {
+      "id": "torp1",
+      "kind": "effect",
+      "asset": "assets/audio/photon-torpedo.wav",
+      "status": "available"
+    },
+    {
+      "id": "torp2",
+      "kind": "effect",
+      "asset": null,
+      "status": "unused",
+      "reason": "Attached as torpedo but never started; used etorpedo attaches torp1."
+    },
+    {
+      "id": "tractorbeam",
+      "kind": "effect",
+      "asset": "assets/audio/tractor-beam.wav",
+      "status": "available"
+    },
+    {
+      "id": "enterwarp",
+      "kind": "effect",
+      "asset": "assets/audio/enter-warp.wav",
+      "status": "available"
+    },
+    {
+      "id": "alert",
+      "kind": "effect",
+      "asset": null,
+      "status": "unused",
+      "reason": "Attached but never started; exact 5512.5 Hz PCM preserved without browser conversion."
+    },
+    {
+      "id": "comp3",
+      "kind": "effect",
+      "asset": "assets/audio/open-communications.wav",
+      "status": "available"
+    },
+    {
+      "id": "beam",
+      "kind": "effect",
+      "asset": "assets/audio/transport-beam.mp3",
+      "status": "available"
+    },
+    {
+      "id": "launch",
+      "kind": "effect",
+      "asset": "assets/audio/repair-start.wav",
+      "status": "available"
+    },
+    {
+      "id": "shiplaunch",
+      "kind": "effect",
+      "asset": "assets/audio/ship-launch.wav",
+      "status": "available"
+    },
+    {
+      "id": "comm",
+      "kind": "effect",
+      "asset": "assets/audio/hail.wav",
+      "status": "available"
+    },
+    {
+      "id": "cloak",
+      "kind": "effect",
+      "asset": "assets/audio/cloak.mp3",
+      "status": "available"
+    },
+    {
+      "id": "pulse",
+      "kind": "effect",
+      "asset": "assets/audio/pulse.wav",
+      "status": "available"
+    },
+    {
+      "id": "romphas",
+      "kind": "effect",
+      "asset": "assets/audio/romulan-phaser.wav",
+      "status": "available"
+    },
+    {
+      "id": "romtorp",
+      "kind": "effect",
+      "asset": "assets/audio/romulan-torpedo.wav",
+      "status": "available"
+    },
+    {
+      "id": "polbeam",
+      "kind": "effect",
+      "asset": "assets/audio/polaron-beam.wav",
+      "status": "available"
+    },
+    {
+      "id": "pulse2",
+      "kind": "effect",
+      "asset": "assets/audio/pulse-two.wav",
+      "status": "available"
+    },
+    {
+      "id": "domphas",
+      "kind": "effect",
+      "asset": "assets/audio/dominion-phaser.wav",
+      "status": "available"
+    },
+    {
+      "id": "wormholeopen",
+      "kind": "effect",
+      "asset": "assets/audio/wormhole-open.wav",
+      "status": "available"
+    },
+    {
+      "id": "cuttingbeam",
+      "kind": "effect",
+      "asset": "assets/audio/cutting-beam.wav",
+      "status": "available"
+    },
+    {
+      "id": "musicintro",
+      "kind": "music",
+      "asset": "assets/audio/intro-music.mp3",
+      "status": "available"
+    },
+    {
+      "id": "energywave",
+      "kind": "effect",
+      "asset": "assets/audio/energy-wave.wav",
+      "status": "available"
+    },
+    {
+      "id": "typevii",
+      "kind": "effect",
+      "asset": "assets/audio/type-vii-torpedo.wav",
+      "status": "available"
+    },
+    {
+      "id": "comp1",
+      "kind": "effect",
+      "asset": "assets/audio/computer-select.wav",
+      "status": "available"
+    },
+    {
+      "id": "comp2",
+      "kind": "effect",
+      "asset": "assets/audio/computer-confirm.wav",
+      "status": "available"
+    },
+    {
+      "id": "explode",
+      "kind": "effect",
+      "asset": "assets/audio/explosion.wav",
+      "status": "available"
+    },
+    {
+      "id": "quantum",
+      "kind": "effect",
+      "asset": "assets/audio/quantum-torpedo.wav",
+      "status": "available"
+    },
+    {
+      "id": "fedpulse",
+      "kind": "effect",
+      "asset": null,
+      "status": "unused",
+      "reason": "Unused exported linkage; the fedpulse variable attaches rompulse instead."
+    },
+    {
+      "id": "rompulse",
+      "kind": "effect",
+      "asset": "assets/audio/romulan-pulse.wav",
+      "status": "available"
+    },
+    {
+      "id": "music2",
+      "kind": "music",
+      "asset": null,
+      "status": "missing",
+      "reason": "Absent from FLA and shipped SWF; gameplay is silent as released."
+    },
+    {
+      "id": "comm1",
+      "kind": "effect",
+      "asset": null,
+      "status": "silent",
+      "reason": "Options Return names an undefined sound binding."
+    },
+    {
+      "id": "clip-comp1",
+      "kind": "effect",
+      "asset": null,
+      "status": "silent",
+      "reason": "SWF6 AVM1 unqualified clip lookup uses the clip timeline and _global, not _root."
+    }
+  ],
+  "weaponSounds": {
+    "1": {
+      "sound": "beamphaser",
+      "gate": "stage"
+    },
+    "2": {
+      "sound": "domphas",
+      "gate": "stage"
+    },
+    "3": {
+      "sound": "polbeam",
+      "gate": "stage"
+    },
+    "4": {
+      "sound": "romphas",
+      "gate": "stage"
+    },
+    "5": {
+      "sound": "cuttingbeam",
+      "gate": "stage"
+    },
+    "6": {
+      "sound": "rompulse",
+      "gate": "stage"
+    },
+    "7": {
+      "sound": "disruptor",
+      "gate": "stage"
+    },
+    "8": {
+      "sound": "pulse2",
+      "gate": "stage"
+    },
+    "9": {
+      "sound": "pulse",
+      "gate": "stage"
+    },
+    "10": {
+      "sound": "rompulse",
+      "gate": "stage"
+    },
+    "11": {
+      "sound": "pulse",
+      "gate": "stage"
+    },
+    "12": {
+      "sound": "rompulse",
+      "gate": "stage"
+    },
+    "13": {
+      "sound": "torp1",
+      "gate": "stage"
+    },
+    "14": {
+      "sound": "typevii",
+      "gate": "stage"
+    },
+    "15": {
+      "sound": "torp1",
+      "gate": "stage"
+    },
+    "16": {
+      "sound": "quantum",
+      "gate": "stage"
+    },
+    "17": {
+      "sound": "romtorp",
+      "gate": "stage"
+    },
+    "18": {
+      "sound": "torp1",
+      "gate": "stage"
+    },
+    "19": {
+      "sound": "torp1",
+      "gate": "stage"
+    },
+    "22": {
+      "sound": "cloak",
+      "gate": "none"
+    },
+    "23": {
+      "sound": "energywave",
+      "gate": "none"
+    },
+    "24": {
+      "sound": "energywave",
+      "gate": "none"
+    },
+    "25": {
+      "sound": "tractorbeam",
+      "gate": "tractor"
+    },
+    "26": {
+      "sound": "energywave",
+      "gate": "none"
+    }
+  }
+}

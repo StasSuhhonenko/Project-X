@@ -13,6 +13,7 @@ import type { FleetView } from '@engine/ui/fleet-view';
 import type { GameplayPresentationProps } from '@engine/ui/gameplay-presentation';
 import type { VesselOfferView } from '@engine/ui/vessel-purchase-view';
 import { createGameplayClient } from '../../../gameplay-client';
+import { createOptionsController } from '../../../shell/options/options-controller';
 import pack from '../../../public/game/module.json';
 import spatial from '../../../public/game/spatial.json';
 import { rules } from '../../../rules';
@@ -340,7 +341,7 @@ describe('Fleet acquisition contact lifecycle', () => {
       vi.fn(async () => Response.json(spatial))
     );
     const game = createGameModule(pack, rules);
-    const client = await createGameplayClient(game);
+    const client = await createGameplayClient(game, createOptionsController());
     const construction = ConstructionStateSchema.parse({
       revision: 1,
       nextStationSequence: 2,

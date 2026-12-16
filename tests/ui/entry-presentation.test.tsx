@@ -8,6 +8,7 @@ import { rules } from '../../modules/demo/rules';
 import { App } from '../../src/app/app';
 import { createAppStore } from '../../src/app/app-store';
 import { AppStoreProvider } from '../../src/app/app-store-context';
+import { createSceneSound } from '../../src/app/scene-sound';
 import { createGameModule } from '../../src/content/game-module';
 import { EntryPresentation as DefaultEntry } from '../../src/ui/default-entry-presentation';
 import type { EntryPresentationProps } from '../../src/ui/entry-presentation';
@@ -52,7 +53,13 @@ describe('selected entry presentation', () => {
   it.each([DemoEntry, DefaultEntry])('retains generic entry choices through the contract', Entry => {
     const definition = createGameModule(demo, rules).definition;
     const markup = renderToStaticMarkup(
-      <Entry definition={definition} onStart={() => undefined} saveTools={<aside>Browser adaptation</aside>} />
+      <Entry
+        sound={createSceneSound(undefined).player}
+        audioTools={null}
+        definition={definition}
+        onStart={() => undefined}
+        saveTools={<aside>Browser adaptation</aside>}
+      />
     );
     expect(markup).toContain(definition.title);
     definition.starts.forEach(start => expect(markup).toContain(start.label));

@@ -1,3 +1,4 @@
+import { isValidElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';
@@ -7,17 +8,51 @@ import type { FleetView } from '@engine/ui/fleet-view';
 import data from '../../../../public/game/module.json';
 import { rules } from '../../../../rules';
 import { usePresentationClock } from '../../../../shell/use-presentation-clock';
+import { MapArtwork } from './map-artwork';
 import { mapContent } from './map-content';
 import { createMapController } from './map-controller';
 import { MapPresentation } from './map-presentation';
+import { createMapReadModel } from './map-read-model';
 
 vi.mock('react-dom', () => ({ createPortal: (element: unknown) => element }));
 vi.mock('react', async importOriginal => ({
   ...(await importOriginal<typeof import('react')>()),
   useSyncExternalStore: (_subscribe: unknown, snapshot: () => unknown) => snapshot(),
+  useId: () => 'map-test',
 }));
 vi.mock('../../../../shell/artwork/runtime-assets', () => ({ runtimeAssetUrl: (file: string) => '/game/' + file }));
 vi.mock('../../../../shell/use-presentation-clock', () => ({ usePresentationClock: vi.fn() }));
+
+it('confirms marker activation before both current-system refusal and a departure intent', () => {
+  const game = createGameModule(data, rules);
+  const store = createAppStore(game);
+  store.getState().startGame('earth-officer');
+  const route = selectRouteView(store.getState(), game)!;
+  const controller = createMapController();
+  controller.open();
+  const events: string[] = [];
+  const tree = MapArtwork({
+    route,
+    phase: 'ready',
+    view: controller.getSnapshot(),
+    controller,
+    model: createMapReadModel(route, null, controller.getSnapshot().message, 0, game.definition.governments),
+    closeRef: { current: null },
+    onMarkerActivate: () => events.push('cue'),
+    onDepartTo: () => events.push('depart'),
+  });
+  type Props = { children?: unknown; control?: { name: string }; onActivate?: () => void };
+  const elements = (node: unknown): ReactElement<Props>[] => {
+    if (Array.isArray(node)) return node.flatMap(elements);
+    if (!isValidElement<Props>(node)) return [];
+    return [node, ...elements(node.props.children)];
+  };
+  const markers = elements(tree).filter(element => element.props.control?.name.startsWith('planet'));
+  markers.find(element => element.props.control?.name === `planet${route.systemId}`)!.props.onActivate!();
+  expect(events).toEqual(['cue']);
+  markers.find(element => element.props.control?.name !== `planet${route.systemId}`)!.props.onActivate!();
+  expect(events).toEqual(['cue', 'cue', 'depart']);
+});
 
 it('blends map growth while rotation, fleet attachment and blinking follow authored frames', () => {
   const game = createGameModule(data, rules);

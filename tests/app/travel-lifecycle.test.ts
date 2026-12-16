@@ -8,6 +8,8 @@ import { createTravelLifecycle } from '../../src/app/travel-lifecycle';
 import { createGameModule } from '../../src/content/game-module';
 import { IDLE_PLAYER_CONTROLS } from '../../src/simulation/commands/player-controls';
 import { selectPlayerEntity } from '../../src/simulation/model/world-state';
+import type { AudioCue } from '../../src/ui/sound-player';
+import { createTestAudio, flushAudio } from '../fixtures/browser-audio';
 import { createTestScenes } from '../fixtures/spatial-presentation';
 
 const prepare = vi.fn<ScenePreparation['prepare']>();
@@ -24,7 +26,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function setup(departureDurationMs = 0, withAudio = false) {
+const play = vi.fn();
+const stopCue = vi.fn();
+function setup(departureDurationMs = 0, withAudio = false, cue: AudioCue = { play, stop: stopCue }) {
   const game = createGameModule(withAudio ? { ...data, audio: { travel: 'assets/departure.wav' } } : data, rules);
   const store = createAppStore(game);
   store.getState().startGame('surveyor');
@@ -34,7 +38,8 @@ function setup(departureDurationMs = 0, withAudio = false) {
     game,
     { departureDurationMs, hidePlayerDuringDeparture: true },
     vi.fn(),
-    { ...createTestScenes(game, store), prepare }
+    { ...createTestScenes(game, store), prepare },
+    withAudio ? cue : undefined
   );
   return { store, lifecycle };
 }
@@ -42,15 +47,7 @@ function setup(departureDurationMs = 0, withAudio = false) {
 describe('scene travel ownership', () => {
   it('plays on accepted departure while preparation and the hold still own an unpaid world; never replays on arrival', async () => {
     vi.useFakeTimers();
-    const play = vi.fn().mockResolvedValue(undefined),
-      pause = vi.fn();
-    vi.stubGlobal(
-      'Audio',
-      class {
-        play = play;
-        pause = pause;
-      }
-    );
+
     let finish!: () => void;
     prepare.mockImplementation(
       () =>
@@ -72,54 +69,44 @@ describe('scene travel ownership', () => {
     expect(play).toHaveBeenCalledTimes(1);
     lifecycle.onViewReady(2);
     lifecycle.dispose();
-    expect(pause).toHaveBeenCalledTimes(1);
+    expect(stopCue).toHaveBeenCalledTimes(1);
   });
 
   it('stops a failed preflight cue, plays a fresh retry and keeps refused intents silent', async () => {
     vi.useFakeTimers();
-    const play = vi.fn().mockResolvedValue(undefined),
-      pause = vi.fn();
-    vi.stubGlobal(
-      'Audio',
-      class {
-        play = play;
-        pause = pause;
-      }
-    );
+
     prepare.mockRejectedValue(new Error('Offline'));
     const { store, lifecycle } = setup(2000, true);
     const before = store.getState().world;
     lifecycle.depart();
     await flush();
     expect(store.getState().world).toBe(before);
-    expect(pause).toHaveBeenCalledTimes(1);
+    expect(stopCue).toHaveBeenCalledTimes(1);
     expect(vi.getTimerCount()).toBe(0);
     lifecycle.depart();
     await flush();
     expect(play).toHaveBeenCalledTimes(2);
-    expect(pause).toHaveBeenCalledTimes(2);
+    expect(stopCue).toHaveBeenCalledTimes(2);
     store.getState().selectDestination({ destinationSystemId: null });
     lifecycle.depart();
     expect(play).toHaveBeenCalledTimes(2);
     lifecycle.dispose();
   });
 
-  it('still commits and finishes travel when the departure audio device rejects playback', async () => {
-    vi.stubGlobal(
-      'Audio',
-      class {
-        play = vi.fn().mockRejectedValue(new Error('Device unavailable'));
-        pause = vi.fn();
-      }
-    );
+  it('still commits and finishes travel when the departure audio fails to load', async () => {
+    const audio = createTestAudio();
+    audio.gesture();
+    audio.fetch.mockRejectedValue(new Error('Audio unavailable'));
     prepare.mockResolvedValue(undefined);
-    const { store, lifecycle } = setup(0, true);
+    const { store, lifecycle } = setup(0, true, audio.audio.createScope().cue('/missing.wav'));
+    await flushAudio();
     lifecycle.depart();
     await flush();
     lifecycle.onViewReady(2);
     expect(selectPlayerEntity(store.getState().world!).location.systemId).toBe(2);
     expect(lifecycle.getSnapshot().phase).toBe('ready');
     lifecycle.dispose();
+    audio.audio.dispose();
   });
 
   it('keeps the world advancing during the departure and commits from the advanced world', async () => {

@@ -1103,5 +1103,8 @@
         ]
       }
     ]
+  },
+  "audio": {
+    "travel": "assets/audio/survey-departure.wav"
   }
 }

@@ -1,6 +1,6 @@
 /** Bind optional communication audio to a live outcome and its scene lifetime. */
-import type { AudioCue } from '../platform/browser/browser-audio-cue';
 import { selectPlayerEntity } from '../simulation/model/world-state';
+import type { AudioCue } from '../ui/sound-player';
 import type { AppStore } from './app-store';
 
 /** Scene-local observation state grants no simulation mutation or persistence.
@@ -67,7 +67,7 @@ export function createCommunicationCueOwner(
  * disposed owner rather than reviving it; preserve the mounted/played revision
  * across that replay so an already attempted cue never plays twice. Real scene
  * replacement creates a different lifetime, leaving all old callbacks inactive.
- * Creating cue handles is lazy; Audio objects still begin only on a live intent. */
+ * Creating cue handles is lazy; playback still begins only on a live intent. */
 export function createCommunicationCueLifetime(
   store: AppStore,
   sessionRevision: number,

@@ -2,8 +2,8 @@
  * Path coordinates are logical stage pixels, already composed from local source
  * matrices and twips. Asset names are local reviewed SVGs, never arbitrary URLs. */
 import { z } from 'zod';
-import raw from './entry-data.json';
 import { runtimeAssetUrl } from '../artwork/runtime-assets';
+import raw from './entry-data.json';
 
 const asset = z.string().regex(/^[A-Za-z0-9-]+\.svg$/);
 const control = z
@@ -50,6 +50,14 @@ const PlaneIdSchema = z.enum([
 export const EntryContentSchema = z
   .object({
     sourceSha256: z.string().regex(/^[a-f0-9]{64}$/),
+    options: z
+      .object({
+        base: z.literal('options-base.svg'),
+        background: z.object({ file: z.literal('options-background-X.svg'), offset: z.literal(3111) }).readonly(),
+        cursor: z.object({ file: z.literal('options-cursor-X.svg'), offset: z.literal(3910) }).readonly(),
+        quality: z.object({ file: z.literal('options-quality-X.svg'), offset: z.literal(5305) }).readonly(),
+      })
+      .readonly(),
     planes: z
       .array(z.object({ id: PlaneIdSchema, asset, controls: z.array(control).readonly() }).readonly())
       .readonly(),

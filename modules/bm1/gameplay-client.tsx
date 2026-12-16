@@ -5,16 +5,22 @@ import { loadPixiSceneDefinition } from '@engine/rendering/pixi/configuration';
 import { devFreeze } from '@engine/simulation/dev-checks';
 import type { GameplayPresentation as HostGameplay } from '@engine/ui/gameplay-presentation';
 import type { GameplayClient } from '@engine/ui/module-client';
+import type { SessionActivationAudio } from './features/audio/session-activation-audio';
 import { autoTarget } from './features/combat/auto-target';
 import { createAutoTargetSession } from './features/combat/auto-target-session';
 import { selectScanReport } from './features/combat/scan-report-view';
 import { selectDiplomaticReport } from './features/governments/diplomatic-report-view';
 import { createCargoPodEffects } from './features/trade/ui/cargo-pod-effects';
 import { GameplayPresentation, TerminalPresentation } from './shell/gameplay-presentation';
+import type { OptionsController } from './shell/options/options-controller';
 import { createSpatialPresentation } from './shell/spatial-presentation';
 import { withPlayerGovernmentName } from './world/government-names';
 
-export async function createGameplayClient(game: GameModule): Promise<GameplayClient> {
+export async function createGameplayClient(
+  game: GameModule,
+  options: OptionsController,
+  activationAudio?: SessionActivationAudio
+): Promise<GameplayClient> {
   const definition = await loadPixiSceneDefinition(game.definition);
   const cargoPods = createCargoPodEffects();
   const autoTargetSession = createAutoTargetSession();
@@ -35,6 +41,7 @@ export async function createGameplayClient(game: GameModule): Promise<GameplayCl
           cargoPods={cargoPods}
           reports={reports}
           autoTargetSession={autoTargetSession}
+          {...(activationAudio ? { activationAudio } : {})}
           onAutoTarget={() => {
             if (!props.targeting) return false;
             const id = autoTarget(props.targeting, autoTargetSession.isEnabled());
@@ -59,6 +66,6 @@ export async function createGameplayClient(game: GameModule): Promise<GameplayCl
   return Object.freeze({
     GameplayPresentation: BoundGameplay,
     TerminalPresentation,
-    spatial: createSpatialPresentation(definition, cargoPods),
+    spatial: createSpatialPresentation(definition, cargoPods, options),
   });
 }

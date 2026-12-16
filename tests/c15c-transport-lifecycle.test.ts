@@ -163,7 +163,8 @@ describe('Transport through the vessel lifecycle', () => {
     lifecycle.dispose();
   });
 
-  it.each([1, null])('settles same-hull/no-refit award %s synchronously without preloading', hull => {
+  it('settles a no-refit award synchronously without announcing a vessel replacement', () => {
+    const hull = null;
     const { game, store } = setup(() => hull);
     const load = vi.fn(async () => {});
     const lifecycle = createVesselPurchaseLifecycle(store, game, vi.fn(), load);
@@ -173,7 +174,32 @@ describe('Transport through the vessel lifecycle', () => {
     expect(lifecycle.isBusy()).toBe(false);
     expect(store.getState().world!.governmentVictory).toEqual({ governmentId: 71 });
     expect(store.getState().world!.randomState).toBe(before.randomState + 1);
-    if (hull === 1) expect(selectPlayerEntity(store.getState().world!).condition.energy).toBe(7);
+    expect(lifecycle.getSnapshot().playerVesselRevision).toBe(0);
+    expect(() => store.getState().captureSaveSnapshot()).not.toThrow();
+    lifecycle.dispose();
+  });
+
+  it('confirms a same-hull refit only after renderer readiness and rolls back a failed attempt silently', async () => {
+    const { game, store } = setup(() => 1);
+    const load = vi.fn(async () => {});
+    const lifecycle = createVesselPurchaseLifecycle(store, game, vi.fn(), load);
+    const source = store.getState().world;
+    expect(lifecycle.transport()).toBe(true);
+    await flush();
+    expect(load).toHaveBeenCalledOnce();
+    expect(lifecycle.pausesWorld()).toBe(true);
+    expect(lifecycle.getSnapshot().playerVesselRevision).toBe(0);
+    lifecycle.onViewError(Error('device lost'), 1);
+    expect(store.getState().world).toBe(source);
+    expect(lifecycle.getSnapshot().playerVesselRevision).toBe(0);
+    lifecycle.transport();
+    await flush();
+    expect(selectPlayerEntity(store.getState().world!).condition.energy).toBe(7);
+    expect(lifecycle.getSnapshot().playerVesselRevision).toBe(0);
+    lifecycle.onViewReady(1);
+    expect(lifecycle.isBusy()).toBe(false);
+    expect(lifecycle.getSnapshot().playerVesselRevision).toBe(1);
+    expect(store.getState().world!.governmentVictory).toEqual({ governmentId: 71 });
     expect(() => store.getState().captureSaveSnapshot()).not.toThrow();
     lifecycle.dispose();
   });

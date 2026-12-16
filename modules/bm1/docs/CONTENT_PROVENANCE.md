@@ -2,6 +2,28 @@
 
 ## Boundary and ownership
 
+Sound content is reviewed in `features/audio/sound-data.json`, validated by
+`sound-content.ts`; its generated `sound-id.ts` contains only the compile-time
+identity union. One explicit `recovery/ui/prepare-sound-content.cjs` authenticates
+32 recovered media records and every attachment/start/stop source site, emits
+`recovery/ui/sound-provenance.json` and copies 29 playable exports unchanged.
+The provenance alone owns media IDs, byte counts, hashes and source bindings.
+Preparation replaces the former boarding-audio preparer; older boarding and
+communication derivatives remain preserved evidence, not publication inputs.
+Staging derives the module's `audio.sounds` dictionary from this catalogue and
+retains all four previously published paths and bytes. Published audio totals
+2,004,127 bytes, including 759,594 bytes for the two music MP3s. No music2 asset
+is invented; released gameplay remains silent. Unused alert/torp2/fedpulse,
+unused ebeamphaser/edisruptor bindings and silent comm1/clip-local comp1 sites
+have explicit dispositions. The [sound contract](features/c18-sound-settings/C18_SOUND_SETTINGS_PLAN.md#sound-content-and-triggers)
+records continuous music looping and bounded same-frame multiplicity adaptations.
+The host publication source now feeds the BM1 scene sound session. Source UI
+intent wrappers keep travel, host reports, Transport and wormhole playback single
+owned; confirmed lifecycle revisions gate purchase/refit success sounds. Scene
+geometry supplies the audio gate projection. The same sound contract records the
+accepted two-frame-earlier beam cue and rare overwritten-outcome silence, both
+cosmetic adaptations that add no saved audio state.
+
 Startup artwork and timing consume the authenticated Page 3/2 and Symbol
 238/240/269 streams. `recovery/ui/prepare-startup-assets.cjs` emits the reviewed
 27 passive SVGs recorded in `recovery/ui/startup-provenance.json` and source
@@ -77,10 +99,11 @@ and versions are unchanged by this artwork preparation.
 C9 boarding (2026-11-11) consumes existing hull/weapon definitions and C8 numeric
 geometry without a second balance table. [Recovery](features/c9-boarding/C9_BOARDING_RECOVERY.md)
 records every source site, verbatim text and draw owner. The original `beam`
-linkage (Media250 MP3) is copied additively by `recovery/ui/prepare-boarding-audio.cjs`,
-authenticated in `recovery/ui/boarding-audio-provenance.json`, and published unchanged as
-`assets/audio/transport-beam.mp3`; the asset path schemas now accept MP3. The
-staging version owner advances BM1 to0.39.0 in both module and spatial manifests.
+linkage (Media250 MP3) is copied additively by `recovery/ui/prepare-sound-content.cjs`
+and published unchanged as `assets/audio/transport-beam.mp3`. The earlier
+`recovery/ui/boarding-audio-provenance.json` remains evidence of the original
+boarding delivery; the unified sound provenance now owns current audio staging.
+That boarding delivery used BM1 0.39.0 in both module and spatial manifests.
 No original source/media is rewritten. Exact condition saves through C11 while
 revisit rebuilds captured ships at full strength. Browser acceptance is pending.
 
@@ -520,8 +543,22 @@ Symbol 225 uses unchanged Media 248 at scale 49061/65536. Its (-3.35,-1.45)
 stage-pixel offset puts the CSS hotspot at (3.35,1.45), projected with the stage
 scale and the proportional 128-pixel image cap. CSS rounds the hotspot to whole
 screen pixels and falls back to `auto`. The module cursor persists across scenes;
-the C18 Options toggle remains deferred. Save format28 adds required nullable
+the Options toggle follows the [session settings contract](features/c18-sound-settings/C18_SOUND_SETTINGS_PLAN.md#options-toggles). Save format28 adds required nullable
 player `raceId`; format27 and older module versions reject without migration.
 The [source plan](features/c17-original-panels/C17F_CURSOR_AND_INSIGNIA_PLAN.md)
 and `recovery/ui/cursor-insignia-provenance.json` own transforms, bitmap hashes,
 alpha bytes and the reproducible source decoder.
+
+## Options receiver composition
+
+`recovery/ui/prepare-entry-assets.cjs` preserves the UI-04 authoring plane and
+also prepares a base without Page2 receivers3111/3910/5305 and independent X
+overlays from the accepted backgroundbutton/cursorbutton/qualitybutton-X fixtures.
+`asset-provenance.json.optionsReceivers` binds variable, source offset, fixture
+identity and field hash; its recovery hash authenticates the complete glyph
+evidence. Runtime `entry-data.json.options` validates file/receiver identities.
+No source field is painted with browser text or erased with a covering rectangle.
+The original release scripts3738/4129/5525 own transitions; reset80861 reattaches
+the arrow. Symbol285/286 and viewport provenance own the backdrop/sun suppression,
+while independently recovered navigation stars remain visible. Quality is a
+documented rendering no-op. Original extracted evidence remains unchanged.

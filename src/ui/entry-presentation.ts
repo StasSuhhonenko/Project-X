@@ -2,6 +2,8 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { GameModuleDefinition } from '../content/schemas/game-module';
 import type { PlayerIdentityNames } from '../simulation/model/player-identity';
+import type { SoundPlayer } from './sound-player';
+import type { WorldPublicationSource } from './world-publication-source';
 
 /**
  * Immutable content and named intents, never a writable application store.
@@ -10,6 +12,12 @@ import type { PlayerIdentityNames } from '../simulation/model/player-identity';
  * the presentation chooses where to expose it without recreating storage rules.
  */
 export interface EntryPresentationProps {
+  readonly sound: SoundPlayer;
+  /** Live accepted sessions only; restoration history is never replayed. */
+  readonly worldPublicationSource?: WorldPublicationSource;
+  /** False while this retained entry is only the cover of a preparing scene. */
+  readonly revealed?: boolean;
+  readonly audioTools: ReactNode;
   readonly definition: GameModuleDefinition;
   readonly onStart: (startId: string, identity?: PlayerIdentityNames) => void;
   readonly saveTools: ReactNode;

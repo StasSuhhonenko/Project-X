@@ -15,6 +15,8 @@ export interface StartupDependencies {
   /** Source Page 3:80861 attaches the arrow just before the frame-60 reset.
    * The cursor owner connects here; the sequence never changes pointer state. */
   readonly onSourceCursorAttach?: () => void;
+  /** Reset stops the previous scene's sounds before loading can finish inline. */
+  readonly onReset?: () => void;
 }
 
 export function createStartupSequence(
@@ -65,6 +67,7 @@ export function createStartupSequence(
       );
   };
   const reset = () => {
+    dependencies.onReset?.();
     dependencies.onSourceCursorAttach?.();
     enter('loading');
     prepare();

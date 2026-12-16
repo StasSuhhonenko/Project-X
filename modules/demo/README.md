@@ -149,3 +149,15 @@ the independently authored price remains25 credits, fuel is retained and motion 
 Fleet orders remain deliberately absent from this module. Independent shared
 fixtures verify order, mission, follow and stowed-craft behavior; ordinary demo
 sessions retain no fleet state or order-related saved fields at Rules API31/save18.
+
+## Original demo audio
+
+The departure chime is newly authored for this demo, with no external media inputs.
+`node modules/demo/tools/prepare-audio.cjs` deterministically writes
+`public/game/assets/audio/survey-departure.wav`: mono 16-bit PCM at 22,050 Hz,
+two 120 ms sine notes (660 and 880 Hz), sine-squared envelopes and 0.2 peak gain.
+Its SHA-256 is `80be58c713906b864eea16a31f517c4985544ccd186f7c77b13efe034701de8c`.
+The module declares it as its travel cue. Browser mute and volume controls appear
+beside save tools in the entry and gameplay screens; preferences persist in this
+browser independently of game saves. The first pointer or keyboard gesture unlocks
+audio.

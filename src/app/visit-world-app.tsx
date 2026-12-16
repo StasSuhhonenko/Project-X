@@ -8,10 +8,13 @@
  * reaches the host's startup failure message instead of a half-built page.
  */
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, type Root } from 'react-dom/client';
 import { loadGameModule, type GameModule } from '../content/game-module';
+import { createAudioSettings } from '../platform/browser/audio-settings';
+import { createBrowserAudio } from '../platform/browser/browser-audio';
 import { createSessionSeed } from '../platform/browser/session-seed';
 import type { GameRules } from '../simulation/contracts/game-rules';
+import { AudioSettingsControl } from '../ui/audio-settings/audio-settings';
 import type { ModuleClient } from '../ui/module-client';
 import { App } from './app';
 import { createAppStore } from './app-store';
@@ -31,24 +34,46 @@ export async function mountVisitWorldApp(host: HTMLElement, module: VisitWorldMo
   document.title = gameModule.definition.title;
   // Each new game draws fresh entropy, like the clock-seeded legacy random().
   const store = createAppStore(gameModule, { sessionSeed: createSessionSeed });
-  const root = createRoot(host);
-  root.render(
-    <StrictMode>
-      <AppStoreProvider store={store}>
-        <App
-          store={store}
-          gameModule={gameModule}
-          entryPresentation={client.EntryPresentation}
-          loadGameplay={client.loadGameplay}
-        />
-      </AppStoreProvider>
-    </StrictMode>
-  );
-  return () => {
+  const settings = createAudioSettings();
+  const audio = createBrowserAudio(settings);
+  let root: Root | null = null;
+  let disposed = false;
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
     try {
-      root.unmount();
+      root?.unmount();
     } finally {
-      client.dispose();
+      try {
+        client.dispose();
+      } finally {
+        audio.dispose();
+      }
     }
   };
+  try {
+    root = createRoot(host);
+    root.render(
+      <StrictMode>
+        <AppStoreProvider store={store}>
+          <App
+            audio={audio}
+            audioTools={<AudioSettingsControl settings={settings} />}
+            store={store}
+            gameModule={gameModule}
+            entryPresentation={client.EntryPresentation}
+            loadGameplay={client.loadGameplay}
+          />
+        </AppStoreProvider>
+      </StrictMode>
+    );
+  } catch (error) {
+    try {
+      dispose();
+    } catch {
+      /* Preserve the initiating mount failure after attempting all cleanup. */
+    }
+    throw error;
+  }
+  return dispose;
 }
