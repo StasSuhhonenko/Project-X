@@ -59,3 +59,10 @@ test('neutral imports follow transitive renderer edges through aliases', t => {
     )
   );
 });
+
+['AudioContext', 'webkitAudioContext', 'AudioBufferSourceNode', 'Audio'].forEach(name => {
+  test(`headless code cannot acquire browser audio through ${name}`, t => {
+    const violations = audit(t, { 'src/simulation/sound.ts': `const device = new ${name}();` });
+    assert.ok(violations.some(item => item.reason.includes('browser globals')));
+  });
+});

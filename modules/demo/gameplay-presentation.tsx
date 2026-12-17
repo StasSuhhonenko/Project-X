@@ -35,6 +35,7 @@ export function GameplayPresentation({
   viewport,
   sliceTools,
   saveTools,
+  audioTools,
   onReturnToMenu,
   onInputAvailabilityChange,
   onPresentationReadyChange,
@@ -222,6 +223,7 @@ export function GameplayPresentation({
       />
       {sliceTools}
       {saveTools}
+      {audioTools}
     </main>
   );
 }

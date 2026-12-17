@@ -27,11 +27,13 @@ export function SourceControl({
   label,
   onActivate,
   disabled = false,
+  selected,
 }: {
   readonly control: EntryControl;
   readonly label: string;
   readonly onActivate?: (release: { readonly shiftKey: boolean }) => void;
   readonly disabled?: boolean;
+  readonly selected?: boolean;
 }) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -45,6 +47,7 @@ export function SourceControl({
       role="button"
       aria-label={label}
       aria-disabled={disabled}
+      aria-pressed={selected}
       tabIndex={disabled ? -1 : 0}
       data-source-control={control.scriptOffset}
       className={`bm1-source-control${focused ? ' bm1-source-focused' : ''}`}

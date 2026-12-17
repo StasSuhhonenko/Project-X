@@ -5,30 +5,80 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { createGameModule } from '@engine/content/game-module';
 import type { GameplayClient } from '@engine/ui/module-client';
+import { SILENT_CUE } from '@engine/ui/sound-player';
 import { createTestSpatial } from '../../../../tests/fixtures/spatial-presentation';
 import { createModuleClient } from '../../client';
 import pack from '../../public/game/module.json';
 import { rules } from '../../rules';
+import type { OptionsController } from '../options/options-controller';
 import type { StartupDependencies } from './startup-sequence';
 
 const bindings = vi.hoisted(() => ({
   prepare: null as StartupDependencies['prepare'] | null,
   createGameplay: vi.fn<() => Promise<GameplayClient>>(),
+  options: null as OptionsController | null,
+  attach: null as (() => void) | null,
+  cursor: { setEnabled: vi.fn(), dispose: vi.fn() },
+  createCursor: vi.fn(),
 }));
 vi.mock('./entry-presentation', () => ({
-  EntryPresentation: (props: { prepareGameplay: StartupDependencies['prepare'] }) => {
+  EntryPresentation: (props: {
+    prepareGameplay: StartupDependencies['prepare'];
+    options: OptionsController;
+    onSourceCursorAttach: () => void;
+  }) => {
     bindings.prepare = props.prepareGameplay;
+    bindings.options = props.options;
+    bindings.attach = props.onSourceCursorAttach;
     return null;
   },
 }));
 vi.mock('../../gameplay-client', () => ({ createGameplayClient: bindings.createGameplay }));
-vi.mock('../cursor/original-cursor', () => ({ attachOriginalCursor: () => () => {} }));
+vi.mock('../cursor/original-cursor', () => ({
+  createOriginalCursor: () => {
+    bindings.createCursor();
+    return bindings.cursor;
+  },
+}));
 vi.mock('../artwork/use-artwork', () => ({
   artworkStore: { acquire: () => ({ release() {} }), dispose() {} },
 }));
 
 const game = createGameModule(pack, rules);
 describe('startup gameplay progress lifetime', () => {
+  it('retains Options across entry remounts and owns lazy cursor attachment, reset and disposal', async () => {
+    const client = await createModuleClient(game);
+    const props = {
+      definition: game.definition,
+      onStart() {},
+      saveTools: null,
+      audioTools: null,
+      sound: { cue: () => SILENT_CUE, preload() {}, setMusic() {}, stopAll() {} },
+    };
+    bindings.createCursor.mockClear();
+    bindings.cursor.setEnabled.mockClear();
+    bindings.cursor.dispose.mockClear();
+    renderToStaticMarkup(createElement(client.EntryPresentation, props));
+    const options = bindings.options!;
+    expect(bindings.createCursor).not.toHaveBeenCalled();
+    bindings.attach!();
+    expect(bindings.createCursor).toHaveBeenCalledOnce();
+    options.toggle('background');
+    options.toggle('cursor');
+    expect(bindings.cursor.setEnabled).toHaveBeenLastCalledWith(false);
+    renderToStaticMarkup(createElement(client.EntryPresentation, props));
+    expect(bindings.options).toBe(options);
+    bindings.attach!();
+    expect(bindings.cursor.setEnabled).toHaveBeenLastCalledWith(true);
+    expect(options.getSnapshot()).toMatchObject({ cursorCaption: 'X', backgroundVisible: false });
+    expect(bindings.createCursor).toHaveBeenCalledOnce();
+    client.dispose();
+    expect(bindings.cursor.dispose).toHaveBeenCalledOnce();
+    bindings.cursor.setEnabled.mockClear();
+    options.toggle('cursor');
+    expect(bindings.cursor.setEnabled).not.toHaveBeenCalled();
+  });
+
   it('detaches an aborted entry before the import milestone without cancelling page preparation', async () => {
     let finish!: (client: GameplayClient) => void;
     bindings.createGameplay.mockImplementation(
@@ -44,6 +94,8 @@ describe('startup gameplay progress lifetime', () => {
           definition: game.definition,
           onStart: () => {},
           saveTools: null,
+          audioTools: null,
+          sound: { cue: () => SILENT_CUE, preload() {}, setMusic() {}, stopAll() {} },
         })
       );
       const progress = vi.fn();
@@ -81,6 +133,8 @@ describe('startup gameplay progress lifetime', () => {
           definition: game.definition,
           onStart: () => {},
           saveTools: null,
+          audioTools: null,
+          sound: { cue: () => SILENT_CUE, preload() {}, setMusic() {}, stopAll() {} },
         })
       );
       const previous = vi.fn();

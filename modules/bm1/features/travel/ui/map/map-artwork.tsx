@@ -22,6 +22,7 @@ export function MapArtwork({
   controller,
   closeRef,
   onDepartTo,
+  onMarkerActivate,
 }: {
   readonly fleet?: FleetView | null | undefined;
   readonly route: RouteView;
@@ -33,6 +34,7 @@ export function MapArtwork({
   readonly controller: MapController;
   readonly closeRef: RefObject<SVGGElement | null>;
   readonly onDepartTo: (id: number) => void;
+  readonly onMarkerActivate?: () => void;
 }) {
   const clip = useId();
   const marker = mapContent.markers.find(candidate => candidate.systemId === route.systemId);
@@ -132,6 +134,7 @@ export function MapArtwork({
             const hover = () => controller.hover(destinationMarker.systemId);
             const leave = () => controller.hover(null);
             const activate = () => {
+              onMarkerActivate?.();
               if (destinationMarker.systemId === route.systemId) {
                 controller.currentError();
                 return;

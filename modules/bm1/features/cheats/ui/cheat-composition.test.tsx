@@ -19,15 +19,17 @@ import pack from '../../../public/game/module.json';
 import spatial from '../../../public/game/spatial.json';
 import { rules } from '../../../rules';
 import { GameplayPresentation } from '../../../shell/gameplay-presentation';
-vi.mock('../../../shell/cursor/original-cursor', () => ({ attachOriginalCursor: vi.fn() }));
 import { HudArtwork } from '../../../shell/hud/hud-artwork';
 import { HudFrameClock } from '../../../shell/hud/hud-frame-clock';
 import type { GameplayPresentationProps } from '../../../shell/presentation-contract';
 import { TacticalPresentation } from '../../../shell/tactical/tactical-presentation';
+import { createFakeSoundPlayer } from '../../../tests/fake-sound-player';
 import { createAutoTargetSession } from '../../combat/auto-target-session';
 import type { ContactPresentationProps } from '../../contact/ui/contact-presentation';
 import type { FleetManagementPresentationProps } from '../../fleet/ui/management/fleet-management-presentation';
 import type { CheatController } from './cheat-controller';
+
+vi.mock('../../../shell/cursor/original-cursor', () => ({ attachOriginalCursor: vi.fn() }));
 
 const hooks = vi.hoisted(() => ({
   values: [] as unknown[],
@@ -126,7 +128,9 @@ function setup(capability = true) {
     store = createAppStore(game);
   store.getState().startGame('earth-officer');
   const transport = vi.fn(() => true);
+  const audio = createFakeSoundPlayer();
   const props = {
+    sound: audio.sound,
     definition: createPixiSceneDefinition(game.definition, spatial),
     hud: selectGameHudView(store.getState())!,
     identity: null,
@@ -200,6 +204,7 @@ function setup(capability = true) {
   render();
   return {
     props,
+    audio,
     render,
     panel,
     hudHint,
@@ -255,91 +260,92 @@ describe('HUD display-rate slide', () => {
 });
 
 describe('Transport report acknowledgement', () => {
-  it('keeps a failed provisional report closed, surfaces failures and reports a successful retry once', async () => {
-    const h = setup();
-    const play = vi.fn(async () => {});
-    vi.stubGlobal(
-      'Audio',
-      class {
-        play = play;
-        pause = vi.fn();
-      }
-    );
-    h.store.getState().submitTextCommand({ text: 'earthownsall' });
-    const initial = h.store.getState().world!;
-    const player = selectPlayerEntity(initial);
-    const planet = initial.entities.find(entity => entity.kind === 'planet')!;
-    const source = parseWorldState({
-      ...initial,
-      production: { ...initial.production!, population: [{ systemId: 1, populationBillions: 0 }] },
-      lifecycle: {
-        ...initial.lifecycle,
-        systemStrength: initial.lifecycle.systemStrength.map(row => (row.systemId === 1 ? { ...row, value: 0 } : row)),
-      },
-      progression: { ...initial.progression!, experience: { ...initial.progression!.experience, 'away-team': 100 } },
-      entities: initial.entities.map(entity =>
-        entity.id !== player.id
-          ? entity
-          : {
-              ...player,
-              location: { ...player.location, position: planet.location.position },
-              motion: { speedPerFrame: 0, flightMode: 'impulse' },
-              equipment: { ...player.equipment!, technologyWeaponIds: [] },
-            }
-      ),
-    });
-    h.store.getState().restoreSaveSnapshot(createSaveSnapshot(source, 'earth-officer', h.game));
-    const restoredSource = h.store.getState().world;
-    const load = vi.fn(async () => {});
-    const lifecycle = createVesselPurchaseLifecycle(h.store, h.game, vi.fn(), load);
-    const present = () => {
-      Object.assign(h.props, {
-        hud: selectGameHudView(h.store.getState())!,
-        vesselPurchaseBusy: lifecycle.getSnapshot().busy,
-        vesselPurchaseError: lifecycle.getSnapshot().error,
+  it.each([false, true])(
+    'keeps a failed provisional report closed and sounds successful completion once (same hull=%s)',
+    async sameHull => {
+      const h = setup();
+      h.store.getState().submitTextCommand({ text: 'earthownsall' });
+      const initial = h.store.getState().world!;
+      const player = selectPlayerEntity(initial);
+      const planet = initial.entities.find(entity => entity.kind === 'planet')!;
+      const source = parseWorldState({
+        ...initial,
+        production: { ...initial.production!, population: [{ systemId: 1, populationBillions: 0 }] },
+        lifecycle: {
+          ...initial.lifecycle,
+          systemStrength: initial.lifecycle.systemStrength.map(row =>
+            row.systemId === 1 ? { ...row, value: 0 } : row
+          ),
+        },
+        progression: { ...initial.progression!, experience: { ...initial.progression!.experience, 'away-team': 100 } },
+        entities: initial.entities.map(entity =>
+          entity.id !== player.id
+            ? entity
+            : {
+                ...player,
+                definitionId: sameHull ? 60 : player.definitionId,
+                location: { ...player.location, position: planet.location.position },
+                motion: { speedPerFrame: 0, flightMode: 'impulse' },
+                equipment: { ...player.equipment!, technologyWeaponIds: [] },
+              }
+        ),
       });
-      h.render();
-      h.render();
-    };
-    const report = () =>
-      (
-        h.panel('communication').props.panelProps as {
-          controller: { getSnapshot: () => { report: { message: string } | null } };
-        }
-      ).controller.getSnapshot().report;
-    present();
-    load.mockRejectedValueOnce(Error('offline'));
-    lifecycle.transport();
-    await vi.waitFor(() => expect(lifecycle.getSnapshot().error).toContain('offline'));
-    present();
-    expect(h.alerts()).toContain(lifecycle.getSnapshot().error);
-    expect(report()).toBeNull();
-    lifecycle.transport();
-    await vi.waitFor(() => expect(lifecycle.pausesWorld()).toBe(true));
-    present();
-    expect(report()).toBeNull();
-    expect(play).not.toHaveBeenCalled();
-    // Let another presentation pass run before the renderer rejects the refit.
-    await Promise.resolve();
-    present();
-    lifecycle.onViewError(Error('device lost'), 60);
-    present();
-    expect(h.store.getState().world).toBe(restoredSource);
-    expect(h.alerts()).toContain(lifecycle.getSnapshot().error);
-    expect(report()).toBeNull();
-    expect(play).not.toHaveBeenCalled();
-    lifecycle.transport();
-    await vi.waitFor(() => expect(lifecycle.pausesWorld()).toBe(true));
-    present();
-    expect(report()).toBeNull();
-    lifecycle.onViewReady(60);
-    present();
-    expect(report()?.message).toContain('Fleet Commander');
-    expect(play).toHaveBeenCalledOnce();
-    present();
-    expect(play).toHaveBeenCalledOnce();
-    lifecycle.dispose();
-  });
+      h.store.getState().restoreSaveSnapshot(createSaveSnapshot(source, 'earth-officer', h.game));
+      const restoredSource = h.store.getState().world;
+      const load = vi.fn(async () => {});
+      const lifecycle = createVesselPurchaseLifecycle(h.store, h.game, vi.fn(), load);
+      const present = () => {
+        Object.assign(h.props, {
+          hud: selectGameHudView(h.store.getState())!,
+          vesselPurchaseBusy: lifecycle.getSnapshot().busy,
+          vesselPurchaseError: lifecycle.getSnapshot().error,
+          playerVesselRevision: lifecycle.getSnapshot().playerVesselRevision,
+        });
+        h.render();
+        h.render();
+      };
+      const report = () =>
+        (
+          h.panel('communication').props.panelProps as {
+            controller: { getSnapshot: () => { report: { message: string } | null } };
+          }
+        ).controller.getSnapshot().report;
+      present();
+      load.mockRejectedValueOnce(Error('offline'));
+      lifecycle.transport();
+      await vi.waitFor(() => expect(lifecycle.getSnapshot().error).toContain('offline'));
+      present();
+      expect(h.alerts()).toContain(lifecycle.getSnapshot().error);
+      expect(report()).toBeNull();
+      lifecycle.transport();
+      await vi.waitFor(() => expect(lifecycle.pausesWorld()).toBe(true));
+      present();
+      expect(report()).toBeNull();
+      expect(h.audio.played).not.toHaveBeenCalled();
+      // Let another presentation pass run before the renderer rejects the refit.
+      await Promise.resolve();
+      present();
+      lifecycle.onViewError(Error('device lost'), 60);
+      present();
+      expect(h.store.getState().world).toBe(restoredSource);
+      expect(h.alerts()).toContain(lifecycle.getSnapshot().error);
+      expect(report()).toBeNull();
+      expect(h.audio.played).not.toHaveBeenCalled();
+      lifecycle.transport();
+      await vi.waitFor(() => expect(lifecycle.pausesWorld()).toBe(true));
+      present();
+      expect(report()).toBeNull();
+      lifecycle.onViewReady(60);
+      present();
+      expect(report()?.message).toContain('Fleet Commander');
+      expect(h.audio.played).toHaveBeenCalledWith('shiplaunch');
+      expect(h.audio.played).toHaveBeenCalledWith('comp3');
+      const calls = h.audio.played.mock.calls.length;
+      present();
+      expect(h.audio.played).toHaveBeenCalledTimes(calls);
+      lifecycle.dispose();
+    }
+  );
 });
 
 describe('Mounted fleet shortcut handlers', () => {
@@ -598,26 +604,18 @@ describe('Report communication attachment', () => {
 
   it('keeps the hailed station attached across selection changes, consumes Q, and cues only on accepted openings', () => {
     const h = setup();
-    const play = vi.fn(async () => {});
-    vi.stubGlobal(
-      'Audio',
-      class {
-        play = play;
-        pause = vi.fn();
-      }
-    );
     Object.assign(h.props, { fleetManagement, selectedContact: station, target: { ...station, combat: null } });
     h.render();
     const contact = () => h.panel('contact').props.panelProps as ContactPresentationProps;
     const management = () => h.panel('fleet-management').props.panelProps as FleetManagementPresentationProps;
     expect(contact().onHailStation?.({ ...station, id: 'entity-11' })).toBe(false);
-    expect(play).not.toHaveBeenCalled();
+    expect(h.audio.played).not.toHaveBeenCalled();
     expect(contact().onHailStation?.(station)).toBe(true);
     h.render();
     expect(h.panel('fleet-management').props.active).toBe(true);
     expect(contact().available).toBe(true);
     expect(contact().replacedByCommunication).toBe(true);
-    expect(play).toHaveBeenCalledOnce();
+    expect(h.audio.played.mock.calls).toEqual([['comp3']]);
     const hint = 'Send ship to designated system...';
     management().onHint(hint);
     h.render();
@@ -643,16 +641,28 @@ describe('Report communication attachment', () => {
     });
     h.render();
     expect(management().controller.getSnapshot().attachment?.stationEntityId).toBe(station.id);
-    expect(play).toHaveBeenCalledOnce();
+    expect(h.audio.played.mock.calls).toEqual([['comp3']]);
     expect(contact().onHailStation?.({ ...station, id: 'entity-22' })).toBe(true);
     h.render();
-    expect(play).toHaveBeenCalledTimes(2);
+    expect(h.audio.played.mock.calls).toEqual([['comp3'], ['comp3']]);
     management().controller.release('exit', fleetManagement);
     h.render();
     expect(h.panel('fleet-management').props.active).toBe(false);
     expect(h.props.selectedContact?.id).toBe('entity-22');
     expect(h.key('q', true).defaultPrevented).toBe(false);
     expect(h.props.onClearTarget).not.toHaveBeenCalled();
+  });
+
+  it('starts the hail sound on a click at an already-selected contact, without the selection beep', () => {
+    const h = setup();
+    Object.assign(h.props, {
+      selectedContact: station,
+      worldActivation: { kind: 'station', id: station.id, sequence: 1, selectedBefore: true },
+    });
+    h.render();
+    expect(h.audio.played.mock.calls).toEqual([['comm']]);
+    h.render();
+    expect(h.audio.played.mock.calls).toEqual([['comm']]);
   });
 
   it('replaces type 25 on successful ordinary contact, station loss, pending-site scan and authoritative report', () => {
@@ -666,7 +676,7 @@ describe('Report communication attachment', () => {
       expect(h.panel('fleet-management').props.active).toBe(true);
     };
     attach();
-    contact().onOpenHailedContact?.();
+    contact().onOpenHailedContact?.('station');
     h.render();
     expect(h.panel('fleet-management').props.active).toBe(false);
     attach();

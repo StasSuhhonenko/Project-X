@@ -1,13 +1,13 @@
 /** Generic gameplay frame for modules without an authored presentation. */
 import { useEffect } from 'react';
+import { PurchaseReadout } from '../features/trade/trade-panel';
+import { MapReadout } from '../features/travel/map-panel';
+import { TravelReadout } from '../features/travel/travel-readout';
 import { ContactReadout } from './contact-readout';
 import { GameHudReadout } from './game-hud-readout';
 import type { GameplayPresentationProps } from './gameplay-presentation';
-import { MapReadout } from '../features/travel/map-panel';
 import { RepairReadout } from './repair-panel';
 import { TargetReadout } from './target-panel';
-import { PurchaseReadout } from '../features/trade/trade-panel';
-import { TravelReadout } from '../features/travel/travel-readout';
 
 export { PlayerDeathScreen as TerminalPresentation } from './player-death-screen';
 
@@ -33,6 +33,7 @@ export function GameplayPresentation({
   viewport,
   sliceTools,
   saveTools,
+  audioTools,
   onReturnToMenu,
   onInputAvailabilityChange,
   onPresentationReadyChange,
@@ -76,6 +77,7 @@ export function GameplayPresentation({
       />
       {sliceTools}
       {saveTools}
+      {audioTools}
     </main>
   );
 }

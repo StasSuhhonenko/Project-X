@@ -26,22 +26,21 @@ export function originalCursorGeometry(stageScale: number) {
   };
 }
 
-let active: { readonly dispose: () => void } | null = null;
 const stageSelectors = ['.bm1-game-stage', '.bm1-stage-frame', '.bm1-terminal-stage-shell'];
 
-/** Idempotent page activation. Only the module client disposes it; individual
- * scenes must not restore the OS cursor when they unmount. */
-export function attachOriginalCursor(): () => void {
-  if (active) return active.dispose;
+/** One client owns this binding. Individual scenes must not restore the OS
+ * cursor when they unmount; source resets and Options decide attachment. */
+export function createOriginalCursor() {
   const style = document.createElement('style');
   document.head.append(style);
   const image = new Image();
   let disposed = false;
   let loaded = false;
+  let enabled = true;
   let stage: Element | null = null;
   let lastGeometry = '';
   const rebuild = () => {
-    if (disposed || !loaded) return;
+    if (disposed || !loaded || !enabled) return;
     const bounds = stage?.getBoundingClientRect();
     const scale =
       bounds && bounds.width > 0 ? bounds.width / 600 : Math.min(window.innerWidth / 600, window.innerHeight / 450);
@@ -92,8 +91,19 @@ export function attachOriginalCursor(): () => void {
     image.onload = null;
     image.onerror = null;
     style.remove();
-    active = null;
   };
-  active = { dispose };
-  return dispose;
+  return Object.freeze({
+    setEnabled: (value: boolean) => {
+      if (disposed || enabled === value) return;
+      enabled = value;
+      if (!enabled) {
+        style.textContent = '';
+        lastGeometry = '';
+        return;
+      }
+      findStage();
+      rebuild();
+    },
+    dispose,
+  });
 }

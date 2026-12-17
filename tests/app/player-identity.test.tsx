@@ -6,6 +6,7 @@ import demo from '../../modules/demo/public/game/module.json';
 import { rules } from '../../modules/demo/rules';
 import { createAppStore } from '../../src/app/app-store';
 import { createEntryStartIntent } from '../../src/app/entry-start-intent';
+import { createSceneSound } from '../../src/app/scene-sound';
 import { createGameModule } from '../../src/content/game-module';
 import { SAVE_SCHEMA_VERSION } from '../../src/persistence/save-snapshot';
 import { saveCurrentGame, type SaveSlotStorage } from '../../src/platform/browser/indexeddb-save-slot';
@@ -185,7 +186,13 @@ describe('validated display identity', () => {
 
   it('exercises independent authored inputs and escapes committed names in the generic readout', () => {
     const entry = renderToStaticMarkup(
-      <EntryPresentation definition={gameModule.definition} onStart={() => undefined} saveTools={null} />
+      <EntryPresentation
+        sound={createSceneSound(undefined).player}
+        audioTools={null}
+        definition={gameModule.definition}
+        onStart={() => undefined}
+        saveTools={null}
+      />
     );
     expect(entry).toContain('Captain name');
     expect(entry).toContain('Ship name');

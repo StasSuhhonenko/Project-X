@@ -2,7 +2,6 @@
  * by the engine; this module owns authored ink, click routing and HUD navigation.
  * Browser save/menu facilities stay in a collapsed surface outside the stage. */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { createBrowserAudioCue } from '@engine/platform/browser/browser-audio-cue';
 import { eventHasUiInputOwner } from '@engine/platform/keyboard/ui-input-ownership';
 import { devFreeze } from '@engine/simulation/dev-checks';
 import { inBoardingBeamRange } from '../features/boarding/boarding-rules';
@@ -35,7 +34,6 @@ import { getTravelRestriction } from '../features/travel/travel-restrictions';
 import { TRAVEL_DEPARTURE_DURATION_MS } from '../features/travel/ui/departure-policy';
 import { createMapController } from '../features/travel/ui/map/map-controller';
 import { withPlayerGovernmentName } from '../world/government-names';
-import { runtimeAssetUrl } from './artwork/runtime-assets';
 import { useArtwork } from './artwork/use-artwork';
 import {
   combinedReadiness,
@@ -43,7 +41,6 @@ import {
   useHudArtwork,
   useLocalPreparation,
 } from './artwork/use-gameplay-artwork';
-import { attachOriginalCursor } from './cursor/original-cursor';
 import { DeferredPanel, type PanelBusyChange } from './deferred-panel';
 import { hasUnsupportedSourceGlyph } from './entry/editable-source-input';
 import { HudArtwork } from './hud/hud-artwork';
@@ -76,7 +73,11 @@ import { createTransportInput, fleetInputCode, panelInputCode } from './transpor
 import { createLocalRouteAudio } from './viewport/local-route-audio';
 import { useFullscreen } from './viewport/use-fullscreen';
 import { ViewportPresentation } from './viewport/viewport-presentation';
+import './audio-settings.css';
 import './hud/hud.css';
+import type { SessionActivationAudio } from '../features/audio/session-activation-audio';
+import { soundContent, type SoundId } from '../features/audio/sound-content';
+import { createSoundSession } from '../features/audio/sound-session';
 
 export { TerminalPresentation } from './terminal/terminal-presentation';
 
@@ -99,6 +100,10 @@ const planeIds = {
  * keeps the scene hidden (revealed=false) no listener, clock or report runs. */
 export function GameplayPresentation({
   definition: contentDefinition,
+  sound,
+  worldPublicationSource,
+  playerVesselRevision = 0,
+  fleetAcquisitionRevision = 0,
   identity,
   hud,
   standing,
@@ -152,6 +157,7 @@ export function GameplayPresentation({
   onClearTarget,
   viewport,
   saveTools,
+  audioTools,
   onReturnToMenu,
   worldActivation,
   spatialOverview,
@@ -173,6 +179,7 @@ export function GameplayPresentation({
   reports,
   autoTargetSession,
   onAutoTarget,
+  activationAudio,
   resourceSales = null,
   onSellResource,
   onPurchaseResource,
@@ -181,24 +188,101 @@ export function GameplayPresentation({
   readonly reports?: { readonly scan: string; readonly diplomacy: string };
   readonly autoTargetSession?: AutoTargetSession;
   readonly onAutoTarget?: () => boolean;
+  readonly activationAudio?: SessionActivationAudio;
 }) {
   if (!playerSpatial) throw new Error('BM1 requires the selected actor projection.');
-  useEffect(() => {
-    attachOriginalCursor();
-  }, []);
   // Every panel below reads government names from this one presented table.
   const definition = useMemo(
     () => withPlayerGovernmentName(contentDefinition, identity),
     [contentDefinition, identity]
   );
   const controller = useMemo(createHudController, []);
+  const soundEnabled = useRef(revealed);
+  soundEnabled.current = revealed;
+  const soundSession = useRef<ReturnType<typeof createSoundSession> | null>(null);
+  const playSound = useCallback((id: SoundId) => soundSession.current?.play(id), []);
+  useEffect(() => {
+    const session = createSoundSession(
+      worldPublicationSource,
+      sound,
+      contentDefinition.viewport,
+      () => soundEnabled.current
+    );
+    soundSession.current = session;
+    return () => {
+      session.dispose();
+      if (soundSession.current === session) soundSession.current = null;
+    };
+  }, [worldPublicationSource, sound, contentDefinition.viewport]);
+  useEffect(
+    () =>
+      worldPublicationSource && activationAudio ? activationAudio.observe(worldPublicationSource, sound) : undefined,
+    [worldPublicationSource, activationAudio, sound]
+  );
+  const preloaded = useRef(false);
+  useEffect(() => {
+    if (!revealed) return;
+    if (!preloaded.current) {
+      preloaded.current = true;
+      sound.preload(
+        soundContent.sounds.filter(row => row.kind === 'effect' && row.status === 'available').map(row => row.id)
+      );
+    }
+    let active = true;
+    queueMicrotask(() => {
+      if (active && worldPublicationSource) activationAudio?.reveal(worldPublicationSource, sound);
+    });
+    return () => {
+      active = false;
+    };
+  }, [revealed, sound, activationAudio, worldPublicationSource]);
+  const observedReplacement = useRef(playerVesselRevision + fleetAcquisitionRevision);
+  useEffect(() => {
+    const revision = playerVesselRevision + fleetAcquisitionRevision;
+    if (revision > observedReplacement.current && revealed) playSound('shiplaunch');
+    observedReplacement.current = revision;
+  }, [playerVesselRevision, fleetAcquisitionRevision, revealed, playSound]);
+  const selectionSound = useRef(worldActivation?.sequence ?? null);
+  useEffect(() => {
+    if (!worldActivation || selectionSound.current === worldActivation.sequence) return;
+    selectionSound.current = worldActivation.sequence;
+    if (worldActivation.kind === 'planet') return;
+    // Clicking an already-selected ship or station hails it, and the source
+    // starts the hail sound on that click whatever the hail's outcome; the H key
+    // reaches the same hail silently. A first click selects with comp1, which
+    // the world observer plays when a publication source exists.
+    if (worldActivation.selectedBefore) {
+      playSound('comm');
+      return;
+    }
+    if (!worldPublicationSource) playSound('comp1');
+  }, [worldActivation, worldPublicationSource, playSound]);
+  const hudIntents = useMemo(
+    () => ({
+      ...controller,
+      activate: (action: Parameters<typeof controller.activate>[0]) => {
+        const closed = controller.getSnapshot().menu === 0;
+        const accepted = controller.activate(action);
+        if (accepted && action === 'rollover' && closed) playSound('comp2');
+        return accepted;
+      },
+      rollOut: (x: number, y: number) => {
+        const accepted = controller.rollOut(x, y);
+        if (accepted) playSound('comp1');
+        return accepted;
+      },
+    }),
+    [controller, playSound]
+  );
   useEffect(() => {
     if (hud.hull === 0) controller.dismiss();
   }, [hud.hull, controller]);
   useEffect(() => {
     if (travel) cargoPods?.clear();
   }, [travel, cargoPods]);
-  const [localRouteAudio] = useState(() => createLocalRouteAudio(localRouteObjects, planetContact?.id ?? null));
+  const [localRouteAudio] = useState(() =>
+    createLocalRouteAudio(localRouteObjects, planetContact?.id ?? null, sound.cue('wormholeopen'))
+  );
   useEffect(() => {
     localRouteAudio.observe(localRouteObjects, planetContact?.id ?? null, revealed && !travel);
   }, [localRouteAudio, localRouteObjects, planetContact?.id, revealed, travel]);
@@ -256,6 +340,7 @@ export function GameplayPresentation({
   const pendingBoardingCue = useRef(false);
   const pendingSurfaceCue = useRef(false);
   transportIntent.current = () => {
+    playSound('comp2');
     // Capture range before the synchronous command can destroy/deselect its
     // target. Only presentation reads this latch; it never approves boarding.
     pendingBoardingCue.current =
@@ -336,15 +421,10 @@ export function GameplayPresentation({
   const [hailRequest, setHailRequest] = useState(0);
   const priorTravel = useRef(false);
   const observedSurfaceNotice = useRef(hud.noticeSequence);
-  const transportCue = useMemo(() => createBrowserAudioCue(runtimeAssetUrl('assets/transport-beam.mp3')), []);
+  const transportCue = useMemo(() => sound.cue('beam'), [sound]);
   // Host report audio is bound to a saved outcome sequence; this transient
   // loadcomm opening uses the same comp3 asset with a scene-owned cue instead.
-  const localCommunicationCue = useMemo(
-    () => createBrowserAudioCue(runtimeAssetUrl('assets/communication-open.wav')),
-    []
-  );
-  const playLocalCommunicationCue = useCallback(() => localCommunicationCue.play(), [localCommunicationCue]);
-  useEffect(() => () => localCommunicationCue.stop(), [localCommunicationCue]);
+  const playLocalCommunicationCue = useCallback(() => playSound('comp3'), [playSound]);
   // Keep type-25 rollouts from erasing a notice already written by a replacement.
   const lastManagementHint = useRef('');
   const setManagementHint = useCallback(
@@ -359,8 +439,9 @@ export function GameplayPresentation({
     (message: string) => {
       closeFleetManagement();
       communicationController.showScan(message);
+      playSound('comp3');
     },
-    [closeFleetManagement, communicationController]
+    [closeFleetManagement, communicationController, playSound]
   );
   const openMap = () => {
     if (hud.systemId > 50 || hud.repairing) return;
@@ -746,7 +827,6 @@ export function GameplayPresentation({
                   cheatController.close();
                   constructionController.close();
                   showScan(reports?.scan ?? '');
-                  playLocalCommunicationCue();
                 }
               : undefined
           }
@@ -787,7 +867,7 @@ export function GameplayPresentation({
                 model={displayed.model}
                 texts={displayed.texts}
                 hud={hud}
-                controller={controller}
+                controller={hudIntents}
                 fleetAvailable={fleet?.ordersAvailable ?? false}
                 fleetHealthCover={fleetDisplay.healthCoverPercent}
                 technologyWeaponIds={equipment?.technologyWeaponIds ?? []}
@@ -854,6 +934,7 @@ export function GameplayPresentation({
                             ? initialConstructionDestination
                             : null,
                         });
+                        playSound('comp3');
                       }}
                     />
                   ) : equipment && onEquipmentCommand && visibleHudInventory(view) === 'equipment' ? (
@@ -895,9 +976,9 @@ export function GameplayPresentation({
                     cheatController.close();
                     constructionController.close();
                     showScan(reports?.diplomacy ?? '');
-                    playLocalCommunicationCue();
                     return;
                   }
+                  if (['cargo', 'statistics', 'power', 'fleet'].includes(action)) playSound('comp1');
                   controller.activate(action);
                 }}
               />
@@ -954,6 +1035,9 @@ export function GameplayPresentation({
           onAcquireFleetShip,
           onReleaseFleetShip,
           onHailOwnedShip: entityId => {
+            // The source briefly attaches loadcomm before replacing it with
+            // fleet selection, so its opening cue still belongs to this hail.
+            playLocalCommunicationCue();
             closeFleetManagement();
             fleetSelection.add(entityId);
             controller.activate('fleet');
@@ -969,6 +1053,7 @@ export function GameplayPresentation({
           },
           onHailStation: station => {
             if (isWormholeGenerator(station.definitionId)) {
+              playSound('comp2');
               const placement = definition.systems
                 .find(system => system.id === station.systemId)
                 ?.stations.find(row => row.id === station.stationId);
@@ -982,6 +1067,7 @@ export function GameplayPresentation({
                 showScan(refusal.message);
                 return true;
               }
+              playLocalCommunicationCue();
               onHailLocalStation?.(station.id);
               return true;
             }
@@ -989,7 +1075,13 @@ export function GameplayPresentation({
             playLocalCommunicationCue();
             return true;
           },
-          onOpenHailedContact: closeFleetManagement,
+          onOpenHailedContact: kind => {
+            closeFleetManagement();
+            playLocalCommunicationCue();
+            // An answered planet hail starts its own hail sound; ship and station
+            // hail sounds belong to the click on the selected contact.
+            if (kind === 'planet') playSound('comm');
+          },
           selectedContact,
           playerSpatial,
           worldActivation: worldActivation ?? null,
@@ -1060,6 +1152,7 @@ export function GameplayPresentation({
             inputEnabled: hud.hull > 0,
             onOpenChange: setMapOpen,
             onDepartTo,
+            onMarkerActivate: () => playSound('comp2'),
           },
           travel: { travel, routePhase, onDismissTravel, available, overlay: contactOverlay },
         }}
@@ -1145,6 +1238,9 @@ export function GameplayPresentation({
       >
         <button onClick={() => controller.hideTools()}>Close game tools</button>
         <button onClick={onReturnToMenu}>Return to menu</button>
+        <section className="bm1-audio-settings" aria-label="Browser sound">
+          {audioTools}
+        </section>
         {saveTools}
       </section>
     </main>

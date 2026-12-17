@@ -207,6 +207,11 @@ The JSON contract also carries validated module-owned system world data. World c
 selection, simulation travel and the S17 scene transition are active. An
 optional validated `audio.travel` path identifies a module-owned departure cue;
 `audio.communication` optionally supplies the live communication-opening cue.
+Both fields are optional independently. Optional `audio.sounds` maps bounded
+nonempty module sound IDs to local published WAV/MP3/OGG paths through the same
+path schema. A sounds-only module is valid. Runtime catalogue entries contain
+playable paths; richer recovery status/provenance belongs to the module and must
+derive these entries rather than duplicate maintained path tables.
 System ownership is an explicit nullable `governmentId`: null means no government,
 while positive IDs must resolve to the module's government definitions. A numeric
 zero or missing value is invalid. This creates no mutable ownership state or
@@ -552,7 +557,7 @@ Restore, travel and restarted sessions never reopen historical reports.
 `onPlayCommunicationCue(sequence)` is a cosmetic intent for the displayed new
 revision. The host requires its current outcome, exact active session/system,
 nontravel state and a revision newer than the mounted/played baseline. Optional
-`audio.communication` is lazy and scene-owned; missing assets/playback APIs or
+`audio.communication` uses the shared service through a scene-owned cue; missing assets/playback APIs or
 autoplay/device failure cannot settle or reverse gameplay. Real cleanup makes
 old handles inert. React development effect replay creates a fresh cue owner
 without resetting observed history or replaying an already attempted revision.
@@ -677,6 +682,56 @@ clears held flight input. This is transient host/presentation state, never a sav
 or simulation field. The selected component remounts on system changes, and the
 scene remounts on session revision after new/restored sessions. Host travel
 rollback, scheduling, audio and viewport disposal keep their existing owners.
+
+### Presentation audio
+
+Entry and gameplay props provide `sound: SoundPlayer` and
+`audioTools: ReactNode`. Modules choose where to place the engine volume/mute
+control, just as they place saveTools. The independent demo shows it beside its
+save tools, with an independently generated two-note departure chime.
+
+`SoundPlayer.cue(id)` returns `{play(), stop()}`; play creates overlapping
+one-shots, while stop cancels every current/pending play through that cue.
+`preload(ids)` warms the shared decoded cache without waiting for user
+activation. `setMusic(id | null)` selects/stops one loop; repeating the same
+request does not restart it. `stopAll()` stops the current scope, clears its
+music request and invalidates pending plays, permitting later explicit requests.
+Unknown IDs are silent. No AudioContext, writable store or arbitrary URL API is
+exposed to modules. The host resolves validated catalogue entries beneath /game/.
+Host travel and communication path cues use that same cache and master gain.
+
+Request preload/music only after reveal. Hidden presentation handles are inert;
+retired scene handles cannot start sound in replacement scenes. Audio never gates
+presentation readiness or gameplay. The app owns the context/cache; entry and
+per-visit presentation scopes own playback, while travel retains its separate
+scope across arrival attachment. Terminal presentation receives no gameplay audio
+scope. Modules own triggers and sound ordering from authoritative live outcomes,
+seed mounted sequences as history and never replay restored outcomes. Observed
+baselines must survive React effect replay, even when a play is dropped or fails.
+
+Entry and gameplay may observe `worldPublicationSource`, a synchronous readonly
+projection of `{world, sessionRevision}`. It exposes the existing immutable world
+view without actions or unrestricted store access. A module seeds its current
+snapshot on attachment and session changes; React batching never determines
+whether a committed effect is observed. Successful player replacement and fleet
+purchase completion revisions are separate gameplay display facts, so provisional
+transactions and renderer rollbacks need not trigger success sounds. These
+revisions are host lifetime state and never enter saves.
+
+Entry's `revealed` is false while it is retained as a preparing scene's cover.
+It may retain navigation/drafts, but must not request music until revealed again.
+A module may hand a live accepted load/start confirmation to its newly revealed
+scope; that ephemeral handoff must be consumed once and never reconstructed from
+saved history. The host keeps gameplay's scope through a module-declared death
+hold and disposes it when terminal presentation replaces the scene.
+
+A context may be created/decode while suspended on the first preload/play/music
+request. Trusted pointerdown/pointerup/keydown/touchend resumes it (touch unlocks
+on release). Effects play only on a running context or just after such a gesture;
+others are dropped, never queued. Suspended music becomes audible on resume. Infinite music looping is
+an accepted approximation of finite 999-repeat source loops. Missing APIs, device,
+fetch or decode failure produce silence. Browser volume/mute preferences persist
+outside game saves and apply to all playback through one master gain.
 
 ### Touch controls
 

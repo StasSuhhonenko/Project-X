@@ -6,11 +6,16 @@ import { createPixiSpatialPresentation } from '@engine/rendering/pixi/spatial-pr
 import { devFreeze } from '@engine/simulation/dev-checks';
 import type { CargoPodEffects } from '../features/trade/ui/cargo-pod-effects';
 import { prepareCargoPodLayer } from '../features/trade/ui/cargo-pod-layer';
+import type { OptionsController } from './options/options-controller';
 import { prepareLocalRouteLayer } from './viewport/local-route-layer';
 import { createSunPlacement } from './viewport/sun-placement';
 import { backgroundFile, viewportAsset, viewportContent } from './viewport/viewport-content';
 
-export function createSpatialPresentation(definition: GameModuleDefinition, cargoPods?: CargoPodEffects) {
+export function createSpatialPresentation(
+  definition: GameModuleDefinition,
+  cargoPods?: CargoPodEffects,
+  options?: OptionsController
+) {
   const spatial = createPixiSpatialPresentation(definition, {
     sceneLayer: request => {
       const route = prepareLocalRouteLayer(request.world, definition);
@@ -38,8 +43,11 @@ export function createSpatialPresentation(definition: GameModuleDefinition, carg
         },
       };
     },
-    backgroundImageForSystem: systemId => viewportAsset(backgroundFile(systemId)),
+    clearColor: '#000000',
+    backgroundImageForSystem: systemId =>
+      options?.getSnapshot().backgroundVisible === false ? undefined : viewportAsset(backgroundFile(systemId)),
     parallaxLayersForSystem: (_systemId, seed) => {
+      if (options?.getSnapshot().backgroundVisible === false) return [];
       const sun = viewportContent.sun;
       return [
         devFreeze({

@@ -30,6 +30,7 @@ import {
   VesselPurchaseIntentSchema,
   type VesselPurchaseIntent,
 } from '../simulation/features/vessel-purchase';
+import { replacedPlayerVessel } from '../simulation/features/vessel-replacement';
 import { selectPlayerEntity, type WorldState } from '../simulation/model/world-state';
 import type { AppStore } from './app-store';
 
@@ -41,6 +42,8 @@ interface VesselPurchaseView {
   readonly viewRevision: number;
   /** Successful player-vessel replacements only; fleet changes and rollbacks omit it. */
   readonly playerVesselRevision: number;
+  /** Confirmed purchases only; captures and rolled-back preflights omit it. */
+  readonly fleetAcquisitionRevision: number;
 }
 
 export function createVesselPurchaseLifecycle(
@@ -50,7 +53,15 @@ export function createVesselPurchaseLifecycle(
   load: (world: WorldState) => Promise<void>
 ) {
   const view = createStore<VesselPurchaseView>(() =>
-    devFreeze({ busy: false, error: null, fleetBusy: false, fleetMessage: null, viewRevision: 0, playerVesselRevision: 0 })
+    devFreeze({
+      busy: false,
+      error: null,
+      fleetBusy: false,
+      fleetMessage: null,
+      viewRevision: 0,
+      playerVesselRevision: 0,
+      fleetAcquisitionRevision: 0,
+    })
   );
   let active = true;
   let revision = 0;
@@ -59,7 +70,13 @@ export function createVesselPurchaseLifecycle(
   const isBusy = () => view.getState().busy || view.getState().fleetBusy;
   /** Only the committed replacement holds the world (phase 3). */
   const pausesWorld = () => replacement !== null;
-  const publish = (busy: boolean, error: string | null = null, replaceView = false, playerReplaced = false) => {
+  const publish = (
+    busy: boolean,
+    error: string | null = null,
+    replaceView = false,
+    playerReplaced = false,
+    fleetAcquired = false
+  ) => {
     view.setState(
       devFreeze({
         busy: kind === 'self' && busy,
@@ -68,6 +85,7 @@ export function createVesselPurchaseLifecycle(
         fleetMessage: kind === 'fleet' ? error : null,
         viewRevision: view.getState().viewRevision + (replaceView ? 1 : 0),
         playerVesselRevision: view.getState().playerVesselRevision + (playerReplaced ? 1 : 0),
+        fleetAcquisitionRevision: view.getState().fleetAcquisitionRevision + (fleetAcquired ? 1 : 0),
       }),
       true
     );
@@ -140,8 +158,9 @@ export function createVesselPurchaseLifecycle(
       const source = state.world;
       if (!source || source.status !== 'active') return false;
       const preview = transport(source, gameModule);
-      if (selectPlayerEntity(preview).definitionId === selectPlayerEntity(source).definitionId)
-        return store.getState().transportToSurface();
+      // A Transport that replaces the vessel, including a same-hull reward refit,
+      // goes through the replacement lifecycle; any other outcome commits directly.
+      if (!replacedPlayerVessel(source, preview)) return store.getState().transportToSurface();
       const sessionRevision = state.sessionRevision;
       const systemId = selectPlayerEntity(source).location.systemId;
       const vesselDefinitionId = selectPlayerEntity(preview).definitionId;
@@ -198,7 +217,7 @@ export function createVesselPurchaseLifecycle(
       if (!replacement || selectPlayerEntity(replacement).definitionId !== definitionId) return;
       store.getState().finishVesselPurchase(replacement);
       replacement = null;
-      publish(false, null, false, kind === 'self');
+      publish(false, null, false, kind === 'self', kind === 'fleet');
     },
     onViewError: (error: Error, definitionId: number) => {
       if (!replacement || selectPlayerEntity(replacement).definitionId !== definitionId) return;

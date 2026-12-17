@@ -94,7 +94,7 @@ export interface ContactPresentationProps {
   readonly onHailRefusal?: (message: string) => void;
   readonly onHailOwnedShip?: ((entityId: string) => void) | undefined;
   readonly onHailStation?: ((station: Extract<SelectedContactView, { kind: 'station' }>) => boolean) | undefined;
-  readonly onOpenHailedContact?: (() => void) | undefined;
+  readonly onOpenHailedContact?: ((kind: (PlanetContactView | SelectedContactView)['kind']) => void) | undefined;
   readonly onPanelBusyChange?: PanelBusyChange | undefined;
   readonly playerSpatial: PlayerSpatialView;
   readonly worldActivation?: WorldActivation | null;
@@ -202,7 +202,7 @@ export function ContactPresentation({
             controller.close();
             return;
           }
-          onOpenHailedContact?.();
+          onOpenHailedContact?.(contact.kind);
           controller.open(route, id);
         },
         message => onHailRefusal?.(message),

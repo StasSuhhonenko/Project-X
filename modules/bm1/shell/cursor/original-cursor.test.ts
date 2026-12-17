@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { attachOriginalCursor, originalCursorGeometry } from './original-cursor';
+import { createOriginalCursor, originalCursorGeometry } from './original-cursor';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -75,12 +75,17 @@ describe('original mouse cursor', () => {
         disconnect = mutationDisconnect;
       }
     );
-    const dispose = attachOriginalCursor();
+    const cursor = createOriginalCursor();
+    const { dispose } = cursor;
     try {
-      expect(attachOriginalCursor()).toBe(dispose);
+      cursor.setEnabled(true);
       expect(image!.src).toBe('/game/assets/ui/cursor/original-arrow.png');
       expect(style.textContent).toBe('');
+      cursor.setEnabled(false);
       image!.onload!();
+      expect(style.textContent).toBe('');
+      expect(draw).not.toHaveBeenCalled();
+      cursor.setEnabled(true);
       expect(style.textContent).toContain('3 1, auto !important');
       expect(style.textContent).toContain('@media (any-hover: hover)');
       expect(style.textContent).toContain('.bm1-game-stage, .bm1-game-stage *');
@@ -109,6 +114,13 @@ describe('original mouse cursor', () => {
       expect(style.textContent).toContain('3 1, auto !important');
       mutationCallback();
       expect(querySelector).toHaveBeenCalledTimes(2);
+      cursor.setEnabled(false);
+      expect(style.textContent).toBe('');
+      stageWidth = 1200;
+      resizeCallback();
+      expect(style.textContent).toBe('');
+      cursor.setEnabled(true);
+      expect(style.textContent).toContain('3 1, auto !important');
       image!.onerror!();
       expect(style.textContent).toBe('');
     } finally {

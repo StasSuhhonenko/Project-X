@@ -44,9 +44,11 @@ import type { PlayerSpatialView } from './player-spatial-view';
 import type { ProgressionView } from './progression-view';
 import type { RepairView } from './repair-view';
 import type { SelectedTargetView } from './selected-target-view';
+import type { SoundPlayer } from './sound-player';
 import type { SpatialOverview, WorldActivation } from './spatial-overview-view';
 import type { SystemStandingView } from './system-standing-view';
 import type { VesselOfferView } from './vessel-purchase-view';
+import type { WorldPublicationSource } from './world-publication-source';
 
 /**
  * The host owns viewport services, validated commands and save operations.
@@ -55,6 +57,8 @@ import type { VesselOfferView } from './vessel-purchase-view';
  * sliceTools exposes existing supported panels until their concrete replacement.
  */
 export interface GameplayPresentationProps {
+  readonly sound: SoundPlayer;
+  readonly audioTools: ReactNode;
   readonly powerAllocation?: PowerAllocationView | null;
   readonly onSetPowerAllocation?: ((intent: PowerAllocationIntent) => boolean) | undefined;
   readonly construction?: ConstructionView | null;
@@ -116,6 +120,11 @@ export interface GameplayPresentationProps {
   readonly presentedFrameSource?: PresentedFrameSource | undefined;
   /** Every completed publication, for optional module death artwork. */
   readonly actorDeathSource?: ActorDeathSource;
+  /** Synchronous read-only observations; no simulation commands cross this seam. */
+  readonly worldPublicationSource?: WorldPublicationSource;
+  /** Successful player replacement completion, including same-hull refits. */
+  readonly playerVesselRevision?: number;
+  readonly fleetAcquisitionRevision?: number;
   readonly repair: RepairView;
   readonly purchase: PurchaseView | null;
   readonly equipment?: EquipmentView | null | undefined;

@@ -1814,6 +1814,21 @@
       ]
     }
   ],
+  "options": {
+    "base": "options-base.svg",
+    "background": {
+      "file": "options-background-X.svg",
+      "offset": 3111
+    },
+    "cursor": {
+      "file": "options-cursor-X.svg",
+      "offset": 3910
+    },
+    "quality": {
+      "file": "options-quality-X.svg",
+      "offset": 5305
+    }
+  },
   "starts": [
     {
       "key": "neutral",

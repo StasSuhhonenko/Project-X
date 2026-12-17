@@ -1284,6 +1284,41 @@ describe('planet scene adapter', () => {
 });
 
 describe('module scene layer attachment', () => {
+  it.each([undefined, '#123456'])(
+    'allows absent background artwork with clear color %s and independent stars',
+    async clearColor => {
+      vi.stubGlobal('window', { devicePixelRatio: 1 });
+      pixi.load.mockImplementation(async (url: string) => ({ url, orig: { width: 10, height: 10 } }));
+      const game = createRenderingFixture(demo, rules);
+      const store = createAppStore(game);
+      store.getState().startGame('surveyor');
+      const presentation = createPixiSpatialPresentation(game.definition, {
+        backgroundImageForSystem: () => undefined,
+        ...(clearColor ? { clearColor } : {}),
+      });
+      const prepared = await presentation.prepareScene({
+        world: store.getState().world!,
+        sessionRevision: store.getState().sessionRevision,
+        generation: 1,
+        cosmeticSeed: 1,
+        signal: new AbortController().signal,
+      });
+      const view = await prepared.attach({
+        host: { appendChild: vi.fn() } as unknown as HTMLElement,
+        source: store,
+        intents: { selectTarget() {}, activate() {} },
+      });
+      expect(pixi.init).toHaveBeenLastCalledWith(expect.objectContaining({ background: clearColor ?? '#020713' }));
+      const scene = pixi.applications.at(-1).stage.children[0];
+      // Omission removes artwork, not the star container or world actors.
+      expect(scene.children[0].children).toHaveLength(1);
+      expect(scene.children[1].children.length).toBeGreaterThan(0);
+      view.dispose();
+      prepared.dispose();
+      presentation.dispose();
+    }
+  );
+
   it('leases neutral art and owns layer input before combat picking, captures and teardown', async () => {
     vi.stubGlobal('window', { devicePixelRatio: 1 });
     pixi.load.mockImplementation(async (url: string) => ({ url, orig: { width: 10, height: 10 } }));

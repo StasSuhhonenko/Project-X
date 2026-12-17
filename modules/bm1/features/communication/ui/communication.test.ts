@@ -120,6 +120,9 @@ describe('source fleet communication observation', () => {
         expect(require('../../../recovery/ui/stage-communication.cjs').stageCommunicationAssets(directory)).toBe(
           'assets/communication-open.wav'
         );
+        // Audio has one publisher; the panel stager now owns only its ink.
+        const sounds = require('../../../recovery/ui/stage-sound-content.cjs').stageSoundContent(directory);
+        expect(sounds.comp3).toBe('assets/audio/open-communications.wav');
         expect(hash(readFileSync(join(directory, 'communication-open.wav')))).toBe(provenance.sound.sha256);
         expect(hash(readFileSync(join(directory, 'communication', 'communication-report.svg')))).toBe(
           provenance.files[0]!.sha256

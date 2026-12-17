@@ -1,0 +1,7 @@
+/* The shared audio control is unstyled; lay its mute box, label and slider out on one spaced row. */
+.bm1-audio-settings fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}

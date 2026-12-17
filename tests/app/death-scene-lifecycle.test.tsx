@@ -11,11 +11,11 @@ import { AppStoreProvider } from '../../src/app/app-store-context';
 import { createGameModule } from '../../src/content/game-module';
 import { commitPlayerDurability } from '../../src/simulation/features/destruction';
 import type { GameplayPresentation, GameplayPresentationProps } from '../../src/ui/gameplay-presentation';
+import { createTestAudio, flushAudio } from '../fixtures/browser-audio';
 import { createTestSpatial } from '../fixtures/spatial-presentation';
 
 const services = vi.hoisted(() => ({
   stop: vi.fn(),
-  cues: [] as Array<{ play: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn> }>,
   view: { render: vi.fn(), reset: vi.fn(), dispose: vi.fn(), setPlayerVisible: vi.fn() },
   unmount: vi.fn(),
   update: null as null | (() => void),
@@ -30,13 +30,6 @@ vi.mock('../../src/ui/game-viewport', () => ({
   },
 }));
 vi.mock('../../src/ui/save-panel', () => ({ useSavePanel: () => null }));
-vi.mock('../../src/platform/browser/browser-audio-cue', () => ({
-  createBrowserAudioCue: () => {
-    const cue = { play: vi.fn(), stop: vi.fn() };
-    services.cues.push(cue);
-    return cue;
-  },
-}));
 vi.mock('../../src/platform/browser/browser-simulation-lifecycle', () => ({
   createBrowserSimulationLifecycle: (options: { update: () => void }) => {
     services.update = options.update;
@@ -56,7 +49,6 @@ afterEach(async () => {
   root = undefined;
   vi.useRealTimers();
   vi.unstubAllGlobals();
-  services.cues = [];
   vi.clearAllMocks();
 });
 async function fixture(duration: number, strict = false, touch = false) {
@@ -125,10 +117,13 @@ async function fixture(duration: number, strict = false, touch = false) {
     ...(touch ? { touchControls: 'player-controls' } : {}),
     travelPresentation: { departureDurationMs: 2000, hidePlayerDuringDeparture: true },
   });
+  const audio = createTestAudio();
+  audio.gesture();
   root = createRoot(host);
   const tree = (
     <AppStoreProvider store={store}>
       <App
+        audio={audio.audio}
         store={store}
         gameModule={gameModule}
         entryPresentation={() => null}
@@ -141,6 +136,7 @@ async function fixture(duration: number, strict = false, touch = false) {
   await act(async () => root!.render(strict ? <StrictMode>{tree}</StrictMode> : tree));
   return {
     host,
+    audio,
     window,
     body,
     panelKeys,
@@ -168,6 +164,7 @@ async function fixture(duration: number, strict = false, touch = false) {
         listeners.forEach(listener => listener(state, previous));
       });
       received.onPlayCommunicationCue?.(1);
+      await flushAudio();
     },
     advance: state.advanceWorld,
     die: async (zoom = 1, heading = 0) => {
@@ -196,7 +193,7 @@ async function fixture(duration: number, strict = false, touch = false) {
 it.each([false, true])('keeps the scene and releases each active audio handle once (StrictMode=%s)', async strict => {
   const f = await fixture(500, strict, true);
   await f.startCue();
-  const activeCues = services.cues.filter(cue => cue.play.mock.calls.length > 0);
+  const activeCues = f.audio.sources;
   expect(activeCues.length).toBeGreaterThan(0);
   activeCues.forEach(cue => expect(cue.stop).not.toHaveBeenCalled());
   const kept = f.props();
@@ -248,9 +245,12 @@ it('uses final lethal zoom and heading for the retained explosion projection', a
 });
 it('cancels a preparing departure and restores the player before holding death', async () => {
   const f = await fixture(500);
-  await act(async () => f.props().onDepart());
+  await act(async () => {
+    f.props().onDepart();
+    await flushAudio();
+  });
   expect(f.props().travel).not.toBeNull();
-  const departureCue = services.cues.find(cue => cue.play.mock.calls.length > 0)!;
+  const departureCue = f.audio.sources.find(cue => cue.start.mock.calls.length > 0)!;
   expect(departureCue.stop).not.toHaveBeenCalled();
   expect(services.view.setPlayerVisible).toHaveBeenLastCalledWith(false);
   await f.die();

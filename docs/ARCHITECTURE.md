@@ -797,6 +797,59 @@ against actual JavaScript files. Fresh minimal copies build each module with its
 peer physically absent. Installed development dependencies can contain both
 libraries; selected distributions contain only their chosen renderer code.
 
+## Browser audio and preferences
+
+`platform/browser/browser-audio.ts` owns one Web Audio context, decoded-buffer
+cache per resolved URL and master gain per mounted visit-world app. The app mount
+creates/disposes the service outside React effect replay; each revealed entry or
+gameplay presentation owns a disposable playback scope. Travel keeps its own
+scope across destination attachment so audio cleanup cannot roll back a pending
+arrival. Scene disposal stops its nodes and invalidates pending plays; app disposal
+also removes activation/settings listeners, aborts fetches, closes the context and
+releases cached buffers. Shared context/cache resources are not scene-owned.
+
+Every one-shot uses an independent source and can overlap other instances of the
+same sound. One music channel replaces its prior loop. Music loops indefinitely
+until explicitly stopped: this intentionally approximates the original finite
+999 repetitions (over four hours for even a 16-second track). A source ending or
+being stopped disconnects its node. stopAll invalidates pending work as well as
+current nodes, but permits later explicit plays. The host does not silence audio
+when the player dies: scene sound keeps playing through an optional visual death
+hold and stops when the terminal replaces the gameplay scene. A module that needs
+an earlier stop calls `stopAll()` itself.
+
+The context is created lazily on preload/play/music requests, never during render
+or content validation. Decoding can occur while suspended. Every trusted
+pointerdown, pointerup, touchend or keydown asks a suspended context to resume,
+synchronously within the event handler, with no latch on a pending request:
+browsers grant a mouse press or key activation on the way down but a touch only on
+release, and a press without activation can leave its resume pending. Effects are
+scheduled only on a running context or within a second of such a gesture, so the
+first click is heard; any other effect is dropped, never queued for a burst on a
+later resume. Music requested while suspended starts when the context runs.
+Missing APIs, network/decode failures and device failures are cosmetic and cannot
+gate commands, scene preparation, simulation or persistence. Decode failures and
+unsuccessful responses stay cached as silence for the app lifetime rather than
+being refetched on every shot; a network rejection is forgotten so a later request
+retries.
+
+Scene-bound presentation handles expose catalogue-ID cue lookup, preload, music
+and stopAll without browser objects or simulation access. Hidden scenes are inert.
+Effect replay replaces scopes behind stable handles; existing observed-sequence
+baselines survive replay, preventing duplicate historical one-shots. Real scene
+replacement permanently retires outgoing handles. Scope disposal cannot stop
+music subsequently owned by another scope.
+
+`platform/browser/audio-settings.ts` owns a narrow Zustand preference store.
+Only strict Zod-validated `{volume, muted}` is read/written at browser key
+`project-x.audio-settings.v1`; volume is finite linear gain from 0 to 1 (displayed as
+0 to 100 percent), with defaults 1/false. Storage restrictions/corruption use defaults
+and failed writes retain working in-memory preferences. Muting changes master gain
+without restarting music. Preferences never enter module/game saves. Modules place
+the shared React audioTools control beside their own tools or options; they do not
+implement a second persistence path. Original module session preferences remain
+separate.
+
 ## Touch input
 
 Touch input mirrors the keyboard. `src/platform/touch/` holds the headless parts:

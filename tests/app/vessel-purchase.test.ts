@@ -9,7 +9,9 @@ import { createGameModule } from '../../src/content/game-module';
 import { IDLE_PLAYER_CONTROLS } from '../../src/simulation/commands/player-controls';
 import { applyProgressionDelta } from '../../src/simulation/model/progression-state';
 import { selectPlayerEntity } from '../../src/simulation/model/world-state';
+import { selectFleetView } from '../../src/ui/fleet-view';
 import { selectVesselOffers } from '../../src/ui/vessel-purchase-view';
+import { createFleetFixture } from '../fixtures/fleet-module';
 
 const flush = async () => {
   await Promise.resolve();
@@ -27,6 +29,33 @@ function setup() {
 }
 
 describe('atomic vessel transaction and scene readiness', () => {
+  it('announces fleet acquisition only after readiness, excluding a rolled-back purchase', async () => {
+    const game = createFleetFixture();
+    const store = createAppStore(game);
+    store.getState().startGame('courier');
+    const intent = selectFleetView(store.getState(), game)!.acquisitionOffers.find(
+      offer => offer.intent.vesselDefinitionId === 3
+    )!.intent;
+    const source = store.getState().world;
+    const lifecycle = createVesselPurchaseLifecycle(store, game, vi.fn(), async () => {});
+    lifecycle.acquireFleet(intent);
+    await flush();
+    expect(lifecycle.pausesWorld()).toBe(true);
+    expect(lifecycle.getSnapshot().fleetAcquisitionRevision).toBe(0);
+    const hull = selectPlayerEntity(store.getState().world!).definitionId;
+    lifecycle.onViewError(Error('device lost'), hull);
+    expect(store.getState().world).toBe(source);
+    expect(lifecycle.getSnapshot().fleetAcquisitionRevision).toBe(0);
+    lifecycle.acquireFleet(intent);
+    await flush();
+    expect(lifecycle.getSnapshot().fleetAcquisitionRevision).toBe(0);
+    lifecycle.onViewReady(hull);
+    expect(lifecycle.getSnapshot().fleetAcquisitionRevision).toBe(1);
+    expect(lifecycle.getSnapshot().playerVesselRevision).toBe(0);
+    lifecycle.onViewReady(hull);
+    expect(lifecycle.getSnapshot().fleetAcquisitionRevision).toBe(1);
+    lifecycle.dispose();
+  });
   it('preserves earned captain progression across vessel replacement', () => {
     const { store, game } = setup();
     const save = store.getState().captureSaveSnapshot();

@@ -7,7 +7,38 @@
   "framesPerSecond": 13,
   "audio": {
     "travel": "assets/audio/enter-warp.wav",
-    "communication": "assets/audio/open-communications.wav"
+    "communication": "assets/audio/open-communications.wav",
+    "sounds": {
+      "menumusic": "assets/audio/menu-music.mp3",
+      "disruptor": "assets/audio/disruptor.mp3",
+      "beamphaser": "assets/audio/phaser-beam.wav",
+      "powerfail": "assets/audio/power-failure.wav",
+      "torp1": "assets/audio/photon-torpedo.wav",
+      "tractorbeam": "assets/audio/tractor-beam.wav",
+      "enterwarp": "assets/audio/enter-warp.wav",
+      "comp3": "assets/audio/open-communications.wav",
+      "beam": "assets/audio/transport-beam.mp3",
+      "launch": "assets/audio/repair-start.wav",
+      "shiplaunch": "assets/audio/ship-launch.wav",
+      "comm": "assets/audio/hail.wav",
+      "cloak": "assets/audio/cloak.mp3",
+      "pulse": "assets/audio/pulse.wav",
+      "romphas": "assets/audio/romulan-phaser.wav",
+      "romtorp": "assets/audio/romulan-torpedo.wav",
+      "polbeam": "assets/audio/polaron-beam.wav",
+      "pulse2": "assets/audio/pulse-two.wav",
+      "domphas": "assets/audio/dominion-phaser.wav",
+      "wormholeopen": "assets/audio/wormhole-open.wav",
+      "cuttingbeam": "assets/audio/cutting-beam.wav",
+      "musicintro": "assets/audio/intro-music.mp3",
+      "energywave": "assets/audio/energy-wave.wav",
+      "typevii": "assets/audio/type-vii-torpedo.wav",
+      "comp1": "assets/audio/computer-select.wav",
+      "comp2": "assets/audio/computer-confirm.wav",
+      "explode": "assets/audio/explosion.wav",
+      "quantum": "assets/audio/quantum-torpedo.wav",
+      "rompulse": "assets/audio/romulan-pulse.wav"
+    }
   },
   "calendar": {
     "initialDate": {

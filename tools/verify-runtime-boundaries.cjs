@@ -174,7 +174,7 @@ function auditRuntime(projectRoot) {
       .readFileSync(file, 'utf8')
       .replace(/(["'`])(?:\\.|(?!\1)[^\\])*?\1|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g, '');
     if (
-      /\b(window|document|navigator|localStorage|sessionStorage|requestAnimationFrame|HTMLElement|HTMLCanvasElement|WebGLRenderingContext)\b/.test(
+      /\b(window|document|navigator|localStorage|sessionStorage|requestAnimationFrame|AudioContext|webkitAudioContext|AudioBufferSourceNode|Audio|HTMLElement|HTMLCanvasElement|WebGLRenderingContext)\b/.test(
         code
       )
     )

@@ -6,7 +6,7 @@ import type { EntryPresentationProps } from '@engine/ui/entry-presentation';
 import { MainMenu } from '@engine/ui/main-menu';
 
 /** Keep the demo's existing layout and explicit start/browser-save choices. */
-export function EntryPresentation({ definition, onStart, saveTools, onPrepared }: EntryPresentationProps) {
+export function EntryPresentation({ definition, onStart, saveTools, audioTools, onPrepared }: EntryPresentationProps) {
   // Plain DOM controls are complete on first commit; report so the host warms
   // gameplay behind the menu exactly as it does for an artwork-heavy entry.
   useEffect(() => {
@@ -53,6 +53,7 @@ export function EntryPresentation({ definition, onStart, saveTools, onPrepared }
       )}
       <MainMenu definition={definition} onStart={startId => onStart(startId, identity ?? undefined)} />
       {saveTools}
+      {audioTools}
     </>
   );
 }

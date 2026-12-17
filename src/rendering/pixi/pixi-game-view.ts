@@ -108,6 +108,8 @@ export interface GameViewOptions {
   /** Trusted selected-module artwork in logical viewport coordinates. Loaded
    * before allocating Pixi; owned by the same scene and replacement cover. */
   readonly backgroundImage?: string;
+  /** Clear behind artwork and particles; omission retains the adapter default. */
+  readonly clearColor?: string;
   readonly parallaxLayers?: readonly ParallaxLayer[];
   /** Continues the star field (and so the scroll that places parallax layers)
    * across a view replacement in the same scene, such as a purchase remount. */
@@ -265,7 +267,7 @@ export async function createPixiGameView(
       width,
       height,
       antialias: true,
-      background: backgroundTexture ? '#000000' : '#020713',
+      background: options.clearColor ?? (backgroundTexture ? '#000000' : '#020713'),
       resolution: displayResolution(),
       autoDensity: true,
     });

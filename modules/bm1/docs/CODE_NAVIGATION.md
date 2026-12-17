@@ -5,6 +5,22 @@ complete private development workspace; ordinary builds need no recovery inputs.
 
 ## Feature ownership
 
+`features/audio/sound-content.ts` validates the reviewed sound catalogue and
+weapon mappings; `sound-triggers.ts` owns stage-coordinate gating and binding
+policy. `sound-session.ts` observes the read-only synchronous
+`src/ui/world-publication-source.ts` seam, consuming history before playback.
+`shell/gameplay-presentation.tsx` binds one observer to the revealed scene,
+preloads available effects and owns source UI intent sounds. Existing engine
+travel/host report and module Transport/wormhole cue owners stay single.
+`session-activation-audio.ts` hands live load/start confirmation to the revealed
+scope; `startup-audio.ts` follows startup phases without restarting music on
+menu subroutes. Purchase/refit sounds follow confirmed lifecycle revisions.
+All audio preparation
+belongs to `recovery/ui/prepare-sound-content.cjs` (`--check` verifies without
+writes); `stage-sound-content.cjs` derives `audio.sounds` from that catalogue.
+The [sound plan](features/c18-sound-settings/C18_SOUND_SETTINGS_PLAN.md#sound-content-and-triggers)
+owns trigger sites, lifecycle order and accepted approximations.
+
 The root `rules.ts` assembles the injected rules object. Player and NPC
 movement and initial NPC placement live in `features/flight/navigation.ts`
 alongside the flight-mode policy in `features/flight/flight-mode.ts`.
@@ -22,6 +38,12 @@ selector; `startup-presentation.tsx` paints recovered intro/loading/title planes
 from validated `startup-data.json`. The BM1 client warms the same deferred
 gameplay client during the intro and distinguishes initial entry from returns.
 `shell/gameplay-presentation.tsx` composes gameplay panels and overlay navigation.
+`shell/options/options-controller.ts` owns unsaved client-lifetime display
+settings; `options-view.ts` selects original X/blank captions. The client injects
+this controller into entry and spatial assembly and owns the cursor binding.
+Source reset reattaches the arrow; Options can detach it. Background affects only
+backdrop/sun at scene preparation. Quality is a documented browser rendering no-op.
+Shared Sound controls occupy browser sections outside the authored stage.
 
 Feature panels live in their feature's `ui/` folder. Entry and terminal
 presentation live in `shell/entry/` and `shell/terminal/`. Files use these
