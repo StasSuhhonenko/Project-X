@@ -1,5 +1,6 @@
 import type { GameModule } from '../../content/game-module';
 import { devFreeze } from '../../simulation/dev-checks';
+import { selectSystemStrength } from '../../simulation/model/lifecycle-state';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
 import { selectPopulation } from '../production/production';
 import { assignSystemGovernments, selectSystemGovernments } from './governments';
@@ -17,7 +18,7 @@ export function enterGovernmentSystem(world: WorldState, game: GameModule): Worl
       ...selectSystemGovernments(world, system),
       standing: world.lifecycle.systemStanding.find(row => row.systemId === systemId)?.value ?? null,
       populationBillions: selectPopulation(world, system),
-      strength: world.lifecycle.systemStrength.find(row => row.systemId === systemId)?.value ?? system.initialStrength,
+      strength: selectSystemStrength(world, system),
     })
   );
   return assignSystemGovernments(world, game, [{ systemId, classificationId }]);

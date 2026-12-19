@@ -55,6 +55,13 @@ a working local import does not prove the file is included in a minimal build.
 
 ### Feature folders
 
+The optional asteroid feature owns saved per-visit decorations independently of
+entities and rendering. Its fixed tick follows player movement and immediate
+lifecycle-hit settlement in both equipped and ordinary combat paths, before NPC decisions. Module
+policies own spawn draws, actor attributes, stage bounds and release outcomes;
+the engine commits validated resource, standing and notice effects atomically.
+See [the capability contract](GAME_MODULES.md#optional-asteroid-field-capability).
+
 Group each gameplay feature in `src/features/<feature>/`. Keep the shared world
 state and schemas, entity components, tick ordering, geometry, and commands in
 `src/simulation/`. Existing feature paths remain in use during migration.

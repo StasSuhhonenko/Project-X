@@ -5,6 +5,34 @@ complete private development workspace; ordinary builds need no recovery inputs.
 
 ## Feature ownership
 
+Asteroid scene content lives in `shell/viewport/asteroid-content.ts` and
+`asteroid-art.json`; `asteroid-layer.ts` owns Pixi art, fixed-tick spin
+projection, camera scaling, flash frames and art-only release picking. The
+spatial assembly draws it last and offers it pointer events first. Harvest
+positions use the engine's fixed stage projection directly, so camera motion
+and zoom interpolation cannot move them. Picking follows the last displayed
+art frame while checking live membership; the store validates release outcomes.
+Harvest sound is observed by the existing `features/audio/sound-session.ts` publication
+owner. `recovery/ui/prepare-asteroid-art.cjs` authenticates original bitmaps,
+registrations and flash endpoints (`--check` writes nothing);
+`stage-asteroid-art.cjs` publishes reviewed SVGs through the role layout.
+`features/travel/ui/map/map-artwork.tsx` paints the prepared Media 400 source
+placements before system markers. The [C20 plan](features/c20-asteroid-fields/C20_ASTEROID_FIELDS_PLAN.md#recovery-corrections-and-presentation-contract)
+owns the measured system join, source corrections and interpolation qualification.
+
+`features/asteroids/asteroid-rules.ts` owns source spawn draws, stage culling,
+attribute limits and mining outcomes. `world/source-geometry.ts` is the single
+owner of stage/world conversion, player registration and the distinct zoom pivot;
+spawn, culling and harvest use those same conversions. The shared
+`src/features/asteroids/` owns per-visit state, tick/release operations,
+`selectAsteroids` and session-bound release intents. `rules.ts` installs the
+optional policy. Saved `stagePosition` is exposed only during harvest. The live
+strength fallback is owned by `selectSystemStrength` in the engine lifecycle model.
+Resource credit uses the inventory resource owner, standing
+uses the scoped standing owner, and live population/government facts use their
+existing production and government owners. The [asteroid plan](features/c20-asteroid-fields/C20_ASTEROID_FIELDS_PLAN.md)
+owns source evidence, accepted differences and acceptance checks.
+
 `features/audio/sound-content.ts` validates the reviewed sound catalogue and
 weapon mappings; `sound-triggers.ts` owns stage-coordinate gating and binding
 policy. `sound-session.ts` observes the read-only synchronous

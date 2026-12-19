@@ -1,5 +1,6 @@
 import type { GameRules } from '@engine/simulation/contracts/game-rules';
 import { devFreeze } from '@engine/simulation/dev-checks';
+import { asteroids } from './features/asteroids/asteroid-rules';
 import { boarding } from './features/boarding/boarding-rules';
 import { resolveTextCommand } from './features/cheats/cheat-rules';
 import { selectFireTarget } from './features/combat/auto-target';
@@ -45,6 +46,7 @@ import { createTravelArrival } from './features/travel/travel-arrival';
 
 /** Trusted compatibility implementation; only the BM1 build imports this. */
 export const rules: GameRules = devFreeze({
+  asteroids,
   selectFireTarget,
   localRoutes,
   power,

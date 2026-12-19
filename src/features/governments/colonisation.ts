@@ -2,7 +2,11 @@ import { isBuildableStructure } from '../../content/construction-eligibility';
 import type { GameModule } from '../../content/game-module';
 import { devFreeze } from '../../simulation/dev-checks';
 import { appendGeneratedStation } from '../../simulation/features/construction';
-import { applyStandingUpdates, applyStrengthUpdate } from '../../simulation/model/lifecycle-state';
+import {
+  applyStandingUpdates,
+  applyStrengthUpdate,
+  selectSystemStrength,
+} from '../../simulation/model/lifecycle-state';
 import { publishPlayerNotice } from '../../simulation/model/player-feedback';
 import { applyProgressionDelta } from '../../simulation/model/progression-state';
 import { commitWorld } from '../../simulation/model/world-schema';
@@ -40,7 +44,7 @@ export function coloniseSystem(
       ...selectSystemGovernments(world, system),
       classificationId: selectSystemClassification(world, system.id),
       populationBillions: selectPopulation(world, system),
-      strength: world.lifecycle.systemStrength.find(row => row.systemId === system.id)?.value ?? system.initialStrength,
+      strength: selectSystemStrength(world, system),
       standing: world.lifecycle.systemStanding.find(row => row.systemId === system.id)?.value ?? null,
       experience: devFreeze({ ...world.progression?.experience }),
       technologyWeaponIds: devFreeze(

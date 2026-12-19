@@ -2,6 +2,7 @@
  * defenders) must already be constructed. Restore deliberately bypasses this. */
 import { createPowerAllocation } from '../../features/power/power';
 import type { GameModule } from '../../content/game-module';
+import { createAsteroidsState } from '../../features/asteroids/asteroids';
 import { enterGovernmentSystem } from '../../features/governments/governments-entry';
 import { initializeVisitMissions } from '../../features/missions/visit-missions';
 import { initializePopulation } from '../../features/production/production';
@@ -16,6 +17,7 @@ import { initializeVisitEncounters } from './visit-encounters';
 
 /** Pure detached composition; callers publish only after every stage succeeds. */
 export function initializeSystemVisit(world: WorldState, game: GameModule, startId: string | null): WorldState {
+  if (game.rules.asteroids && !world.asteroids) world = { ...world, asteroids: createAsteroidsState(world) };
   if (game.rules.power && !world.powerAllocation)
     world = { ...world, powerAllocation: createPowerAllocation(game.rules.power) };
   if (game.rules.localRoutes && !world.localRoutes)

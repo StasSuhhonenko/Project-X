@@ -1,6 +1,7 @@
 /** Versioned, host-neutral save boundary for one completed simulation world. */
 import { z } from 'zod';
 import type { GameModule } from '../content/game-module';
+import { validateAsteroidsState } from '../features/asteroids/asteroids';
 import { totalCargoTons } from '../features/cargo/cargo-quantities';
 import { validateGovernmentsState } from '../features/governments/governments';
 import { validateSavedMissions } from '../features/missions/visit-missions';
@@ -25,7 +26,7 @@ import { validateSavedFleet } from './fleet-validation';
 import { validateSavedLifecycle } from './lifecycle-validation';
 import { validateSavedSpecialEffects } from './special-effect-validation';
 
-export const SAVE_SCHEMA_VERSION = 28 as const;
+export const SAVE_SCHEMA_VERSION = 29 as const;
 
 export const SaveSnapshotSchema = z
   .object({
@@ -86,6 +87,7 @@ export function parseSaveSnapshot(input: unknown, gameModule: GameModule): SaveS
   // then discard even a supplied event: restoring must never animate old deaths.
   const world = parseWorldState({ ...parsed.world, actorDeathEvents: [] });
   validateLocalRouteState(world, gameModule);
+  validateAsteroidsState(world, gameModule);
   if (Object.hasOwn(world, 'powerAllocation') !== Boolean(rules.power))
     throw Error('Saved power allocation differs from the selected capability.');
   if (rules.power) validatePowerAllocation(world.powerAllocation, rules.power);

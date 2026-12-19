@@ -2,6 +2,7 @@
 import type { EntityDefinition, ShipDefinition, WeaponDefinition } from '../../content/schemas/game-content';
 import type { GameModuleDefinition, SystemDefinition } from '../../content/schemas/game-module';
 import type { LifecycleDefinition } from '../../content/schemas/lifecycle-content';
+import { advanceAsteroids } from '../../features/asteroids/asteroids';
 import { advanceLocalRoutes } from '../../features/travel/local-routes';
 import { PlayerControlsSchema } from '../commands/player-controls';
 import type { GameRules } from '../contracts/game-rules';
@@ -194,9 +195,10 @@ export function advanceWorld({
     lifecycleDefinitions,
     progression
   );
+  const advanced = advanceAsteroids(settled, rules, systems);
   const progressed = weaponTick.progressionEvent
-    ? resolveProgression(settled, rules, progression, weaponTick.progressionEvent)
-    : settled;
+    ? resolveProgression(advanced, rules, progression, weaponTick.progressionEvent)
+    : advanced;
   const npcPhase = advanceNpcCombat(
     advancePlayerRepair(progressed, vessel, rules),
     { definitions, rules, systems, lifecycle, progression, combatGeometry },

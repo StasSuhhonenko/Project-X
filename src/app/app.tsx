@@ -19,6 +19,7 @@ import {
 } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { GameModule } from '../content/game-module';
+import { createAsteroidIntents } from '../features/asteroids/asteroid-intent';
 import { createCargoDiscardIntent } from '../features/cargo/cargo-intent';
 import { createMissionIntents } from '../features/missions/mission-intent';
 import { selectMissionInputs, selectMissionView } from '../features/missions/mission-view';
@@ -690,8 +691,7 @@ function GameScene({
         store,
         sessionRevision,
         typeof viewKey === 'number' ? viewKey : null,
-        () =>
-          moduleSound.assetCue(gameModule.definition.audio?.communication),
+        () => moduleSound.assetCue(gameModule.definition.audio?.communication),
         travelLifecycle.isBusy
       ),
     [store, sessionRevision, viewKey, gameModule, travelLifecycle, moduleSound]
@@ -769,6 +769,15 @@ function GameScene({
         store,
         sessionRevision,
         travelLifecycle.depart,
+        () => !inputAvailableRef.current || travelLifecycle.isBusy() || vesselPurchase.isBusy()
+      ),
+    [store, sessionRevision, localPlanetId, travelLifecycle, vesselPurchase]
+  );
+  const asteroidIntents = useMemo(
+    () =>
+      createAsteroidIntents(
+        store,
+        sessionRevision,
         () => !inputAvailableRef.current || travelLifecycle.isBusy() || vesselPurchase.isBusy()
       ),
     [store, sessionRevision, localPlanetId, travelLifecycle, vesselPurchase]
@@ -928,6 +937,7 @@ function GameScene({
       scenes={scenes}
       onActivate={onWorldActivate}
       onReleaseLocalObject={gameModule.rules.localRoutes ? localRouteIntents.onReleaseObject : undefined}
+      onReleaseAsteroid={gameModule.rules.asteroids ? asteroidIntents.onRelease : undefined}
       onHint={setSpatialHint}
       publishPresentedFrame={presentedFrames.publish}
     />

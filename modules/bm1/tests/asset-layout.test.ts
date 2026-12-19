@@ -31,6 +31,7 @@ const shipyardProvenance = readLocalJson('modules/bm1/recovery/ui/shipyard-prove
 const hudProvenance = readLocalJson('modules/bm1/recovery/ui/hud-provenance.json');
 const terminalProvenance = readLocalJson('modules/bm1/recovery/ui/terminal-provenance.json');
 const cargoPodProvenance = readLocalJson('modules/bm1/recovery/ui/cargo-pod-provenance.json');
+const asteroidProvenance = readLocalJson('modules/bm1/recovery/ui/asteroid-provenance.json');
 const cursorInsigniaProvenance = readLocalJson('modules/bm1/recovery/ui/cursor-insignia-provenance.json');
 const startupProvenance = readLocalJson('modules/bm1/recovery/ui/startup-provenance.json');
 const entryProvenance = readLocalJson('modules/bm1/recovery/ui/asset-provenance.json');
@@ -58,6 +59,7 @@ describe('descriptive publication layout', () => {
     );
     originals.set(`assets/cursor/${cursorInsigniaProvenance.cursor.file}`, cursorInsigniaProvenance.cursor.sha256);
     cargoPodProvenance.files.forEach((file: HashedFile) => originals.set('assets/cargo-pod/' + file.file, file.sha256));
+    asteroidProvenance.files.forEach((file: HashedFile) => originals.set('assets/asteroids/' + file.file, file.sha256));
     // The boarding beam cue must match the original alongside the existing media.
     originals.set('assets/transport-beam.mp3', boardingAudioProvenance.sha256);
     // The console publishes the authenticated type 27 submit bitmap derivative.

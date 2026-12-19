@@ -7,12 +7,13 @@
  * only when their components are consumed by an implemented feature.
  */
 import { z } from 'zod';
-import { PowerAllocationStateSchema } from '../../features/power/power-state';
+import { AsteroidsStateSchema } from '../../features/asteroids/asteroids-state';
 import { GovernmentsStateSchema, GovernmentVictorySchema } from '../../features/governments/governments-state';
 import { VisitMissionStateSchema } from '../../features/missions/mission-state';
+import { PowerAllocationStateSchema } from '../../features/power/power-state';
 import { ProductionStateSchema } from '../../features/production/production-state';
-import { LocalRouteStateSchema } from '../../features/travel/local-route-state';
 import { StationCommodityMarketSchema, TradeDemandSchema, TradeOfferSchema } from '../../features/trade/trade-state';
+import { LocalRouteStateSchema } from '../../features/travel/local-route-state';
 import { UInt32Schema } from '../../random/seeded-random';
 import { EncounterNameSchema } from '../contracts/encounter-rules';
 import { NpcBeamEventsSchema } from '../contracts/npc-decision-rules';
@@ -193,6 +194,7 @@ function findEntity(entities: readonly WorldEntity[], id: string): WorldEntity |
 
 export const WorldStateSchema = z
   .object({
+    asteroids: AsteroidsStateSchema.optional(),
     /** Visit-owned realized offers; null means no module mission capability. */
     fleet: FleetStateSchema.optional(),
     localRoutes: LocalRouteStateSchema.optional(),
@@ -648,6 +650,15 @@ function freezeEntity(entity: WorldState['entities'][number]): WorldState['entit
 /** Freeze the components that focused transitions may rebuild. Untouched branches retain their references. */
 export function freezeWorld(world: WorldState): WorldState {
   if (!isDevelopmentChecks()) return world;
+  if (world.asteroids) {
+    world.asteroids.objects.forEach(object => {
+      Object.freeze(object.position);
+      if (object.stagePosition) Object.freeze(object.stagePosition);
+      Object.freeze(object);
+    });
+    Object.freeze(world.asteroids.objects);
+    Object.freeze(world.asteroids);
+  }
   if (world.powerAllocation) Object.freeze(world.powerAllocation);
   if (world.localRoutes) {
     world.localRoutes.objects.forEach(Object.freeze);

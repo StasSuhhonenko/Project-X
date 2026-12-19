@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { devFreeze } from '@engine/simulation/dev-checks';
 import { runtimeAssetUrl } from '../../../../shell/artwork/runtime-assets';
 import { HudFieldSchema } from '../../../../shell/hud/hud-content';
+import { asteroidArt } from '../../../../shell/viewport/asteroid-content';
 import raw from './map-data.json';
 import { MAP_LAYOUT as layout } from './map-layout';
 
@@ -115,3 +116,4 @@ export const mapAssets = devFreeze([
   ...mapContent.fleetBlips,
   ...mapContent.markerFrames.map(frame => frame.file),
 ]);
+export const asteroidMapAsset = runtimeAssetUrl(asteroidArt.mapImage);

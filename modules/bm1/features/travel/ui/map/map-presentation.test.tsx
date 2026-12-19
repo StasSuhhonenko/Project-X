@@ -9,7 +9,7 @@ import data from '../../../../public/game/module.json';
 import { rules } from '../../../../rules';
 import { usePresentationClock } from '../../../../shell/use-presentation-clock';
 import { MapArtwork } from './map-artwork';
-import { mapContent } from './map-content';
+import { asteroidMapAsset, mapContent } from './map-content';
 import { createMapController } from './map-controller';
 import { MapPresentation } from './map-presentation';
 import { createMapReadModel } from './map-read-model';
@@ -113,6 +113,8 @@ it('blends map growth while rotation, fleet attachment and blinking follow autho
     true
   );
   const visuallyFull = draw(1);
+  expect(visuallyFull).toContain(asteroidMapAsset);
+  expect(visuallyFull.indexOf('data-map-asteroid-fields')).toBeLessThan(visuallyFull.indexOf('data-map-system'));
   expect(visuallyFull).toContain('scale(1)');
   expect(visuallyFull).toContain('data-map-scale="80"');
   expect(visuallyFull).not.toContain('data-map-fleet-system');
