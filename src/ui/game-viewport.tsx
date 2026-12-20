@@ -16,6 +16,7 @@ export function GameViewport({
   onActivate,
   publishPresentedFrame,
   onReleaseLocalObject,
+  onReleaseAsteroid,
   onHint,
 }: {
   readonly store: SpatialStateSource;
@@ -26,6 +27,7 @@ export function GameViewport({
   readonly onSelectTarget: (id: string | null) => void;
   readonly onActivate: (contact: SpatialActivation | null) => void;
   readonly onReleaseLocalObject?: ((id: string) => void) | undefined;
+  readonly onReleaseAsteroid?: ((id: string) => void) | undefined;
   readonly onHint?: ((text: string) => void) | undefined;
   readonly publishPresentedFrame?: PublishPresentedFrame;
 }) {
@@ -70,6 +72,9 @@ export function GameViewport({
               if (!disposed) publishPresentedFrame(frame);
             }),
           intents: {
+            releaseAsteroid: id => {
+              if (current()) onReleaseAsteroid?.(id);
+            },
             releaseLocalObject: id => {
               if (current()) onReleaseLocalObject?.(id);
             },
@@ -123,6 +128,7 @@ export function GameViewport({
     onActivate,
     publishPresentedFrame,
     onReleaseLocalObject,
+    onReleaseAsteroid,
     onHint,
   ]);
 

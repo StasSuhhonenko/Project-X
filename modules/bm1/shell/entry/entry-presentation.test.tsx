@@ -18,6 +18,8 @@ const artwork = vi.hoisted(() => ({
 vi.mock('../artwork/use-artwork', () => ({ useArtwork: () => artwork }));
 
 const definition = GameModuleSchema.parse(pack);
+/** The Engage button's source action on the launch screen. */
+const ENGAGE = 36965;
 const roots = new Set<Root>();
 afterEach(async () => {
   await act(async () => roots.forEach(root => root.unmount()));
@@ -35,7 +37,7 @@ function fixture() {
   const host = document.documentElement;
   const createElement = document.createElement.bind(document);
   const createElementNS = document.createElementNS.bind(document);
-  const properties = () => ({ style: {}, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+  const properties = () => ({ style: {}, focus: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn() });
   document.createElement = (tag: string) => Object.assign(createElement(tag), properties());
   Object.assign(document, {
     createElementNS: (namespace: string | null, tag: string) =>
@@ -114,6 +116,12 @@ function fixture() {
         </Profiler>
       );
       await act(async () => root.render(strict ? <StrictMode>{entry}</StrictMode> : entry));
+    },
+    /** A key press anywhere in the window, as the browser delivers it. */
+    press: async (key: string, repeat = false) => {
+      const event = Object.assign(new Event('keydown', { cancelable: true }), { key, repeat });
+      await act(async () => window.dispatchEvent(event));
+      return event.defaultPrevented;
     },
     tick: async (ms: number) => {
       now += ms;
@@ -237,6 +245,36 @@ describe('mounted entry startup', () => {
     expect(markup).toContain('data-startup-phase="loading"');
     expect(markup).not.toContain('bm1-startup-preloader');
     expect(markup).toContain('Ship/Station Data');
+  });
+
+  it('waits on the launch screen without a display loop when sound awaits input, then starts on Engage', async () => {
+    const f = fixture();
+    vi.mocked(f.audio.sound.soundAwaitsInput).mockResolvedValue(true);
+    const prepare = vi.fn(async () => {});
+    await f.render(prepare);
+    expect(f.stage().getAttribute('data-startup-phase')).toBe('launch');
+    expect(f.elements().some(element => element.getAttribute('aria-label') === 'Engage')).toBe(true);
+    expect(f.frames.size).toBe(0);
+    expect(prepare).not.toHaveBeenCalled();
+    await f.activate(ENGAGE);
+    expect(f.stage().getAttribute('data-startup-phase')).toBe('intro');
+    expect(f.frames.size).toBe(1);
+    expect(prepare).toHaveBeenCalledOnce();
+  });
+
+  it('starts from the launch screen on Enter or Space anywhere, ignoring other keys and held repeats', async () => {
+    const f = fixture();
+    vi.mocked(f.audio.sound.soundAwaitsInput).mockResolvedValue(true);
+    await f.render(async () => {});
+    expect(await f.press('a')).toBe(false);
+    expect(f.stage().getAttribute('data-startup-phase')).toBe('launch');
+    expect(await f.press('Enter')).toBe(true);
+    expect(f.stage().getAttribute('data-startup-phase')).toBe('intro');
+    // The same key, still held, repeats without skipping the intro.
+    expect(await f.press('Enter', true)).toBe(false);
+    expect(f.stage().getAttribute('data-startup-phase')).toBe('intro');
+    expect(await f.press('Enter')).toBe(true);
+    expect(f.stage().getAttribute('data-startup-phase')).toBe('title');
   });
 
   it('never paints the preloader when the artwork is already ready', async () => {

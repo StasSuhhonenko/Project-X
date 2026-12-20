@@ -2,7 +2,11 @@
 import { createStore } from 'zustand/vanilla';
 import { startupContent as source } from './startup-content';
 
-type Phase = 'preloader' | 'intro' | 'title' | 'loading' | 'menu-fade' | 'menu';
+/** `launch` is a browser addition between the preloader and the intro. Many
+ * browsers keep sound off until the player clicks or presses a key, and the
+ * intro music must start with the intro text, so the page waits for that input
+ * when, and only when, the browser needs it. */
+type Phase = 'preloader' | 'launch' | 'intro' | 'title' | 'loading' | 'menu-fade' | 'menu';
 export interface StartupView {
   readonly phase: Phase;
   readonly elapsedMs: number;
@@ -17,6 +21,9 @@ export interface StartupDependencies {
   readonly onSourceCursorAttach?: () => void;
   /** Reset stops the previous scene's sounds before loading can finish inline. */
   readonly onReset?: () => void;
+  /** Whether the browser holds sound until the player's first input. Asked
+   * once, when the entry artwork is ready. Absent means sound never waits. */
+  readonly soundAwaitsInput?: () => Promise<boolean>;
 }
 
 export function createStartupSequence(
@@ -27,6 +34,9 @@ export function createStartupSequence(
   const preparationLifetime = new AbortController();
   let began = dependencies.now();
   let preparation: 'idle' | 'pending' | 'ready' | 'failed' = 'idle';
+  let artworkLoaded = false;
+  // The intro waits for both the artwork and the browser's sound decision.
+  let sound: 'unknown' | 'checking' | 'free' | 'awaits-input' = 'unknown';
   let disposed = false;
   const update = (patch: Partial<StartupView>) => {
     if (disposed) return;
@@ -66,6 +76,35 @@ export function createStartupSequence(
         }
       );
   };
+  const beginIntro = () => {
+    if (store.getState().phase !== 'preloader' || !artworkLoaded) return;
+    if (sound === 'unknown' || sound === 'checking') return;
+    if (sound === 'awaits-input') {
+      enter('launch');
+      return;
+    }
+    enter('intro');
+    prepare();
+  };
+  const checkSound = () => {
+    if (sound !== 'unknown') return;
+    if (!dependencies.soundAwaitsInput) {
+      sound = 'free';
+      return;
+    }
+    sound = 'checking';
+    dependencies.soundAwaitsInput().then(
+      awaits => {
+        sound = awaits ? 'awaits-input' : 'free';
+        beginIntro();
+      },
+      // A failed check must not strand the page before the intro.
+      () => {
+        sound = 'free';
+        beginIntro();
+      }
+    );
+  };
   const reset = () => {
     dependencies.onReset?.();
     dependencies.onSourceCursorAttach?.();
@@ -77,9 +116,20 @@ export function createStartupSequence(
     subscribe: (listener: () => void) => store.subscribe(listener),
     getSnapshot: store.getState,
     artworkReady: () => {
-      if (store.getState().phase !== 'preloader' || disposed) return;
+      if (disposed || store.getState().phase !== 'preloader') return;
+      artworkLoaded = true;
+      checkSound();
+      beginIntro();
+    },
+    /** The player's Engage click, or Enter or Space anywhere on the launch
+     * screen, which also lets the browser play sound. Other keys are ignored.
+     * Returns whether it started the intro. */
+    launch: (key?: string) => {
+      if (store.getState().phase !== 'launch' || disposed) return false;
+      if (key !== undefined && key !== ' ' && key !== 'Enter') return false;
       enter('intro');
       prepare();
+      return true;
     },
     advance: () => {
       if (disposed) return;
@@ -98,7 +148,7 @@ export function createStartupSequence(
         enter('menu');
         return;
       }
-      if (phase === 'loading' || phase === 'menu') return;
+      if (phase === 'launch' || phase === 'loading' || phase === 'menu') return;
       update({ elapsedMs });
     },
     skip: (key?: string) => {

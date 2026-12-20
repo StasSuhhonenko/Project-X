@@ -8,7 +8,11 @@ export function observeStartupAudio(sequence: StartupSequence, sound: SoundPlaye
   let requested: string | null | undefined;
   let phase: StartupPhase | undefined;
   const decloak = sound.cue('cloak');
-  sound.preload(['cloak']);
+  // While the intro is still ahead, its music downloads during the preloader
+  // and any launch screen, so it can start with the intro text on a slow
+  // connection. Returns to the menu never play the intro.
+  const introAhead = ['preloader', 'launch'].includes(sequence.getSnapshot().phase);
+  sound.preload(introAhead ? ['cloak', 'musicintro'] : ['cloak']);
   const observe = () => {
     const current = sequence.getSnapshot().phase;
     // The title segment begins when the intro scrolls out or is skipped. Its

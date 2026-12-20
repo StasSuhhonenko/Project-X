@@ -55,6 +55,13 @@ a working local import does not prove the file is included in a minimal build.
 
 ### Feature folders
 
+The optional asteroid feature owns saved per-visit decorations independently of
+entities and rendering. Its fixed tick follows player movement and immediate
+lifecycle-hit settlement in both equipped and ordinary combat paths, before NPC decisions. Module
+policies own spawn draws, actor attributes, stage bounds and release outcomes;
+the engine commits validated resource, standing and notice effects atomically.
+See [the capability contract](GAME_MODULES.md#optional-asteroid-field-capability).
+
 Group each gameplay feature in `src/features/<feature>/`. Keep the shared world
 state and schemas, entity components, tick ordering, geometry, and commands in
 `src/simulation/`. Existing feature paths remain in use during migration.
@@ -827,6 +834,13 @@ release, and a press without activation can leave its resume pending. Effects ar
 scheduled only on a running context or within a second of such a gesture, so the
 first click is heard; any other effect is dropped, never queued for a burst on a
 later resume. Music requested while suspended starts when the context runs.
+`soundAwaitsInput()` lets a start screen ask whether the browser is holding sound
+for the player's first input. It answers false at once for a running context or
+no audio device. Otherwise it waits up to half a second for the context to start:
+browsers that allow sound start it within milliseconds, while blocking browsers
+keep it suspended. Earlier input alone does not count, because a touch press or a
+refused resume leaves the context suspended. Disposing the service answers a
+pending check with false. Asking plays nothing and needs no active scene.
 Missing APIs, network/decode failures and device failures are cosmetic and cannot
 gate commands, scene preparation, simulation or persistence. Decode failures and
 unsuccessful responses stay cached as silence for the app lifetime rather than

@@ -1,4 +1,5 @@
 /** Scene-owned sound observation; history is consumed before attempting playback. */
+import { selectAsteroids } from '@engine/features/asteroids/asteroids-view';
 import { actorCombat, isDecisionActor } from '@engine/simulation/model/decision-actor';
 import { equipmentArmaments } from '@engine/simulation/model/equipment-state';
 import { selectPlayerEntity, type WorldState } from '@engine/simulation/model/world-state';
@@ -33,6 +34,11 @@ export function createSoundSession(
     cue.play();
   };
   const observe = (before: WorldState, world: WorldState) => {
+    const oldAsteroids = new Map((selectAsteroids(before) ?? []).map(asteroid => [asteroid.id, asteroid]));
+    (selectAsteroids(world) ?? []).forEach(asteroid => {
+      const old = oldAsteroids.get(asteroid.id);
+      if (old && old.phase !== 'harvesting' && asteroid.phase === 'harvesting') play('beam');
+    });
     const previous = selectPlayerEntity(before);
     const current = selectPlayerEntity(world);
     const stage = (position: { readonly x: number; readonly y: number }) =>

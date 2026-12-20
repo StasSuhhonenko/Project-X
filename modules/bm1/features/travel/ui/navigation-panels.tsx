@@ -1,10 +1,10 @@
 /** Map controls are exposed only after both map and current-vessel travel ink
  * decode. Accepted departure can therefore keep its original audio/pose epoch. */
 import type { ComponentProps } from 'react';
-import { mapAsset, mapAssets } from './map/map-content';
-import { MapPresentation } from './map/map-presentation';
 import { playerHull, playerHullAsset } from '../../../shell/artwork/player-hull-art';
 import { viewportAsset } from '../../../shell/viewport/viewport-content';
+import { asteroidMapAsset, mapAsset, mapAssets } from './map/map-content';
+import { MapPresentation } from './map/map-presentation';
 import { travelAsset, travelContent } from './travel-content';
 import { TravelPresentation } from './travel-presentation';
 
@@ -21,6 +21,7 @@ export function navigationVesselAssets(playerDefinitionId: number) {
   const hull = playerHull(playerDefinitionId);
   return [
     ...mapAssets.map(mapAsset),
+    asteroidMapAsset,
     travelAsset(travelContent.arrival),
     ...travelContent.poses.map(pose => travelAsset(pose.file)),
     ...(hull ? [playerHullAsset(hull)] : []),

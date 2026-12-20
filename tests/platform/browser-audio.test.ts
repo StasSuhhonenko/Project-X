@@ -283,4 +283,78 @@ describe('shared browser audio', () => {
     expect(f.sources[1]!.stop).toHaveBeenCalledOnce();
     expect(f.context.close).toHaveBeenCalledOnce();
   });
+
+  describe('whether sound awaits the first input', () => {
+    afterEach(() => vi.useRealTimers());
+
+    it('answers false at once when the context already runs or a gesture started it', async () => {
+      const running = createTestAudio();
+      running.context.state = 'running';
+      await expect(running.audio.soundAwaitsInput()).resolves.toBe(false);
+      running.audio.dispose();
+      const touched = createTestAudio();
+      touched.gesture();
+      await expect(touched.audio.soundAwaitsInput()).resolves.toBe(false);
+      touched.audio.dispose();
+    });
+
+    it('answers true when the browser keeps the context suspended, and cleans up its listener', async () => {
+      vi.useFakeTimers();
+      const f = createTestAudio();
+      const answer = f.audio.soundAwaitsInput();
+      expect(f.createContext).toHaveBeenCalledOnce();
+      await vi.advanceTimersByTimeAsync(499);
+      let settled = false;
+      void answer.then(() => (settled = true));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await expect(answer).resolves.toBe(true);
+      expect(f.context.removeEventListener).toHaveBeenCalledOnce();
+      f.audio.dispose();
+    });
+
+    it('answers false as soon as the context starts, including after input during the wait', async () => {
+      vi.useFakeTimers();
+      const f = createTestAudio();
+      const answer = f.audio.soundAwaitsInput();
+      f.gesture();
+      await expect(answer).resolves.toBe(false);
+      expect(f.context.removeEventListener).toHaveBeenCalledOnce();
+      f.audio.dispose();
+    });
+
+    it('still answers true when earlier input left the context suspended', async () => {
+      vi.useFakeTimers();
+      const f = createTestAudio();
+      // A touch press asks to resume without the browser's permission, and a
+      // refused resume rejects; both leave the context suspended.
+      f.context.resume.mockImplementation(() => Promise.reject(Error('Not allowed')));
+      f.gesture();
+      const answer = f.audio.soundAwaitsInput();
+      f.gesture(true, 'pointerup');
+      await vi.advanceTimersByTimeAsync(500);
+      await expect(answer).resolves.toBe(true);
+      f.audio.dispose();
+    });
+
+    it('answers a pending check with false when the service is disposed', async () => {
+      vi.useFakeTimers();
+      const f = createTestAudio();
+      const answer = f.audio.soundAwaitsInput();
+      f.audio.dispose();
+      await expect(answer).resolves.toBe(false);
+      expect(f.context.removeEventListener).toHaveBeenCalledOnce();
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('answers false without an audio device', async () => {
+      const f = createTestAudio();
+      f.createContext.mockImplementation(() => {
+        throw Error('No device');
+      });
+      await expect(f.audio.soundAwaitsInput()).resolves.toBe(false);
+      f.audio.dispose();
+    });
+  });
 });

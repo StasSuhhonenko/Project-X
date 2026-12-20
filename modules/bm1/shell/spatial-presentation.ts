@@ -7,6 +7,7 @@ import { devFreeze } from '@engine/simulation/dev-checks';
 import type { CargoPodEffects } from '../features/trade/ui/cargo-pod-effects';
 import { prepareCargoPodLayer } from '../features/trade/ui/cargo-pod-layer';
 import type { OptionsController } from './options/options-controller';
+import { prepareAsteroidLayer } from './viewport/asteroid-layer';
 import { prepareLocalRouteLayer } from './viewport/local-route-layer';
 import { createSunPlacement } from './viewport/sun-placement';
 import { backgroundFile, viewportAsset, viewportContent } from './viewport/viewport-content';
@@ -19,13 +20,13 @@ export function createSpatialPresentation(
   const spatial = createPixiSpatialPresentation(definition, {
     sceneLayer: request => {
       const route = prepareLocalRouteLayer(request.world, definition);
-      if (!cargoPods) return route;
-      const pods = prepareCargoPodLayer(request.world, cargoPods);
+      const asteroids = prepareAsteroidLayer(request.world, definition);
+      const preparedLayers = [route, ...(cargoPods ? [prepareCargoPodLayer(request.world, cargoPods)] : []), asteroids];
       return {
-        assets: [...route.assets, ...pods.assets],
+        assets: preparedLayers.flatMap(layer => layer.assets),
         create: context => {
           // Each child owns its container; disposing one cannot destroy its sibling.
-          const layers = [route, pods].map(prepared => {
+          const layers = preparedLayers.map(prepared => {
             const container = new Container();
             context.container.addChild(container);
             return { layer: prepared.create({ ...context, container }), container };
@@ -33,7 +34,8 @@ export function createSpatialPresentation(
           return {
             render: frame => layers.forEach(({ layer }) => layer.render(frame)),
             reset: world => layers.forEach(({ layer }) => layer.reset(world)),
-            pointer: (kind, point, event) => layers.some(({ layer }) => layer.pointer?.(kind, point, event) ?? false),
+            pointer: (kind, point, event) =>
+              [...layers].reverse().some(({ layer }) => layer.pointer?.(kind, point, event) ?? false),
             dispose: () =>
               layers.forEach(({ layer, container }) => {
                 layer.dispose();

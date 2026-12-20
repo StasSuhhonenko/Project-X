@@ -77,6 +77,7 @@ export function commitPlayerDurability(world: WorldState, input: unknown): World
   return commitWorld({
     ...world,
     status: condition.hull === 0 ? 'player-destroyed' : 'active',
+    ...(condition.hull === 0 && world.asteroids ? { asteroids: { ...world.asteroids, objects: [] } } : {}),
     selectedTargetEntityId: condition.hull === 0 ? null : world.selectedTargetEntityId,
     entities: world.entities.map(entity => {
       if (entity.kind !== 'player-ship') return entity;

@@ -1262,6 +1262,46 @@ with this capability. Absence adds no UI, state, draws or behavior; the independ
 demo verifies that host property is absent. Balance, experience and standing
 fields persist the effects.
 
+## Optional asteroid field capability
+
+`GameRules.asteroids` supplies pure system eligibility, spawn, attribute validation,
+bounds and release policies, plus harvest timing. `src/features/asteroids/` owns the optional saved
+`world.asteroids`: visit identity, next serial and ordered actors with world
+position, scale, art type, spin, age and phase. A harvesting actor also stores its
+1-based animation frame and frozen source-stage position. Actors are
+decorations with release input; they never enter entity, target or collision lists.
+
+`advanceAsteroids(world, rules, systems)` requires the system declarations and runs
+after player movement and immediate lifecycle-hit settlement in both tick paths.
+The spawn policy receives post-movement
+speed, current system, player position, zoom and the shared world random state;
+its result continues that same stream. Changed random state and spawned attributes
+receive plain runtime checks even in production; the tick adds no Zod parsing.
+An empty field in an ineligible
+system returns unchanged before spawn, bounds or state-publication work. Drifting
+and latched actors age and spin, checking module bounds on odd actor ages.
+Harvesting actors stop aging and advance animation frames. Module `worldToStage`
+and `stageToWorld` policies preserve their saved stage position through movement
+and zoom. The view exposes `stagePosition` for direct screen-space rendering;
+it is null outside harvest. The removal frame is not published.
+
+`releaseAsteroid(world, game, id)` accepts only a drifting actor in the current
+visit. The policy sees free goods cargo tons, live government, population and
+strength, and held technologies. It returns a refusal, permanent latch or harvest.
+Resource credit, scoped standing delta, notice and phase publish atomically through
+their existing owners. Invalid module output aborts. The app action and visit/session
+intent reject terminal worlds, pending transitions, stale callbacks and host input
+locks. `selectAsteroids(world)` is the single presentation projection.
+
+Entry creates a fresh visit field; travel, death and restart clear its actors.
+Restore preserves current actors and harvest frames without repeating effects,
+and rejects malformed identities, duplicate actors, ineligible systems, impossible
+spawn/age/harvest timelines, invalid attributes and inconsistent stage/world
+positions. Stage coordinates must be finite and retain safe integer-pixel precision.
+Capability mismatches reject. Format 29 introduces this field. Absent
+capability means no world/save field, policy call, draw or asteroid tick work.
+The shipped demo omits it; independent mineral test content verifies the seam.
+
 ## Optional local routes capability
 
 `GameRules.localRoutes` declares travel that starts from an object or a station in

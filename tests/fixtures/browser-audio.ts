@@ -25,8 +25,11 @@ export function createTestAudio() {
     };
   }
   const gain = { gain: { value: 1 }, connect: vi.fn(), disconnect: vi.fn() };
+  const stateListeners = new Set<() => void>();
   const context = {
     state: 'suspended',
+    addEventListener: vi.fn((_type: 'statechange', listener: () => void) => stateListeners.add(listener)),
+    removeEventListener: vi.fn((_type: 'statechange', listener: () => void) => stateListeners.delete(listener)),
     destination: {},
     createGain: vi.fn(() => gain),
     createBufferSource: vi.fn(() => {
@@ -36,6 +39,7 @@ export function createTestAudio() {
     }),
     resume: vi.fn(async () => {
       context.state = 'running';
+      stateListeners.forEach(listener => listener());
     }),
     close: vi.fn(async () => {}),
     decodeAudioData: vi.fn(async (_bytes: ArrayBuffer) => ({ duration: 0.1 }) as AudioBuffer),

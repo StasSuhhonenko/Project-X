@@ -40,7 +40,7 @@ it('stops everything, then decloaks the title once when the intro is skipped', (
   audio.played.mockImplementation(id => order.push(id));
   const sequence = createStartupSequence({ now: () => now, prepare: async () => {}, onReset: audio.sound.stopAll });
   const dispose = observeStartupAudio(sequence, audio.sound);
-  expect(audio.sound.preload).toHaveBeenCalledWith(['cloak']);
+  expect(audio.sound.preload).toHaveBeenCalledWith(['cloak', 'musicintro']);
   sequence.artworkReady();
   expect(order).toEqual([]);
   sequence.skip();
@@ -84,6 +84,15 @@ it('does not decloak when an observer first sees the title already playing', () 
   sequence.skip();
   const dispose = observeStartupAudio(sequence, audio.sound);
   expect(audio.played).not.toHaveBeenCalled();
+  dispose();
+  sequence.dispose();
+});
+
+it('downloads the intro music only while the intro is still ahead', () => {
+  const audio = createFakeSoundPlayer();
+  const sequence = createStartupSequence({ now: () => 0, prepare: async () => {} }, 'loading');
+  const dispose = observeStartupAudio(sequence, audio.sound);
+  expect(audio.sound.preload).toHaveBeenCalledExactlyOnceWith(['cloak']);
   dispose();
   sequence.dispose();
 });

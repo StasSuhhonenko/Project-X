@@ -1,4 +1,5 @@
 /** Validate a module atomically before exposing its immutable content or rules. */
+import { validateAsteroidRules } from '../features/asteroids/asteroids';
 import {
   AdditionalGovernmentSystemsSchema,
   GovernmentDeclarationsSchema,
@@ -23,6 +24,7 @@ export interface GameModule {
 /** Only reviewed local code may supply rules; JSON cannot name/import executable code. */
 export function createGameModule(input: unknown, rules: GameRules): GameModule {
   const definition = GameModuleSchema.parse(input);
+  if (rules.asteroids) validateAsteroidRules(rules.asteroids);
   validateLocalRouteDeclarations(rules, definition.systems);
   const powerChannels = rules.power ? PowerChannelDeclarationsSchema.parse(rules.power.channels) : undefined;
   if (rules.power) {
@@ -175,6 +177,7 @@ export function createGameModule(input: unknown, rules: GameRules): GameModule {
     catalog: createContentCatalog(definition.content),
     rules: devFreeze({
       ...rules,
+      ...(rules.asteroids ? { asteroids: devFreeze({ ...rules.asteroids }) } : {}),
       ...(rules.power ? { power: devFreeze({ ...rules.power, channels: powerChannels! }) } : {}),
       ...(rules.governments
         ? {

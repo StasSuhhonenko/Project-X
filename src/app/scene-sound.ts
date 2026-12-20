@@ -23,6 +23,8 @@ export function createSceneSound(audio: BrowserAudio | undefined, sounds: Readon
     preload: (ids: readonly string[]) => scope?.preload(ids.map(resolve).filter((url): url is string => url !== null)),
     setMusic: (id: string | null) => scope?.setMusic(id === null ? null : resolve(id)),
     stopAll: () => scope?.stopAll(),
+    // Asking does not play anything, so it needs no active scope.
+    soundAwaitsInput: () => audio?.soundAwaitsInput() ?? Promise.resolve(false),
   });
   return Object.freeze({
     player,

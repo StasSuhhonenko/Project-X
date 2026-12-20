@@ -19,6 +19,14 @@ export const SystemStandingSchema = z
 export const SystemStrengthSchema = SystemStandingSchema;
 export type SystemStanding = z.infer<typeof SystemStandingSchema>;
 
+/** Live changes override authored strength, including a cleared or negative value. */
+export function selectSystemStrength(
+  world: Readonly<{ lifecycle: Pick<WorldLifecycle, 'systemStrength'> }>,
+  system: Readonly<{ id: number; initialStrength: number }>
+): number {
+  return world.lifecycle.systemStrength.find(row => row.systemId === system.id)?.value ?? system.initialStrength;
+}
+
 /** Apply one finite signed delta to an existing declared scope. Never creates
  * an implicit scope. Used by surface missions and absolute lifecycle updates. */
 export function applyStandingDelta(

@@ -6,7 +6,7 @@ import type { RoutePhase, RouteView } from '@engine/features/travel/route-view';
 import type { FleetView } from '@engine/ui/fleet-view';
 import { HudGlyphField } from '../../../../shell/hud/hud-glyphs';
 import { SourceControl } from '../../../../shell/source-control';
-import { mapAsset, mapContent } from './map-content';
+import { asteroidMapAsset, mapAsset, mapContent } from './map-content';
 import type { createMapController } from './map-controller';
 import { MAP_LAYOUT as layout } from './map-layout';
 import type { createMapReadModel } from './map-read-model';
@@ -71,6 +71,8 @@ export function MapArtwork({
             <path d={mapContent.maskPath} />
           </clipPath>
         </defs>
+        {/* Source Layer 1 bitmap fields sit behind the masked Layer 3 markers. */}
+        <image href={asteroidMapAsset} width="600" height="450" data-map-asteroid-fields="" />
         <g clipPath={`url(#${clip})`}>
           {model.markers.map(observation => {
             const position = mapContent.markers.find(row => row.systemId === observation.systemId)!;

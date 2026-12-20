@@ -1,5 +1,24 @@
 # Runtime content and module format
 
+## Asteroid field presentation
+
+`recovery/ui/prepare-asteroid-art.cjs` authenticates the original exceptional
+container recovery, projects reachable Symbol 105 frames 1–3 (Media 73, 72,
+73), and retains the signed bitmap transforms beside the viewport consumer.
+Frame 4 / Media 74 is unreachable. Symbol 110 draws Media 96 transport.gif;
+the Symbol 106 Layer 3 shapes are empty. Four authenticated flash keys produce
+14 prepared frames with declared linear matrix/channel interpolation. Native
+Flash tween interpolation remains unasserted.
+
+`asteroid-provenance.json` retains source, bitmap and output hashes, empty shape
+evidence, flash colour bytes and map placement joins. The role layout publishes
+17 scene SVGs under `effects/asteroids/` and one map composite under
+`ui/map/asteroid-fields.svg`. Eight original Media 400 transforms identify the
+ordinary asteroid systems; Kardon has none. The [C20 source contract](features/c20-asteroid-fields/C20_ASTEROID_FIELDS_PLAN.md#recovery-corrections-and-presentation-contract)
+records measured offsets, draw order, the corrected player anchor and intended
+zoom/travel differences. Preparation supports `--check`; staging and artifact
+freshness consume the reviewed manifest. Original evidence remains unchanged.
+
 ## Boundary and ownership
 
 Sound content is reviewed in `features/audio/sound-data.json`, validated by

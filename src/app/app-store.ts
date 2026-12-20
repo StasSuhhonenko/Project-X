@@ -6,6 +6,7 @@
 import { z } from 'zod';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { GameModule } from '../content/game-module';
+import { releaseAsteroid } from '../features/asteroids/asteroids';
 import { discardCargo, type CargoDiscardIntent } from '../features/cargo/cargo-discard';
 import type { ContractOfferRef } from '../features/missions/mission-state';
 import { acceptContract, negotiateContract } from '../features/missions/missions';
@@ -131,6 +132,7 @@ export interface AppActions {
   purchaseResource(intent: ResourcePurchaseIntent): ResourcePurchaseResult | null;
   /** Apply optional text effects atomically; true only for changed values. */
   setPowerAllocation(intent: PowerAllocationIntent): boolean;
+  releaseAsteroid(asteroidId: string): boolean;
   submitTextCommand(intent: TextCommandIntent): boolean;
   purchaseVessel(intent: VesselPurchaseIntent): WorldState | null;
   finishVesselPurchase(replacement: WorldState): void;
@@ -519,6 +521,14 @@ export function createAppStore(gameModule: GameModule, options: AppStoreOptions 
       const world = activeWorld(get);
       if (!world) return false;
       const next = setPowerAllocation(world, gameModule, intent);
+      if (next === world) return false;
+      set({ world: next });
+      return true;
+    },
+    releaseAsteroid: asteroidId => {
+      const world = activeWorld(get);
+      if (!world) return false;
+      const next = releaseAsteroid(world, gameModule, asteroidId);
       if (next === world) return false;
       set({ world: next });
       return true;

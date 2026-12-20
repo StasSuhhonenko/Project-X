@@ -2,6 +2,7 @@
  * The private draft carries sequential energy, cloak, deaths and allocator facts;
  * only the final tick is returned to the store. No channel publishes on its own. */
 import type { ShipDefinition } from '../../content/schemas/game-content';
+import { advanceAsteroids } from '../../features/asteroids/asteroids';
 import { advanceLocalRoutes } from '../../features/travel/local-routes';
 import type { ProgressionEvent } from '../contracts/progression-rules';
 import { equipmentArmaments } from '../model/equipment-state';
@@ -145,7 +146,7 @@ export function advanceEquippedCombat(
   });
   const progressed = progressionEvents.reduce(
     (state, event) => resolveProgression(state, rules, input.progression, event),
-    advanceLocalRoutes(dateDraftDeaths(world, draft, committed), rules)
+    advanceAsteroids(advanceLocalRoutes(dateDraftDeaths(world, draft, committed), rules), rules, systems)
   );
   const npcPhase = advanceNpcCombat(
     advancePlayerRepair(progressed, vessel, rules),

@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';
 import { createGameModule } from '@engine/content/game-module';
+import type { AsteroidState } from '@engine/features/asteroids/asteroids-state';
 import { SpecialEffectStateSchema } from '@engine/simulation/model/special-effect-state';
 import { selectPlayerEntity, type WorldState } from '@engine/simulation/model/world-state';
 import type { SoundPlayer } from '@engine/ui/sound-player';
@@ -32,6 +33,7 @@ function fixture() {
     preload: vi.fn(),
     setMusic: vi.fn(),
     stopAll: vi.fn(),
+    soundAwaitsInput: async () => false,
   };
   let enabled = true;
   const session = createSoundSession(source, player, spatial.viewport, () => enabled);
@@ -64,6 +66,42 @@ function fixture() {
     },
   };
 }
+
+it('plays beam once per harvest, with refusals, latched clicks and restored harvests silent', () => {
+  const f = fixture();
+  const asteroid: AsteroidState = {
+    id: 'rock',
+    position: { x: 0, y: 0 },
+    artType: 1,
+    scalePercent: 50,
+    spinDegreesPerTick: 2,
+    ageTicks: 1,
+    phase: 'drifting',
+    harvestFrame: null,
+    stagePosition: null,
+  };
+  const publish = (objects: readonly AsteroidState[], sessionRevision = 1) =>
+    f.publish(
+      {
+        ...f.world(),
+        asteroids: { visitId: 'v', enteredTick: 0, nextSerial: 2, objects },
+      },
+      sessionRevision
+    );
+  publish([asteroid]);
+  publish([asteroid]);
+  publish([{ ...asteroid, phase: 'latched' }]);
+  publish([{ ...asteroid, phase: 'latched' }]);
+  expect(f.played).toEqual([]);
+  publish([{ ...asteroid, phase: 'harvesting', harvestFrame: 3 }]);
+  publish([{ ...asteroid, phase: 'harvesting', harvestFrame: 9 }]);
+  publish([]);
+  expect(f.played).toEqual(['beam']);
+  publish([{ ...asteroid, phase: 'harvesting', harvestFrame: 6 }], 2);
+  publish([{ ...asteroid, phase: 'harvesting', harvestFrame: 7 }], 2);
+  expect(f.played).toEqual(['beam']);
+  f.session.dispose();
+});
 
 it('consumes every repair start, ignores repeated publications/completion and stops only owned cues', () => {
   const f = fixture();

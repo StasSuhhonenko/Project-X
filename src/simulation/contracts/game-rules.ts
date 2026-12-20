@@ -165,10 +165,10 @@ export type TravelDepartureContext = TravelRouteGeometry & {
 };
 
 export interface GameRules extends EquipmentTechnologyRules {
+  readonly asteroids?: import('../../features/asteroids/asteroid-rules').AsteroidRules;
   /** Optional pure assistance, invoked only when requested by sampled controls. */
   readonly selectFireTarget?:
-    | ((context: import('../features/fire-target').FireTargetContext) => string | null)
-    | undefined;
+    ((context: import('../features/fire-target').FireTargetContext) => string | null) | undefined;
   readonly power?: import('../../features/power/power-rules').PowerRules;
   readonly localRoutes?: LocalRouteRules | undefined;
   readonly transport?: TransportRules | undefined;

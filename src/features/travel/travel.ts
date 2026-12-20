@@ -13,6 +13,7 @@ import type { ProgressionDefinition } from '../../simulation/model/progression-s
 import { createSystemSpatialEntities } from '../../simulation/model/world-construction';
 import { commitWorld } from '../../simulation/model/world-schema';
 import { selectPlayerEntity, type WorldState } from '../../simulation/model/world-state';
+import { createAsteroidsState } from '../asteroids/asteroids';
 import { settleProductionArrival } from '../production/production';
 import { assessSelectedDeparture } from './departure-readiness';
 import { createLocalRouteState, resolveLocalRoute, selectLocalRouteObjects } from './local-routes';
@@ -263,6 +264,14 @@ export function travelToSelectedDestination(
         activeStationVisit: spatial.activeStationVisit,
       },
       entities: [arrivedPlayer, spatial.planet, ...spatial.stations],
+      ...(environment.rules.asteroids
+        ? {
+            asteroids: createAsteroidsState({
+              ...world,
+              entities: [arrivedPlayer, spatial.planet, ...spatial.stations],
+            }),
+          }
+        : {}),
       ...(environment.rules.localRoutes
         ? { localRoutes: createLocalRouteState(world, destination.id, environment.rules, environment.systems)! }
         : {}),

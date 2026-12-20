@@ -53,7 +53,7 @@ describe('startup gameplay progress lifetime', () => {
       onStart() {},
       saveTools: null,
       audioTools: null,
-      sound: { cue: () => SILENT_CUE, preload() {}, setMusic() {}, stopAll() {} },
+      sound: { cue: () => SILENT_CUE, preload() {}, setMusic() {}, stopAll() {}, soundAwaitsInput: async () => false },
     };
     bindings.createCursor.mockClear();
     bindings.cursor.setEnabled.mockClear();
@@ -95,7 +95,13 @@ describe('startup gameplay progress lifetime', () => {
           onStart: () => {},
           saveTools: null,
           audioTools: null,
-          sound: { cue: () => SILENT_CUE, preload() {}, setMusic() {}, stopAll() {} },
+          sound: {
+            cue: () => SILENT_CUE,
+            preload() {},
+            setMusic() {},
+            stopAll() {},
+            soundAwaitsInput: async () => false,
+          },
         })
       );
       const progress = vi.fn();
@@ -134,7 +140,13 @@ describe('startup gameplay progress lifetime', () => {
           onStart: () => {},
           saveTools: null,
           audioTools: null,
-          sound: { cue: () => SILENT_CUE, preload() {}, setMusic() {}, stopAll() {} },
+          sound: {
+            cue: () => SILENT_CUE,
+            preload() {},
+            setMusic() {},
+            stopAll() {},
+            soundAwaitsInput: async () => false,
+          },
         })
       );
       const previous = vi.fn();

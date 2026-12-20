@@ -80,6 +80,7 @@ export function EntryPresentation({
           // Read through a ref: a new sound handle must not rebuild the sequence
           // and replay the intro.
           onReset: () => soundRef.current.stopAll(),
+          soundAwaitsInput: () => soundRef.current.soundAwaitsInput(),
           ...(onSourceCursorAttach ? { onSourceCursorAttach } : {}),
         },
         replayIntro ? 'preloader' : 'loading'
@@ -111,7 +112,7 @@ export function EntryPresentation({
   }, [lifetime, sequence, replayIntro]);
   useEffect(() => {
     if (assetStatus === 'failed') return;
-    if (startup.phase === 'menu' || startup.phase === 'loading') return;
+    if (startup.phase === 'launch' || startup.phase === 'menu' || startup.phase === 'loading') return;
     let frame = 0;
     const advance = () => {
       sequence.advance();
@@ -120,13 +121,18 @@ export function EntryPresentation({
     frame = requestAnimationFrame(advance);
     return () => cancelAnimationFrame(frame);
   }, [sequence, startup.phase, assetStatus]);
+  // Enter or Space anywhere starts from the launch screen and skips the intro.
+  // Held-key repeats are ignored, so the press that starts the intro cannot
+  // also skip it.
   useEffect(() => {
-    if (startup.phase !== 'intro') return;
-    const skip = (event: KeyboardEvent) => {
-      if (sequence.skip(event.key)) event.preventDefault();
+    if (startup.phase !== 'intro' && startup.phase !== 'launch') return;
+    const press = startup.phase === 'launch' ? sequence.launch : sequence.skip;
+    const keydown = (event: KeyboardEvent) => {
+      if (event.repeat) return;
+      if (press(event.key)) event.preventDefault();
     };
-    window.addEventListener('keydown', skip);
-    return () => window.removeEventListener('keydown', skip);
+    window.addEventListener('keydown', keydown);
+    return () => window.removeEventListener('keydown', keydown);
   }, [sequence, startup.phase]);
   const controller = useMemo(createEntryController, []);
   const view = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
