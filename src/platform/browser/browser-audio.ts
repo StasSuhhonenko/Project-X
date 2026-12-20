@@ -12,6 +12,7 @@ export interface AudioScope {
 
 export interface BrowserAudio {
   createScope(): AudioScope;
+  soundAwaitsInput(): Promise<boolean>;
   dispose(): void;
 }
 
@@ -28,6 +29,12 @@ interface Dependencies {
  * effect and play them all at once when it next resumes. */
 const GESTURE_WINDOW_MS = 1000;
 
+/** How long a new context may stay suspended before the page concludes that
+ * the browser is waiting for the player's input. A browser that allows sound
+ * starts the context at once or within a few milliseconds; one that blocks it
+ * keeps the context suspended indefinitely. */
+const AUTOPLAY_DECISION_MS = 500;
+
 /** Browsers unlock audio only on certain gestures. A touch press unlocks on its
  * release (pointerup/touchend), while a mouse press or key unlocks on the way
  * down, so every candidate is watched; resuming a running context is a no-op. */
@@ -40,6 +47,8 @@ export function createBrowserAudio(settings: AudioSettings, dependencies: Depend
   const cache = new Map<string, Promise<AudioBuffer | null>>();
   const requests = new Set<AbortController>();
   const scopes = new Set<AudioScope>();
+  /** Settles each unanswered sound check; disposal answers them at once. */
+  const checks = new Set<() => void>();
   let context: AudioContext | null = null;
   let master: GainNode | null = null;
   let disposed = false;
@@ -140,6 +149,27 @@ export function createBrowserAudio(settings: AudioSettings, dependencies: Depend
   };
 
   const service: BrowserAudio = {
+    // Only a running context counts. An earlier input is not enough: a touch
+    // press asks to resume without the browser's permission, and a resume can
+    // be refused, so either leaves the context suspended and sound still held.
+    soundAwaitsInput: () => {
+      const device = ensureContext();
+      if (!device || device.state === 'running') return Promise.resolve(false);
+      return new Promise<boolean>(resolve => {
+        const finish = () => {
+          clearTimeout(timer);
+          device.removeEventListener('statechange', started);
+          checks.delete(finish);
+          resolve(!disposed && device.state !== 'running');
+        };
+        const started = () => {
+          if (device.state === 'running') finish();
+        };
+        const timer = setTimeout(finish, AUTOPLAY_DECISION_MS);
+        device.addEventListener('statechange', started);
+        checks.add(finish);
+      });
+    },
     createScope: () => {
       let retired = disposed;
       let generation = 0;
@@ -254,6 +284,7 @@ export function createBrowserAudio(settings: AudioSettings, dependencies: Depend
     dispose: () => {
       if (disposed) return;
       disposed = true;
+      checks.forEach(finish => finish());
       scopes.forEach(scope => scope.dispose());
       scopes.clear();
       stopMusic();

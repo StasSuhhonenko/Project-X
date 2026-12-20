@@ -18,6 +18,7 @@ export function createFakeSoundPlayer() {
     preload: vi.fn(),
     setMusic: vi.fn(),
     stopAll: vi.fn(),
+    soundAwaitsInput: vi.fn(async () => false),
   };
   return { sound, played, stopped };
 }

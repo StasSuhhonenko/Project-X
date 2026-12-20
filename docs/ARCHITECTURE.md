@@ -834,6 +834,13 @@ release, and a press without activation can leave its resume pending. Effects ar
 scheduled only on a running context or within a second of such a gesture, so the
 first click is heard; any other effect is dropped, never queued for a burst on a
 later resume. Music requested while suspended starts when the context runs.
+`soundAwaitsInput()` lets a start screen ask whether the browser is holding sound
+for the player's first input. It answers false at once for a running context or
+no audio device. Otherwise it waits up to half a second for the context to start:
+browsers that allow sound start it within milliseconds, while blocking browsers
+keep it suspended. Earlier input alone does not count, because a touch press or a
+refused resume leaves the context suspended. Disposing the service answers a
+pending check with false. Asking plays nothing and needs no active scene.
 Missing APIs, network/decode failures and device failures are cosmetic and cannot
 gate commands, scene preparation, simulation or persistence. Decode failures and
 unsuccessful responses stay cached as silence for the app lifetime rather than

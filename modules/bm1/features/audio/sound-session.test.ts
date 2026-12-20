@@ -33,6 +33,7 @@ function fixture() {
     preload: vi.fn(),
     setMusic: vi.fn(),
     stopAll: vi.fn(),
+    soundAwaitsInput: async () => false,
   };
   let enabled = true;
   const session = createSoundSession(source, player, spatial.viewport, () => enabled);

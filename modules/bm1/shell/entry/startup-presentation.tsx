@@ -1,6 +1,7 @@
 /** Source planes remain passive images; React owns timing and skip input. */
 import { SourceControl } from '../source-control';
 import { entryAsset } from './entry-content';
+import { LaunchScreen } from './launch-screen';
 import { startupContent } from './startup-content';
 import { selectStartupView, type StartupSequence } from './startup-sequence';
 
@@ -18,6 +19,7 @@ const skipControl = {
 export function StartupPresentation({ sequence }: { readonly sequence: StartupSequence }) {
   const view = selectStartupView(sequence.getSnapshot());
   const image = (file: string, extra = {}) => <image href={entryAsset(file)} width="600" height="450" {...extra} />;
+  if (view.phase === 'launch') return <LaunchScreen onLaunch={() => sequence.launch()} />;
   if (view.phase === 'preloader')
     return (
       <div

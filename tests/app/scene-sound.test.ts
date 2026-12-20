@@ -36,3 +36,14 @@ it('keeps handles inert before reveal and after replacement, while effect replay
   next.deactivate();
   f.audio.dispose();
 });
+
+it('asks the shared audio whether sound awaits input without needing an active scope', async () => {
+  const f = createTestAudio();
+  f.context.state = 'running';
+  const lifetime = createSceneSound(f.audio);
+  await expect(lifetime.player.soundAwaitsInput()).resolves.toBe(false);
+  expect(f.createContext).toHaveBeenCalledOnce();
+  expect(f.sources).toHaveLength(0);
+  f.audio.dispose();
+  await expect(createSceneSound(undefined).player.soundAwaitsInput()).resolves.toBe(false);
+});
