@@ -29,7 +29,20 @@ vi.mock('../../src/ui/game-viewport', () => ({
     return <div data-viewport="true" />;
   },
 }));
-vi.mock('../../src/ui/save-panel', () => ({ useSavePanel: () => null }));
+// Storage-free save panel: start immediately, never autosave.
+vi.mock('../../src/ui/save-panel', () => ({
+  useSavePanel: () => ({
+    tools: null,
+    slots: undefined,
+    session: {
+      startNewGame: (start: () => boolean) => {
+        start();
+        return Promise.resolve();
+      },
+      autosave: () => Promise.resolve(),
+    },
+  }),
+}));
 vi.mock('../../src/platform/browser/browser-simulation-lifecycle', () => ({
   createBrowserSimulationLifecycle: (options: { update: () => void }) => {
     services.update = options.update;

@@ -3,6 +3,7 @@
  * restores the recovered neutral choice rather than resuming a prior faction. */
 import { createStore } from 'zustand/vanilla';
 import { devFreeze } from '@engine/simulation/dev-checks';
+import { instructionPage } from './instructions-content';
 
 /** Every route and selection the entry can display, for whole-entry preparation. */
 export const entryRoutes = devFreeze(['menu', 'options', 'keys', 'saved', 'start', 'preview', 'instructions'] as const);
@@ -25,6 +26,9 @@ export type EntrySelection = (typeof entrySelections)[number];
 interface EntryView {
   readonly route: EntryRoute;
   readonly selection: EntrySelection;
+  /** Tutorial page shown on the Instructions route, counted from 1. Every
+   * route change resets it, so Instructions always opens on its first page. */
+  readonly instructionsPage: number;
 }
 
 function isEntrySelection(value: unknown): value is EntrySelection {
@@ -60,9 +64,11 @@ export function entryStartRequest(selection: EntrySelection, starts: readonly { 
   return starts.some(start => start.id === startId) ? startId : null;
 }
 export function createEntryController() {
-  const store = createStore<EntryView>(() => devFreeze({ route: 'menu', selection: 'neutral-entry' }));
-  const commit = (route: EntryRoute, selection: EntrySelection) =>
-    store.setState(devFreeze({ route, selection }), true);
+  const store = createStore<EntryView>(() =>
+    devFreeze({ route: 'menu', selection: 'neutral-entry', instructionsPage: 1 })
+  );
+  const commit = (route: EntryRoute, selection: EntrySelection, instructionsPage = 1) =>
+    store.setState(devFreeze({ route, selection, instructionsPage }), true);
   return Object.freeze({
     getSnapshot: store.getState,
     subscribe: (listener: () => void) => store.subscribe(listener),
@@ -87,6 +93,15 @@ export function createEntryController() {
       if (Object.keys(request).some(key => key !== 'selection' && key !== 'shiftKey')) return false;
       if (requiresShiftRelease(selection) && !shiftKey) return false;
       commit('start', selection);
+      return true;
+    },
+    /** Follow the current tutorial page's Next or Previous control. A page
+     * without that control (Next on the last, Previous on the first) refuses. */
+    turnInstructions: (action: 'next' | 'previous') => {
+      const { route, selection, instructionsPage } = store.getState();
+      if (route !== 'instructions') return false;
+      if (!instructionPage(instructionsPage).controls.some(control => control.action === action)) return false;
+      commit(route, selection, instructionsPage + (action === 'next' ? 1 : -1));
       return true;
     },
     preview: () => {

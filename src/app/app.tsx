@@ -38,6 +38,7 @@ import { selectLocalRouteObjects } from '../features/travel/local-routes';
 import { createLocalRouteIntents, createRouteIntents } from '../features/travel/route-intent';
 import { selectRouteView } from '../features/travel/route-view';
 import { createTravelDismissIntent } from '../features/travel/travel-intent';
+import type { SaveSlotPolicy } from '../persistence/save-slot-policy';
 import type { BrowserAudio } from '../platform/browser/browser-audio';
 import { createBrowserSimulationLifecycle } from '../platform/browser/browser-simulation-lifecycle';
 import { createKeyboardControls, type KeyboardControls } from '../platform/keyboard/keyboard-controls';
@@ -90,6 +91,7 @@ import { createCommunicationCueLifetime } from './communication-cue-intent';
 import { createDeathSceneHold } from './death-scene-hold';
 import { createEntryStartIntent } from './entry-start-intent';
 import { GameSceneErrorBoundary } from './game-scene-error-boundary';
+import type { SaveSession } from './save-session';
 import { createScenePreparation } from './scene-preparation';
 import { createSceneRevealGate, type SceneRevealGate } from './scene-reveal';
 import { createSceneSound } from './scene-sound';
@@ -103,6 +105,8 @@ type AppProps = {
   readonly store: AppStore;
   readonly gameModule: GameModule;
   readonly entryPresentation: EntryPresentation;
+  /** Validated module save-slot policy; absent keeps the single browser slot. */
+  readonly saveSlotPolicy?: SaveSlotPolicy | null;
 } & (
   | { readonly loadGameplay: () => Promise<PreparedGameplayClient> }
   | {
@@ -115,7 +119,7 @@ type AppProps = {
 
 /** Connect the selected entry to validated commands and host save operations. */
 export function App(props: AppProps) {
-  const { store, gameModule, entryPresentation: Entry, audio, audioTools } = props;
+  const { store, gameModule, entryPresentation: Entry, audio, audioTools, saveSlotPolicy = null } = props;
   const entrySound = useMemo(() => createSceneSound(audio, gameModule.definition.audio?.sounds), [audio, gameModule]);
   const entryPublicationSource = useMemo(() => createWorldPublicationSource(store), [store]);
   const loadGameplay = 'loadGameplay' in props ? props.loadGameplay : null;
@@ -187,7 +191,6 @@ export function App(props: AppProps) {
   useEffect(() => {
     if (revealed || screen === 'main-menu') setTransitionCover(null);
   }, [revealed, screen]);
-  const startGame = useMemo(() => createEntryStartIntent(store, sessionRevision), [store, sessionRevision]);
   const returnToMenu = useAppStore(state => state.returnToMenu);
   // Cancel affects only the session it was offered for; a replacement session
   // published meanwhile keeps its own transition.
@@ -203,12 +206,18 @@ export function App(props: AppProps) {
     setSceneAttempt(value => value + 1);
   }, [clientError]);
   const saveBlocked = useRef<() => boolean>(() => false);
-  const saveTools = useSavePanel({
+  const savePanel = useSavePanel({
     store,
     gameModule,
+    policy: saveSlotPolicy,
     canSave: screen === 'game' && worldStatus === 'active',
     isSaveBlocked: () => saveBlocked.current(),
   });
+  const { tools: saveTools, notice: saveNotice, session: saveSession } = savePanel;
+  const startGame = useMemo(
+    () => createEntryStartIntent(store, sessionRevision, saveSession.startNewGame),
+    [store, sessionRevision, saveSession]
+  );
   const showEntry = screen === 'main-menu' || (transitioning && origin.current === 'menu');
   useLayoutEffect(() => {
     if (!showEntry || transitioning) return;
@@ -218,6 +227,7 @@ export function App(props: AppProps) {
 
   return (
     <div className="app-shell">
+      {saveNotice}
       {/* One stable slot keeps the entry mounted (drafts, focus, controller
           state) while it covers a preparing scene; only its layer changes. */}
       <div
@@ -234,6 +244,7 @@ export function App(props: AppProps) {
             audioTools={audioTools}
             onStart={startGame}
             saveTools={transitioning ? null : saveTools}
+            saveSlots={savePanel.slots}
             onPrepared={onEntryPrepared}
           />
         )}
@@ -255,6 +266,7 @@ export function App(props: AppProps) {
             presentation={client.TerminalPresentation ?? PlayerDeathScreen}
             spatial={client.spatial}
             saveTools={saveTools}
+            startNewGame={saveSession.startNewGame}
           />
         </GameSceneErrorBoundary>
       )}
@@ -280,6 +292,7 @@ export function App(props: AppProps) {
               spatial={client.spatial}
               saveTools={saveTools}
               saveBlocked={saveBlocked}
+              onArrivalSettled={saveSession.autosave}
               onTransitionCover={setTransitionCover}
               revealed={revealed}
               revealGate={gate}
@@ -350,12 +363,14 @@ function TerminalScene({
   presentation: Presentation,
   saveTools,
   spatial,
+  startNewGame,
 }: {
   readonly spatial: SpatialPresentation;
   readonly store: AppStore;
   readonly gameModule: GameModule;
   readonly presentation: TerminalPresentation;
   readonly saveTools: ReactNode;
+  readonly startNewGame: SaveSession['startNewGame'];
 }) {
   const [startedAtMs] = useState(() => performance.now());
   const world = useAppStore(state => state.world);
@@ -371,8 +386,8 @@ function TerminalScene({
     [store, gameModule, startedAtMs, world, sessionRevision, spatial]
   );
   const intents = useMemo(
-    () => (world ? createTerminalIntents(store, world, sessionRevision) : null),
-    [store, world, sessionRevision]
+    () => (world ? createTerminalIntents(store, world, sessionRevision, startNewGame) : null),
+    [store, world, sessionRevision, startNewGame]
   );
   if (!terminal || !intents) return null;
   return (
@@ -400,6 +415,7 @@ function GameScene({
   preparedTravelOptions,
   saveTools,
   saveBlocked,
+  onArrivalSettled,
   onTransitionCover,
   spatial,
   revealed,
@@ -414,6 +430,8 @@ function GameScene({
   readonly preparedTravelOptions: TravelPresentationOptions | undefined;
   readonly saveTools: ReactNode;
   readonly saveBlocked: RefObject<() => boolean>;
+  /** Host autosave once per committed arrival, as its report appears. */
+  readonly onArrivalSettled: () => void;
   /** Receives a still of this scene when another session replaces it in-game. */
   readonly onTransitionCover: (cover: TransitionCover) => void;
   /** False while this scene prepares invisibly; no ticks or input until true. */
@@ -484,6 +502,10 @@ function GameScene({
       TravelPresentationOptionsSchema.parse(Presentation.travelPresentation ?? { departureDurationMs: 0 }),
     [Presentation, preparedTravelOptions]
   );
+  // Read through a ref: a new callback identity must not replace the lifecycle
+  // and abandon an arrival in progress.
+  const arrivalSettled = useRef(onArrivalSettled);
+  arrivalSettled.current = onArrivalSettled;
   const travelLifecycle = useMemo(
     () =>
       createTravelLifecycle(
@@ -492,7 +514,8 @@ function GameScene({
         travelOptions,
         resetInput,
         scenes,
-        sceneSound.assetCue(gameModule.definition.audio?.travel)
+        sceneSound.assetCue(gameModule.definition.audio?.travel),
+        () => arrivalSettled.current()
       ),
     [store, gameModule, travelOptions, resetInput, scenes, sceneSound]
   );
@@ -501,7 +524,9 @@ function GameScene({
     [store, gameModule, resetInput, scenes]
   );
   useEffect(() => {
-    saveBlocked.current = () => vesselPurchase.isBusy() || travelLifecycle.isBusy();
+    // A retained arrival report does not block saving: the world is committed
+    // and the snapshot never includes the report. Only pending operations do.
+    saveBlocked.current = () => vesselPurchase.isBusy() || travelLifecycle.isArriving();
     return () => {
       saveBlocked.current = () => false;
     };

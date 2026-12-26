@@ -1,0 +1,200 @@
+{
+  "slotFields": [
+    {
+      "offset": 10931,
+      "variable": "save1",
+      "x": 219,
+      "y": 97.25,
+      "alignment": "left",
+      "width": 157.9,
+      "height": 13.35,
+      "wrap": false,
+      "size": 12,
+      "rgba": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "lineSpacing": 2,
+      "leftMargin": 0,
+      "rightMargin": 0,
+      "indent": 0,
+      "letterSpacing": 0
+    },
+    {
+      "offset": 11047,
+      "variable": "save2",
+      "x": 219,
+      "y": 121.25,
+      "alignment": "left",
+      "width": 157.9,
+      "height": 13.35,
+      "wrap": false,
+      "size": 12,
+      "rgba": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "lineSpacing": 2,
+      "leftMargin": 0,
+      "rightMargin": 0,
+      "indent": 0,
+      "letterSpacing": 0
+    },
+    {
+      "offset": 11163,
+      "variable": "save3",
+      "x": 219,
+      "y": 146.25,
+      "alignment": "left",
+      "width": 157.9,
+      "height": 13.35,
+      "wrap": false,
+      "size": 12,
+      "rgba": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "lineSpacing": 2,
+      "leftMargin": 0,
+      "rightMargin": 0,
+      "indent": 0,
+      "letterSpacing": 0
+    },
+    {
+      "offset": 11279,
+      "variable": "save4",
+      "x": 219,
+      "y": 170.25,
+      "alignment": "left",
+      "width": 157.9,
+      "height": 13.35,
+      "wrap": false,
+      "size": 12,
+      "rgba": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "lineSpacing": 2,
+      "leftMargin": 0,
+      "rightMargin": 0,
+      "indent": 0,
+      "letterSpacing": 0
+    },
+    {
+      "offset": 11395,
+      "variable": "save5",
+      "x": 219,
+      "y": 194.25,
+      "alignment": "left",
+      "width": 157.9,
+      "height": 13.35,
+      "wrap": false,
+      "size": 12,
+      "rgba": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "lineSpacing": 2,
+      "leftMargin": 0,
+      "rightMargin": 0,
+      "indent": 0,
+      "letterSpacing": 0
+    },
+    {
+      "offset": 11511,
+      "variable": "save6",
+      "x": 219,
+      "y": 217.25,
+      "alignment": "left",
+      "width": 157.9,
+      "height": 13.35,
+      "wrap": false,
+      "size": 12,
+      "rgba": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "lineSpacing": 2,
+      "leftMargin": 0,
+      "rightMargin": 0,
+      "indent": 0,
+      "letterSpacing": 0
+    }
+  ],
+  "infoField": {
+    "offset": 13551,
+    "variable": "infotext",
+    "x": 113.05,
+    "y": 328.25,
+    "width": 362.9,
+    "height": 13.35,
+    "wrap": false,
+    "alignment": "center",
+    "size": 12,
+    "rgba": [
+      255,
+      255,
+      255,
+      255
+    ],
+    "lineSpacing": 2,
+    "leftMargin": 0,
+    "rightMargin": 0,
+    "indent": 0,
+    "letterSpacing": 0
+  },
+  "loadedField": {
+    "offset": 12013,
+    "variable": "loaded",
+    "x": 202,
+    "y": 286.25,
+    "width": 174.9,
+    "height": 13.35,
+    "wrap": false,
+    "alignment": "left",
+    "size": 12,
+    "rgba": [
+      255,
+      255,
+      255,
+      255
+    ],
+    "lineSpacing": 2,
+    "leftMargin": 0,
+    "rightMargin": 0,
+    "indent": 0,
+    "letterSpacing": 0
+  },
+  "selectOffsets": [
+    11715,
+    13758,
+    17244,
+    17630,
+    18016,
+    18402
+  ],
+  "deleteOffsets": [
+    12786,
+    14144,
+    14764,
+    15384,
+    16004,
+    16624
+  ],
+  "playOffset": 12218,
+  "returnOffset": 12398,
+  "selectRollover": "Click to load this game...then click 'Play Saved' to play it.",
+  "deleteRollover": "Hold Shift and Click to delete this game..."
+}

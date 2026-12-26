@@ -581,3 +581,17 @@ The original release scripts3738/4129/5525 own transitions; reset80861 reattache
 the arrow. Symbol285/286 and viewport provenance own the backdrop/sun suppression,
 while independently recovered navigation stars remain visible. Quality is a
 documented rendering no-op. Original extracted evidence remains unchanged.
+
+## Play Saved slot captions
+
+`shell/entry/saved-games-data.json` copies the Page 2 dynamic text fields
+`save1`–`save6` (offsets 10931–11511, Arial 12, left) and `infotext` (offset 13551,
+Arial 12, centred) from `analysis/bm1/UI_TEXT_RECOVERY.json`, the twelve slot
+control offsets (select 11715/13758/17244/17630/18016/18402, delete
+12786/14144/14764/15384/16004/16624), Play Saved 12218, Return 12398, and the two
+rollover strings from `Page-2-11715.as` and `Page-2-12786.as`. The reviewed
+`UI-05:empty-slots` plane already paints "Empty" in every slot field. An occupied
+slot covers that ink with a black rectangle inside the field (the panel art is
+black there) and draws its caption with the embedded Arial glyphs, or browser text
+for characters outside the font. A receiver-free UI-05 base prepared by the entry
+asset tooling, as the Options receivers are, would remove that covering rectangle.

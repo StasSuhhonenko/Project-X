@@ -61,6 +61,10 @@ lead/echo motion. Shared projectile state, collision, impact settlement and Pixi
 effects remain in the engine. `recovery/stage-weapon-families.cjs` authenticates source
 profile/art regeneration explicitly; it is never a runtime dependency.
 `shell/entry/entry-presentation.tsx` composes the entry screens.
+`shell/entry/instructions-screen.tsx` draws one tutorial page's controls and its
+screen-reader prose over the page artwork; `instructions-content.ts` validates the
+twelve pages in `instructions-data.json`, which `recovery/ui/prepare-entry-assets.cjs`
+generates with the page SVGs. The entry controller holds the current page.
 `shell/entry/startup-sequence.ts` owns the original startup phases and progress
 selector; `startup-presentation.tsx` paints recovered intro/loading/title planes
 from validated `startup-data.json`. The BM1 client warms the same deferred

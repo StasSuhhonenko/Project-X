@@ -339,6 +339,24 @@ button:focus-visible {
 .save-panel .save-feedback.success {
   color: #9fffd8;
 }
+/* Always visible, above every scene: a failed autosave must not hide inside
+   the collapsed save tools. */
+.save-warning {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  max-width: min(720px, calc(100vw - 32px));
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #ff8080;
+  background: #2a0608;
+  color: #ffdede;
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+}
 
 @media (max-width: 760px) {
   #root {

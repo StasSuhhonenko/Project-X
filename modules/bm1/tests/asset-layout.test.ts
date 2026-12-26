@@ -52,7 +52,9 @@ describe('descriptive publication layout', () => {
   it.skipIf(!hasRecoveryEvidence)('preserves every published image/audio byte and contains no unindexed assets', () => {
     const originals = new Map(originalFiles.map((file: HashedFile) => [file.file, file.sha256]));
     startupProvenance.assets.forEach((file: HashedFile) => originals.set(`assets/entry/${file.file}`, file.sha256));
-    entryProvenance.assets.filter((file: HashedFile) => file.file.startsWith('options-'))
+    // Options receivers and the twelve tutorial pages were staged after the snapshot.
+    entryProvenance.assets
+      .filter((file: HashedFile) => file.file.startsWith('options-') || file.file.startsWith('instructions-'))
       .forEach((file: HashedFile) => originals.set(`assets/entry/${file.file}`, file.sha256));
     cursorInsigniaProvenance.frames.forEach((file: HashedFile) =>
       originals.set(`assets/race/${file.file}`, file.sha256)

@@ -422,6 +422,35 @@ publish the repository or aggregate `dist/` as an original-only distribution.
 The old root `public/` may still contain historical staging output; it is ignored
 by Vite. Preserved originals and evidence have not been deleted or relocated.
 
+## Browser saves
+
+A module chooses how its games reach browser storage by passing an optional
+save-slot policy as `saveSlots` to `mountVisitWorldApp` from its `app.tsx`. The
+host validates it with `SaveSlotPolicySchema` (`src/persistence/save-slot-policy.ts`)
+before mounting and rejects a malformed policy as a startup failure. The policy
+declares:
+
+- `slotIds`: one to sixteen distinct storage keys in display order;
+- `caption(snapshot, definition)`: the text for a validated stored game; the
+  host shortens it to 200 characters for display;
+- `claimOnStart` and `claimOnImport`: whether starting or importing a game takes
+  the first empty slot, refused with `noFreeSlotMessage` when all are full;
+- `manualSave`: whether the player can save on request;
+- `autosave`: `'arrival'` saves the game's slot once per committed arrival, as
+  its report appears; `'never'` does not.
+
+Without a policy the host keeps one `active` slot with manual Save and Load
+buttons. The slot a game belongs to is host session state, never world or
+snapshot data. Restarting from the terminal screen is a new game and claims a
+slot like New Game. Persistence warnings, such as a failed autosave, appear in a
+host alert above every screen. BM1 declares six slots that claim on New Game and import, save
+only on arrival and offer no manual save (`modules/bm1/features/save-slots/`);
+its Play Saved screen draws them through the entry's `saveSlots` controls. The
+demo declares three slots saved only on request, with no claim and no autosave
+(`modules/demo/save-slots.ts`), and lists them in the generic save tools. See
+[browser save storage](architecture/BROWSER_SAVE_STORAGE.md) and the
+[save session and controls](architecture/SAVE_UI_FILE_TRANSFER.md).
+
 ## Entry presentation
 
 A module's `client.tsx` returns its `EntryPresentation` React component from the
@@ -431,8 +460,9 @@ lives (BM1: `shell/entry/`). A module may explicitly reuse the shared generic
 entry. The independent demo supplies its own presentation through this seam.
 
 `EntryPresentationProps` in `src/ui/entry-presentation.ts` supplies the validated
-read-only definition, `onStart(startId, identity?)`, `saveTools` and an optional
-`onPrepared()`. Call `onPrepared` once the complete entry is displayed; the host
+read-only definition, `onStart(startId, identity?)`, `saveTools`, optional
+`saveSlots` controls and an optional `onPrepared()`. With a claiming save policy
+`onStart` may be refused; the refusal appears as `saveSlots.view.startRefusal`. Call `onPrepared` once the complete entry is displayed; the host
 then warms gameplay code in the background. Dispatch the named start
 intent only when committing a playable choice; preview and route changes stay
 local to the presentation. The existing store validates the ID before publishing
@@ -914,9 +944,8 @@ module ID and version, start ID, and complete world. Restore requires the curren
 save format and the exact selected module ID and version. Authors bump the
 module version when changes to content or rules can affect an existing world.
 Restore rejects incompatible or corrupt data before changing active state.
-The host provides one IndexedDB slot per module and JSON file transfer.
-See [browser save storage](architecture/BROWSER_SAVE_STORAGE.md) and
-[save UI and file transfer](architecture/SAVE_UI_FILE_TRANSFER.md).
+The host provides IndexedDB save slots per module and JSON file transfer; see
+[browser saves](#browser-saves).
 
 Historically, the BM1 [fresh neutral-start increment](../archive/docs-2026-11-26/modules/bm1/docs/features/c1-starts/C1A_REVIEW_2026-10-21.md)
 uses two ordinary immutable start definitions through the same `onStart(startId)`

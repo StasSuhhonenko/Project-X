@@ -5,6 +5,7 @@ import { devFreeze } from '../simulation/dev-checks';
 import { selectPlayerEntity, type WorldState } from '../simulation/model/world-state';
 import type { TerminalView } from '../ui/terminal-presentation';
 import type { AppStore, AppStoreState } from './app-store';
+import type { SaveSession } from './save-session';
 
 /** Copy only final identity and sprite geometry; active gameplay owns no terminal view. */
 export function selectTerminalView(
@@ -28,8 +29,19 @@ export function selectTerminalView(
   });
 }
 
-/** Reject delayed animation exits after restart, restore, menu or another terminal world. */
-export function createTerminalIntents(store: AppStore, world: WorldState, sessionRevision: number) {
+/** Reject delayed animation exits after restart, restore, menu or another terminal world.
+ * Restart begins a new game, so the save session claims it a slot (or refuses)
+ * exactly as for New Game; otherwise the next save would overwrite the slot of
+ * the campaign that just ended. */
+export function createTerminalIntents(
+  store: AppStore,
+  world: WorldState,
+  sessionRevision: number,
+  startNewGame: SaveSession['startNewGame'] = start => {
+    start();
+    return Promise.resolve();
+  }
+) {
   const current = () => {
     const state = store.getState();
     return (
@@ -44,7 +56,12 @@ export function createTerminalIntents(store: AppStore, world: WorldState, sessio
       if (current()) store.getState().returnToMenu();
     },
     onRestart: () => {
-      if (current()) store.getState().restartGame();
+      if (!current()) return;
+      void startNewGame(() => {
+        if (!current()) return false;
+        store.getState().restartGame();
+        return true;
+      });
     },
   });
 }

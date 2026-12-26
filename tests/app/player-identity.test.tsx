@@ -10,7 +10,7 @@ import { createSceneSound } from '../../src/app/scene-sound';
 import { createGameModule } from '../../src/content/game-module';
 import { SAVE_SCHEMA_VERSION } from '../../src/persistence/save-snapshot';
 import { saveCurrentGame, type SaveSlotStorage } from '../../src/platform/browser/indexeddb-save-slot';
-import { importGameJson } from '../../src/platform/browser/save-file-transfer';
+import { parseGameJson } from '../../src/platform/browser/save-file-transfer';
 import { IDLE_PLAYER_CONTROLS } from '../../src/simulation/commands/player-controls';
 import { PlayerIdentitySchema } from '../../src/simulation/model/player-identity';
 import { selectPlayerEntity } from '../../src/simulation/model/world-state';
@@ -115,12 +115,14 @@ describe('validated display identity', () => {
     store.getState().startGame('surveyor', edited);
     let stored: string | null = null;
     const slot: SaveSlotStorage = {
+      list: async () => [],
       read: async () => stored,
-      write: async json => {
+      write: async (_id, json) => {
         stored = json;
       },
+      remove: async () => {},
     };
-    await saveCurrentGame(store, slot);
+    await saveCurrentGame(store, slot, 'active');
     const saved = stored;
     const before = store.getState();
     const snapshot = before.captureSaveSnapshot();
@@ -138,7 +140,7 @@ describe('validated display identity', () => {
       })),
     ];
     invalid.forEach(input => {
-      expect(() => importGameJson(store, JSON.stringify(input))).toThrow();
+      expect(() => store.getState().restoreSaveSnapshot(parseGameJson(JSON.stringify(input)))).toThrow();
       expect(store.getState()).toBe(before);
       expect(stored).toBe(saved);
     });
