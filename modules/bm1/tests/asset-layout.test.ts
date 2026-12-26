@@ -206,10 +206,14 @@ describe('descriptive publication layout', () => {
       // The Earth start uses ordinary visit traffic. The Vulcan acceptance
       // start follows the recovered planet position. The archived
       // layout evidence keeps the superseded values.
-      starts: current.starts.map(start => {
-        // The archived placement snapshot predates the saved player race.
-        const { raceId: _raceId, ...names } = start.player.identity;
-        start = { ...start, player: { ...start.player, identity: names } } as typeof start;
+      starts: current.starts.map(row => {
+        // The archived placement snapshot predates the saved player race and
+        // the starting flags, which have their own suite.
+        const { startingTechnologyWeaponIds: _technology, ...withoutTechnology } = row as typeof row & {
+          startingTechnologyWeaponIds?: unknown;
+        };
+        const { raceId: _raceId, ...names } = row.player.identity;
+        const start = { ...withoutTechnology, player: { ...row.player, identity: names } } as typeof row;
         const historical = old.starts.find(candidate => candidate.id === start.id)!;
         if (start.id === 'earth-officer')
           return { ...start, npcSpawn: (historical as { npcSpawn?: unknown }).npcSpawn };

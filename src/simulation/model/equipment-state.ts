@@ -56,16 +56,19 @@ export function equipmentArmaments(player: {
 }): readonly PrimaryWeaponState[] {
   return devFreeze([player.armament, ...(player.equipment?.additionalArmaments ?? [])]);
 }
+/** The one equipment constructor. `technology` is kept in slot order: a new
+ * game passes its start's grant, a refit passes the technology already held. */
 export function createEquipment(
   capacity: number,
   defaults: readonly (number | null)[],
   cooldown: (id: number) => number,
-  marketAdjustment: number
+  marketAdjustment: number,
+  technology: readonly (number | null)[] = []
 ): EquipmentState {
   return EquipmentStateSchema.parse({
     revision: 0,
     ownedWeaponIds: Array.from({ length: capacity }, (_, i) => defaults[i] ?? null),
-    technologyWeaponIds: [],
+    technologyWeaponIds: canonicalTechnologySlots(technology),
     marketAdjustment,
     additionalArmaments: [1, 2].map(i => createArmament(defaults[i] ?? null, defaults[i] ? cooldown(defaults[i]!) : 0)),
   });

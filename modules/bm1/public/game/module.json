@@ -10907,6 +10907,9 @@
           "raceId": 2
         }
       },
+      "startingTechnologyWeaponIds": [
+        46
+      ],
       "systemStandingDefaults": [
         {
           "systemId": 1,
@@ -11142,6 +11145,9 @@
           "raceId": 6
         }
       },
+      "startingTechnologyWeaponIds": [
+        50
+      ],
       "systemStandingDefaults": [
         {
           "systemId": 1,
@@ -11847,6 +11853,9 @@
           "raceId": 3
         }
       },
+      "startingTechnologyWeaponIds": [
+        47
+      ],
       "systemStandingDefaults": [
         {
           "systemId": 1,
@@ -12082,6 +12091,9 @@
           "raceId": 4
         }
       },
+      "startingTechnologyWeaponIds": [
+        52
+      ],
       "systemStandingDefaults": [
         {
           "systemId": 1,
@@ -12317,6 +12329,9 @@
           "raceId": 5
         }
       },
+      "startingTechnologyWeaponIds": [
+        51
+      ],
       "systemStandingDefaults": [
         {
           "systemId": 1,
@@ -12552,6 +12567,9 @@
           "raceId": 7
         }
       },
+      "startingTechnologyWeaponIds": [
+        48
+      ],
       "systemStandingDefaults": [
         {
           "systemId": 1,

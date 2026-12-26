@@ -39,6 +39,8 @@ function setup(id: number, overrides: Partial<GameRules> = {}) {
   return { game, store, player, view, buy, patch };
 }
 const retained = [31, 32, 33, 34, 35, 36, 37];
+/** The Vulcan start already holds its flag in slot 1, so a purchase takes slot 2. */
+const vulcanFlag = 50;
 
 describe('holodiscs, passes and training', () => {
   it.each(retained)('buys item %i once, retains it and refuses repeats without effects', id => {
@@ -48,7 +50,7 @@ describe('holodiscs, passes and training', () => {
     const debit = view().offers[0]!.price!;
     buy();
     expect(player().inventory.resources.latinum).toBe(Math.floor(balance - debit));
-    expect(player().equipment!.technologyWeaponIds).toEqual([id]);
+    expect(player().equipment!.technologyWeaponIds).toEqual([vulcanFlag, id]);
     expect(player().equipment!.ownedWeaponIds).not.toContain(id);
     expect(view().offers[0]!.refusal).toBe('duplicate');
     const after = store.getState().world!;
@@ -56,7 +58,7 @@ describe('holodiscs, passes and training', () => {
     expect(after.progression!.randomState).toBe(before.progression!.randomState);
     const save = structuredClone(store.getState().captureSaveSnapshot());
     store.getState().restoreSaveSnapshot(save);
-    expect(player().equipment!.technologyWeaponIds).toEqual([id]);
+    expect(player().equipment!.technologyWeaponIds).toEqual([vulcanFlag, id]);
     expect(store.getState().world!.progression).toEqual(after.progression);
   });
   it.each([

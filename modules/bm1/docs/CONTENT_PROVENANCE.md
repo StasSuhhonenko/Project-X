@@ -547,6 +547,33 @@ Page-1-25841:1129?1190 owns effects; all three prestige scans cover 1?55 for cur
 
 The accepted port charges retained items once, refuses repeated purchases and full technology slots without effects/payment, and preserves repeatable slot-free training. Passes derive from saved technology ownership; no second pass state exists. BM1 0.52.0 uses save format28 and exact-version restore without migration. C20 mining remains separate. See the [C17e contract](features/c17-original-panels/C17_ORIGINAL_PANELS_PLAN.md#c17e-holodisc-pass-and-training-purchases) for acceptance and the description discrepancies.
 
+## Starting technology
+
+Each start's `startingTechnologyWeaponIds` comes from its original start
+handler, read from the authenticated assignments in
+`recovery/ui/start-provenance.json` by `recovery/stage.cjs`. The six faction
+handlers put their empire's flag in technology slot 1:
+
+| Start | Handler | Assignment | Item |
+| --- | --- | --- | --- |
+| Earth Officer | `Page-2-23310.as` | `mytech[1]=46` | Earth Empire Flag |
+| Klingon Warrior | `Page-2-25043.as` | `mytech[1]=47` | Klingon Empire Flag |
+| Ferengi Merchant | `Page-2-26585.as` | `mytech[1]=52` | Ferengi Alliance Flag |
+| Romulan Soldier | `Page-2-27982.as` | `mytech[1]=51` | Romulan Empire Flag |
+| Vulcan Explorer | `Page-2-29457.as` | `mytech[1]=50` | Vulcan Flag |
+| Cardassian Minion | `Page-2-31255.as` | `mytech[1]=48` | Cardassian Order Flag |
+
+The neutral entry (`Page-2-35641.as`) clears slot 1. The Non-Aligned Humanoid
+(`Page-2-21929.as`) clears a stale `mytech[i]`, and the Cardassian Gul,
+Dominion Soldier and Borg handlers (`32492`, `33627`, `34893`) assign nothing,
+so in the original those starts keep the flag of the last faction clicked.
+By user decision the port gives them no technology, which matches the original
+from a fresh start screen. The test-only Vulcan acceptance start copies the
+Vulcan world but declares no technology. The staged `recovery/provenance.json`
+records this as `startingTechnologyProvenance`. Content stays 0.53.0 and save
+format 29: only new games receive a flag. See the
+[starting choices plan](features/c1-starts/C1_REMAINING_STARTS_PLAN.md).
+
 ## Original cursor and race insignia
 
 Symbol 137 supplies eight unchanged bitmap exports: Media 133–138, 330 and 204.

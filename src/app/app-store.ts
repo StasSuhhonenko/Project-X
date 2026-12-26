@@ -65,13 +65,13 @@ import { beginPlayerRepair, cancelPlayerRepair } from '../simulation/features/re
 import { initializeSystemVisit } from '../simulation/features/system-visit';
 import { submitTextCommand } from '../simulation/features/text-command';
 import { transport } from '../simulation/features/transport';
-import { replacedPlayerVessel } from '../simulation/features/vessel-replacement';
 import {
   isVesselPurchaseIntentCurrent,
   purchaseVessel,
   VesselPurchaseIntentSchema,
   type VesselPurchaseIntent,
 } from '../simulation/features/vessel-purchase';
+import { replacedPlayerVessel } from '../simulation/features/vessel-replacement';
 import { PlayerIdentityNamesSchema, type PlayerIdentityNames } from '../simulation/model/player-identity';
 import { createStartingWorld } from '../simulation/model/world-construction';
 import {
@@ -307,7 +307,11 @@ export function createAppStore(gameModule: GameModule, options: AppStoreOptions 
         progression: definition.progression,
         sessionSeed: options.sessionSeed?.(),
       });
-      const initialized = initializeSystemVisit(initializeEquipment(world, gameModule), gameModule, startId);
+      const initialized = initializeSystemVisit(
+        initializeEquipment(world, gameModule, start.startingTechnologyWeaponIds),
+        gameModule,
+        startId
+      );
       // A rejected start must retain an outstanding arrival and its rollback lock.
       pendingTransition = null;
       set({
