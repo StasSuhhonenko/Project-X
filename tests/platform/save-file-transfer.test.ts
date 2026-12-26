@@ -5,7 +5,7 @@ import { rules } from '../../modules/demo/rules';
 import { createAppStore } from '../../src/app/app-store';
 import { createGameModule } from '../../src/content/game-module';
 import { SAVE_SCHEMA_VERSION } from '../../src/persistence/save-snapshot';
-import { exportCurrentGameJson, importGameFile, importGameJson } from '../../src/platform/browser/save-file-transfer';
+import { exportCurrentGameJson, parseGameJson, readGameFile } from '../../src/platform/browser/save-file-transfer';
 import { IDLE_PLAYER_CONTROLS } from '../../src/simulation/commands/player-controls';
 
 const gameModule = createGameModule(demo, rules);
@@ -27,7 +27,7 @@ describe('save file transfer', () => {
     const json = exportCurrentGameJson(first);
     expect(JSON.parse(json)).toMatchObject({ saveSchemaVersion: SAVE_SCHEMA_VERSION, module: { id: 'demo' } });
     const reopened = createAppStore(gameModule);
-    importGameJson(reopened, json);
+    reopened.getState().restoreSaveSnapshot(parseGameJson(json));
     expect(reopened.getState().world).toEqual(first.getState().world);
     expect(reopened.getState().screen).toBe('game');
     expect(reopened.getState().sessionRevision).toBe(1);
@@ -42,11 +42,13 @@ describe('save file transfer', () => {
     const unsubscribe = live.subscribe(() => {
       publications += 1;
     });
-    expect(() => importGameJson(live, '{')).toThrow('valid JSON');
+    expect(() => live.getState().restoreSaveSnapshot(parseGameJson('{'))).toThrow('valid JSON');
     const incompatible = JSON.parse(exportCurrentGameJson(live));
     incompatible.module.version = 'another-version';
-    expect(() => importGameJson(live, JSON.stringify(incompatible))).toThrow('incompatible');
-    await expect(importGameFile(live, { size: 16 * 1024 * 1024 + 1 } as File)).rejects.toThrow('too large');
+    expect(() => live.getState().restoreSaveSnapshot(parseGameJson(JSON.stringify(incompatible)))).toThrow(
+      'incompatible'
+    );
+    await expect(readGameFile({ size: 16 * 1024 * 1024 + 1 } as File)).rejects.toThrow('too large');
     unsubscribe();
     expect(live.getState()).toBe(before);
     expect(publications).toBe(0);

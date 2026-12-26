@@ -1790,30 +1790,6 @@
       ]
     }
   ],
-  "instructionControls": [
-    {
-      "scriptOffset": 633,
-      "bounds": [
-        {
-          "left": 536.2,
-          "top": 340.5,
-          "right": 552.7,
-          "bottom": 373.5
-        }
-      ]
-    },
-    {
-      "scriptOffset": 759,
-      "bounds": [
-        {
-          "left": 5.949946594238284,
-          "top": 427.85,
-          "right": 74.95005340576172,
-          "bottom": 443.85
-        }
-      ]
-    }
-  ],
   "options": {
     "base": "options-base.svg",
     "background": {

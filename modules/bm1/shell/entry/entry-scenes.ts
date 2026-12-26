@@ -3,10 +3,12 @@
  * never drift from what a route actually displays. */
 import { entryAsset, entryContent, entryPlane } from './entry-content';
 import { entryRoutes, entrySelections, type EntryRoute, type EntrySelection } from './entry-controller';
+import { instructionPage, instructionPages } from './instructions-content';
 
 export interface EntryView {
   readonly route: EntryRoute;
   readonly selection: EntrySelection;
+  readonly instructionsPage: number;
 }
 
 /** Recovered plane per route; preview/start planes vary with the selection. */
@@ -25,7 +27,7 @@ function entryPlaneId({ route, selection }: EntryView): string | null {
 export function entryScene(view: EntryView) {
   const id = entryPlaneId(view);
   const plane = id === null ? null : entryPlane(id);
-  if (!plane) return { plane, file: 'instructions-1.svg' };
+  if (!plane) return { plane, file: instructionPage(view.instructionsPage).asset };
   if (view.route === 'options') return { plane, file: entryContent.options.base };
   const file = view.route === 'preview' ? plane.asset.replace('.svg', '-editable.svg') : plane.asset;
   return { plane, file };
@@ -45,11 +47,20 @@ export function entrySceneAssets(view: EntryView): readonly string[] {
 }
 
 /**
- * Every implemented entry route and selection variant. The whole set (about
- * 16 MB of SVG) is prepared before the first menu reveal so navigating within
- * the menu needs no further artwork loads.
+ * Every implemented entry route, selection variant and tutorial page. The
+ * whole set (about 19 MB of SVG, 6.5 MB of it the twelve tutorial pages) is
+ * prepared before the first menu reveal so navigating within the menu and
+ * paging through the instructions need no further artwork loads.
  */
 export function entryArtworkAssets(): readonly string[] {
-  const views = entryRoutes.flatMap(route => entrySelections.map(selection => ({ route, selection })));
+  const views = entryRoutes.flatMap(route =>
+    entrySelections.flatMap(selection =>
+      (route === 'instructions' ? instructionPages.map(({ page }) => page) : [1]).map(instructionsPage => ({
+        route,
+        selection,
+        instructionsPage,
+      }))
+    )
+  );
   return [...new Set(views.flatMap(entrySceneAssets))];
 }

@@ -49,7 +49,7 @@ describe('Borg consumed presentation', () => {
     expect(entryStartRequest(entry.getSnapshot().selection, definition.starts)).toBe('borg');
     expect(entryStartRequest('borg', [{ id: 'dominion-soldier' }])).toBeNull();
     entry.return();
-    expect(entry.getSnapshot()).toEqual({ route: 'start', selection: 'neutral-entry' });
+    expect(entry.getSnapshot()).toEqual({ route: 'start', selection: 'neutral-entry', instructionsPage: 1 });
   });
   it.skipIf(!hasRecoveryEvidence)(
     'authenticates the actual original preview and requires release34893 on every choice plane',

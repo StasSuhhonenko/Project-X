@@ -1,0 +1,718 @@
+{
+  "sourceSha256": "6a9bb2cd1a4ed50c7e3a59dc3395c9f254e789247eb584752fbdfcbd17b163b0",
+  "streamSha256": "772847cd330a79705d9fe253caeabcf00a789d2e6121802f0cec700a65706000",
+  "pages": [
+    {
+      "page": 1,
+      "asset": "instructions-1.svg",
+      "controls": [
+        {
+          "scriptOffset": 633,
+          "action": "next",
+          "bounds": [
+            {
+              "left": 536.2,
+              "top": 340.5,
+              "right": 552.7,
+              "bottom": 373.5
+            }
+          ]
+        },
+        {
+          "scriptOffset": 759,
+          "action": "menu",
+          "bounds": [
+            {
+              "left": 5.949946594238284,
+              "top": 427.85,
+              "right": 74.95005340576172,
+              "bottom": 443.85
+            }
+          ]
+        }
+      ],
+      "text": [
+        {
+          "sourceOffset": 4255,
+          "text": "Welcome to the Broken Mirror Tutorial...\n\n   This tutorial will take you through all of the aspects of gameplay. It will start with the basics of surviving, including navigation, trading, interacting with other starships and planets, and combat.\n   It is recommended that you brief over at least the first few sections of the tutorial in order to gain an understanding of basic ship operations.\n   Here are some helpful shortcut keys. Most of these functions are available on screen via panels, but these are helpful (you might wanna write them down)."
+        },
+        {
+          "sourceOffset": 4957,
+          "text": "Shortcut Keys\n\n[1] Order ships to follow you\n[2] Order ships to attack your target\n[3] Order ships to Seek and Destroy\n[4] Order ships to the planet\n[5] Order auxiliary craft to launch\n[6] Recall auxiliary craft\n[7] Order all ships to explore\n[8] Order all ships to trade\n[space] Fire weapon in slot 1\n[z] Fire weapon in slot 2\n[x] Fire weapon in slot 3\n[q] Close any open window\n[c] Open cargo panel"
+        },
+        {
+          "sourceOffset": 5508,
+          "text": "\n\n[<] Zoom out\n[>] Zoom in\n[+] Select closest ship\n[-] Deselect target\n[~] Toggle auto-target\n[F8] Open dialog box\n[h] Hail target\n[a] Buy antimatter (with planet comm open)\n[d] Buy deuranium (with planet comm open)\n[arrowkeys] move starship\n[p] Open player control panel\n[t] Transport"
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "asset": "instructions-2.svg",
+      "controls": [
+        {
+          "scriptOffset": 1182,
+          "action": "previous",
+          "bounds": [
+            {
+              "left": 25.200000000000045,
+              "top": 341,
+              "right": 41.700000000000045,
+              "bottom": 374
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1309,
+          "action": "menu",
+          "bounds": [
+            {
+              "left": 5.949946594238284,
+              "top": 427.85,
+              "right": 74.95005340576172,
+              "bottom": 443.85
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1592,
+          "action": "next",
+          "bounds": [
+            {
+              "left": 552.65,
+              "top": 345.5,
+              "right": 569.15,
+              "bottom": 378.5
+            }
+          ]
+        }
+      ],
+      "text": [
+        {
+          "sourceOffset": 6034,
+          "text": "   Familiarize yourself with the on-screen elements. Other panels and windows will appear throughout the game, but we'll discuss those later."
+        },
+        {
+          "sourceOffset": 6626,
+          "text": "Loaded weapons\n(up to 3)"
+        },
+        {
+          "sourceOffset": 6412,
+          "text": "Resources:\nDeuranium\nAntimatter\nLatinum\n  -Used for building,\ninterstellar travel,\nand buying things."
+        },
+        {
+          "sourceOffset": 6763,
+          "text": "A station"
+        },
+        {
+          "sourceOffset": 6885,
+          "text": "Your ship"
+        },
+        {
+          "sourceOffset": 7007,
+          "text": "Planet"
+        },
+        {
+          "sourceOffset": 6288,
+          "text": "Mouse Arrow"
+        },
+        {
+          "sourceOffset": 7263,
+          "text": "Player quick-readout"
+        },
+        {
+          "sourceOffset": 7126,
+          "text": "The in-system\nsensor map"
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "asset": "instructions-3.svg",
+      "controls": [
+        {
+          "scriptOffset": 1182,
+          "action": "previous",
+          "bounds": [
+            {
+              "left": 25.200000000000045,
+              "top": 341,
+              "right": 41.700000000000045,
+              "bottom": 374
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1309,
+          "action": "menu",
+          "bounds": [
+            {
+              "left": 5.949946594238284,
+              "top": 427.85,
+              "right": 74.95005340576172,
+              "bottom": 443.85
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1592,
+          "action": "next",
+          "bounds": [
+            {
+              "left": 552.65,
+              "top": 345.5,
+              "right": 569.15,
+              "bottom": 378.5
+            }
+          ]
+        }
+      ],
+      "text": [
+        {
+          "sourceOffset": 7666,
+          "text": "The player quick-readout shows your energy level, shield strength, hull strength,\nand recharge status of your 3 weapons. It also displays messages and info.\n\nThe sensor panel will show the planet (a blue circle), your position (a yellow dot),\nand the positions of neutral, allied, or hostile ships (gray, green, red dots) in the\ncurrent system you are in."
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "asset": "instructions-4.svg",
+      "controls": [
+        {
+          "scriptOffset": 1182,
+          "action": "previous",
+          "bounds": [
+            {
+              "left": 25.200000000000045,
+              "top": 341,
+              "right": 41.700000000000045,
+              "bottom": 374
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1309,
+          "action": "menu",
+          "bounds": [
+            {
+              "left": 5.949946594238284,
+              "top": 427.85,
+              "right": 74.95005340576172,
+              "bottom": 443.85
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1592,
+          "action": "next",
+          "bounds": [
+            {
+              "left": 552.65,
+              "top": 345.5,
+              "right": 569.15,
+              "bottom": 378.5
+            }
+          ]
+        }
+      ],
+      "text": [
+        {
+          "sourceOffset": 8261,
+          "text": "   Move your mouse over the player quick-readout (or click your ship or press \"p\")\nand you will open your player control panel. This panel allows you to use your\ntransporter, build stations, open the interstellar map, load weapons, manage fleets,\nmanage your shuttlebays, micro-manage ship power distributions, manage your \ncargo hold, and view your player stats. Each menu will be explained as they are\nneeded in this tutorial. For now, familiarize yourself with the various functions."
+        },
+        {
+          "sourceOffset": 8860,
+          "text": "Your local prestige level (determines how\nthe system behaves towards you)"
+        },
+        {
+          "sourceOffset": 9046,
+          "text": "Transport button"
+        },
+        {
+          "sourceOffset": 10243,
+          "text": "Player's name"
+        },
+        {
+          "sourceOffset": 9175,
+          "text": "Build Station button"
+        },
+        {
+          "sourceOffset": 9308,
+          "text": "Open Map button"
+        },
+        {
+          "sourceOffset": 9436,
+          "text": "Open Fleet Panel"
+        },
+        {
+          "sourceOffset": 10369,
+          "text": "Your born race"
+        },
+        {
+          "sourceOffset": 9565,
+          "text": "Open Distribution Panel"
+        },
+        {
+          "sourceOffset": 9701,
+          "text": "Open Cargo Panel"
+        },
+        {
+          "sourceOffset": 10496,
+          "text": "Antimatter stores"
+        },
+        {
+          "sourceOffset": 9830,
+          "text": "Open Stats Panel"
+        },
+        {
+          "sourceOffset": 10626,
+          "text": "Cargo hold space"
+        },
+        {
+          "sourceOffset": 9959,
+          "text": "Load a weapon into slots 1, 2, & 3"
+        },
+        {
+          "sourceOffset": 10106,
+          "text": "Your ship name\nand class"
+        }
+      ]
+    },
+    {
+      "page": 5,
+      "asset": "instructions-5.svg",
+      "controls": [
+        {
+          "scriptOffset": 1182,
+          "action": "previous",
+          "bounds": [
+            {
+              "left": 25.200000000000045,
+              "top": 341,
+              "right": 41.700000000000045,
+              "bottom": 374
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1309,
+          "action": "menu",
+          "bounds": [
+            {
+              "left": 5.949946594238284,
+              "top": 427.85,
+              "right": 74.95005340576172,
+              "bottom": 443.85
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1592,
+          "action": "next",
+          "bounds": [
+            {
+              "left": 552.65,
+              "top": 345.5,
+              "right": 569.15,
+              "bottom": 378.5
+            }
+          ]
+        }
+      ],
+      "text": [
+        {
+          "sourceOffset": 11108,
+          "text": "   First let's interact with the planet. Fly your ship to the planet and click on it, or press\n\"h\" for hail. The planet communications window will then open. Here you can buy\nresources (press \"a\" to buy antimatter or click it - you can hold \"d\" to buy lots of deuranium\nwithout clicking.\n   If the system you are in is hostile against you (if your local prestige is < 0%) you will not\nget this window and you will get a brief scan of the planet instead that contains the basic\nsystem info. To buy a ship, antimatter, or deuranium you need latinum. You can also sell things.\nClick \"sell\" and you will get a panel with an option to sell your resources (antimatter/deuranium),\nweapons, any technology you have, or ships you own that are in that system.\n   But first you need to make money. The easiest way to do this at first is to go on trade\nmissions. Hover the mouse over the 'trade' button and it will display a trade mission. Click it\nto accept and the cargo will be loaded into your cargohold."
+        },
+        {
+          "sourceOffset": 12379,
+          "text": "Description"
+        },
+        {
+          "sourceOffset": 12503,
+          "text": "Buy resources"
+        },
+        {
+          "sourceOffset": 12629,
+          "text": "Buy a ship"
+        },
+        {
+          "sourceOffset": 12752,
+          "text": "Exit window"
+        },
+        {
+          "sourceOffset": 12876,
+          "text": "Repair your ship"
+        },
+        {
+          "sourceOffset": 13005,
+          "text": "Sell something"
+        },
+        {
+          "sourceOffset": 13132,
+          "text": "Accept a trade mission"
+        },
+        {
+          "sourceOffset": 12255,
+          "text": "System info"
+        }
+      ]
+    },
+    {
+      "page": 6,
+      "asset": "instructions-6.svg",
+      "controls": [
+        {
+          "scriptOffset": 1182,
+          "action": "previous",
+          "bounds": [
+            {
+              "left": 25.200000000000045,
+              "top": 341,
+              "right": 41.700000000000045,
+              "bottom": 374
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1309,
+          "action": "menu",
+          "bounds": [
+            {
+              "left": 5.949946594238284,
+              "top": 427.85,
+              "right": 74.95005340576172,
+              "bottom": 443.85
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1592,
+          "action": "next",
+          "bounds": [
+            {
+              "left": 552.65,
+              "top": 345.5,
+              "right": 569.15,
+              "bottom": 378.5
+            }
+          ]
+        }
+      ],
+      "text": [
+        {
+          "sourceOffset": 14179,
+          "text": "   Click the cargo management button in the player control panel or press \"c\" to open that\npanel. There are 2 types of cargo, the one we just purchased was a trade mission. It can\nonly be delivered at its destination. Hover the mouse over cargo description to see its\ndestination. The second type is \"commodity\" cargo. This is bought at merchant shops at\nvarious stations. It can be sold anywhere by the ton, and can even be bought and sold\nin bulk with other starships. In fact, if you have commodities in your cargo hold that another\nship wants, they will hail you and request it. Commodity trading can be very profitable.\n\n   For now, we are going to deliver this cargo to its destination. In order to do that, we will\nneed to travel between systems."
+        },
+        {
+          "sourceOffset": 14041,
+          "text": "Description of this cargo"
+        },
+        {
+          "sourceOffset": 13896,
+          "text": "Description of cargo hold status"
+        },
+        {
+          "sourceOffset": 13498,
+          "text": "Option to dump\nthis cargo"
+        },
+        {
+          "sourceOffset": 13763,
+          "text": "% cargo hold is full"
+        },
+        {
+          "sourceOffset": 13636,
+          "text": "Dump all cargo"
+        }
+      ]
+    },
+    {
+      "page": 7,
+      "asset": "instructions-7.svg",
+      "controls": [
+        {
+          "scriptOffset": 1182,
+          "action": "previous",
+          "bounds": [
+            {
+              "left": 25.200000000000045,
+              "top": 341,
+              "right": 41.700000000000045,
+              "bottom": 374
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1309,
+          "action": "menu",
+          "bounds": [
+            {
+              "left": 5.949946594238284,
+              "top": 427.85,
+              "right": 74.95005340576172,
+              "bottom": 443.85
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1592,
+          "action": "next",
+          "bounds": [
+            {
+              "left": 552.65,
+              "top": 345.5,
+              "right": 569.15,
+              "bottom": 378.5
+            }
+          ]
+        }
+      ],
+      "text": [
+        {
+          "sourceOffset": 15305,
+          "text": "   First, hail the planet and make sure to buy up a full load of antimatter. You'll need it for the\ntrip.\n   Open the player control panel and click the map button (or press \"m\") to open the\ninterstellar map. This allows you to travel between systems. When you go to a system you\nwill have more information about it. Hovering the mouse over the system will give you some\nbasic info. To travel to a planet, just click it. You can travel to any planet so long as you have\nenough antimatter for the trip. Antimatter is calculated in days and it will tell you how many\ndays it will take to travel from your system to the desired system. (To see how many days your\nantimatter is good for, open the player control panel and hover the mouse over the antimatter\nstorage bar)."
+        },
+        {
+          "sourceOffset": 16435,
+          "text": "The legend on the right tells\nyou the status of the planet."
+        },
+        {
+          "sourceOffset": 16223,
+          "text": "Some systems have nebulas\nand you cannot go to them\nuntil you have lots of\nnavigational experience."
+        }
+      ]
+    },
+    {
+      "page": 8,
+      "asset": "instructions-8.svg",
+      "controls": [
+        {
+          "scriptOffset": 1182,
+          "action": "previous",
+          "bounds": [
+            {
+              "left": 25.200000000000045,
+              "top": 341,
+              "right": 41.700000000000045,
+              "bottom": 374
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1309,
+          "action": "menu",
+          "bounds": [
+            {
+              "left": 5.949946594238284,
+              "top": 427.85,
+              "right": 74.95005340576172,
+              "bottom": 443.85
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1592,
+          "action": "next",
+          "bounds": [
+            {
+              "left": 552.65,
+              "top": 345.5,
+              "right": 569.15,
+              "bottom": 378.5
+            }
+          ]
+        }
+      ],
+      "text": [
+        {
+          "sourceOffset": 16734,
+          "text": "   Once in the desired system, fly to the planet and transport to it. You cargo will be\nautomatically transported to the surface. Transport can also be used to send an away team\ndown to the surface, where they will conduct a mission and result in an increase or decrease\nin your local prestige. It will also increase your away team experience, which is necessary\nfor colonizing planets.\n\n   Transport is also used for boarding disabled ships. When a ship is disabled, select it and\nclick transport and your team will beam aboard and attempt to either steal latinum from it,\nsteal technology / weapons from it, or capture the whole ship.\n\n   That being said, on to the basics of combat."
+        }
+      ]
+    },
+    {
+      "page": 9,
+      "asset": "instructions-9.svg",
+      "controls": [
+        {
+          "scriptOffset": 1182,
+          "action": "previous",
+          "bounds": [
+            {
+              "left": 25.200000000000045,
+              "top": 341,
+              "right": 41.700000000000045,
+              "bottom": 374
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1309,
+          "action": "menu",
+          "bounds": [
+            {
+              "left": 5.949946594238284,
+              "top": 427.85,
+              "right": 74.95005340576172,
+              "bottom": 443.85
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1592,
+          "action": "next",
+          "bounds": [
+            {
+              "left": 552.65,
+              "top": 345.5,
+              "right": 569.15,
+              "bottom": 378.5
+            }
+          ]
+        }
+      ],
+      "text": [
+        {
+          "sourceOffset": 17697,
+          "text": "   To engage a target, first click on it or press \"=\" to select the closest target. Then you can\nuse your firing weapons (space, z, x) to fire any weapon you have loaded. There are many\ndifferent types of weapons; beam weapons, pulse weapons, torpedoes, and special weapons\nlike engine disruptors and tractor beams.\n   When you attack a target a target window will appear in the lower left corner. It displays the\ntarget image, the direction of the target, and its strength as a red bar. There is also a scan\nbutton where you can scan the ship to learn what kind of weapons it has. Useful before\nattacking a ship class you have never seen before. A good rule of thumb is that if the ship is\nbigger than you are, its stronger than you are. A blinking red circle will appear around the\ntarget you have selected and any hostile ship will appear red on your sensor map."
+        }
+      ]
+    },
+    {
+      "page": 10,
+      "asset": "instructions-10.svg",
+      "controls": [
+        {
+          "scriptOffset": 1182,
+          "action": "previous",
+          "bounds": [
+            {
+              "left": 25.200000000000045,
+              "top": 341,
+              "right": 41.700000000000045,
+              "bottom": 374
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1309,
+          "action": "menu",
+          "bounds": [
+            {
+              "left": 5.949946594238284,
+              "top": 427.85,
+              "right": 74.95005340576172,
+              "bottom": 443.85
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1592,
+          "action": "next",
+          "bounds": [
+            {
+              "left": 552.65,
+              "top": 345.5,
+              "right": 569.15,
+              "bottom": 378.5
+            }
+          ]
+        }
+      ],
+      "text": [
+        {
+          "sourceOffset": 18840,
+          "text": "   Although not necessary, you may find it useful in combat to adjust the Power Distribution\nsettings for your ship. Open the Player Control Panel and click the Distribution Control panel\n(OPS). You can then adjust how much power is given to each system. \"Reserve\" refers to\nhow fast your energy will recharge, good if you are using a high fire rate weapon that\nconsumes a lot of energy."
+        },
+        {
+          "sourceOffset": 19340,
+          "text": "   Engines will determine how fast you will be able to travel given the amount of damage\nyou have. As your damage increases, your top speed decreases. Weapons increases the\namount of energy to the weapons, so each shot will deliver a bigger punch. Shields will\nincrease the rate that your shields recharge at.\n   It is useful in non-combat situations as well, such as when using a cloaking device,\nsetting the \"Reserve\" to maximum will allow you to remain cloaked without energy loss."
+        }
+      ]
+    },
+    {
+      "page": 11,
+      "asset": "instructions-11.svg",
+      "controls": [
+        {
+          "scriptOffset": 1182,
+          "action": "previous",
+          "bounds": [
+            {
+              "left": 25.200000000000045,
+              "top": 341,
+              "right": 41.700000000000045,
+              "bottom": 374
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1309,
+          "action": "menu",
+          "bounds": [
+            {
+              "left": 5.949946594238284,
+              "top": 427.85,
+              "right": 74.95005340576172,
+              "bottom": 443.85
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1592,
+          "action": "next",
+          "bounds": [
+            {
+              "left": 552.65,
+              "top": 345.5,
+              "right": 569.15,
+              "bottom": 378.5
+            }
+          ]
+        }
+      ],
+      "text": [
+        {
+          "sourceOffset": 20064,
+          "text": "   Now lets look at your player stats. This will tell you your experience levels, your galactic\nprestige, your reputation, and how many planets, ships, and people are in your empire. In\nthe beginning of course you are insignificant and have nothing. As you play the game, various\nactions will increase your experience (example; beaming away teams to planets will increase\naway team experience, etc).\n\n\n\n\n\n\n\n     Galactic prestige is just an average of all the local prestiges in\nthe game. Reptuation will depend on what kind of actions you do most and how the galaxy\nviews you, as a trader, an explorer, a pirate, etc. There is a button \"Declarations\" which will\nshow you what governments have either Declarations of War against you or Allied Treaties\nwith you. Useful, as any government with a declaration of war against you may attack any \nsystem you colonize, and any allied govt may help defend it. At the bottom the row of icons\nwill display any technologies or special items you have."
+        }
+      ]
+    },
+    {
+      "page": 12,
+      "asset": "instructions-12.svg",
+      "controls": [
+        {
+          "scriptOffset": 1846,
+          "action": "previous",
+          "bounds": [
+            {
+              "left": 25.200000000000045,
+              "top": 341,
+              "right": 41.700000000000045,
+              "bottom": 374
+            }
+          ]
+        },
+        {
+          "scriptOffset": 1973,
+          "action": "menu",
+          "bounds": [
+            {
+              "left": 5.949946594238284,
+              "top": 427.85,
+              "right": 74.95005340576172,
+              "bottom": 443.85
+            }
+          ]
+        }
+      ],
+      "text": [
+        {
+          "sourceOffset": 21333,
+          "text": "   That should get you started with the basic aspects of gameplay. There are several strategy\nguides and tips available at www.vexxiang.com for the more complicated aspects of the game.\nEverything from building your own empire, creating an efficient star system with useful stations\nfor fleet expansion, and engaging in the political arena to gain favor with governments (including\nhelping them conquer the galaxy), to complex merchant trading and fleet micromanagement.\n\n    Explore the galaxy and see what happens. The game is far more dynamic and expansive\nthan this tutorial can describe. A full game manual, with instructions on exploring all of the\nvarious features, is available for download in .doc format at www.vexxiang.com.\n\n    Enjoy the game."
+        }
+      ]
+    }
+  ]
+}

@@ -70,6 +70,12 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* Tutorial prose for screen readers only; the page artwork draws the same words. */
+.bm1-instructions-text {
+  fill: transparent;
+  pointer-events: none;
+  user-select: none;
+}
 .bm1-editable-glyphs {
   pointer-events: none;
   overflow: hidden;

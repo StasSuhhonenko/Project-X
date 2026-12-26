@@ -44,7 +44,7 @@ describe('Dominion consumed presentation', () => {
     expect(entryStartRequest('dominion', [{ id: 'cardassian-gul' }])).toBeNull();
     expect(entry.selectRelease({ selection: 'gul', shiftKey: true })).toBe(false);
     entry.return();
-    expect(entry.getSnapshot()).toEqual({ route: 'start', selection: 'neutral-entry' });
+    expect(entry.getSnapshot()).toEqual({ route: 'start', selection: 'neutral-entry', instructionsPage: 1 });
   });
   it.skipIf(!hasRecoveryEvidence)(
     'requires both original glyph planes and release33627 on every supported choice plane',

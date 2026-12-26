@@ -10,22 +10,21 @@ export function exportCurrentGameJson(store: AppStore): string {
   return JSON.stringify(store.getState().captureSaveSnapshot(), null, 2);
 }
 
-/** Invalid JSON or incompatible content leaves the current store untouched. */
-export function importGameJson(store: AppStore, json: string): void {
-  let input: unknown;
+/** Parse file text as unknown input; snapshot validation happens afterwards. */
+export function parseGameJson(json: string): unknown {
   try {
-    input = JSON.parse(json);
+    return JSON.parse(json);
   } catch {
     throw new Error('The selected file is not valid JSON.');
   }
-  store.getState().restoreSaveSnapshot(input);
 }
 
-export async function importGameFile(store: AppStore, file: File): Promise<void> {
+/** Read a chosen file's text after the size guard. */
+export async function readGameFile(file: File): Promise<string> {
   if (file.size > MAX_IMPORT_BYTES) {
     throw new Error('The selected file is too large (maximum 16 MiB).');
   }
-  importGameJson(store, await file.text());
+  return file.text();
 }
 
 /** Start a user-requested download; the browser owns the final file location. */

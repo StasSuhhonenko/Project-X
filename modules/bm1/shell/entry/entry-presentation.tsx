@@ -12,6 +12,8 @@ import { createEditableStartController, editableStartFields, type EditableStartD
 import { entryAsset, entryContent, type EntryControl } from './entry-content';
 import { createEntryController, entryStartRequest } from './entry-controller';
 import { entryArtworkAssets, entryScene } from './entry-scenes';
+import { InstructionsScreen } from './instructions-screen';
+import { SavedGamesScreen, savedGamesUseBrowserText } from './saved-games-screen';
 import { startupArtworkAssets } from './startup-content';
 import { StartupPresentation } from './startup-presentation';
 import { createStartupSequence, selectStartupView, type StartupDependencies } from './startup-sequence';
@@ -38,6 +40,7 @@ export function EntryPresentation({
   worldPublicationSource,
   onStart,
   saveTools,
+  saveSlots,
   audioTools,
   onPrepared,
   prepareGameplay,
@@ -149,6 +152,18 @@ export function EntryPresentation({
     reported.current = true;
     onPrepared?.();
   }, [assetStatus, onPrepared, sequence]);
+
+  // A refused Engage message belongs to the preview it answered, and leaving
+  // that preview abandons a slot claim still in progress, so the abandoned
+  // ship never launches.
+  const abandonStart = saveSlots?.abandonStart;
+  useEffect(() => abandonStart?.(), [abandonStart, view.route, view.selection]);
+  // Each visit to Play Saved shows the slots as they are stored now.
+  const refreshSlots = saveSlots?.refresh;
+  const onSavedRoute = view.route === 'saved';
+  useEffect(() => {
+    if (onSavedRoute) refreshSlots?.();
+  }, [onSavedRoute, refreshSlots]);
 
   const returnToMenu = () => {
     const throughReset = view.route === 'options';
@@ -297,31 +312,9 @@ export function EntryPresentation({
       4129: 'Cursor',
       4625: 'Load plug-ins',
       5525: 'Graphic quality',
-      11715: 'Select saved game',
-      12218: 'Play saved game',
-      12786: 'Delete saved game',
-      13758: 'Select saved game 2',
-      14144: 'Delete saved game 2',
-      14764: 'Delete saved game 3',
-      15384: 'Delete saved game 4',
-      16004: 'Delete saved game 5',
-      16624: 'Delete saved game 6',
-      17244: 'Select saved game 3',
-      17630: 'Select saved game 4',
-      18016: 'Select saved game 5',
-      18402: 'Select saved game 6',
     };
     return { label: start?.label ?? sourceLabels[control.scriptOffset] ?? 'Unavailable control', disabled: true };
   };
-  const instructionControls = entryContent.instructionControls.map(source => ({
-    scriptOffset: source.scriptOffset,
-    name: '',
-    depth: 0,
-    artwork: null,
-    paths: source.bounds.map(
-      b => `M ${b.left} ${b.top} L ${b.right} ${b.top} L ${b.right} ${b.bottom} L ${b.left} ${b.bottom} Z`
-    ),
-  }));
   return (
     <main className="bm1-entry" aria-label="Broken Mirror entry">
       <div
@@ -361,6 +354,7 @@ export function EntryPresentation({
               )}
             {startup.phase === 'menu' &&
               plane &&
+              view.route !== 'saved' &&
               [...plane.controls]
                 .sort((a, b) => a.depth - b.depth)
                 .map(control => {
@@ -412,23 +406,25 @@ export function EntryPresentation({
                   />
                 );
               })}
-            {view.route === 'instructions' &&
-              instructionControls.map(control => (
-                <SourceControl
-                  key={control.scriptOffset}
-                  control={control}
-                  label={control.scriptOffset === 759 ? 'Main Menu' : 'Next instruction page'}
-                  disabled={control.scriptOffset !== 759}
-                  {...(control.scriptOffset === 759
-                    ? {
-                        onActivate: () => {
-                          playEntryCue('comp1');
-                          controller.return();
-                        },
-                      }
-                    : {})}
-                />
-              ))}
+            {startup.phase === 'menu' && view.route === 'saved' && plane && (
+              <SavedGamesScreen
+                controls={plane.controls}
+                slots={saveSlots}
+                onPlay={() => activationAudio.start(sound, () => saveSlots?.play())}
+                onReturn={returnToMenu}
+              />
+            )}
+            {startup.phase === 'menu' && view.route === 'instructions' && (
+              <InstructionsScreen
+                page={view.instructionsPage}
+                onTurn={controller.turnInstructions}
+                onMainMenu={() => {
+                  // Every source Main Menu button plays comp1; Next and Previous are silent.
+                  playEntryCue('comp1');
+                  controller.return();
+                }}
+              />
+            )}
           </svg>
         )}
         {assetStatus !== 'failed' && (startup.phase !== 'preloader' || assetStatus === 'loading') && (
@@ -468,8 +464,13 @@ export function EntryPresentation({
       )}
       {view.route === 'preview' && (
         <p className="bm1-entry-note">
-          Engage starts this ship with the entered names. Editing the resource display does not change your balances.
-          Browser saves use the in-game controls.
+          Engage starts this ship with the entered names in the first empty game slot. The game is saved there each time
+          you arrive in a new system. Editing the resource display does not change your balances.
+        </p>
+      )}
+      {view.route === 'preview' && saveSlots?.view.startRefusal && (
+        <p role="alert" className="bm1-entry-note bm1-entry-refusal">
+          {saveSlots.view.startRefusal}
         </p>
       )}
       {view.route === 'preview' && Object.values(draft).some(hasUnsupportedSourceGlyph) && (
@@ -478,15 +479,17 @@ export function EntryPresentation({
           their entered values are preserved.
         </p>
       )}
-      {view.route === 'instructions' && (
-        <p className="bm1-entry-note">Original introduction. Further instruction pages are not yet available.</p>
-      )}
       {view.route === 'saved' && (
         <section className="bm1-browser-saves" aria-label="Browser saves">
           <p>
-            The original six-slot layout is shown for reference. Use the browser save controls below to load or import a
-            game.
+            Games save automatically on arrival in a new system. Hold Shift and click Delete to erase a slot. Importing
+            a file takes the first empty slot.
           </p>
+          {savedGamesUseBrowserText(saveSlots) && (
+            <p role="status">
+              Some names contain characters outside the original embedded font; those captions use browser text.
+            </p>
+          )}
           {saveTools}
         </section>
       )}

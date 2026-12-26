@@ -277,6 +277,55 @@ describe('mounted entry startup', () => {
     expect(f.stage().getAttribute('data-startup-phase')).toBe('title');
   });
 
+  it('pages forward through all twelve tutorial pages and back, silently, with prose for screen readers', async () => {
+    const f = fixture();
+    await f.render(async () => {}, false);
+    await f.tick(847);
+    const page = () =>
+      f
+        .elements()
+        .find(element => element.tagName === 'image')
+        ?.getAttribute('href')
+        ?.match(/instructions\/page-(\d+)\.svg$/)?.[1];
+    const controls = () =>
+      f
+        .elements()
+        .filter(element => element.hasAttribute('data-source-control'))
+        .map(element => Number(element.getAttribute('data-source-control')))
+        .sort((a, b) => a - b);
+    const prose = () =>
+      f
+        .elements()
+        .find(element => element.getAttribute('class') === 'bm1-instructions-text')
+        ?.textContent?.replace(/\s+/g, ' ');
+    await f.activate(19617);
+    expect(f.stage().getAttribute('data-entry-route')).toBe('instructions');
+    expect(page()).toBe('01');
+    expect(controls()).toEqual([633, 759]);
+    expect(prose()).toContain('Welcome to the Broken Mirror Tutorial...');
+    expect(f.elements().some(element => element.textContent?.includes('not yet available'))).toBe(false);
+    for (let target = 2; target <= 12; target += 1) {
+      await f.activate(target === 2 ? 633 : 1592, target % 2 === 0 ? 'Enter' : undefined);
+      expect(page()).toBe(String(target).padStart(2, '0'));
+    }
+    expect(controls()).toEqual([1846, 1973]);
+    expect(prose()).toContain('Enjoy the game.');
+    for (let target = 11; target >= 1; target -= 1) {
+      await f.activate(target === 11 ? 1846 : 1182);
+      expect(page()).toBe(String(target).padStart(2, '0'));
+    }
+    expect(controls()).toEqual([633, 759]);
+    await f.activate(633);
+    await f.activate(1592);
+    expect(controls()).toEqual([1182, 1309, 1592]);
+    await f.activate(1309);
+    expect(f.stage().getAttribute('data-entry-route')).toBe('menu');
+    await f.activate(19617);
+    expect(page()).toBe('01');
+    // The menu button and each source Main Menu play comp1; paging is silent.
+    expect(f.audio.played.mock.calls).toEqual([['comp1'], ['comp1'], ['comp1']]);
+  });
+
   it('never paints the preloader when the artwork is already ready', async () => {
     const f = fixture();
     await f.render(async () => {});

@@ -59,7 +59,11 @@ export function createTravelLifecycle(
   options: TravelPresentationOptions,
   resetInput: () => void,
   scenes: Pick<ScenePreparation, 'prepare' | 'projectPlayer' | 'cancelTravel' | 'confirmVisit'>,
-  audio: AudioCue = SILENT_CUE
+  audio: AudioCue = SILENT_CUE,
+  /** Called once per committed arrival, as its report appears. The world is
+   * final and paused, no operation is pending, and a save captures the world
+   * only, so the host may autosave here. The original saved at this moment. */
+  onArrivalSettled: () => void = () => {}
 ) {
   const view = createStore<TravelLifecycleView>(() =>
     devFreeze({
@@ -275,6 +279,7 @@ export function createTravelLifecycle(
       scenes.confirmVisit(arrival);
       operation = null;
       publish({ phase: 'ready' });
+      onArrivalSettled();
     },
     onViewError: (error: Error, systemId: number | 'empty') => {
       if (!active || operation?.kind !== 'arriving') return;

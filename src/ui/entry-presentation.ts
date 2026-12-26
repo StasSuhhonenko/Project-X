@@ -2,6 +2,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { GameModuleDefinition } from '../content/schemas/game-module';
 import type { PlayerIdentityNames } from '../simulation/model/player-identity';
+import type { SaveSlotsControls } from './save-slots-view';
 import type { SoundPlayer } from './sound-player';
 import type { WorldPublicationSource } from './world-publication-source';
 
@@ -21,6 +22,12 @@ export interface EntryPresentationProps {
   readonly definition: GameModuleDefinition;
   readonly onStart: (startId: string, identity?: PlayerIdentityNames) => void;
   readonly saveTools: ReactNode;
+  /**
+   * Save-slot listing and operations for a module screen that draws its own
+   * slots. With a claiming policy, a refused new game appears here as
+   * `view.startRefusal` instead of starting.
+   */
+  readonly saveSlots?: SaveSlotsControls;
   /**
    * Call once when the complete entry (every route the presentation can show
    * without further loading) is displayed. The host then warms gameplay code in

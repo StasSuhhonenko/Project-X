@@ -18,7 +18,6 @@ const control = z
     artwork: z.object({ up: asset, over: asset, down: asset, hit: asset }).nullable().readonly(),
   })
   .readonly();
-const bounds = z.object({ left: z.number(), top: z.number(), right: z.number(), bottom: z.number() }).readonly();
 const PlaneIdSchema = z.enum([
   'UI-03:authoring',
   'UI-04:authoring',
@@ -60,9 +59,6 @@ export const EntryContentSchema = z
       .readonly(),
     planes: z
       .array(z.object({ id: PlaneIdSchema, asset, controls: z.array(control).readonly() }).readonly())
-      .readonly(),
-    instructionControls: z
-      .array(z.object({ scriptOffset: z.number().int(), bounds: z.array(bounds).readonly() }).readonly())
       .readonly(),
     starts: z
       .array(

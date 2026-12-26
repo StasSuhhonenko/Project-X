@@ -441,9 +441,14 @@ The entry receives validated immutable module definitions, a named
 `onStart(startId, identity?)` intent and host-owned
 browser save controls; it receives no store handle. Each module owns its entry
 routes, selection previews, coordinates, artwork and local interaction state.
-App calls `useSavePanel` persistently so its operation lock and feedback survive
-entry routes and scene transitions, while the entry decides where the controls
-appear. Existing gameplay panels remain the shared slice presentation until
+App calls `useSavePanel` persistently so its save session (operation lock,
+feedback, slot listing and the current game's slot) survives entry routes and
+scene transitions, while the entry decides where the controls appear. A module's
+optional save-slot policy, validated at mount, decides slot count, captions,
+claims on start and import, manual saving and arrival autosave; the travel
+lifecycle reports each committed arrival as its report appears so the session
+can autosave.
+Existing gameplay panels remain the shared slice presentation until
 their concrete replacement.
 
 Editable identity is a concrete optional extension of that start intent, defined
