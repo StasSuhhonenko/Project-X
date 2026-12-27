@@ -83,6 +83,7 @@ describe('bounded contact views', () => {
     const view = selectSelectedContactView(store.getState())!;
     expect(view).toMatchObject({ kind: 'npc-ship', id: npc.id, definitionId: 1 });
     expect(Object.keys(view).sort()).toEqual([
+      'alert',
       'definitionId',
       'displayName',
       'id',
@@ -91,6 +92,7 @@ describe('bounded contact views', () => {
       'relativeX',
       'relativeY',
       'systemId',
+      'targetsPlayer',
     ]);
     const state = store.getState();
     const world = state.world!;
@@ -124,6 +126,32 @@ describe('bounded contact views', () => {
       raceId: 11,
     });
     expect(selectSelectedContactView({ ...state, world: withRace(null) })).toMatchObject({ raceId: null });
+  });
+
+  it('projects the selected ship combat posture toward the player', () => {
+    const store = createContacts();
+    const npc = store.getState().world!.entities.find(entity => entity.kind === 'npc-ship')!;
+    store.getState().selectTarget(npc.id);
+    const state = store.getState();
+    const posture = (alert: 'peaceful' | 'combat', targetEntityId: string | null) =>
+      selectSelectedContactView({
+        ...state,
+        world: commitWorld({
+          ...state.world!,
+          entities: state.world!.entities.map(entity =>
+            entity.id === npc.id && entity.kind === 'npc-ship'
+              ? {
+                  ...entity,
+                  combat: { ...entity.combat, alert },
+                  navigation: { ...entity.navigation, targetEntityId },
+                }
+              : entity
+          ),
+        }),
+      });
+    expect(posture('peaceful', null)).toMatchObject({ alert: 'peaceful', targetsPlayer: false });
+    expect(posture('combat', state.world!.playerEntityId)).toMatchObject({ alert: 'combat', targetsPlayer: true });
+    expect(posture('combat', 'entity-2')).toMatchObject({ alert: 'combat', targetsPlayer: false });
   });
 
   it('follows validated selection, restore, travel, terminal and session lifecycle', () => {

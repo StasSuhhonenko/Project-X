@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { createPortal } from 'react-dom';
 import type { ContractOfferRef } from '@engine/features/missions/mission-state';
 import type { MissionView } from '@engine/features/missions/mission-view';
+import type { StandDownOutcome } from '@engine/features/stand-down/stand-down';
 import type { CommodityMarketView, ResourceSalesView } from '@engine/features/trade/cargo-trade-view';
 import type { CargoTradeIntent, CargoTradeRefusal } from '@engine/features/trade/cargo-transactions';
 import type { PurchaseView } from '@engine/features/trade/purchase-view';
@@ -14,7 +15,6 @@ import type {
   ResourcePurchaseResult,
   ResourceSaleIntent,
 } from '@engine/features/trade/trade-rules';
-import { eventHasUiInputOwner } from '@engine/platform/keyboard/ui-input-ownership';
 import type { PixiSceneDefinition as GameModuleDefinition } from '@engine/rendering/pixi/configuration';
 import type { EquipmentIntent } from '@engine/simulation/features/equipment';
 import type { FleetAcquisitionIntent, FleetReleaseIntent } from '@engine/simulation/features/fleet';
@@ -42,8 +42,9 @@ import { commerceAsset, commerceIcon } from '../../trade/ui/commerce-content';
 import { ContactArtwork } from './contact-artwork';
 import { contactAsset, contactContent } from './contact-content';
 import { createContactController } from './contact-controller';
+import { contactOwnsKey } from './contact-keys';
 import { CONTACT_LAYOUT as layout } from './contact-layout';
-import { createContactReadModel } from './contact-read-model';
+import { createContactReadModel, hailHostility } from './contact-read-model';
 import { fleetHailDeployment, requestContactHail } from './hail-access';
 
 /** Merchant quotes, trade feedback and optional planet resource exchange. */
@@ -103,6 +104,8 @@ export interface ContactPresentationProps {
   readonly definition: GameModuleDefinition;
   readonly planetContact: PlanetContactView | null;
   readonly selectedContact: SelectedContactView | null;
+  /** Apologize at a hostile ship's hail; the store answers for the ship. */
+  readonly onRequestStandDown?: ((entityId: string) => StandDownOutcome) | undefined;
   readonly available: boolean;
   readonly overlay: HTMLElement | null;
   readonly onOpenChange: (open: boolean) => void;
@@ -134,6 +137,7 @@ export function ContactPresentation({
   definition,
   planetContact,
   selectedContact,
+  onRequestStandDown,
   playerSpatial,
   available,
   overlay,
@@ -203,7 +207,7 @@ export function ContactPresentation({
             return;
           }
           onOpenHailedContact?.(contact.kind);
-          controller.open(route, id);
+          controller.open(route, id, hailHostility(contact));
         },
         message => onHailRefusal?.(message),
         equipment?.technologyWeaponIds
@@ -239,13 +243,18 @@ export function ContactPresentation({
   const displayed = useMemo(() => {
     try {
       return {
-        model: matches ? createContactReadModel(contact, definition, offer, view.purchaseHint, market) : null,
+        model: matches
+          ? createContactReadModel(contact, definition, offer, view.purchaseHint, market, {
+              hostility: view.hostility,
+              reply: view.reply,
+            })
+          : null,
         error: null,
       };
     } catch (error) {
       return { model: null, error: error instanceof Error ? error.message : 'Contact unavailable' };
     }
-  }, [matches, contact, definition, offer, view.purchaseHint, market]);
+  }, [matches, contact, definition, offer, view.purchaseHint, market, view.hostility, view.reply]);
   const open = displayed.model !== null;
   const contactOffers = vesselOffers.filter(offer =>
     contact?.kind === 'station'
@@ -356,11 +365,7 @@ export function ContactPresentation({
     if (!inputEnabled) return;
     if (!open || !available) return;
     const down = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.key.toLowerCase() !== 'q')
-        return;
-      const ownControl =
-        event.target instanceof Element && event.target.closest('[data-contact-kind] [data-source-control]');
-      if (eventHasUiInputOwner(event) && !ownControl) return;
+      if (event.key.toLowerCase() !== 'q' || !contactOwnsKey(event)) return;
       event.preventDefault();
       controller.close();
     };
@@ -473,6 +478,8 @@ export function ContactPresentation({
             />
           ) : (
             <ContactArtwork
+              keyboardEnabled={inputEnabled}
+              onRequestStandDown={onRequestStandDown}
               constructionControls={constructionControls}
               onPlanPurchased={() => {
                 onTradeHint?.('You have just purchased a station plan...');
@@ -490,6 +497,7 @@ export function ContactPresentation({
               exitRef={exit}
               onClose={controller.close}
               onPurchaseHint={controller.purchaseHint}
+              onHostileReply={controller.reply}
               onBeginRepair={onBeginRepair}
               onPurchaseCargo={onPurchaseCargo}
               onPurchaseResource={onPurchaseResource}

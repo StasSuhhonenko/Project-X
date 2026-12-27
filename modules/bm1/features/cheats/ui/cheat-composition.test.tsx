@@ -665,6 +665,60 @@ describe('Report communication attachment', () => {
     expect(h.audio.played.mock.calls).toEqual([['comm']]);
   });
 
+  it('clears the target on a Shift-click at the selected contact, without hailing or a sound', () => {
+    const h = setup();
+    Object.assign(h.props, {
+      selectedContact: station,
+      worldActivation: { kind: 'station', id: station.id, sequence: 1, selectedBefore: true, shiftKey: true },
+    });
+    h.render();
+    h.render();
+    expect(h.props.onClearTarget).toHaveBeenCalledTimes(1);
+    expect(h.audio.played).not.toHaveBeenCalled();
+    expect((h.panel('contact').props.panelProps as ContactPresentationProps).worldActivation).toBeNull();
+    // A Shift-click that selects a contact behaves as a plain first click.
+    Object.assign(h.props, {
+      worldActivation: { kind: 'station', id: station.id, sequence: 2, selectedBefore: false, shiftKey: true },
+    });
+    h.render();
+    expect(h.props.onClearTarget).toHaveBeenCalledTimes(1);
+    expect((h.panel('contact').props.panelProps as ContactPresentationProps).worldActivation?.sequence).toBe(2);
+  });
+
+  it('steps the target with held Control through the selection operation, leaving Control shortcuts alone', () => {
+    const h = setup();
+    const onSelectTarget = vi.fn(() => true);
+    const overview = (selected: string | null) =>
+      [
+        { id: 'planet', kind: 'planet', relativeX: 0, relativeY: 0, selected: false },
+        { id: station.id, kind: 'station', relativeX: 10, relativeY: 0, selected: selected === station.id },
+        { id: 'entity-30', kind: 'npc-ship', relativeX: 20, relativeY: 0, selected: selected === 'entity-30' },
+      ] as const;
+    Object.assign(h.props, { onSelectTarget, spatialOverview: overview(null) });
+    h.render();
+    expect(h.key('r', false, 'KeyR', 'keydown', { ctrlKey: true }).preventDefault).not.toHaveBeenCalled();
+    expect(h.key('Control', true, 'ControlLeft', 'keydown', { ctrlKey: true }).preventDefault).not.toHaveBeenCalled();
+    h.tick();
+    expect(onSelectTarget).not.toHaveBeenCalled();
+    const press = h.key('Control', false, 'ControlLeft', 'keydown', { ctrlKey: true });
+    expect(press.preventDefault).not.toHaveBeenCalled();
+    h.tick();
+    expect(onSelectTarget).toHaveBeenLastCalledWith(station.id);
+    Object.assign(h.props, { spatialOverview: overview(station.id) });
+    h.render();
+    Array.from({ length: 19 }, h.tick);
+    expect(onSelectTarget).toHaveBeenCalledTimes(1);
+    h.tick();
+    expect(onSelectTarget).toHaveBeenLastCalledWith('entity-30');
+    Object.assign(h.props, { spatialOverview: overview('entity-30') });
+    h.render();
+    Array.from({ length: 20 }, h.tick);
+    expect(onSelectTarget).toHaveBeenLastCalledWith(null);
+    h.key('Control', false, 'ControlLeft', 'keyup');
+    Array.from({ length: 40 }, h.tick);
+    expect(onSelectTarget).toHaveBeenCalledTimes(3);
+  });
+
   it('replaces type 25 on successful ordinary contact, station loss, pending-site scan and authoritative report', () => {
     const h = setup();
     Object.assign(h.props, { fleetManagement, selectedContact: station });

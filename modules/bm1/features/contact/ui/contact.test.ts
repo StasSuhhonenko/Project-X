@@ -28,6 +28,8 @@ const npc = {
   raceId: null,
   displayName: null,
   definitionId: 7,
+  alert: 'peaceful',
+  targetsPlayer: false,
 } satisfies SelectedContactView;
 const station = {
   ...identity,
@@ -386,6 +388,8 @@ describe('bounded source contact presentation', () => {
       id: 'entity-4',
       scale: 0,
       purchaseHint: 'none',
+      hostility: 'none',
+      reply: 'none',
       revision: 1,
     });
     first.advance();
@@ -403,7 +407,15 @@ describe('bounded source contact presentation', () => {
     expect(first.getSnapshot().revision).toBe(3);
     first.reconcile(null, 'entity-3');
     expect(first.getSnapshot().route).toBeNull();
-    expect(other.getSnapshot()).toEqual({ route: null, id: null, scale: 0, purchaseHint: 'none', revision: 0 });
+    expect(other.getSnapshot()).toEqual({
+      route: null,
+      id: null,
+      scale: 0,
+      purchaseHint: 'none',
+      hostility: 'none',
+      reply: 'none',
+      revision: 0,
+    });
     expect(() => first.open('selected', '')).toThrow();
   });
   it('rejects unsafe/inverted source geometry and missing Exit owner', () => {

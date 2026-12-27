@@ -8,7 +8,12 @@ import type { NpcDecisionContext } from '@engine/simulation/contracts/npc-decisi
 import { advanceNpcCombat, applyPlayerShotResponse } from '@engine/simulation/features/npc-combat';
 import { createNpcCombatState, freezeNpcMovementState } from '@engine/simulation/model/npc-state';
 import { parseWorldState, selectPlayerEntity, type WorldState } from '@engine/simulation/model/world-state';
-import { decideNpcCombat, planNpcCombat, respondToPlayerShot } from '../features/combat/npc-combat-rules';
+import {
+  decideNpcCombat,
+  planNpcCombat,
+  respondToPlayerShot,
+  respondToStandDownRequest,
+} from '../features/combat/npc-combat-rules';
 import { updateNpcMovement } from '../features/flight/navigation';
 import pack from '../public/game/module.json';
 import { rules } from '../rules';
@@ -485,6 +490,23 @@ describe('NPC movement and retaliation', () => {
       alert: 'combat',
     });
     expect(rules.respondToPlayerShot).toBe(respondToPlayerShot);
+  });
+  it('accepts an apology by turning to the planet, then calms on its next decision', () => {
+    const ctx = context(true);
+    const request = { actor: ctx.self, playerEntityId: ctx.player.id, planetEntityId: ctx.planetEntityId };
+    // Symbol-3-33268.as:27–28 writes only the target; alert stays at combat.
+    expect(respondToStandDownRequest(request)).toEqual({ targetEntityId: ctx.planetEntityId, alert: 'combat' });
+    expect(rules.respondToStandDownRequest).toBe(respondToStandDownRequest);
+    // The combat lead's planet branch then returns it to peaceful.
+    const next = plan({ ...ctx, self: { ...ctx.self, targetEntityId: ctx.planetEntityId } }).result;
+    expect(next).toMatchObject({ targetEntityId: ctx.planetEntityId, combat: { alert: 'peaceful' } });
+  });
+  it('refuses an apology from a player it blames for a hit', () => {
+    const ctx = context(true);
+    const self = { ...ctx.self, combat: { ...ctx.self.combat, blameDeath: true } };
+    expect(
+      respondToStandDownRequest({ actor: self, playerEntityId: ctx.player.id, planetEntityId: ctx.planetEntityId })
+    ).toBeNull();
   });
 });
 

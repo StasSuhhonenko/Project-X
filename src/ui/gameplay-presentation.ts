@@ -6,6 +6,7 @@ import type { ContractOfferRef } from '../features/missions/mission-state';
 import type { MissionView } from '../features/missions/mission-view';
 import type { PowerAllocationIntent } from '../features/power/power-state';
 import type { PowerAllocationView } from '../features/power/power-view';
+import type { StandDownOutcome } from '../features/stand-down/stand-down';
 import type { CargoHoldView, CommodityMarketView, ResourceSalesView } from '../features/trade/cargo-trade-view';
 import type { CargoTradeIntent, CargoTradeRefusal } from '../features/trade/cargo-transactions';
 import type { PurchaseView } from '../features/trade/purchase-view';
@@ -90,6 +91,8 @@ export interface GameplayPresentationProps {
   readonly onDiscardCargo?: ((intent: CargoDiscardIntent) => { readonly effect: boolean } | null) | undefined;
   readonly commodityMarket?: CommodityMarketView | null;
   readonly onCargoTrade?: ((intent: CargoTradeIntent) => CargoTradeRefusal | null) | undefined;
+  /** Ask the hailed ship, which targets the player, to stop attacking. */
+  readonly onRequestStandDown?: ((entityId: string) => StandDownOutcome) | undefined;
   readonly resourceSales?: ResourceSalesView | null;
   readonly onSellResource?: ((intent: ResourceSaleIntent) => boolean) | undefined;
   readonly onPurchaseResource?: ((intent: ResourcePurchaseIntent) => ResourcePurchaseResult | null) | undefined;

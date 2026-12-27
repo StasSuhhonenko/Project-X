@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "moduleId": "bm1",
-  "moduleVersion": "0.53.0",
+  "moduleVersion": "0.54.0",
   "viewport": {
     "width": 600,
     "height": 450,
@@ -796,6 +796,20 @@
         "scale": 1
       },
       {
+        "image": "assets/ships/bajoran-sailing-ship.png",
+        "nativeSize": {
+          "width": 124,
+          "height": 31
+        },
+        "pivot": {
+          "x": 0.5044354838709677,
+          "y": 0.532258064516129,
+          "status": "verified"
+        },
+        "entityDefinitionId": 23,
+        "scale": 1
+      },
+      {
         "image": "assets/ships/lysian-fighter.png",
         "nativeSize": {
           "width": 37,
@@ -892,6 +906,34 @@
         },
         "entityDefinitionId": 47,
         "scale": 0.75
+      },
+      {
+        "image": "assets/ships/jemhadar-battlecruiser.png",
+        "nativeSize": {
+          "width": 139,
+          "height": 184
+        },
+        "pivot": {
+          "x": 0.49640287769784175,
+          "y": 0.5,
+          "status": "verified"
+        },
+        "entityDefinitionId": 48,
+        "scale": 1
+      },
+      {
+        "image": "assets/ships/galaxy-dreadnaught.png",
+        "nativeSize": {
+          "width": 130,
+          "height": 167
+        },
+        "pivot": {
+          "x": 0.49615384615384617,
+          "y": 0.5,
+          "status": "verified"
+        },
+        "entityDefinitionId": 49,
+        "scale": 1
       },
       {
         "image": "assets/ships/sentient-lifeform.png",
@@ -3364,6 +3406,9 @@
           "entityDefinitionId": 22
         },
         {
+          "entityDefinitionId": 23
+        },
+        {
           "entityDefinitionId": 24
         },
         {
@@ -3434,6 +3479,12 @@
         },
         {
           "entityDefinitionId": 47
+        },
+        {
+          "entityDefinitionId": 48
+        },
+        {
+          "entityDefinitionId": 49
         },
         {
           "entityDefinitionId": 50,

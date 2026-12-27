@@ -25,6 +25,7 @@ import { createMissionIntents } from '../features/missions/mission-intent';
 import { selectMissionInputs, selectMissionView } from '../features/missions/mission-view';
 import { createPowerAllocationIntent } from '../features/power/power-intent';
 import { selectPowerAllocation } from '../features/power/power-view';
+import { createStandDownIntent } from '../features/stand-down/stand-down-intent';
 import {
   selectCargoHoldView,
   selectCommerceInputs,
@@ -44,7 +45,12 @@ import { createBrowserSimulationLifecycle } from '../platform/browser/browser-si
 import { createKeyboardControls, type KeyboardControls } from '../platform/keyboard/keyboard-controls';
 import { createTouchPlayerControls } from '../platform/touch/touch-player-controls';
 import { createPresentedFrameSource } from '../rendering/contracts/presented-frame';
-import type { SpatialPresentation, SpatialStill, SpatialView } from '../rendering/contracts/spatial-presentation';
+import type {
+  SpatialActivation,
+  SpatialPresentation,
+  SpatialStill,
+  SpatialView,
+} from '../rendering/contracts/spatial-presentation';
 import { combinePlayerControls, IDLE_PLAYER_CONTROLS } from '../simulation/commands/player-controls';
 import { devFreeze } from '../simulation/dev-checks';
 import type {
@@ -584,14 +590,7 @@ function GameScene({
     [gameModule, overviewState]
   );
   const onWorldActivate = useCallback(
-    (
-      contact: {
-        readonly id: string;
-        readonly kind: 'planet' | 'station' | 'npc-ship';
-        readonly selectedBefore: boolean;
-        readonly construction?: 'pending' | undefined;
-      } | null
-    ) => {
+    (contact: SpatialActivation | null) => {
       // A departing player is under warp: no new selection or contact.
       if (!contact || !inputAvailableRef.current || vesselPurchase.isBusy() || travelLifecycle.isBusy()) return;
       const world = store.getState().world;
@@ -688,6 +687,7 @@ function GameScene({
     () => createCargoTradeIntent(store, commodityMarket, sessionRevision),
     [store, commodityMarket, sessionRevision]
   );
+  const onRequestStandDown = useMemo(() => createStandDownIntent(store, sessionRevision), [store, sessionRevision]);
   const onSetPowerAllocation = useMemo(
     () => createPowerAllocationIntent(store, sessionRevision),
     [store, sessionRevision, planetContact?.id]
@@ -1030,6 +1030,10 @@ function GameScene({
       onCargoTrade={intent => {
         if (!inputAvailableRef.current || vesselPurchase.isBusy() || travelLifecycle.isBusy()) return 'unavailable';
         return onCargoTrade(intent);
+      }}
+      onRequestStandDown={entityId => {
+        if (!inputAvailableRef.current || vesselPurchase.isBusy() || travelLifecycle.isBusy()) return 'unavailable';
+        return onRequestStandDown(entityId);
       }}
       onDiscardCargo={intent => {
         if (!inputAvailableRef.current || vesselPurchase.isBusy() || travelLifecycle.isBusy()) return null;

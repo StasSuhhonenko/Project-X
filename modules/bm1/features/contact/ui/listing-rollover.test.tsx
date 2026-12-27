@@ -43,6 +43,7 @@ function render(approval: VesselOfferView['approval'], marketAdjustment: number 
       raceId: null,
       kind: 'planet',
       id: 'planet',
+      hostility: 'none',
       plane: contactContent.planes.find(plane => plane.id === 'UI-17')!,
       asset: null,
       texts: {},

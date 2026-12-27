@@ -132,9 +132,11 @@ describe('government identities and absent rosters', () => {
     expect(script.bounds).not.toContain(200);
   });
 
-  it('omits unsupported ship 23 after all ordinary and near-position draws', () => {
+  it('creates fallback ship 23 after all ordinary and near-position draws', () => {
     const script = scripted([0, 0, 1, 0, 0, 22]);
-    expect(planVisitEncounter(encounterContext(1, 16), script.draw)).toEqual([]);
+    const ships = planVisitEncounter(encounterContext(1, 16), script.draw);
+    expect(ships).toHaveLength(1);
+    expect(ships[0]).toMatchObject({ definitionId: 23, governmentId: 16, raceId: 1 });
     expect(script.bounds).toEqual([2, 2, 5, 10, 1, 23, 219, 5000, 5000, 5000, 5000, 200, 200, 200, 200, 2]);
   });
 });

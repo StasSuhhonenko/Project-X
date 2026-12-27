@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { createAppStore } from '@engine/app/app-store';
 import { createGameModule } from '@engine/content/game-module';
+import { authenticateVesselOffer } from '@engine/simulation/features/vessel-offer';
 import { inspectVesselOffer, purchaseVessel } from '@engine/simulation/features/vessel-purchase';
 import { selectPlayerEntity } from '@engine/simulation/model/world-state';
 import { selectVesselOffers } from '@engine/ui/vessel-purchase-view';
@@ -158,6 +159,15 @@ describe('Player ship trade-in at a planet', () => {
     // Old-price500 guard passes, but a15125 debit would overdraw: refuse all.
     expect(inspectVesselOffer(enough, empire, 34)).toMatchObject({ cost: 15125, minimumBalance: 500 });
     expect(purchaseVessel(enough, empire, 34)).toBe(enough);
+  });
+  it("offers the recovered Jem'Hadar Battlecruiser at Blender but still refuses hull 53", () => {
+    // Hull 48 gained its original flight sprite, and with it combat geometry.
+    const store = createAppStore(game);
+    store.getState().startGame('dominion-soldier');
+    const world = store.getState().world!;
+    expect(selectPlayerEntity(world).location.systemId).toBe(29);
+    expect(authenticateVesselOffer(world, game, 48)).not.toBeNull();
+    expect(game.definition.combatGeometry.entities.some(row => row.entityDefinitionId === 53)).toBe(false);
   });
   it.skipIf(!hasRecoveryEvidence)('reproduces original release price arithmetic in finite token-adapted probes', () => {
     const original = readFileSync('analysis/bm1/scripts/Symbol-3-85811.as', 'utf8');

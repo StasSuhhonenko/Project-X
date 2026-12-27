@@ -139,6 +139,7 @@ describe('selected gameplay presentation', () => {
       'onNegotiateContract',
       'onTransportToSurface',
       'onCargoTrade',
+      'onRequestStandDown',
       'onDiscardCargo',
       'resourceSales',
       'onPurchaseResource',

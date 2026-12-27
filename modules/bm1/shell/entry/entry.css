@@ -126,6 +126,11 @@
   stroke: none;
   pointer-events: fill;
 }
+/* A control that only the keyboard can reach: its source Hit area lies under
+   another control's, so pointer input passes through to that control. */
+.bm1-keyboard-only-control .bm1-source-hit {
+  pointer-events: none;
+}
 /* Authored hover ink remains exact; the narrow keyboard indicator is an explicit
    browser accessibility adaptation and paints only while native focus is held
    and keyboard-visible (`:focus-visible`, see `isKeyboardVisibleFocus`). */

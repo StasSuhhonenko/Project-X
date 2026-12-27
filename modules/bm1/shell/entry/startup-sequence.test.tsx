@@ -262,6 +262,31 @@ describe('original startup sequence', () => {
     expect(f.prepare).toHaveBeenCalledTimes(1);
   });
 
+  it('replays the intro from the settled menu only, then returns through title and reset', async () => {
+    const f = fixture();
+    expect(f.sequence.restartIntro()).toBe(false);
+    f.sequence.artworkReady();
+    await f.advance(0);
+    expect(f.sequence.restartIntro()).toBe(false);
+    f.resolve();
+    f.sequence.skip();
+    await f.advance(titleMs);
+    expect(f.sequence.getSnapshot().phase).toBe('menu-fade');
+    expect(f.sequence.restartIntro()).toBe(false);
+    await f.advance(1000);
+    expect(f.sequence.getSnapshot().phase).toBe('menu');
+    expect(f.sequence.restartIntro()).toBe(true);
+    expect(f.sequence.getSnapshot()).toMatchObject({ phase: 'intro', elapsedMs: 0 });
+    // A second activation while the intro plays changes nothing.
+    expect(f.sequence.restartIntro()).toBe(false);
+    expect(f.sequence.skip()).toBe(true);
+    await f.advance(titleMs);
+    expect(f.sequence.getSnapshot().phase).toBe('menu-fade');
+    // Gameplay data is never prepared twice.
+    expect(f.prepare).toHaveBeenCalledTimes(1);
+    f.sequence.dispose();
+  });
+
   it('ignores stale preparation and display callbacks after disposal', async () => {
     const f = fixture();
     f.sequence.artworkReady();

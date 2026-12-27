@@ -140,6 +140,8 @@ describe('Dominion consumed presentation', () => {
       kind: 'npc-ship' as const,
       raceId: null,
       displayName: null,
+      alert: 'peaceful' as const,
+      targetsPlayer: false,
       id: 'external-fighter',
       definitionId: 30,
       systemId: 29,

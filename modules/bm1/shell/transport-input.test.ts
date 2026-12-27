@@ -73,4 +73,70 @@ describe('Original remaining shortcut sampling', () => {
     input.advance();
     expect(cargo).toHaveBeenCalledOnce();
   });
+  it('steps the target with held Control once per twenty frames under the shared latch', () => {
+    const order: string[] = [];
+    const shortcuts = {
+      map: () => order.push('M'),
+      cargo: () => order.push('C'),
+      toggle: () => order.push('toggle'),
+      target: () => order.push('='),
+      cycle: () => order.push('Control'),
+    };
+    const input = createTransportInput(
+      () => {
+        order.push('T');
+        return true;
+      },
+      undefined,
+      undefined,
+      shortcuts
+    );
+    input.key(17);
+    Array.from({ length: 41 }).forEach(() => input.advance());
+    expect(order).toEqual(['Control', 'Control', 'Control']);
+    // The ship's own branches take the frame first; Control waits out their delay.
+    order.length = 0;
+    input.release();
+    input.key(17);
+    input.key(84);
+    input.advance();
+    expect(order).toEqual(['T']);
+    input.key(84, false);
+    Array.from({ length: 19 }).forEach(() => input.advance());
+    expect(order).toEqual(['T']);
+    input.advance();
+    expect(order).toEqual(['T', 'Control']);
+    // Control's own delay holds back the other menu keys.
+    input.key(17, false);
+    input.key(77);
+    Array.from({ length: 19 }).forEach(() => input.advance());
+    expect(order).toEqual(['T', 'Control']);
+    input.advance();
+    expect(order).toEqual(['T', 'Control', 'M']);
+  });
+  it('ignores Control without a cycling capability and after focus loss', () => {
+    const map = vi.fn();
+    const withoutCycle = createTransportInput(() => true, undefined, undefined, {
+      map,
+      cargo: vi.fn(),
+      toggle: vi.fn(),
+      target: vi.fn(),
+    });
+    withoutCycle.key(17);
+    withoutCycle.key(77);
+    withoutCycle.advance();
+    expect(map).toHaveBeenCalledTimes(1);
+    const cycle = vi.fn();
+    const input = createTransportInput(() => true, undefined, undefined, {
+      map: vi.fn(),
+      cargo: vi.fn(),
+      toggle: vi.fn(),
+      target: vi.fn(),
+      cycle,
+    });
+    input.key(17);
+    input.releaseHeld();
+    input.advance();
+    expect(cycle).not.toHaveBeenCalled();
+  });
 });

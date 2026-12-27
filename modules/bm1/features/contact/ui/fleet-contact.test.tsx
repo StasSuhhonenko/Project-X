@@ -13,12 +13,12 @@ import type { FleetView } from '@engine/ui/fleet-view';
 import type { GameplayPresentationProps } from '@engine/ui/gameplay-presentation';
 import type { VesselOfferView } from '@engine/ui/vessel-purchase-view';
 import { createGameplayClient } from '../../../gameplay-client';
-import { createOptionsController } from '../../../shell/options/options-controller';
 import pack from '../../../public/game/module.json';
 import spatial from '../../../public/game/spatial.json';
 import { rules } from '../../../rules';
 import { DeferredPanel } from '../../../shell/deferred-panel';
 import { createHudController } from '../../../shell/hud/hud-controller';
+import { createOptionsController } from '../../../shell/options/options-controller';
 import type { GameplayPresentationProps as Bm1PresentationProps } from '../../../shell/presentation-contract';
 import { usePresentationClock } from '../../../shell/use-presentation-clock';
 import { createFleetSelection } from '../../fleet/ui/fleet-selection';
@@ -406,6 +406,8 @@ describe('Fleet acquisition contact lifecycle', () => {
       definitionId: 7,
       raceId: null,
       displayName: 'Owned',
+      alert: 'peaceful',
+      targetsPlayer: false,
       systemId: 1,
       relativeX: 0,
       relativeY: 0,
@@ -437,6 +439,34 @@ describe('Fleet acquisition contact lifecycle', () => {
     harness.props.hailRequest = 2;
     harness.render();
     expect(selection.getSnapshot().slots.filter(Boolean)).toEqual(['entity-3']);
+  });
+  it('fixes a hostile ship hail at the moment it opens and passes the apology request through', () => {
+    const harness = setup();
+    harness.props.overlay = { closest: () => null } as unknown as HTMLElement;
+    const hostile = {
+      kind: 'npc-ship',
+      id: 'entity-3',
+      definitionId: 7,
+      raceId: null,
+      displayName: 'Raider',
+      alert: 'combat',
+      targetsPlayer: true,
+      systemId: 1,
+      relativeX: 0,
+      relativeY: 0,
+    } as const;
+    const onRequestStandDown = vi.fn(() => 'accepted' as const);
+    harness.props.onRequestStandDown = onRequestStandDown;
+    harness.props.selectedContact = hostile;
+    harness.render();
+    harness.props.hailRequest = 1;
+    harness.render();
+    expect(harness.controller.getSnapshot()).toMatchObject({ route: 'selected', hostility: 'apology' });
+    // The ship calming down later does not rewrite the open panel.
+    harness.props.selectedContact = { ...hostile, alert: 'peaceful', targetsPlayer: false };
+    const artwork = elements(harness.render()).find(node => node.type === ContactArtwork)!;
+    expect(artwork.props.model).toMatchObject({ hostility: 'apology', texts: { sell: 'Apologize' } });
+    expect(artwork.props.onRequestStandDown).toBe(onRequestStandDown);
   });
   it('keeps refusal open, forwards its text and removes the communication clip only after roster publication', () => {
     const harness = setup();

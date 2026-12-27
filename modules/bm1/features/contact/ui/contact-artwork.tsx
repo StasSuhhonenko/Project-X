@@ -1,8 +1,10 @@
-/** Source contact paint and authored control dispatch. The parent owns routing,
- * portal attachment, growth, keyboard listeners and opener/Exit focus lifetime. */
+/** Source contact paint and authored control dispatch, including the planet
+ * service keys that reuse that dispatch. The parent owns routing, portal
+ * attachment, growth, the close key and opener/Exit focus lifetime. */
 import { useState } from 'react';
 import type { Ref } from 'react';
 import type { GameModuleDefinition } from '@engine/content/schemas/game-module';
+import type { StandDownOutcome } from '@engine/features/stand-down/stand-down';
 import type { CommodityMarketView } from '@engine/features/trade/cargo-trade-view';
 import type { CargoTradeIntent, CargoTradeRefusal } from '@engine/features/trade/cargo-transactions';
 import type { PurchaseView } from '@engine/features/trade/purchase-view';
@@ -25,7 +27,8 @@ import { StationShipOffers } from '../../shipyard/ui/station-ship-offers';
 import { commerceAsset, commerceHitPath, commerceIcon } from '../../trade/ui/commerce-content';
 import { cargoTradeRefusalMessage } from '../../trade/ui/trade-feedback';
 import { CONTACT_BUY_OFFSET, CONTACT_EXIT_OFFSETS, contactAsset } from './contact-content';
-import type { PurchaseHint } from './contact-controller';
+import type { HostileReply, PurchaseHint } from './contact-controller';
+import { usePlanetServiceKeys, type PlanetService } from './contact-keys';
 import { CONTACT_LAYOUT as layout } from './contact-layout';
 import type { ContactReadModel } from './contact-read-model';
 
@@ -50,7 +53,35 @@ export function planetListingRollover(
   return { name: `${ship.name} - ${ship.basePrice + marketAdjustment} bars`, description: ship.description };
 }
 
+/** Planet service controls, by authored body offset. The keyboard uses these
+ * exact controls, so a key and a click share availability and refusals. */
+const planetServiceControls: Readonly<Record<PlanetService, number>> = {
+  repair: 42520,
+  antimatter: 43187,
+  deuranium: 43549,
+};
+/** Two source frames at the module's 13 frames per second: the planet panel's
+ * key-polling cadence. */
+const PLANET_SERVICE_REPEAT_MS = (2 * 1000) / 13;
+/** The ship Sell Goods body; at a hostile hail it carries Apologize. */
+const SELL_OFFSET = 33180;
+
+/** Binds the planet service keys while the planet panel is drawn. A separate
+ * component keeps the key lifetime tied to the planet panel alone. */
+export function PlanetServiceKeys({
+  enabled,
+  onService,
+}: {
+  readonly enabled: boolean;
+  readonly onService: (service: PlanetService) => void;
+}) {
+  usePlanetServiceKeys(enabled, PLANET_SERVICE_REPEAT_MS, onService);
+  return null;
+}
+
 export function ContactArtwork({
+  keyboardEnabled = false,
+  onRequestStandDown,
   constructionControls,
   onPlanPurchased,
   model,
@@ -61,6 +92,7 @@ export function ContactArtwork({
   exitRef,
   onClose,
   onPurchaseHint,
+  onHostileReply,
   onBeginRepair,
   onPurchaseCargo,
   shipOffers,
@@ -79,6 +111,9 @@ export function ContactArtwork({
   onAcceptContract,
   onOpenMission,
 }: {
+  /** Whether panel keys may act; the parent's input ownership decides. */
+  readonly keyboardEnabled?: boolean;
+  readonly onRequestStandDown?: ((entityId: string) => StandDownOutcome) | undefined;
   readonly constructionControls?: ContactConstructionProps | undefined;
   readonly onPlanPurchased?: (() => void) | undefined;
   readonly contract?: DisplayedContract | null;
@@ -104,6 +139,8 @@ export function ContactArtwork({
   readonly exitRef: Ref<SVGGElement>;
   readonly onClose: () => void;
   readonly onPurchaseHint: (hint: PurchaseHint) => void;
+  /** Records the hostile ship's latest line for the read model to show. */
+  readonly onHostileReply?: ((reply: HostileReply) => void) | undefined;
   readonly onBeginRepair: () => void;
   readonly onPurchaseCargo: (quantityTons: number) => void;
   /** Six original listing slots, including empty/non-vessel positions. */
@@ -111,13 +148,14 @@ export function ContactArtwork({
   readonly onPreviewShip: (definitionId: number) => void;
 }) {
   const [equipmentHint, setEquipmentHint] = useState({ name: '', description: '' });
+  const apology = model.hostility === 'apology';
   const exitOffset = CONTACT_EXIT_OFFSETS[model.plane.id];
   const demand = commodityMarket?.rows.find(row => row.sell !== null);
   const station = definition?.systems
     .find(system => system.id === commodityMarket?.systemId)
     ?.stations.find(station => station.id === commodityMarket?.stationId);
   const labels: Readonly<Record<number, string>> = {
-    33180: 'Sell goods',
+    33180: apology ? 'Apologize' : 'Sell goods',
     34673: 'Buy goods',
     38354: 'Sell',
     40475: 'Trade',
@@ -128,6 +166,14 @@ export function ContactArtwork({
   // Quotes remain host-owned. This dispatch only requests the currently
   // displayed offer; the command revalidates stock, payment and merchant identity.
   const activate = (offset: number) => {
+    // Apologize keeps the panel open with the ship's answer
+    // (Symbol-3-33268.as:23–30). A request that no longer applies, for example
+    // after an accepted apology, leaves the current answer in place.
+    if (offset === SELL_OFFSET && apology) {
+      const outcome = onRequestStandDown?.(model.id) ?? 'unavailable';
+      if (outcome !== 'unavailable') onHostileReply?.(outcome);
+      return;
+    }
     if (offset === 40475) {
       if (!contract) {
         setEquipmentHint({ name: '', description: podRefusal });
@@ -147,7 +193,7 @@ export function ContactArtwork({
       if (result?.notice) onTradeHint?.('');
       return;
     }
-    if (offset === 33180 && demand?.sell && onCargoTrade) {
+    if (offset === SELL_OFFSET && demand?.sell && onCargoTrade) {
       const refusal = onCargoTrade(demand.sell.intent);
       if (refusal === null) {
         onTradeHint?.('');
@@ -163,13 +209,19 @@ export function ContactArtwork({
       return;
     }
     if (offset === CONTACT_BUY_OFFSET) {
-      if (offer?.canPurchaseStock) onPurchaseCargo(offer.stockTons);
+      if (!apology && offer?.canPurchaseStock) onPurchaseCargo(offer.stockTons);
       return;
     }
     if (offset === 42520) onBeginRepair();
     onClose();
   };
   const purchaseHint = (offset: number, hint: PurchaseHint) => {
+    // The Apologize rollover speaks; its rollout and the blank Buy are silent.
+    if (apology && offset === SELL_OFFSET) {
+      if (hint === 'offer') onHostileReply?.('rollover');
+      return;
+    }
+    if (apology && offset === CONTACT_BUY_OFFSET) return;
     if (offset === 40475 && definition) {
       // Symbol-3-40563.as:33 uses the authored planet field for this rollover.
       const population = definition.systems.find(s => s.id === contract?.ref.systemId)?.initialPopulationBillions ?? 0;
@@ -197,12 +249,25 @@ export function ContactArtwork({
       );
       return;
     }
-    if (offset === 33180 && demand) {
+    if (offset === SELL_OFFSET && demand) {
       onPurchaseHint(hint === 'offer' ? 'demand' : hint);
       return;
     }
     if (offset !== CONTACT_BUY_OFFSET || !offer) return;
     onPurchaseHint(hint);
+  };
+  // A control's own enabled state, shared by its pointer dispatch and keys.
+  const controlEnabled = (offset: number) =>
+    (offset === 42520 && repair.cost !== null && !repair.repairing) ||
+    (offset === CONTACT_BUY_OFFSET && !apology && Boolean(offer?.canPurchaseStock)) ||
+    ((offset === 43187 || offset === 43549) && Boolean(onPurchaseResource)) ||
+    (offset === 38354 && Boolean(onOpenEquipmentSale)) ||
+    (offset === 40475 && Boolean(onAcceptContract)) ||
+    (offset === SELL_OFFSET && apology && Boolean(onRequestStandDown)) ||
+    (offset === SELL_OFFSET && !apology && Boolean(demand?.sell && onCargoTrade));
+  const service = (service: PlanetService) => {
+    const offset = planetServiceControls[service];
+    if (model.plane.controls.some(control => control.offset === offset) && controlEnabled(offset)) activate(offset);
   };
   return (
     <svg
@@ -245,6 +310,7 @@ export function ContactArtwork({
         {model.asset && (
           <image href={contactAsset(model.asset)} width={layout.stageWidth} height={layout.stageHeight} />
         )}
+        {model.kind === 'planet' && <PlanetServiceKeys enabled={keyboardEnabled} onService={service} />}
         {model.plane.fields.map(({ field, transform }) => (
           <g key={field.offset} transform={`matrix(${transform.join(' ')})`}>
             <HudGlyphField
@@ -263,8 +329,6 @@ export function ContactArtwork({
           .filter(c => c.layer !== 1)
           .map(c => {
             const isExit = c.offset === exitOffset;
-            const canRepair = c.offset === 42520 && repair.cost !== null && !repair.repairing;
-            const canPurchase = c.offset === CONTACT_BUY_OFFSET && Boolean(offer?.canPurchaseStock);
             return (
               <g
                 key={c.offset}
@@ -283,15 +347,7 @@ export function ContactArtwork({
                     paths: [`M${c.left},${c.top} H${c.right} V${c.bottom} H${c.left} Z`],
                   }}
                   label={isExit ? 'Exit communication' : (labels[c.offset] ?? 'Unavailable contact control')}
-                  disabled={
-                    !isExit &&
-                    !canRepair &&
-                    !canPurchase &&
-                    !((c.offset === 43187 || c.offset === 43549) && onPurchaseResource) &&
-                    !(c.offset === 38354 && onOpenEquipmentSale) &&
-                    !(c.offset === 40475 && onAcceptContract) &&
-                    !(c.offset === 33180 && demand?.sell && onCargoTrade)
-                  }
+                  disabled={!isExit && !controlEnabled(c.offset)}
                   onActivate={() => activate(c.offset)}
                 />
               </g>

@@ -4,7 +4,7 @@ import { asteroids } from './features/asteroids/asteroid-rules';
 import { boarding } from './features/boarding/boarding-rules';
 import { resolveTextCommand } from './features/cheats/cheat-rules';
 import { selectFireTarget } from './features/combat/auto-target';
-import { decideNpcCombat, respondToPlayerShot } from './features/combat/npc-combat-rules';
+import { decideNpcCombat, respondToPlayerShot, respondToStandDownRequest } from './features/combat/npc-combat-rules';
 import { resolvePrimaryHit } from './features/combat/primary-hit';
 import { evaluatePrimaryFire } from './features/combat/primary-weapon';
 import { advanceProjectileMotion, getProjectileFlight } from './features/combat/projectile-rules';
@@ -54,6 +54,7 @@ export const rules: GameRules = devFreeze({
   boarding,
   decideNpcCombat,
   respondToPlayerShot,
+  respondToStandDownRequest,
   missions,
   transport,
   fleet,

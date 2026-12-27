@@ -18,6 +18,8 @@ const contact = {
   kind: 'npc-ship',
   raceId: null,
   displayName: null,
+  alert: 'peaceful',
+  targetsPlayer: false,
   id: 'entity-4',
   definitionId: 7,
   systemId: 1,

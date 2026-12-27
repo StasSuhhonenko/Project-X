@@ -9,7 +9,7 @@ import { useArtwork } from '../artwork/use-artwork';
 import { SourceControl } from '../source-control';
 import { EditableSourceInput, hasUnsupportedSourceGlyph } from './editable-source-input';
 import { createEditableStartController, editableStartFields, type EditableStartDraft } from './editable-start';
-import { entryAsset, entryContent, type EntryControl } from './entry-content';
+import { entryAsset, entryContent, entryTitleControl, type EntryControl } from './entry-content';
 import { createEntryController, entryStartRequest } from './entry-controller';
 import { entryArtworkAssets, entryScene } from './entry-scenes';
 import { InstructionsScreen } from './instructions-screen';
@@ -378,6 +378,20 @@ export function EntryPresentation({
                     />
                   );
                 })}
+            {/* Rendered after the four menu controls so it is the fifth Tab
+                stop, as in the reference player, but its hit area ignores the
+                pointer: a click there still reaches Play Saved beneath. */}
+            {startup.phase === 'menu' && view.route === 'menu' && (
+              <g className="bm1-keyboard-only-control">
+                <SourceControl
+                  control={entryTitleControl}
+                  label="Broken Mirror title: replay the introduction"
+                  onActivate={() => {
+                    sequence.restartIntro();
+                  }}
+                />
+              </g>
+            )}
             {view.route === 'preview' &&
               editableStartFields.map(field => {
                 const key = (
@@ -458,8 +472,8 @@ export function EntryPresentation({
       {view.route === 'start' && (
         <p className="bm1-entry-note">
           Non-Aligned Humanoid, Earth Officer, Klingon Warrior, Ferengi Merchant, Romulan Soldier, Vulcan Explorer and
-          Cardassian Minion are available. Hold Shift when releasing Cardassian Gul to select its separate start. Select
-          reviews the current ship before Engage.
+          Cardassian Minion start with a click. Cardassian Gul, Dominion Soldier and Borg start only if you hold Shift
+          while releasing them. Select reviews the current ship before Engage.
         </p>
       )}
       {view.route === 'preview' && (

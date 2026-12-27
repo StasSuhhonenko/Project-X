@@ -120,6 +120,8 @@ describe('Progression displays and access checks', () => {
         definitionId: 7,
         raceId: null,
         displayName: null,
+        alert: 'peaceful',
+        targetsPlayer: false,
       },
       { systemId: 1, value: -5 },
       player,
@@ -185,6 +187,8 @@ describe('Progression displays and access checks', () => {
           definitionId: 7,
           raceId: null,
           displayName: null,
+          alert: 'peaceful',
+          targetsPlayer: false,
         },
         standing
       )

@@ -460,6 +460,53 @@ Schema validation rejects a start whose ship, starting planet or starting-system
 station lacks a mapping. Physical file loading remains an asynchronous renderer
 boundary and reports its own initialization error.
 
+### Flight sprites for ships 23, 48, 49 and 53
+
+The original picks a ship's flight sprite by sending the ship selector clip
+`Symbol 10` to the frame whose number equals the ship type. Its `pics` layer has
+90 single-frame keyframes; frames 67–69 are empty, and every other frame from 2
+to 90 holds exactly one bitmap. Until 2026-12-27 the port had staged no sprite
+for ships 23, 48, 49 and 53, so it treated them as having no art. The library
+does have art for all four:
+
+| Ship | Symbol 10 frame | Element offset | Flags | Matrix (a, b, c, d, tx, ty in twips) | Bitmap | Size | Pivot |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 23 Bajoran Sailing Ship | 23 (span 3760) | 3766 | 1 | 65536, 0, 0, 65536, −1251, −330 | Media 12 `bajoran` (`bitmaps\bajoran.gif`) | 124 × 31 | 0.5044, 0.5323 |
+| 48 Jem'Hadar Battlecruiser | 48 (span 7964) | 7970 | 1 | 65536, 0, 0, 65536, −1380, −1840 | Media 359 `jembattle.gif` | 139 × 184 | 0.4964, 0.5 |
+| 49 Galaxy Dreadnaught | 49 (span 8132) | 8138 | 513 | 65536, 0, 0, 65536, −1290, −1670 | Media 361 `galaxyx.gif` | 130 × 167 | 0.4962, 0.5 |
+| 53 Reman Warbird | 53 (span 8804) | 8810 | 1 | 65536, 0, 0, 65536, −1910, −1210 | Media 391 `scimitar.gif` | 191 × 115 | 0.5, 0.5261 |
+
+All four are drawn at native scale. The same bitmaps already fill selections
+22, 47, 48 and 52 (zero-based) of the fleet and communication ship pictures in
+`analysis/bm1/FLEET_ARTWORK_RECOVERY.json` and
+`analysis/bm1/COMMUNICATION_ARTWORK_RECOVERY.json`, which agrees with the frame
+mapping.
+
+Ships 23, 48 and 49 are now staged as `assets/ships/bajoran-sailing-ship.png`,
+`jemhadar-battlecruiser.png` and `galaxy-dreadnaught.png`, through the ordinary
+ship frames in `tools/recover-bm1-ordinary-world.cjs`. That reader checks the
+frame envelope, matrix, bitmap identity and export hash, as for the other ships;
+frame 49 uses the flags-513 reader already used for frames 45, 47, 63 and 65.
+Each staged sprite also gives the ship combat geometry. As a result:
+
+- Government 4 enemy fleets (Cardassia, Anorez, Noron, Erasariel) and the
+  `random(23)+1` fallback for governments without a roster now create Bajoran
+  Sailing Ships. The random draws are the same as before; the ship is now built
+  instead of being skipped.
+- The Jem'Hadar Battlecruiser offered at Blender, the Galaxy Dreadnaught offered
+  at a system 5 station, and the Bajoran Sailing Ship offered at Bajora and at
+  stations in systems 18 and 23 can now be bought.
+
+Ship 53 is deliberately left unstaged. Giving it a sprite would also give it
+combat geometry, so the Reman Starbase (system 30) would sell it and NPC weapon
+26 (Thaleron) would become reachable. That weapon's torpedo behaviour is still
+an open known issue in `docs/CONVERSION_PLAN.md`. Hull 53 stays refused at
+purchase until that issue is settled.
+
+By user decision (2026-12-27) the content version moves to 0.54.0; the save
+format stays 29. Saves restore only on an exact version match, so 0.53.0 saves
+no longer load.
+
 The catalog freezes its returned entity and weapon collections, each copied
 definition, and each three-slot loadout tuple. It exposes category-specific ship
 and structure lookups alongside the general original-ID lookup; callers cannot

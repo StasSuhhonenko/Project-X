@@ -6,11 +6,11 @@ import { ShipDefinitionSchema } from '@engine/content/schemas/game-content';
 import { nextRandomInteger } from '@engine/random/seeded-random';
 import type { BoardingContext } from '@engine/simulation/contracts/boarding-rules';
 import { readLocalJson } from '../../../tests/fixtures/local-evidence';
-import data from '../public/game/module.json';
-import { hasRecoveryEvidence } from './recovery-evidence';
-import { sourceStageToWorld } from '../world/source-geometry';
-import { resolveProgression } from '../features/progression/progression-rules';
 import { boarding, resolveBoardingWithDraw, boardingMessages as text } from '../features/boarding/boarding-rules';
+import { resolveProgression } from '../features/progression/progression-rules';
+import data from '../public/game/module.json';
+import { sourceStageToWorld } from '../world/source-geometry';
+import { hasRecoveryEvidence } from './recovery-evidence';
 
 const audioProvenance = readLocalJson('modules/bm1/recovery/ui/boarding-audio-provenance.json');
 
@@ -208,7 +208,8 @@ describe('Boarding beam and overlap rules', () => {
   it('refuses station types, absent geometry, zero maxima and distant hulls', () => {
     [
       { targetDefinitionId: 70 },
-      { targetDefinitionId: 48 },
+      // Hull 53 is the one catalogue ship still without combat geometry.
+      { targetDefinitionId: 53 },
       { targetMaximumStrength: 0 },
       { targetPosition: { x: 1000, y: 1000 } },
     ].forEach(overrides => expect(boarding.assessBoarding({ ...base, ...overrides }).eligible).toBe(false));

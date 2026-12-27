@@ -629,7 +629,9 @@ export async function createPixiGameView(
       if (!contact?.construction)
         store.getState().selectTarget(contact?.kind === 'planet' ? null : (contact?.id ?? null));
       options.onActivate?.(
-        contact ? { ...contact, selectedBefore: world.selectedTargetEntityId === contact.id } : null
+        contact
+          ? { ...contact, selectedBefore: world.selectedTargetEntityId === contact.id, shiftKey: event.shiftKey }
+          : null
       );
     };
     canvas.addEventListener('pointerdown', onPointerDown);

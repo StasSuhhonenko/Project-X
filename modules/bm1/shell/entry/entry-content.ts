@@ -127,6 +127,25 @@ export const EntryContentSchema = z
   })
   .readonly();
 export type EntryControl = z.infer<typeof control>;
+
+/**
+ * The main menu's invisible title button (Symbol-283-155.as, release runs
+ * `gotoAndPlay("game", 1)`). The generated menu plane holds only the four
+ * painted controls, so this one source fact is kept here.
+ *
+ * Its Hit rectangle, in stage pixels, is the compiled button's fill under its
+ * placement matrix (see the main menu composition notes, "Transparent title
+ * control"). It lies wholly inside Play Saved's Hit area, which is above it,
+ * so a pointer can never reach it; in the reference player it is the fifth
+ * Tab stop, and Enter on it restarts the intro. It has no artwork (alpha 0).
+ */
+export const entryTitleControl: EntryControl = control.parse({
+  scriptOffset: 155,
+  name: 'title',
+  depth: 2,
+  paths: ['M 52.6671 324.5764 L 185.477 324.5764 L 185.477 367.8779 L 52.6671 367.8779 Z'],
+  artwork: null,
+});
 export const entryContent = EntryContentSchema.parse(raw);
 export const entryAsset = (file: string) => runtimeAssetUrl(`assets/entry/${asset.parse(file)}`);
 export function entryPlane(id: string) {

@@ -95,6 +95,8 @@ describe('Earth contact, tactical and prestige receivers', () => {
           definitionId,
           raceId: null,
           displayName,
+          alert: 'peaceful',
+          targetsPlayer: false,
         } satisfies SelectedContactView;
         expect(createContactReadModel(contact, definition).texts).toEqual({
           shipname: displayName,

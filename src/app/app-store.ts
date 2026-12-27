@@ -12,6 +12,7 @@ import type { ContractOfferRef } from '../features/missions/mission-state';
 import { acceptContract, negotiateContract } from '../features/missions/missions';
 import { setPowerAllocation } from '../features/power/power';
 import type { PowerAllocationIntent } from '../features/power/power-state';
+import { requestNpcStandDown, type StandDownOutcome } from '../features/stand-down/stand-down';
 import {
   CargoTradeIntentSchema,
   resolveCargoTransferEnvironment,
@@ -130,6 +131,8 @@ export interface AppActions {
   tradeCargo(intent: CargoTradeIntent): CargoTradeRefusal | null;
   sellResource(intent: ResourceSaleIntent): boolean;
   purchaseResource(intent: ResourcePurchaseIntent): ResourcePurchaseResult | null;
+  /** Ask a ship that targets the player to stop; the module decides. */
+  requestNpcStandDown(entityId: string): StandDownOutcome;
   /** Apply optional text effects atomically; true only for changed values. */
   setPowerAllocation(intent: PowerAllocationIntent): boolean;
   releaseAsteroid(asteroidId: string): boolean;
@@ -488,6 +491,13 @@ export function createAppStore(gameModule: GameModule, options: AppStoreOptions 
       if (!candidate) return null;
       publishTransition({ kind: 'vessel', ...candidate }, get, set);
       return candidate.after;
+    },
+    requestNpcStandDown: entityId => {
+      const world = activeWorld(get);
+      if (!world || typeof entityId !== 'string') return 'unavailable';
+      const result = requestNpcStandDown(world, entityId, rules);
+      if (result.world !== world) set({ world: result.world });
+      return result.outcome;
     },
     tradeCargo: input => {
       const world = activeWorld(get);

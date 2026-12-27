@@ -80,7 +80,12 @@ export function createThreeGameView(
           while (node && typeof node.userData.entityId !== 'string') node = node.parent;
           const entity = node && world.entities.find(item => item.id === node!.userData.entityId);
           if (!entity || entity.kind === 'player-ship') return null;
-          return { id: entity.id, kind: entity.kind, selectedBefore: world.selectedTargetEntityId === entity.id };
+          return {
+            id: entity.id,
+            kind: entity.kind,
+            selectedBefore: world.selectedTargetEntityId === entity.id,
+            shiftKey: event.shiftKey,
+          };
         })
         .find(item => item !== null) ?? null;
     intents.selectTarget(contact?.kind === 'planet' ? null : (contact?.id ?? null));
