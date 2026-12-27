@@ -1281,6 +1281,57 @@ describe('planet scene adapter', () => {
       expect(canvas.removeEventListener).toHaveBeenCalledWith('pointerdown', handler);
     }
   );
+
+  it('reports the Shift state of a click without giving it a meaning of its own', async () => {
+    vi.stubGlobal('window', { devicePixelRatio: 1 });
+    pixi.load.mockImplementation(async (url: string) => url);
+    const module = createRenderingFixture(demo, rules);
+    const store = createAppStore(module);
+    store.getState().startGame('surveyor');
+    const onActivate = vi.fn();
+    const view = await createPixiGameView(
+      { appendChild: vi.fn() } as unknown as HTMLElement,
+      store,
+      module.definition,
+      {
+        onActivate,
+      }
+    );
+    const canvas = pixi.applications[0].canvas;
+    canvas.getBoundingClientRect.mockReturnValue({ left: 0, top: 0, width: 720, height: 480 });
+    const handler = canvas.addEventListener.mock.calls.find((call: unknown[]) => call[0] === 'pointerdown')![1];
+    store
+      .getState()
+      .advanceWorld({ accelerate: false, decelerate: false, turnLeft: false, turnRight: false, zoomOut: true });
+    view.render(1);
+    const station = { button: 0, clientX: 360 + 400 / 1.5, clientY: 240 - 210 / 1.5 };
+    handler({ ...station, shiftKey: true });
+    expect(onActivate).toHaveBeenLastCalledWith({
+      id: 'entity-3',
+      kind: 'station',
+      selectedBefore: false,
+      shiftKey: true,
+    });
+    expect(store.getState().world!.selectedTargetEntityId).toBe('entity-3');
+    // A second Shift-click keeps the selection; the module decides whether it
+    // clears the target.
+    handler({ ...station, shiftKey: true });
+    expect(onActivate).toHaveBeenLastCalledWith({
+      id: 'entity-3',
+      kind: 'station',
+      selectedBefore: true,
+      shiftKey: true,
+    });
+    expect(store.getState().world!.selectedTargetEntityId).toBe('entity-3');
+    handler({ ...station, shiftKey: false });
+    expect(onActivate).toHaveBeenLastCalledWith({
+      id: 'entity-3',
+      kind: 'station',
+      selectedBefore: true,
+      shiftKey: false,
+    });
+    view.destroy();
+  });
 });
 
 describe('module scene layer attachment', () => {

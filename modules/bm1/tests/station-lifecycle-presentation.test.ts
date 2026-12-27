@@ -62,6 +62,8 @@ describe('Station condition and standing receivers', () => {
       relativeY: 0,
       raceId: null,
       displayName: 'VSS Test',
+      alert: 'peaceful',
+      targetsPlayer: false,
     } satisfies SelectedContactView;
     expect(createContactReadModel(contact, definition).texts).toMatchObject({ shipname: 'VSS Test' });
     if (contact.kind !== 'npc-ship') throw new Error('Expected ship contact');

@@ -43,6 +43,9 @@ const { planAssetLayout } = requireLocal('modules/bm1/recovery/stage-asset-layou
 const root = path.resolve('modules/bm1/public/game');
 /** Victory reward hulls staged after the historical layout snapshot. */
 const REWARD_HULL_IDS = [60, 61, 62, 63, 64, 65, 66];
+/** Catalogue hulls whose Symbol 10 frames were recovered after the snapshot. */
+const LATER_CATALOGUE_HULL_IDS = [23, 48, 49];
+const LATER_HULL_IDS = [...REWARD_HULL_IDS, ...LATER_CATALOGUE_HULL_IDS];
 // C16 special systems and the structures first staged with them.
 const SPECIAL_SYSTEM_IDS = [33, 47, 51, 52];
 const SPECIAL_STRUCTURE_IDS = [82, 85];
@@ -107,8 +110,9 @@ describe('descriptive publication layout', () => {
     provenance.shieldFlash.replacements.forEach(({ frame, sha256 }: { frame: number; sha256: string }) =>
       originals.set(`assets/shield-flash-${frame}.png`, sha256)
     );
-    // Conquest victory adds the original Symbol 10 bitmaps of reward hulls 60-66.
-    REWARD_HULL_IDS.forEach(id =>
+    // Conquest victory adds the original Symbol 10 bitmaps of reward hulls 60-66;
+    // the Bajoran Sailing Ship, Jem'Hadar Battlecruiser and Galaxy Dreadnaught follow.
+    LATER_HULL_IDS.forEach(id =>
       originals.set(
         `assets/ordinary-entity-${id}.png`,
         provenance.assetMappings.find(
@@ -240,7 +244,7 @@ describe('descriptive publication layout', () => {
         ...originalVisuals,
         entities: originalVisuals.entities.filter(
           visual =>
-            !REWARD_HULL_IDS.includes(visual.entityDefinitionId) &&
+            !LATER_HULL_IDS.includes(visual.entityDefinitionId) &&
             !SPECIAL_STRUCTURE_IDS.includes(visual.entityDefinitionId)
         ),
         weaponBeams: originalVisuals.weaponBeams

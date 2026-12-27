@@ -10,10 +10,11 @@ import {
   type NpcDecision,
   type NpcDecisionContext,
   type NpcPlayerShotContext,
+  type NpcStandDownContext,
 } from '@engine/simulation/contracts/npc-decision-rules';
+import { worldOffsetToSourceStage, worldToSourceStage } from '../../world/source-geometry';
 import { drawInitialTargetSlot, type SourceDraw } from '../population/createship';
 import { getProjectileFlight } from './projectile-rules';
-import { worldOffsetToSourceStage, worldToSourceStage } from '../../world/source-geometry';
 
 /** Warp-out length of a departing ship, in source frames. Both leads call
  * `gotoAndPlay(14)` (Symbol-12-6218.as:16, Symbol-12-11050.as:158); the
@@ -33,6 +34,16 @@ export function hasNpcFlightStrength(percent: number): boolean {
  * generated defenders (Page-1-25841.as:254–255,273–274,296–297). Impact never replays it. */
 export function respondToPlayerShot(context: NpcPlayerShotContext) {
   return NpcTargetResponseSchema.parse({ targetEntityId: context.playerEntityId, alert: 'combat' });
+}
+
+/** Apologize at a hostile ship's hail (Symbol-3-33268.as:23–29). A ship that
+ * blames the player for a hit refuses and keeps attacking. Otherwise only its
+ * target changes, to the planet; its alert stays as it is. The combat lead's
+ * planet branch then calms it on its next decision, exactly as when the source
+ * writes `mytarget = "planet"` and leaves `alert` at 3. */
+export function respondToStandDownRequest(context: NpcStandDownContext) {
+  if (context.actor.combat.blameDeath) return null;
+  return NpcTargetResponseSchema.parse({ targetEntityId: context.planetEntityId, alert: context.actor.combat.alert });
 }
 
 /** Actor-stream adapter. The injectable planner below pins Flash random(n)

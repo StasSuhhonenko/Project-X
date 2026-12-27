@@ -157,6 +157,16 @@ export function createStartupSequence(
       enter('title');
       return true;
     },
+    /** The main menu's hidden title button: play the intro again from its
+     * start, as the reference player does. Game data is already prepared, so
+     * the intro and title then lead straight back to the menu. Sound is
+     * already allowed by then, so no launch screen is needed. Returns whether
+     * the intro restarted; it can only restart from the settled menu. */
+    restartIntro: () => {
+      if (store.getState().phase !== 'menu' || disposed) return false;
+      enter('intro');
+      return true;
+    },
     returnToMenu: () => {
       if (disposed) return;
       reset();

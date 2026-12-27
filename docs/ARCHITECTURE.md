@@ -195,8 +195,9 @@ validation still authorize selection. Removed entities cannot be selected from
 stale ink; newly created entities become pickable after their first drawn frame.
 
 Pointer activation is separate from combat selection. The view can report an
-identified planet/station/ship and whether it was selected before the click;
-the host validates current membership and emits a bounded local sequence.
+identified planet/station/ship, whether it was selected before the click and
+whether Shift was held; the view gives Shift no meaning of its own. The host
+validates current membership and emits a bounded local sequence.
 Module navigation consumes the event through frozen contact facts. Pending
 activation clears during travel; pointer history never enters saves. Frozen
 overview projections expose only current-scene relative positions and selected

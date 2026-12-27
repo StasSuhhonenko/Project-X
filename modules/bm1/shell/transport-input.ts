@@ -38,6 +38,8 @@ export function createTransportInput(
     readonly toggle: () => void;
     readonly target: () => void;
     readonly hail?: () => void;
+    /** Control: step the target to the next station or ship. */
+    readonly cycle?: () => void;
   }
 ) {
   const held = new Set<number>();
@@ -93,6 +95,15 @@ export function createTransportInput(
             remainingFrames = 20;
             return true;
           });
+        }
+        // Control lives on a different original clip from the branches above
+        // but tests and sets the same countdown. The order of the two clips
+        // within one frame is not recovered, so Control is sampled last. A held
+        // Control still steps once every twenty frames, and the delay is spent
+        // even when there is nothing to select.
+        if (remainingFrames <= 0 && held.has(17) && shortcuts?.cycle) {
+          remainingFrames = 20;
+          shortcuts.cycle();
         }
       }
       // Countdown follows all branches, including the frame setting20 or100.

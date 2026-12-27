@@ -54,6 +54,6 @@ describe('purchased hull departure', () => {
     expect(markup).toContain(`width="${hull.width}" height="${hull.height}"`);
   });
   it('still fails closed for a hull without flight registration', () => {
-    expect(() => departure(48)).toThrow('Departure ship selector artwork is unavailable.');
+    expect(() => departure(53)).toThrow('Departure ship selector artwork is unavailable.');
   });
 });

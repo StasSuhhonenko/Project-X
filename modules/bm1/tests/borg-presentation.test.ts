@@ -152,6 +152,8 @@ describe('Borg consumed presentation', () => {
       kind: 'npc-ship' as const,
       raceId: null,
       displayName: null,
+      alert: 'peaceful' as const,
+      targetsPlayer: false,
       id: 'external-cube',
       definitionId: 44,
       systemId: 34,

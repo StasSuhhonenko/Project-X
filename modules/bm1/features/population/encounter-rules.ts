@@ -9,6 +9,7 @@ import type {
   VisitEncounterContext,
   VisitEncounterResult,
 } from '@engine/simulation/contracts/encounter-rules';
+import { sourceStageToWorld } from '../../world/source-geometry';
 import {
   drawInitialTargetSlot,
   drawStagePosition,
@@ -18,7 +19,6 @@ import {
   type RosterShip,
   type SourceDraw,
 } from './createship';
-import { sourceStageToWorld } from '../../world/source-geometry';
 
 /** Source government IDs used by createship. */
 const INDEPENDENT = 12;
@@ -99,7 +99,7 @@ export function planVisitEncounter(context: VisitEncounterContext, draw: SourceD
     if (government === PLAYER) stage = { x: draw(200) - draw(200), y: draw(200) - draw(200) };
     const slot = drawInitialTargetSlot(draw, context.actorSlotCount);
     // No previous type in this visit (source: an undefined clip)
-    // or a type without recovered artwork (ship 23) creates no actor.
+    // or a type without combat geometry (none in any roster today) creates no actor.
     if (!ship || !isSpawnableShip(ship.definitionId)) return;
     ships.push({
       definitionId: ship.definitionId,

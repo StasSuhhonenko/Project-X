@@ -129,10 +129,11 @@ describe('Ordinary visit encounter rules', () => {
     expect(ships[0]!.name.startsWith('IKC ')).toBe(true);
   });
 
-  it('consumes every draw for ship 23 (no recovered artwork) without creating an actor', () => {
+  it('creates the Bajoran fleet ship 23 with the same draws as any other roster ship', () => {
     // Cardassia is opposed by government 4, whose roster is only ship 23.
     const { draw, bounds } = scripted([...Array(19).fill(0), 1, 0]);
-    expect(planVisitEncounter(context(50), draw)).toEqual([]);
+    const ships = planVisitEncounter(context(50), draw);
+    expect(ships.map(ship => [ship.definitionId, ship.governmentId, ship.raceId])).toEqual([[23, 4, 1]]);
     expect(bounds.slice(19)).toEqual([5, 10, 1, 219, 5000, 5000, 5000, 5000, 2]);
   });
 

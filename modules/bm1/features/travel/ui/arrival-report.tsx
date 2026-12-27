@@ -150,6 +150,10 @@ export function ArrivalReport({ text, onContinue }: { readonly text: string; rea
           </g>
         )}
       </svg>
+      {/* Only Continue is drawn. The original arrival screen also has a second
+          button (Page 1:24847, handler 24935) that opens a developer page
+          dumping raw station data. That page has no way back, so the game cannot
+          continue from it; the port leaves the button out on purpose. */}
       <SourceControl
         control={{
           scriptOffset: 24289,

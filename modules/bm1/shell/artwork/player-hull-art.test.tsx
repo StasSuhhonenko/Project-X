@@ -35,9 +35,9 @@ describe('player hull art shared by death and departure', () => {
     );
     expect(playerHull(1)).toBeDefined();
     expect(playerHull(34)).toBeDefined();
-    // Purchase preflight refuses ships without a flight sprite, and
+    // Purchase preflight refuses ships without a flight sprite (hull 53), so they
     // have no registration; presentations fail closed for them.
-    expect(playerHull(48)).toBeUndefined();
+    expect(playerHull(53)).toBeUndefined();
   });
   it('re-derives every registration from the flight manifest without drift', () => {
     flightHulls.forEach(visual => {

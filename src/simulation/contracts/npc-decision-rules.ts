@@ -163,6 +163,22 @@ export const NpcPlayerShotContextSchema = z
   .readonly();
 export type NpcPlayerShotContext = z.infer<typeof NpcPlayerShotContextSchema>;
 
+/** The player's request, made over communication, that a ship attacking the
+ * player stop. The host asks the module only for a live ship in the active
+ * system whose current target is the player. The module answers with the
+ * ship's new intent, or null when the ship refuses and keeps its intent. */
+export const NpcStandDownContextSchema = z
+  .object({
+    actor: NpcDecisionSelfSchema.unwrap()
+      .pick({ id: true, governmentId: true, combat: true, targetEntityId: true })
+      .readonly(),
+    playerEntityId: RuntimeEntityIdSchema,
+    planetEntityId: RuntimeEntityIdSchema,
+  })
+  .strict()
+  .readonly();
+export type NpcStandDownContext = z.infer<typeof NpcStandDownContextSchema>;
+
 /** Last tick's captured beam presentation events. Historical IDs may cease to
  * resolve; snapshots let a renderer retain lethal/orphan beams without rules.
  * Replaced at the next NPC phase, saved with the completed world, never replayed

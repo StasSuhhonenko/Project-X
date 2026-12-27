@@ -340,7 +340,35 @@ describe('mounted entry startup', () => {
     expect(f.elements().some(element => element.tagName === 'image')).toBe(true);
     await f.tick(847);
     expect(f.stage().getAttribute('data-startup-phase')).toBe('menu');
-    expect(f.elements().filter(element => element.hasAttribute('data-source-control'))).toHaveLength(4);
+    // The four painted menu controls, then the invisible title control.
+    expect(f.elements().filter(element => element.hasAttribute('data-source-control'))).toHaveLength(5);
+  });
+
+  it('makes the hidden title control the fifth, keyboard-only stop and replays the intro from it', async () => {
+    const f = fixture();
+    await f.render(async () => {}, false);
+    await f.tick(847);
+    const controls = f.elements().filter(element => element.hasAttribute('data-source-control'));
+    // Document order is Tab order; the title follows the four menu controls.
+    expect(controls.map(element => element.getAttribute('data-source-control'))).toEqual([
+      '19306',
+      '19467',
+      '19617',
+      '19781',
+      '155',
+    ]);
+    const title = controls[4]!;
+    expect(title.getAttribute('aria-label')).toBe('Broken Mirror title: replay the introduction');
+    expect(title.getAttribute('tabindex')).toBe('0');
+    // Its hit area ignores the pointer so a click there still reaches Play Saved.
+    expect((title.parentNode as Element).getAttribute('class')).toBe('bm1-keyboard-only-control');
+    await f.activate(155, 'Enter');
+    expect(f.stage().getAttribute('data-startup-phase')).toBe('intro');
+    expect(f.audio.sound.setMusic).toHaveBeenLastCalledWith('musicintro');
+    // No menu control remains to receive a second activation during the intro.
+    expect(f.elements().filter(element => element.hasAttribute('data-source-control'))).toHaveLength(1);
+    expect(await f.press('Enter')).toBe(true);
+    expect(f.stage().getAttribute('data-startup-phase')).toBe('title');
   });
 
   it('stops the display loop after artwork failure and resumes when Retry starts loading', async () => {

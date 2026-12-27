@@ -50,7 +50,13 @@ import type {
   StationMembershipContext,
   StationMembershipPolicyRecord,
 } from './lifecycle-rules';
-import type { NpcDecision, NpcDecisionContext, NpcPlayerShotContext, NpcTargetResponse } from './npc-decision-rules';
+import type {
+  NpcDecision,
+  NpcDecisionContext,
+  NpcPlayerShotContext,
+  NpcStandDownContext,
+  NpcTargetResponse,
+} from './npc-decision-rules';
 import type { ProgressionEvent, ProgressionResult } from './progression-rules';
 import type { ProjectileFlightDefinition, ProjectileMotion, ProjectileMotionContext } from './projectile-rules';
 import type { ShieldRechargeRule } from './shield-recharge-rules';
@@ -184,6 +190,9 @@ export interface GameRules extends EquipmentTechnologyRules {
   /** Accepted directed player emission at a live ship, never replayed on impact.
    * Null or absence leaves intent unchanged, including generated defenders. */
   readonly respondToPlayerShot?: ((context: NpcPlayerShotContext) => NpcTargetResponse | null) | undefined;
+  /** The player asked a ship that targets them to stop. Return its new intent,
+   * or null when it refuses. Absence means no ship accepts such requests. */
+  readonly respondToStandDownRequest?: ((context: NpcStandDownContext) => NpcTargetResponse | null) | undefined;
   readonly missions?: MissionRules | undefined;
   /** Pure policy for accepted hosts, using a dedicated random stream. */
   resolveProgression?(event: ProgressionEvent): ProgressionResult | null;

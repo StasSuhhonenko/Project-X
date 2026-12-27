@@ -32,12 +32,16 @@ describe('Ordinary system content and source records', () => {
       ).toEqual(excluded);
       expect(
         module.definition.systems
-          .filter(system => ![33,47,51,52].includes(system.id))
+          .filter(system => ![33, 47, 51, 52].includes(system.id))
           .filter(system => system.governmentId !== null)
           .map(system => system.id)
           .sort((a, b) => a - b)
       ).toEqual(Array.from({ length: 52 }, (_, index) => index + 1).filter(id => !excluded.includes(id)));
-      expect(module.definition.systems.filter(system => ![33,47,51,52].includes(system.id)).flatMap(system => system.stations)).toHaveLength(159);
+      expect(
+        module.definition.systems
+          .filter(system => ![33, 47, 51, 52].includes(system.id))
+          .flatMap(system => system.stations)
+      ).toHaveLength(159);
       expect(evidence.audit.find((system: { id: number }) => system.id === 26)).toMatchObject({
         name: 'Konae',
         mapName: 'Konael',
@@ -63,28 +67,30 @@ describe('Ordinary system content and source records', () => {
   it.skipIf(!hasRecoveryEvidence)(
     'preserves complete station order, source geometry and every original map marker',
     () => {
-      module.definition.systems.filter(system => ![33,47,51,52].includes(system.id)).forEach(system => {
-        const rows = evidence.selectedStations.filter(
-          (row: { fields: string[] }) => Number(row.fields[0]) === system.id
-        );
-        expect(system.stations.map(station => station.name)).toEqual(
-          rows.map((row: { fields: string[] }) => row.fields[13])
-        );
-        expect(system.stations.map(station => station.structureDefinitionId)).toEqual(
-          rows.map((row: { fields: string[] }) => Number(row.fields[1]))
-        );
-        expect(system.stations.map(station => station.positionOffset)).toEqual(
-          rows.map((row: { fields: string[] }) => ({ x: Number(row.fields[3]), y: Number(row.fields[4]) }))
-        );
-        expect(system.stations.map(station => station.rotationDegrees)).toEqual(
-          rows.map((row: { fields: string[] }) => Number(row.fields[6]))
-        );
-        expect(new Set(system.stations.map(station => station.id)).size).toBe(rows.length);
-        expect(system.mapPosition).toEqual({
-          ...evidence.maps.find((map: { id: number }) => map.id === system.id).position,
-          status: 'verified',
+      module.definition.systems
+        .filter(system => ![33, 47, 51, 52].includes(system.id))
+        .forEach(system => {
+          const rows = evidence.selectedStations.filter(
+            (row: { fields: string[] }) => Number(row.fields[0]) === system.id
+          );
+          expect(system.stations.map(station => station.name)).toEqual(
+            rows.map((row: { fields: string[] }) => row.fields[13])
+          );
+          expect(system.stations.map(station => station.structureDefinitionId)).toEqual(
+            rows.map((row: { fields: string[] }) => Number(row.fields[1]))
+          );
+          expect(system.stations.map(station => station.positionOffset)).toEqual(
+            rows.map((row: { fields: string[] }) => ({ x: Number(row.fields[3]), y: Number(row.fields[4]) }))
+          );
+          expect(system.stations.map(station => station.rotationDegrees)).toEqual(
+            rows.map((row: { fields: string[] }) => Number(row.fields[6]))
+          );
+          expect(new Set(system.stations.map(station => station.id)).size).toBe(rows.length);
+          expect(system.mapPosition).toEqual({
+            ...evidence.maps.find((map: { id: number }) => map.id === system.id).position,
+            status: 'verified',
+          });
         });
-      });
       expect(module.definition.governments).toEqual(
         expect.arrayContaining([
           { id: 8, name: 'Andorian' },
@@ -104,8 +110,9 @@ describe('Ordinary system content and source records', () => {
   it.skipIf(!hasRecoveryEvidence)(
     'stages all required original bitmap bytes and exact scale/pivot registrations',
     () => {
-      // 34 ordinary-world frames plus the seven conquest reward hulls (60-66).
-      expect(evidence.frames).toHaveLength(41);
+      // 34 ordinary-world frames, the seven conquest reward hulls (60-66) and
+      // the catalogue hulls 23, 48 and 49.
+      expect(evidence.frames).toHaveLength(44);
       evidence.frames.forEach(
         (frame: {
           frame: number;

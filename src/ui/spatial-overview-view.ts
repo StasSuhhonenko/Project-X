@@ -14,6 +14,8 @@ export interface WorldActivation {
   readonly id: string;
   readonly kind: SelectableKind;
   readonly selectedBefore: boolean;
+  /** Shift was held on the click; absent means not held. */
+  readonly shiftKey?: boolean | undefined;
   readonly construction?: 'pending' | undefined;
 }
 

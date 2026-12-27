@@ -24,13 +24,11 @@ describe('saved player race and original insignia', () => {
     'rejects Earth Officer race tampering (%s) before publication',
     raceId => {
       const store = createAppStore(game);
-      store
-        .getState()
-        .startGame('earth-officer', {
-          captainName: 'Edited captain',
-          shipName: 'Edited vessel',
-          governmentName: 'Edited government',
-        });
+      store.getState().startGame('earth-officer', {
+        captainName: 'Edited captain',
+        shipName: 'Edited vessel',
+        governmentName: 'Edited government',
+      });
       const saved = JSON.parse(JSON.stringify(store.getState().captureSaveSnapshot()));
       const player = saved.world.entities.find((entity: { kind: string }) => entity.kind === 'player-ship');
       player.identity = raceId === 'no-identity' ? null : { ...player.identity, raceId };
@@ -117,7 +115,15 @@ describe('saved player race and original insignia', () => {
   });
   it('projects the hailed ship race and leaves planets, stations and fleet ships empty', () => {
     const base = { id: 'entity-2', systemId: 1, relativeX: 0, relativeY: 0 };
-    const ship = { ...base, kind: 'npc-ship' as const, definitionId: 7, displayName: 'Visitor', raceId: 3 };
+    const ship = {
+      ...base,
+      kind: 'npc-ship' as const,
+      definitionId: 7,
+      displayName: 'Visitor',
+      raceId: 3,
+      alert: 'peaceful' as const,
+      targetsPlayer: false,
+    };
     expect(createContactReadModel(ship, game.definition).raceId).toBe(3);
     expect(createContactReadModel({ ...ship, raceId: null }, game.definition).raceId).toBeNull();
     expect(
@@ -166,6 +172,8 @@ describe('saved player race and original insignia', () => {
       kind: 'npc-ship' as const,
       definitionId: 7,
       displayName: null,
+      alert: 'peaceful' as const,
+      targetsPlayer: false,
       raceId: 3,
     };
     const hail = renderToStaticMarkup(

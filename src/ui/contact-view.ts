@@ -29,6 +29,10 @@ export type SelectedContactView = ContactIdentity &
         readonly definitionId: number;
         readonly displayName: string | null;
         readonly raceId: number | null;
+        /** Current combat posture. A module may show a hostile ship's hail
+         * differently or offer the player a way to ask it to stop. */
+        readonly alert: 'peaceful' | 'combat';
+        readonly targetsPlayer: boolean;
       }
   );
 
@@ -87,5 +91,7 @@ export function selectSelectedContactView(state: AppStoreState): SelectedContact
     kind: contact.kind,
     displayName: shipIdentity?.name ?? null,
     raceId: shipIdentity?.raceId ?? null,
+    alert: contact.combat.alert,
+    targetsPlayer: contact.navigation.targetEntityId === player.id,
   });
 }

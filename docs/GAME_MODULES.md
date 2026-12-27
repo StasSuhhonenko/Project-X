@@ -514,7 +514,7 @@ Keep supported slice tools accessible deliberately until their U4 replacement.
 
 Presentations may consume frozen `spatialOverview` and sequenced
 `worldActivation` facts. Activation identifies displayed planet/station/ship
-ink and prior selection, without making planets combat targets or exposing a
+ink, prior selection and the click's Shift state, without making planets combat targets or exposing a
 store. The module owns contact navigation; the host clears pending activation
 during travel. Overview entries contain current-system relative positions,
 kinds, IDs and selected flags.
@@ -1161,6 +1161,16 @@ channel sequence, including targeted projectiles/devices; impact does not replay
 Stations have no response hook in this increment. An absent capability or a null
 result leaves all victim intent unchanged, including generated defenders. Lifecycle
 impact settlement never overwrites target or replays the response.
+
+`respondToStandDownRequest(context): NpcTargetResponse | null` answers the
+player's request, made over communication, that a ship attacking them stop. The
+host (`src/features/stand-down/stand-down.ts`, store action
+`requestNpcStandDown`) asks only about a live, non-departing ship in the active
+system whose current target is the player, passing its ID/government/combat/
+target with the player and planet IDs. A null result is a refusal and changes
+nothing; an accepted target/alert is validated like any other response and
+applied to that ship alone. The selected contact view projects the ship's
+`alert` and whether it `targetsPlayer`, so a module can present such a hail.
 
 Both combat hosts run player movement, player fire/immediate hits and fire
 progression, repair, sequential NPC decisions/beams, all NPC movement, then

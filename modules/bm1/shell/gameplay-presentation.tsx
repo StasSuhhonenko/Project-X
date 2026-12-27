@@ -66,6 +66,8 @@ import { ActorExplosion } from './tactical/actor-explosion';
 import { isTacticalDeselectKey } from './tactical/tactical-controller';
 import { TacticalPresentation } from './tactical/tactical-presentation';
 import { createTacticalReadModel } from './tactical/tactical-read-model';
+import { cycleTarget } from './tactical/target-cycle';
+import { isDeselectClick } from './tactical/target-pointer';
 import { PlayerDeathExplosion } from './terminal/player-death-explosion';
 import { explosionFiles, useTerminalArtwork } from './terminal/terminal-artwork';
 import { DEATH_DURATION_MS } from './terminal/terminal-content';
@@ -159,7 +161,7 @@ export function GameplayPresentation({
   saveTools,
   audioTools,
   onReturnToMenu,
-  worldActivation,
+  worldActivation: pointerActivation,
   spatialOverview,
   localRouteObjects,
   onHailLocalStation,
@@ -172,6 +174,7 @@ export function GameplayPresentation({
   cargoHold = null,
   commodityMarket = null,
   onCargoTrade,
+  onRequestStandDown,
   onDiscardCargo,
   powerAllocation,
   onSetPowerAllocation,
@@ -191,6 +194,16 @@ export function GameplayPresentation({
   readonly activationAudio?: SessionActivationAudio;
 }) {
   if (!playerSpatial) throw new Error('BM1 requires the selected actor projection.');
+  // A Shift-click on the selected contact only clears the target. Contact,
+  // sound and attachment handling below see just the clicks that select or hail.
+  const deselectClick = pointerActivation && isDeselectClick(pointerActivation) ? pointerActivation : null;
+  const worldActivation = deselectClick ? null : pointerActivation;
+  const observedDeselectClick = useRef(deselectClick?.sequence ?? null);
+  useEffect(() => {
+    if (!deselectClick || observedDeselectClick.current === deselectClick.sequence) return;
+    observedDeselectClick.current = deselectClick.sequence;
+    onClearTarget();
+  }, [deselectClick, onClearTarget]);
   // Every panel below reads government names from this one presented table.
   const definition = useMemo(
     () => withPlayerGovernmentName(contentDefinition, identity),
@@ -302,6 +315,7 @@ export function GameplayPresentation({
     toggle: () => {},
     target: () => {},
     hail: () => {},
+    cycle: () => {},
   });
   const textCommandsAvailable = onSubmitTextCommand !== undefined;
   const clearTargetIntent = useRef(onClearTarget);
@@ -366,6 +380,7 @@ export function GameplayPresentation({
           toggle: () => shortcutIntents.current.toggle(),
           target: () => shortcutIntents.current.target(),
           hail: () => shortcutIntents.current.hail(),
+          cycle: () => shortcutIntents.current.cycle(),
         }
       ),
     []
@@ -452,6 +467,16 @@ export function GameplayPresentation({
     controller.dismiss();
     mapController.open();
   };
+  // A keyboard target change replaces the existing attachment, as the
+  // original's selection routine removes it, before later shortcut branches can
+  // open another one in this same frame.
+  const replaceAttachmentForTarget = () => {
+    communicationController.close();
+    constructionController.close();
+    cheatController.close();
+    closeFleetManagement();
+    mapController.close();
+  };
   shortcutIntents.current = {
     map: openMap,
     cargo: () => controller.activate('cargo'),
@@ -460,13 +485,14 @@ export function GameplayPresentation({
     },
     target: () => {
       if (!onAutoTarget?.()) return;
-      // Replace the existing attachment before later shortcut branches can open
-      // another one in this same frame.
-      communicationController.close();
-      constructionController.close();
-      cheatController.close();
-      closeFleetManagement();
-      mapController.close();
+      replaceAttachmentForTarget();
+    },
+    cycle: () => {
+      if (!onSelectTarget) return;
+      // The original also runs its selection routine for the empty step past
+      // the last contact, so clearing replaces the attachment too.
+      const result = cycleTarget(spatialOverview ?? [], id => onSelectTarget(id) !== false);
+      if (result !== 'unchanged') replaceAttachmentForTarget();
     },
     hail: () => {
       cheatController.close();
@@ -683,8 +709,13 @@ export function GameplayPresentation({
       if (document.visibilityState !== 'visible') clear();
     };
     const down = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
       const key = event.key.toLowerCase();
+      // Control itself is the original's held target-cycling key, and its own
+      // keydown reports ctrlKey. Every other key pressed with Control stays a
+      // browser shortcut. On Windows, AltGr also sends a Control press, as it
+      // did for the original Flash key test.
+      const control = key === 'control';
+      if (event.defaultPrevented || (event.ctrlKey && !control) || event.altKey || event.metaKey) return;
       const insideManagement = event
         .composedPath()
         .some(target => (target as Element | null)?.closest?.('[data-fleet-management-type]'));
@@ -696,6 +727,12 @@ export function GameplayPresentation({
       // Management controls allow H to replace the attachment. Other flight
       // and HUD shortcuts still belong to the stage.
       if (insideManagement && key !== 'h') return;
+      // Control is left to the browser: preventing it would block nothing the
+      // game needs and would not stop the browser's own Control shortcuts.
+      if (control) {
+        transportInput.key(17, true);
+        return;
+      }
       const fleetCode = fleet?.ordersAvailable ? fleetInputCode(event.code) : null;
       // Menu shortcuts share one frame-sampled source latch.
       if (key === 'h' && fleetManagementAttached && event.repeat) {
@@ -723,6 +760,7 @@ export function GameplayPresentation({
     const up = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
       if (key === 'p' || key === 'q') controller.key(key, false);
+      if (key === 'control') transportInput.key(17, false);
       if (key === 't') transportInput.key(84, false);
       if (key === 'f8') transportInput.key(119, false);
       if (key === 'h') transportInput.key(72, false);
@@ -1083,6 +1121,7 @@ export function GameplayPresentation({
             if (kind === 'planet') playSound('comm');
           },
           selectedContact,
+          onRequestStandDown,
           playerSpatial,
           worldActivation: worldActivation ?? null,
           // Type 25 persists through selection changes, but contact still

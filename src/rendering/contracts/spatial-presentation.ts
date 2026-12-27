@@ -11,6 +11,9 @@ export const SpatialActivationSchema = z
     id: z.string().min(1),
     kind: z.enum(['planet', 'station', 'npc-ship']),
     selectedBefore: z.boolean(),
+    /** Shift was held on the click. The renderer only reports it; the game
+     * module decides what a modified click means. Absent means not held. */
+    shiftKey: z.boolean().optional(),
     construction: z.literal('pending').optional(),
   })
   .strict()

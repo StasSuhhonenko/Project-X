@@ -10,12 +10,39 @@ import { layoutHudText } from '../../../shell/hud/hud-glyphs';
 import { governmentLabel } from '../../../world/government-names';
 import { purchaseTexts } from '../../trade/ui/purchase-read-model';
 import { contactContent } from './contact-content';
-import type { PurchaseHint } from './contact-controller';
+import type { ContactHostility, HostileReply, PurchaseHint } from './contact-controller';
+
+/** Hostile hail text. The greeting is Page-1-25841.as:1007; the rollover and
+ * the two answers are the Apologize branch of Symbol-3-33268.as:24–36. */
+export const hostileHailTexts = devFreeze({
+  jammed: 'zzzzsssshhhhhh....',
+  apologize: 'Apologize',
+  replies: devFreeze({
+    rollover: 'What do you want?',
+    accepted: 'Apology accepted...do not let it happen again.',
+    refused: "Apology not accepted. I'm going to enjoy destroying your ship.",
+  }),
+});
+
+/** A hailed ship's fixed hostility and its latest reply. */
+export interface HailState {
+  readonly hostility: ContactHostility;
+  readonly reply: HostileReply;
+}
+const peacefulHail: HailState = devFreeze({ hostility: 'none', reply: 'none' });
+
+/** A ship on alert jams its greeting; if it is also targeting the player, the
+ * player may apologize instead of trading. Planets and stations never do. */
+export function hailHostility(contact: PlanetContactView | SelectedContactView): ContactHostility {
+  if (contact.kind !== 'npc-ship' || contact.alert !== 'combat') return 'none';
+  return contact.targetsPlayer ? 'apology' : 'jammed';
+}
 
 /** A frozen, glyph-preflighted contact presentation without simulation handles. */
 export interface ContactReadModel {
   readonly kind: (PlanetContactView | SelectedContactView)['kind'];
   readonly id: string;
+  readonly hostility: ContactHostility;
   readonly raceId: number | null;
   readonly plane: (typeof contactContent.planes)[number];
   readonly asset: string | null;
@@ -31,8 +58,10 @@ export function createContactReadModel(
   definition: GameModuleDefinition,
   purchase: PurchaseView | null = null,
   purchaseHint: PurchaseHint = 'none',
-  market: CommodityMarketView | null = null
+  market: CommodityMarketView | null = null,
+  { hostility, reply }: HailState = peacefulHail
 ): ContactReadModel {
+  if (hostility !== 'none' && contact.kind !== 'npc-ship') throw new Error('Only a ship hail can be hostile');
   const system = definition.systems.find(s => s.id === contact.systemId);
   if (!system) throw new Error('Contact system is unavailable');
   const id = contact.kind === 'planet' ? 'UI-17' : contact.kind === 'station' ? 'UI-19' : 'UI-18';
@@ -102,11 +131,18 @@ export function createContactReadModel(
         ...texts,
         shiptext: `I am in the market for up to ${demand.advertisedTons} tons of ${demand.label}. If you have some I'll gladly buy them for ${demand.pricePerTon} bars per ton.`,
       };
+    // Buy rollover text still replaces a jammed greeting, as in the source.
+    if (hostility !== 'none' && !texts.shiptext) texts = { ...texts, shiptext: hostileHailTexts.jammed };
+    // Apologize replaces Sell Goods and blanks Buy Goods, whose handlers then
+    // do nothing (Symbol-3-34761.as checks for the Buy Goods label).
+    if (hostility === 'apology') texts = { ...texts, sell: hostileHailTexts.apologize, buy: '' };
+    if (hostility === 'apology' && reply !== 'none') texts = { ...texts, shiptext: hostileHailTexts.replies[reply] };
   }
   plane.fields.forEach(({ field }) => layoutHudText(field, texts[field.variable] ?? ''));
   return devFreeze({
     kind: contact.kind,
     id: contact.id,
+    hostility,
     raceId: contact.kind === 'npc-ship' ? contact.raceId : null,
     plane,
     asset,

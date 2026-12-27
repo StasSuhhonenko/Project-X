@@ -52,7 +52,7 @@ import { isAttackableStation } from './station-attackability';
 
 /** Resolve only active-system targets. Historical shots may have absent targets;
  * new decisions and response writes cannot introduce such dangling references. */
-function validateTarget(world: WorldState, id: string | null, ownerId?: string): void {
+export function validateTarget(world: WorldState, id: string | null, ownerId?: string): void {
   if (id === null) return;
   if (id === ownerId) throw new Error('Actor intent cannot target itself.');
   const entity = selectWorldEntity(world, id);

@@ -309,6 +309,20 @@
       ]
     },
     {
+      "definitionId": 23,
+      "image": "assets/ordinary-entity-23.png",
+      "width": 124,
+      "height": 31,
+      "matrix": [
+        1,
+        0,
+        0,
+        1,
+        -62.55,
+        -16.5
+      ]
+    },
+    {
       "definitionId": 24,
       "image": "assets/ordinary-entity-24.png",
       "width": 37,
@@ -643,6 +657,34 @@
         0.75,
         -17.5,
         -30.5
+      ]
+    },
+    {
+      "definitionId": 48,
+      "image": "assets/ordinary-entity-48.png",
+      "width": 139,
+      "height": 184,
+      "matrix": [
+        1,
+        0,
+        0,
+        1,
+        -69,
+        -92
+      ]
+    },
+    {
+      "definitionId": 49,
+      "image": "assets/ordinary-entity-49.png",
+      "width": 130,
+      "height": 167,
+      "matrix": [
+        1,
+        0,
+        0,
+        1,
+        -64.5,
+        -83.5
       ]
     },
     {
