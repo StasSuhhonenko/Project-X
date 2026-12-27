@@ -187,7 +187,11 @@ and minimum opacity.
 These capabilities are shared contracts. Optional `equipment` content declares
 inventory capacity, supported definitions and technology-only definitions;
 stations may declare six positional nullable equipment offers. Such content
-requires `evaluateEquipmentPrice`. Shared operations authenticate ownership,
+requires `evaluateEquipmentPrice`. A start may declare
+`startingTechnologyWeaponIds`, which a new game places in technology slots from
+the first; absent and empty both mean none. Each ID must be declared technology
+and unique, the list may not exceed the inventory capacity, and a module without
+`equipment` may not declare a non-empty list. Shared operations authenticate ownership,
 current offers, size, balances and revision-bound intents. Optional market
 creation/validation policies sample on system entry and validate saved values.
 Three channels share ordered remaining energy and use the same effect consumers;

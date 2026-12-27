@@ -1,7 +1,7 @@
 /** One validated vessel reset shared by purchases and earned replacements. */
 import type { GameModule } from '../../content/game-module';
-import { createPowerAllocation } from '../../features/power/power';
 import { totalCargoTons } from '../../features/cargo/cargo-quantities';
+import { createPowerAllocation } from '../../features/power/power';
 import { VesselReplacementSchema, type VesselReplacement } from '../contracts/vessel-replacement';
 import { ResourceBalancesSchema } from '../model/entity-components';
 import { createEquipment } from '../model/equipment-state';
@@ -56,9 +56,9 @@ export function replacePlayerVessel(world: WorldState, gameModule: GameModule, i
                     gameModule.definition.equipment.inventoryCapacity,
                     vessel.startingWeaponIds,
                     id => gameModule.catalog.getWeaponDefinition(id)!.cooldownFrames,
-                    player.equipment?.marketAdjustment ?? 0
+                    player.equipment?.marketAdjustment ?? 0,
+                    player.equipment?.technologyWeaponIds ?? []
                   ),
-                  technologyWeaponIds: player.equipment?.technologyWeaponIds ?? [],
                   revision: (player.equipment?.revision ?? 0) + 1,
                 }
               : null,

@@ -68,8 +68,14 @@ export function enterEquipmentMarket(world: WorldState, game: Pick<GameModule, '
   });
 }
 
-/** New hull defaults initialize ownership and all channels together. */
-export function initializeEquipment(world: WorldState, game: GameModule): WorldState {
+/** New hull defaults initialize ownership and all channels together. The start's
+ * technology, already validated against the module's catalogue and capacity,
+ * fills technology slots from the first. */
+export function initializeEquipment(
+  world: WorldState,
+  game: GameModule,
+  startingTechnologyWeaponIds: readonly number[] = []
+): WorldState {
   const config = game.definition.equipment;
   if (!config) return world;
   const player = selectPlayerEntity(world),
@@ -84,7 +90,8 @@ export function initializeEquipment(world: WorldState, game: GameModule): WorldS
               config.inventoryCapacity,
               vessel.startingWeaponIds,
               id => game.catalog.getWeaponDefinition(id)!.cooldownFrames,
-              0
+              0,
+              startingTechnologyWeaponIds
             ),
           }
         : e

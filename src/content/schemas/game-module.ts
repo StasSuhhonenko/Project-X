@@ -279,6 +279,10 @@ export const GameModuleSchema = z
             player: StartingPlayerSchema,
             npcSpawn: NpcSpawnSchema.optional(),
             systemStandingDefaults: z.array(SystemStandingSchema).readonly().optional(),
+            /** Technology held in slot order when this start begins. Absent and
+             * empty both mean none, so a module without equipment may only omit
+             * it or leave it empty. */
+            startingTechnologyWeaponIds: z.array(PositiveId).readonly().optional(),
           })
           .strict()
           .readonly()
@@ -473,6 +477,15 @@ export const GameModuleSchema = z
       const standing = start.systemStandingDefaults ?? [];
       if (!hasExactStandingScope(standing, lifecycle?.standingSystemIds ?? []))
         fail(['starts', index, 'systemStandingDefaults'], 'Start standing must match lifecycle standing systems.');
+      const technology = start.startingTechnologyWeaponIds ?? [];
+      const technologyPath = ['starts', index, 'startingTechnologyWeaponIds'];
+      if (technology.length > 0 && !equipment)
+        fail(technologyPath, 'Starting technology requires an equipment definition.');
+      if (equipment && technology.some(id => !equipment.technologyWeaponIds.includes(id)))
+        fail(technologyPath, 'Starting technology must be declared equipment technology.');
+      if (new Set(technology).size !== technology.length) fail(technologyPath, 'Starting technology must be unique.');
+      if (equipment && technology.length > equipment.inventoryCapacity)
+        fail(technologyPath, 'Starting technology exceeds the inventory capacity.');
       const ship = module.content.entityDefinitions.find(
         entity => entity.id === start.player.entityDefinitionId && entity.category === 'ship'
       );
